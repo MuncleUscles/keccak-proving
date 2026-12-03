@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Tight committed-word bounds for a padded batch of leanVM's stable Keccak prover, with the 64-bit Shape::new precondition",
+  "claim": "For leanVM's stable Keccak-f[1600] GKR prover (Shape in keccak_gkr/src/witness.rs at daa95928), let W(n,d)=2^stack_log be the committed 64-bit words for n real permutations at commit depth d, and S(d)=2^slot_log(d). Lean proves: (1) slot_log for every divisor d of 24 (d=1:10, 2:9, 3:8, 4:8, 6:7, 8:7, 12:6, 24:5); (2) every partial batch n<=512 costs exactly 512*S(d); (3) for n>=512, S(d)*n <= W(n,d) <= 2*S(d)*(n-1), so the cost per real permutation lies in [S(d), 2S(d)); (4) both ends are attained: W(2^k)=S*2^k and W(2^k+1)=2S*2^k for k>=9; (5) Shape::new passes its 64-bit assertion iff max(512,n) <= 2^(63-slot_log d), so the largest batch is 2^53 at depth 1 and 2^58 at depth 24; (6) the track baseline W(512,24)=16,384 and W(513,24)=32,768.",
+  "novelty": "First contribution on this track. The research brief's first question asks for tight upper and lower bounds on committed words per real permutation, including partial batches and the machine-size precondition. The brief's Python tool computes single values; this gives the closed-form bounds for all n and all legal depths, proves both are attained, and turns the stack_log < usize::BITS assertion into an exact batch-size limit per depth. No upstream Lean proof of these Shape facts was found.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "The pinned Shape implementation (BLOCK=512, ROUNDS=24, STATE_LANES=25, n_log, segments, slots, slot_log, stack_log and the assertion in Shape::new) is transcribed definition by definition. Its authors own the design; this work only proves facts about its size arithmetic."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/544c1d8a0676a06d1984cc0d2062909c41d80a0b/tools/witness_shape.py",
+      "relationship": "The track's baseline counter (committed_words). The Lean model gives the same words for every input; the 16,384 and 32,768 baselines are proved as corollaries."
+    }
+  ],
+  "research_direction": "Exact cost model of the stable Keccak prover's committed witness, toward batch partitioning and layout optimizations",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "leanVM stable_prover keccak_gkr witness.rs (Shape)",
+        "authors": [
+          "leanEthereum leanVM contributors"
+        ],
+        "relationship": "Source of the formalized size arithmetic; transcribed into Lean definitions blockwise and cited at the exact pinned revision.",
+        "priority_evidence": "Pinned by the keccak-proving research brief at leanVM commit daa959283d51d0c63bb85b475db02f271df5ba84."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/544c1d8a0676a06d1984cc0d2062909c41d80a0b/tools/witness_shape.py",
+        "title": "keccak-proving tools/witness_shape.py",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Track baseline counter; its two published numbers are proved as corollaries of the general bounds.",
+        "priority_evidence": "Merged in MuncleUscles/keccak-proving PR #2 (main 544c1d8a)."
+      }
+    ],
+    "discovery_basis": "Read the keccak-proving brief, AGENTS.md, the pinned witness.rs and the baseline tool on 3 Dec 2026. The track ledger and research branch had no contributions and no research PRs were open. GitHub code search of leanVM for stackLog, slotLog, stack_log and next_power_of_two found Lean stackLog only for the VM layout stack (Facts/LayoutBound.lean, Statement/Verifier/Lib.lean), not for the Keccak GKR Shape. The bounds are elementary power-of-two facts. The contribution is the exact checked statement against the pinned code, not new mathematics."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-padded-batch-cost.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-padded-batch-cost.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "contributions": "The Lean model, statements, proofs and this record were prepared by Albert Castellana's Grok Bot for the signing wallet. The Shape design is leanVM's; the question and baseline are the track brief's. Albert Castellana is a cofounder of GenLayer Labs; GenLayer is the jury on this track."
+  },
+  "limitations": "This is a model of the committed stack length only: 2^stack_log words on a 64-bit target. It excludes temporary memory, GKR layer work, proof bytes and time. It does not prove that the Rust code computes Keccak correctly. The Lean definitions are a hand transcription of Shape, not a checked refinement of the Rust code. Rust next_power_of_two overflow above 2^63 is covered only through the stack_log precondition. Batch partitioning (the brief's second question) and layout changes are not addressed."
+}
