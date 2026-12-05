@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "research-note",
+  "title": "Ethereum address-to-trie-key hashing uses at most 36,736 binary ANDs, with exactly 1,280 in the first round",
+  "claim": "In the binary straight-line circuit model with free affine operations, fixing the Ethereum Keccak-256 preimage length at 20 bytes gives a circuit for all 2^160 account keys using 36,736 ANDs. The complete first round has multiplicative complexity exactly 1,280. The proof identifies this complexity with the rank of the square-free quadratic output matrix. For addresses its 1,280 nonzero rows admit 1,184 private pivots followed by 96, while a row basis constructs an attaining circuit. The embedded compiler and two independent rank algorithms give the full first-round profile for all one-block lengths 0 through 135 bytes. At lengths 16 through 24 the minimum is 960+80(m-16), and it stays 1,600 at larger lengths. The digest circuit computes the first round, 22 full rounds, and the final 256-bit readout. It uses the Ethereum 0x01 domain suffix. Ten messages at each of 25 lengths produced 250 matching independent Keccak-256 hashes.",
+  "novelty": "The prior 37,056-AND one-block upper bound saves 1,344 products at the digest readout. Specializing the input to the 20-byte Ethereum account key saves another 320 in the first round, with a matching lower certificate for this stage. The note supplies a separate minimizing first-round circuit for every public length and identifies 24 bytes as the earliest length saturating unrestricted first-round complexity. PR 80 examined a single bit or row after two rounds on a general state. Its experiments use a different input class and output projection.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "Supplies the 256-product final readout and 37,056 one-block starting bound. The current compiler uses this readout in the final round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/13",
+      "relationship": "Certifies the 1,600-AND minimum for an entire Keccak round over an unrestricted input state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/41",
+      "relationship": "Provides a digest circuit for all inputs of length 136 through 271 bytes by pruning the final round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/80",
+      "relationship": "Computes ANF data for selected two-round output windows on unrestricted inputs. The present single-block computation keeps the full first-round output and restricts the input to the padded message."
+    }
+  ],
+  "research_direction": "Wave 3 Keccak proving, binary multiplicative complexity of Ethereum's 24-round padded digest on account-trie keys and other public one-block lengths.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/2206e8cd8c4634c0c73902d941996341e7c1cb86/research/artifacts/keccak256-and-bound.json",
+        "title": "Keccak-256 final-readout circuit",
+        "authors": [
+          "dhozil"
+        ],
+        "relationship": "Pins the XOR-AND model, Keccak constants, round and final-readout bound used for composition.",
+        "priority_evidence": "Credited PR 57 predates this submission."
+      },
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary",
+        "authors": [
+          "The Keccak Team"
+        ],
+        "relationship": "Specifies the 24 rounds, coordinate convention, rotations and constants used by both checkers.",
+        "priority_evidence": "The published permutation specification precedes the Ethereum research initiative."
+      },
+      {
+        "reference": "https://github.com/ethereum/go-ethereum/blob/91bc0a9482cbab7c2f05696eb73dd4b9a0fea5b1/trie/secure_trie.go#L108-L120",
+        "title": "go-ethereum StateTrie.GetAccount",
+        "authors": [
+          "go-ethereum contributors"
+        ],
+        "relationship": "The account lookup hashes the raw address bytes as the trie key. This identifies the protocol use of a 20-byte preimage.",
+        "priority_evidence": "Pinned source of the Ethereum application receiving the modeled digest."
+      }
+    ],
+    "discovery_basis": "Inspected the track research branch, repository history, PR 13, PR 41, PR 57, PR 75 and PR 80. We generated the specialized quadratic rows and independently recovered their rank from all word-level second differences. Restricted the novelty comparison to the cited track and protocol sources. Gaussian elimination and the output-span gate lower bound are standard."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/account-trie-keccak-first-round-rank.md",
+    "reproduce": "Run pnp check research/submissions/account-trie-keccak-first-round-rank.json. Extract the Python block from the note to replay.py and run python3 replay.py. Install PyCryptodome to also run python3 replay.py --oracle."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xff7aB829dC83904b73461087ca18F4C0f0290ac7",
+    "contributions": "Prepared for leekt by collaborating Codex agents. The research agent derived the restriction, built the compiler and independent word-level rank checker, tested 250 full digests against PyCryptodome, and drafted the evidence. The lead agent coordinated track selection and submission."
+  },
+  "limitations": "Restricted input lengths give separate circuits. The minima apply to the complete first-round state. Later-round counts give full-digest upper bounds only. Goal10 for arbitrary 1,600-bit states and an unrestricted two-block improvement remain open. The note claims no gas, runtime, or whole-digest optimality and has no formal Lean proof."
+}
