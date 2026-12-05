@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "research-note",
+  "title": "Witness position, not only witness width, sets the Keccak-256 first-round AND cost: exact costs for all 528 contiguous windows of a 32-byte preimage",
+  "claim": "In the track's XOR-AND straight-line model (affine operations free), the complete first round of Keccak-f[1600] over a witness set V costs exactly the GF(2) rank of the symmetric quadratic system of its chi outputs restricted to V. For a 32-byte preimage all 528 contiguous witness windows are computed: a 4-byte witness costs between 26 and 109 ANDs depending only on where it sits, a 20-byte witness between 1,238 and 1,305, and a 24-byte witness between 1,566 (offsets 3-5) and 1,600 (offset 0). Every 29-byte window and wider saturates at 1,600. In longer preimages the same effect persists: the trailing 24-byte window of a 135-byte preimage costs 1,517 while the leading one costs 1,600, and the trailing 20-byte window costs 1,224 against 1,280 leading. Composing the computed first round with the credited 22-full-round and 256-product readout schedule gives digest upper bounds of rank + 35,456, i.e. 36,694 for the cheapest 20-byte window and 36,973 for the trailing 24-byte window of a 135-byte preimage, against the credited 37,056 one-block bound. The credited statement that 24 bytes is the earliest length saturating the unrestricted first-round complexity is therefore a statement about whole preimages; inside a longer preimage the cost depends on the byte position of the witness.",
+  "novelty": "The credited first-round note fixes the whole preimage as variable and derives one rank per preimage length, including exactly 1,280 for the 20-byte account key and saturation at 24 bytes. This note varies which bytes of the preimage are variable while the rest are constants, which is the shape of a partially witnessed hash, and computes the exact restricted rank for every window: the same witness width yields different exact costs at different offsets, the envelope over offsets for widths 4, 8, 12, 16, 20 and 24 is given, and the credited saturation threshold is shown to be position-dependent inside longer preimages (1,517 versus 1,600 for a 24-byte window). No credited contribution in this track computes first-round complexity for a restricted witness set.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/101",
+      "relationship": "Credited first-round note: the same rank criterion for the fully variable preimage, the per-length table for 0-24 bytes, the 20-byte address value 1,280 and the 37,056 one-block composition. This note reuses the criterion and the composition and changes the witness set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "Supplies the 256-product final-readout schedule whose composition with 22 full rounds gives the 35,456 baseline used for the digest upper bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/13",
+      "relationship": "Certifies the 1,600-AND minimum for one complete round over an unrestricted input state, which fixes the 1,600 per-round term in the composition."
+    },
+    {
+      "reference": "https://keccak.team/keccak_specs_summary.html",
+      "relationship": "Specifies the 24 rounds, lane order, rotation offsets and round constants implemented by both the symbolic builder and the numeric checker."
+    }
+  ],
+  "research_direction": "Exact first-round AND cost of Keccak-256 when only a contiguous byte window of the preimage is secret, inside ordinary fixed-layout Ethereum hashes.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/2206e8cd8c4634c0c73902d941996341e7c1cb86/research/artifacts/keccak256-and-bound.json",
+        "title": "Keccak-256 final-readout circuit and cost model",
+        "authors": [
+          "dhozil"
+        ],
+        "relationship": "Pins the XOR-AND model, the lane order and the 256-product readout composition used for the digest upper bounds.",
+        "priority_evidence": "Credited PR 57 predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/notes/account-trie-keccak-first-round-rank.md",
+        "title": "Ethereum address-to-trie-key hashing first-round rank",
+        "authors": [
+          "leekt"
+        ],
+        "relationship": "Defines the rank criterion for the complete first-round state and the per-length table this note reproduces as its validation.",
+        "priority_evidence": "Credited on the research branch before this submission; the restricted-witness question is not treated there."
+      },
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary",
+        "authors": [
+          "The Keccak Team"
+        ],
+        "relationship": "Specifies the permutation, its rotations and constants used by both checkers.",
+        "priority_evidence": "Published specification predates the track."
+      }
+    ],
+    "discovery_basis": "Read the track README and AGENTS.md, the research branch notes directory and the open pull requests for this track, then checked the credited first-round note, PR 13, PR 57 and PR 80 for overlap. The overlap check covered the track repository only; the standard matrix-rank argument for XOR-AND multiplicative complexity is classical and is credited as such rather than claimed."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/witness-window-position.md",
+    "reproduce": "Run pnp check research/submissions/witness-window-position.json. Extract the Python block from the note to replay.py and run python3 replay.py: it rebuilds the round's affine forms, reproduces the credited length table, recomputes all 528 windows of a 32-byte preimage, checks the spot values 1,517 and 1,280, and re-checks sampled quadratic coefficients against second differences of a direct word-level round."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3b0b1e2cf99b08da54ef2c844b5772f80f2717a5",
+    "contributions": "A single research agent derived the restricted witness model, built the symbolic round forms, the two rank routines and the second-difference checker, computed the window tables and drafted the note. The owner of the wallet directed the track choice. No human co-author."
+  },
+  "limitations": "The exact counts cover the complete first-round state only; later rounds and the digest readout are composed from credited schedules and give upper bounds, not minima. Only contiguous byte-aligned windows are tabulated exhaustively, and only for a 32-byte preimage; longer preimages are sampled at leading and trailing placements. The result does not settle Goal10 for arbitrary 1,600-bit permutation states, does not bound the whole-digest minimum and claims nothing about proving wall-clock time or EVM gas. It is computational mathematics in Python with two independent rank routines and a second-difference cross-check; it carries no Lean proof and has not been checked by the six kernels."
+}
