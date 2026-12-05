@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Data.Nat.Basic",
+    "Mathlib.Tactic"
+  ],
+  "source": "namespace KeccakSponge\n\n/-- Keccak-256 rate in bytes. -/\ndef rate : Nat := 136\n\n/-- pad10*1 block count for an l-byte message. -/\ndef blocks (l : Nat) : Nat := (l + 136) / 136\n\ntheorem blocks_cover (l : Nat) : l + 1 <= blocks l * rate := by\n  unfold blocks rate\n  have h := Nat.div_add_mod (l + 136) 136\n  have hr := Nat.mod_lt (l + 136) (by norm_num : 0 < 136)\n  omega\n\ntheorem blocks_min (l : Nat) : (blocks l - 1) * rate < l + 1 := by\n  unfold blocks rate\n  have h := Nat.div_add_mod (l + 136) 136\n  have hr := Nat.mod_lt (l + 136) (by norm_num : 0 < 136)\n  omega\n\ntheorem blocks_le (l k : Nat) (h : l + 1 <= k * rate) : blocks l <= k := by\n  by_contra hk\n  have hk' : k + 1 <= blocks l := by omega\n  have hm := blocks_min l\n  have hstep : k * rate <= (blocks l - 1) * rate := by\n    have : k <= blocks l - 1 := by omega\n    exact Nat.mul_le_mul_right _ this\n  omega\n\ntheorem blocks_exact (l : Nat) : (blocks l - 1) * rate < l + 1 ∧ l + 1 <= blocks l * rate := \n  ⟨blocks_min l, blocks_cover l⟩\n\ntheorem blocks_jump (l : Nat) : blocks (l + 136) = blocks l + 1 := by\n  have h1 := blocks_cover (l + 136)\n  have h2 := blocks_min (l + 136)\n  have h3 := blocks_cover l\n  have h4 := blocks_min l\n  have h5 := Nat.div_add_mod (l + 136 + 136) 136\n  have h6 := Nat.mod_lt (l + 136 + 136) (by norm_num : 0 < 136)\n  have h7 := Nat.div_add_mod (l + 136) 136\n  have h8 := Nat.mod_lt (l + 136) (by norm_num : 0 < 136)\n  unfold rate at h1 h2 h3 h4\n  unfold blocks\n  omega\n\nend KeccakSponge\n",
+  "theorem": "KeccakSponge.blocks_exact",
+  "dependencies": []
+}
