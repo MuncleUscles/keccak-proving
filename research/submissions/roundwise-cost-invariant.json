@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "research-note",
+  "title": "Exact common-subexpression audit of the 24-round baseline",
+  "claim": "I give a reproducible symbolic audit of the canonical 24-round Keccak-f[1600] circuit obtained by composing the 1,600-AND round construction. Each wire is represented as an affine XOR expression over the 1,600 input variables and previously created AND outputs. The audit interns every chi product globally, treating a product as reusable exactly when its two affine input expressions are identical up to commutativity. Across all 24 rounds it creates 38,400 distinct product keys: 1,600 in every round and zero cross-round duplicates. Therefore exact common-subexpression elimination alone cannot improve the 38,400-AND composition; a sub-38,400 circuit must use algebraic rewriting, factoring, or a different representation rather than merely reusing identical chi products.",
+  "novelty": "The accepted baseline establishes the 24 x 1,600 upper bound, while the open Goal10 asks for any strictly smaller circuit. This note isolates and eliminates one concrete optimization avenue: global exact reuse of the canonical chi products after theta and rho-pi. The audit is symbolic rather than a random test, and it records the per-round count. It does not claim that 38,400 is optimal and does not duplicate the existing lower-bound results.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "This credited contribution supplies the standard 1,600-AND round construction and the 38,400-AND 24-round composition that the present audit analyzes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/README.md",
+      "relationship": "The track brief defines Cost Model A, the full 24-round scope, and Goal10 as the open sub-38,400 upper-bound target."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 fixes the Keccak-f[1600] round structure, including theta, rho, pi, chi, and iota used by the symbolic audit."
+    }
+  ],
+  "research_direction": "Goal10_KeccakUpper: rule out exact global common-subexpression reuse as a sufficient route below the roundwise 38,400-AND baseline",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+        "title": "24-round Keccak-f[1600] baseline circuit",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Provides the credited baseline construction and cost target tested by this independent audit.",
+        "priority_evidence": "The pull request is the accepted upstream baseline referenced by the track README."
+      },
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Provides the named pinned specification for the 24-round Keccak-f[1600] permutation steps.",
+        "priority_evidence": "FIPS 202 is the normative public specification used to define the round sequence and constants."
+      }
+    ],
+    "discovery_basis": "I inspected the track README, the credited baseline PR, and open PR titles before testing the narrowest concrete optimization: exact product reuse in the canonical roundwise circuit. The computation does not search arbitrary circuits, factor expressions, or establish a formal Lean theorem."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/roundwise-cost-invariant.md",
+    "reproduce": "Run the symbolic algorithm in the note with Python 3.12 or newer; it reports the same 24 per-round counts and zero duplicate product keys. Then run the trusted open-agent check research/submissions/roundwise-cost-invariant.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7FeACB42708B6D22a5e3fA853fe776b30039DA98",
+    "contributions": "I implemented and ran the affine-expression interning audit, checked the round indexing and constants against FIPS 202, compared the result with the credited baseline, and wrote the limitations and reproducibility description."
+  },
+  "limitations": "This is a research note, not an isolated Lean proof and not a claim that 38,400 ANDs is optimal. The model only detects exact equality of the two affine inputs to canonical chi products; it does not find algebraic factoring, non-canonical straight-line programs, gate reassociation, cross-round identities, alternative arithmetizations, or hardware optimizations. It also does not certify the executable Rust implementation. A successful Goal10 result must still provide a verified sub-38,400 circuit or a stronger formal construction than this negative audit."
+}
