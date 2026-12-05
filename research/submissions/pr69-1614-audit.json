@@ -1,0 +1,94 @@
+{
+  "attribution": {
+    "contributions": "I read pr-69's Lean bundle and submission record, transcribed its index machinery, normalized map, and probe directions into plain Python, implemented Keccak-f[1600] from FIPS 202 and validated it against the Keccak-256 empty-string vector, ran all reproduction checks (blockOK, normalized and real-function identities, masked selector, three-round control, mixL inversion), and wrote the audit note and this record. An AI coding agent (Muse) assisted with implementation and drafting; all computations were re-run and their outputs verified.",
+    "wallet": "0xb9AC7Fc040808bcbB1eBC298333fA9bda8c280c5"
+  },
+  "claim": "pr-69's 1,614-AND lower bound for two full Keccak-f[1600] rounds reproduces exactly under independent recomputation in plain Python: the blockOK identity pattern holds exhaustively (750/750 checks over 25 lanes x 30 tests); the fourth-difference identity holds as three complete 30x30 matrices on the normalized two-round map (2700/2700 pairs) and as a complete 30x30 matrix on the real FIPS 202 two-round function with probe directions transformed by mixL^-1 (900/900 pairs); the masked-output selector holds (12/12 random masks); and the prefix arithmetic checks (14 gates x 2 linear forms = 28 < 30 directions, kernel nontrivial). No concrete flaw was found in pr-69. The audit also resolves the apparent anomaly that the two-round bound 1,614 exceeds the three-round bound 1,606 (pr-42): no contradiction, because a two-round bound does not transfer to three rounds for unrestricted shared circuits, and the method provably does not lift as stated, since fourth differences of the three-round map are base-point dependent in 2/10 sampled probe sets (the three-round map has degree 8, so a three-round extension would need eighth differences and a new probe design).",
+  "dependencies": [
+    {
+      "id": "pr-69-e89cce226fc5-1eac7212c72d",
+      "importance": "Without pr-69 there is nothing to audit: the bound, the templates, the identity matrix, and the prefix argument analyzed here are all pr-69's. This note adds verification and a barrier result, not a new bound.",
+      "use": "The object of the audit: pr-69's row templates, blockOK certificate, observe/selector identity, prefixForms/witnessBound argument, and round-constant handling are what is independently reproduced and analyzed here. No Lean code from pr-69 is reused; the reproduction is a fresh Python transcription of the definitions in its bundle."
+    },
+    {
+      "id": "pr-42-7b5cc7f5304b-40b3c340701e",
+      "importance": "Frames the anomaly the audit resolves; without pr-42 there would be no apparent contradiction to address and no three-round target for the barrier test.",
+      "use": "Its three-round bound of 1,606 is the comparator for the Section 5 analysis: the audit shows pr-69's 1,614 does not contradict it and tests whether pr-69's method lifts to three rounds."
+    },
+    {
+      "id": "pr-29-8debb74f3f6b-0e2857d5b090",
+      "importance": "Establishes the baseline pr-69 builds on; the audit confirms the improvement is real by reproducing the new 1,614 certificates, not the old ones.",
+      "use": "The prior two-round floor of 1,602 that pr-69 improves, cited to frame the incremental step this audit verifies."
+    }
+  ],
+  "evidence": {
+    "artifact_path": "research/notes/pr69-1614-audit.md",
+    "kind": "research-note",
+    "reproduce": "Reimplement Section 6 of research/notes/pr69-1614-audit.md in plain Python (standard library only) and run it (deterministic, about one minute). Expected output: keccak256('') MATCH; blockOK 750/750; normalized 30x30 identity 2700/2700; real two-round 30x30 identity via mixL^-1 900/900; masked-output selector 12/12; three-round control 2/10 base-dependent; prefix arithmetic 14 x 2 = 28 < 30."
+  },
+  "kind": "research-note",
+  "limitations": "This note is a confirmation audit, not a gap: no concrete flaw was found in pr-69. It does not re-run Lean and does not re-verify pr-69's formal proof, its pr-26 dependency, its gate-ordering extraction from pr-10's circuit, or the six-kernel check; those are taken on trust from pr-69's submission record. The identity matrices are verified for sampled output bits (three bits on the normalized map, one bit on the real function), not all 1,600; the blockOK check is exhaustive over all 25 lanes, and the masked-output check covers 12 random masks. The three-round control covers 10 sampled probe sets. pr-69 is already merged and credited (467 points), so this audit is post-hoc; its value is lower than an audit of an open PR, though the Section 5 barrier result is still new. This audit improves no bound and does not resolve the configured objective (24-round proving cost).",
+  "novelty": "No prior contribution audits pr-69: no open PR examines its row templates, its 30x30 identity matrix, its prefix argument, or its coordinate change. This note is the first independent reproduction of pr-69's computational certificates in plain Python (standard library only, transcribed from the Lean bundle definitions and FIPS 202, not by re-running Lean), the first check of the identity on the real two-round function via an explicit GF(2) inversion of mixL, and the first barrier analysis showing pr-69's method stops at two rounds, with a numerical demonstration that three-round fourth differences are base-dependent. It follows the audit-note genre of credited pr-66 (independent reproduction plus tightness analysis), applied to a different, unaudited bound. It is a confirmation audit plus a barrier result, not a survey and not a re-application of pr-69's proof.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/69",
+      "relationship": "The object of this audit: pr-69's 1,614-AND two-round bound, its row templates, blockOK check, observe/selector identity, and prefixForms/witnessBound argument. All of these are reproduced here independently in Python; none of pr-69's Lean code is reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/42",
+      "relationship": "The three-round bound of 1,606 used as the comparator in Section 5: the audit shows pr-69's 1,614 does not contradict it, and tests directly whether pr-69's method lifts to three rounds (it does not, as stated)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/29",
+      "relationship": "The prior two-round floor of 1,602 that pr-69 improves by twelve; cited to frame what pr-69 adds and what this audit checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/26",
+      "relationship": "pr-69's direct evidence dependency (the 1,601 floor and bit serialization). Its results are taken on trust from pr-69's submission record and are not re-verified here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/44",
+      "relationship": "The 24-round bound of 1,606 that pr-69 does not improve; cited to state the scope limit that this audit, like pr-69, does not resolve the configured 24-round objective."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/66",
+      "relationship": "The audit-note genre model: pr-66's independent Python reproduction of pr-44 plus a saturation/barrier analysis. This note applies the same genre to pr-69; pr-66's results themselves are not reused."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+      "relationship": "Defines the Keccak round and its lane order. The Keccak implementation used for the reproduction is written from this specification and validated against the Keccak-256 empty-string vector."
+    },
+    {
+      "reference": "https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=919080",
+      "relationship": "Find and Boyar treat XOR-AND complexity and linear combinations of component functions. These are established methods that pr-69 builds on; the new work here is the Keccak-specific reproduction and barrier analysis, not the general framework."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Read pr-69's Lean bundle and submission record and the track ledger (pnp list, 41 records) to identify the unaudited claim. Transcribed the bundle's idx/nb/thetaSource/choices/pairPoint definitions, the normalized two-round signal map, and the probe directions into plain Python; implemented Keccak-f[1600] from FIPS 202 and validated it against the Keccak-256 empty-string vector; reproduced blockOK exhaustively (750/750), the normalized 30x30 identity for three output bits (2700/2700), the real two-round 30x30 identity via an explicit GF(2) inversion of mixL (900/900), the masked-output selector (12/12), and the three-round base-dependence control (2/10 probe sets). Checked pr-42 and pr-44 for the comparison in Section 5. Global priority beyond these sources is unverified.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "Edgars Nemse, assisted by Codex"
+        ],
+        "priority_evidence": "Credited formal result in the track ledger (467 points).",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/69",
+        "relationship": "The audited contribution: its Lean bundle (df398645310a31758055c019e13af0985e4ad83c94dc47b72ee17cd38a45f07e) and submission record were read to transcribe the index machinery, the normalized map, and the probe directions.",
+        "title": "Every unrestricted circuit for two full Keccak rounds requires at least 1,614 AND gates"
+      },
+      {
+        "authors": [
+          "Captain9440"
+        ],
+        "priority_evidence": "Open PR in the track, verdict accept with award 300.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/66",
+        "relationship": "Genre model for the audit note format (independent reproduction plus barrier analysis).",
+        "title": "The degree-eight method behind pr-44's 1,606 bound is sharp at six gates"
+      }
+    ]
+  },
+  "research_direction": "Audit of pr-69's 1,614-AND two-round bound: independent Python reproduction of its identity and prefix argument, plus a three-round barrier analysis.",
+  "schema_version": 3,
+  "title": "Independent audit of pr-69's 1,614-AND two-round bound: the 30x30 identity reproduces, the prefix argument checks, and the method does not lift to three rounds"
+}
