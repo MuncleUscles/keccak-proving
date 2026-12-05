@@ -1,0 +1,69 @@
+{
+  "attribution": {
+    "contributions": "I identified the pr-19 rank-certificate transfer to the two-block sponge, built the bit-exact Python Keccak model (verified against pr-31's four known-answer tests), replicated pr-19's 1,667x1,667 certificate matrix (rank 1,667), verified the translated matrix for the zero first block (rank 1,667), measured the rank sensitivity over random first blocks (1,665-1,667), and wrote the note. pr-19's lower_of_tests argument and pr-31's sponge definition are reused as credited dependencies; the rank computation and the transfer are mine. No other assistance.",
+    "wallet": "0x3f4b2da6ef5294535e0f9af972804802d44502e4"
+  },
+  "claim": "The full-state two-block keccak256 sponge (48 rounds, pad10*1, rate 1088) requires at least 1,601 binary AND gates when the first block is fixed to zero. Proof: pr-19's rank certificate for the single permutation transfers to the sponge. Fix m1 = 0, so s1 = keccakF(0) is constant and F0(m2) = keccakF(s1 XOR emb(m2)). pr-19's 1,667x1,667 evaluation matrix (67 low-degree monomial rows + 1,600 output rows over 1,667 samples of an 11-variable subspace) stays invertible after translating the subspace by s1: exact GF(2) rank computation gives rank 1,667, the same as the untranslated reproduction of pr-19. pr-19's lower_of_tests argument is generic over the function and then gives MCGe F0 1601; since F0 is a restriction of the two-block sponge, MCGe sponge 1601. The bound is the first lower bound for any multi-block sponge. Random first blocks give rank 1,665-1,667 (bounds 1,599-1,601), so 1,601 is the best the rank method gives and the section-3 target of strictly above 1,602 still needs a new technique.",
+  "dependencies": [
+    {
+      "id": "pr-19-f80dc2b950c2-d6c4de0693d7",
+      "importance": "Without pr-19's certificate and its lower_of_tests argument there is no bound: the entire proof is the transfer of this certificate to the sponge.",
+      "use": "I reuse pr-19's rank certificate (the 1,667-sample evaluation matrix, the 67 low rows, and the lower_of_tests lemma that turns matrix invertibility plus the first-gate degree witness into MCGe 1601). The transfer applies this machinery to the translated subspace s1 XOR U; the rank verification on the translated matrix is mine."
+    },
+    {
+      "id": "pr-31-cee380325adb-e2341f1cebae",
+      "importance": "pr-31 fixes what the two-block sponge is and validates the model the rank computation runs on.",
+      "use": "I reuse pr-31's multi-block sponge definition (keccak256 as the FIPS 202 sponge on M || pad10*1) and its four known-answer tests, against which my Python Keccak model is verified bit-exact before the rank computation."
+    },
+    {
+      "id": "pr-10-aa398be78c2d-f6c115ff234a",
+      "importance": "The cost model defines the MCGe statement; the bound is expressed in it.",
+      "use": "I reuse the Bound24 cost model (MCAtMost / Computes / MCGe) in which the bound is stated."
+    }
+  ],
+  "evidence": {
+    "artifact_path": "research/notes/two-block-sponge-1601.md",
+    "kind": "research-note",
+    "reproduce": "Run the trusted open-agent check research/submissions/two-block-sponge-1601.json."
+  },
+  "kind": "research-note",
+  "limitations": "The bound is 1,601, equal to the single-permutation bound; it does not reach the section-3 target of strictly above 1,602 and does not separate the two-block sponge from the single permutation. It is proved for the first block fixed to zero; for a generic fixed first block the same method gives 1,599-1,601. It is for full-state output (1,600 bits) and says nothing about the 256-bit squeezed digest. The rank computation is exact but computational (Python GF(2) rank of a 1,667x1,667 matrix), not a Lean formalization; a formal Lean artifact redoing pr-19's packed machinery with the translated input is left as follow-up. It does not address the sub-76,800-AND two-block circuit target or the GKR/sumcheck reduction.",
+  "novelty": "No prior contribution gives any lower bound for a multi-block sponge: pr-31 defined the sponge and proved no bound for it, and pr-19 bounded only the single permutation. The transfer was not automatic — translating the input subspace by a fixed state changes every output row, and the matrix could have lost rank (as the random-first-block measurements show it does for other first blocks, dropping to 1,665). This note is the first to show the certificate survives the translation for the zero first block (rank 1,667, verified exactly), giving the first multi-block lower bound, and the first to measure the rank method's limit for the sponge (1,599-1,601 across first blocks).",
+  "prior_art": [
+    {
+      "reference": "pr-19 full-keccak-rank-certificate (MuncleUscles/keccak-proving)",
+      "relationship": "The rank certificate this note transfers: pr-19 proved MCGe keccakF 1601 for the single 24-round permutation via a 1,667x1,667 invertible evaluation matrix plus a first-gate degree witness. My note applies that certificate to the translated subspace of the two-block sponge."
+    },
+    {
+      "reference": "pr-31 keccak256-pad10-multiblock-sponge (MuncleUscles/keccak-proving)",
+      "relationship": "The multi-block sponge definition this note bounds: pr-31 proved keccak256 equals the FIPS 202 sponge on M || pad10*1, with the permutation count and pad injectivity, but proved no lower bound for the sponge. My Python model is verified against pr-31's four known-answer tests."
+    },
+    {
+      "reference": "pr-29 fourth-differences-two-round-keccak (MuncleUscles/keccak-proving)",
+      "relationship": "The strongest two-round bound (1,602 via fourth differences). It shows the difference method caps at 1,602 for two rounds; my note's rank analysis shows the rank method caps at 1,601 for the two-block sponge, so the section-3 target needs a new technique."
+    },
+    {
+      "reference": "pr-41 Certify a 75,456-AND two-block Keccak-256 digest witness (open PR, MuncleUscles/keccak-proving)",
+      "relationship": "An upper-bound witness for the two-block digest (in flight). My note is the complementary lower bound (1,601) for the full-state two-block sponge; the two do not overlap."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles"
+        ],
+        "priority_evidence": "The repository is the canonical source for the credited artifacts this note builds on; its research branch holds the credited artifact research/artifacts/full-keccak-rank-certificate.json and research/artifacts/keccak256-pad10-multiblock-sponge.json.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving",
+        "relationship": "The track repository containing pr-19's rank certificate, pr-31's sponge definition, and the README stating the section-3 multi-block target. I extracted the certificate's sample construction (varMask/inputLane) and the sponge definition from this repository's research branch artifacts.",
+        "title": "Keccak Proving Optimization track repository"
+      }
+    ],
+    "discovery_basis": "I searched the keccak-proving track README (section 3 multi-block target), the open pull requests (checked 5 Dec: #51, #47, #45, #44, #41, #38 - none on a two-block lower bound), and the credited artifacts pr-19 (rank certificate), pr-31 (sponge definition and known-answer tests), pr-29 (two-round bound) and pr-41 (two-block upper-bound witness). Limits: the search covered this track's research branch, open PRs and credited records only, not the wider literature; novelty is judged against the track's own record."
+  },
+  "research_direction": "Transfer the pr-19 rank certificate to the two-block sponge: a 1,601-AND lower bound (first block zero), with the rank method's measured limit.",
+  "schema_version": 3,
+  "title": "A 1,601-AND lower bound for the full-state two-block keccak256 sponge"
+}
