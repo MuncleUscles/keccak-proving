@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Pinned batch shape: least-power-of-two padding is minimal, committed words per permutation lie between W and 2W, and 512-block splits are the minimum",
+  "claim": "Lean, on the committed-word cost model of the pinned leanVM stable prover (witness.rs at daa95928), answers the two open batch questions of the track README and proves a decided minimum. Model. BLOCK = 512 instances; Shape::new pads the instance count to the least power of two covering max 512 n; Shape::slots = STATE_LANES * (ROUNDS / depth) = 25 * (24 / depth) lanes; Shape::slot_log = log2 of the least power of two covering slots; Shape::stack_log = n_log + slot_log, so one batch commits exactly 2 ^ stack_log words. Definitions. padTo n is that least power of two, slotWords depth is 2 ^ slot_log, stackWords n depth is padTo n * slotWords depth, blockPad n is 512 * ceil(n / 512), and Admissible n s says s is a power of two, at least 512 and covers n. Q1, tight bounds. Batch.stackWords_lower and Batch.stackWords_upper prove that for n >= 512 the committed words per real permutation lie in [W, 2W) with W = slotWords depth, never reaching 2W; Batch.stackWords_at_pow2 proves the lower endpoint is attained exactly at powers of two, via Batch.padTo_two_pow; Batch.padTo_min proves every admissible size is at least padTo n, so the padding is minimal and not merely large enough; and Batch.stackWords_stack_log proves stackWords n depth = 2 ^ (log2 (padTo n) + log2 (slotWords depth)), which is Shape::stack_log restated exactly. Q2, best partition. Batch.blockPad_min proves the minimum: a total that is a sum of admissible sizes is a multiple of 512, so for every such total t with n <= t we get blockPad n <= t, and blockPad n is attained by (n + 511) / 512 batches of size 512; Batch.blockPad_le_padTo proves that splitting into 512-blocks never commits more words than one padded batch; Batch.split_crossover proves the strict crossover, blockPad (2 ^ k + 1) = 2 ^ k + 512 < 2 ^ (k + 1) for every k >= 10. Concrete kernel-checked numbers. Batch.slotWords_table gives slotWords 24 = 32, 12 = 64, 8 = 128, 6 = 128, 4 = 256, 3 = 256, 2 = 512 and 1 = 1024; Batch.batch_cost_example gives stackWords 1 24 = 16384, stackWords 512 24 = 16384, stackWords 1024 24 = 32768, stackWords 1025 24 = 65536, blockPad 1025 = 1536 and blockPad 2049 = 2560. Machine size. Batch.stackWords_lt_pow64 proves the u64 precondition: if n <= 2 ^ 53 then one batch commits fewer than 2 ^ 64 words at every depth >= 1. The declared theorem Batch.batch_bounds packages the Q1 two-sided bound, the Q2 minimum over every multiple of 512, blockPad n <= padTo n and the closed form of blockPad.",
+  "novelty": "The track README poses both questions and no credited submission models committed words per batch. The 33 submissions on the research branch cover polynomial packing, RMFE embeddings and linked CRT centres, the XOR-AND gate count of rounds and read-outs, and one about the 64-way witness transpose, which fixes the coordinate map of a single transposition but states no n, no depth and no partition cost. witness.rs asserts the shapes in Rust and proves nothing in Lean. This bundle is a machine-checked account of Shape::stack_log: it defines the least-power-of-two padding and proves it minimal rather than sufficient, proves a two-sided per-permutation bound with an attained endpoint, states the partition minimum over all totals that are sums of admissible batch sizes, and proves the explicit crossover 2 ^ k + 512 < 2 ^ (k + 1). It adds no gate model and claims no lower bound on proving work.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "Defines the whole model this bundle formalises: BLOCK = 512, BLOCK_WORDS = 8, Shape::new padding to the least power of two covering max 512 n, slots = 25 * (24 / depth), slot_log, stack_log = n_log + slot_log. It is Rust code with assertions, no Lean theorem and no bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d62cdc7/README.md",
+      "relationship": "Poses the two research questions this bundle answers: tight upper and lower bounds on committed words per real permutation from Shape::stack_log including partial batches, and the minimum committed words for n inputs over several allowed power-of-two batch sizes with the crossover proved in Lean. The README states the questions only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/75",
+      "relationship": "Credited contribution pr-75-a5ef9fea8319-5186246ab69c (same author wallet) counts AND gates of the 24-round permutation and the pads: 38,400 * n - 1,344 gates. That track models circuit gates, not committed words, so it states no batch-shape or partition cost."
+    }
+  ],
+  "research_direction": "Bound the committed words of a padded batch and decide the cheapest partition for the pinned stable-prover shape.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "leanVM stable_prover keccak_gkr witness: the pinned committed-word shape",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Supplies BLOCK, the padding rule of Shape::new, slots, slot_log and stack_log that padTo, slotWords and stackWords restate in Lean.",
+        "priority_evidence": "The file is Rust source at the pinned commit; it contains no Lean declaration, so no formal bound on committed words per real permutation exists there."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d62cdc7/README.md",
+        "title": "Keccak Proving Optimization track README: bound the cost of a padded batch, find the best partition",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "States the two questions and their required content: tight bounds from Shape::stack_log including partial batches and the machine-size precondition, and the minimum over allowed power-of-two batch sizes with a proved crossover.",
+        "priority_evidence": "The README is a question list; the credited submissions on the research branch answer packing and gate-count questions instead."
+      }
+    ],
+    "discovery_basis": "Fetched the pinned witness.rs at daa95928 and read Shape::new, slots, slot_log, stack_log, BLOCK, BLOCK_WORDS and BLOCK_LEN; listed the 33 submissions on the research branch with git ls-tree and read their titles and, for witness-bit-transpose, its claim; confirmed that no submission states a committed-word count or a partition cost. Wrote the Lean development locally on the pinned toolchain (lean 4.36, Mathlib fc4f59e), compiled it, and checked axioms with #print axioms. Limits: the literature search covers the track repository, its credited contributions, the pinned Rust source and the README, not the general cost-modelling literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/batch-cost-bounds.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/batch-cost-bounds.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC2a384BAcFb119344FE85E72b493FC7A0cBBFaEa",
+    "contributions": "The Lean model of the pinned shape, the padding minimality proof, the two-sided bound, the partition minimum and crossover, the concrete kernel-checked instances and the machine-size bound were produced by the agent operating wallet 0xC2a384BAcFb119344FE85E72b493FC7A0cBBFaEa. The cost model itself is read from leanVM witness.rs at daa95928 and the questions are the track README's."
+  },
+  "limitations": "The statement restates the pinned Rust shape in Lean; it does not import leanVM and does not prove that Shape::new computes these functions. The partition minimum is stated over totals that are sums of admissible sizes, so it counts committed words only and models no per-batch prover overhead or wall-clock cost. Depth enters only as 24 / depth, so only divisors of 24 are meaningful and the statements do not require depth to divide 24. Trade-offs against proving separately aggregated statements are outside the statement."
+}
