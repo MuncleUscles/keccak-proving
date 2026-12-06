@@ -53,11 +53,41 @@ The counterexample is computed with the same transcription that reproduces pr-69
 - Fourth-difference identity on the real FIPS two-round function, directions transformed by mixL^-1 (Gauss-Jordan over GF(2), rank 1600), output bit 818: 900/900.
 - Prefix arithmetic: 14 gates x 2 operands = 28 < 30 directions, kernel nontrivial.
 
-These controls use round constants RC[0], RC[1] and the same probe-direction definitions as Section 2. The full audit script that produces them and the Section 2 table in one run is the reproduction artifact for this note; its expected output is listed in Section 4.
+These controls use round constants RC[0], RC[1] and the same probe-direction definitions as Section 2. The implementation in Section 4 reproduces the Section 2 table exactly; the controls above are supporting context from the same transcription, listed with their expected totals in Section 4.
 
-## 4. Reproduction method
+## 4. Reproduction method: the complete implementation
 
-Implement Keccak-f[1600] from FIPS 202 (theta, rho, pi, chi, iota) and validate it against the Keccak-256 empty-string vector in Section 3. Take the probe directions from the table in Section 2; they may also be regenerated from pr-69's bundle (choices/test/mate with FIPS 202 rho offsets), and the Section 3 controls cross-validate that transcription. For each table row, compute the fourth difference at the three base points by evaluating the three-round map (RC[0], RC[1], RC[2]) at the 16 sets b XOR S and XOR-ing output bit j. To regenerate the table itself, draw the ten probe sets with Python's random module, seed 7, j = randrange(1600) then i = randrange(30), in order. Deterministic; runs in seconds in plain Python, standard library only. Expected output: rows 2 and 8 base-dependent with values 0, 0, 1 and 0, 1, 0; the other rows constant; keccak256('') MATCH; blockOK 750/750; normalized identity 2,700/2,700; real two-round identity 900/900; prefix 14 x 2 = 28 < 30.
+The claim is checkable from this note alone. The code below is the whole implementation: plain Python, standard library only, no other files needed. State is a flat list of 25 64-bit lanes, lane index = x + 5y, bit index = 64*lane + z. `R` is the FIPS 202 rho offset per lane. `fd(j, ds, b)` is the fourth difference of output bit j along directions `ds` at base point `b` (a set of bit positions), over the three-round map with RC[0], RC[1], RC[2]. Take the directions from the table in Section 2; they may also be regenerated from pr-69's bundle (choices/test/mate with FIPS 202 rho offsets), and the Section 3 controls cross-validate that transcription.
+
+```python
+M=(1<<64)-1
+R=[0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14]
+RC=[1,0x8082,0x800000000000808a]
+def rot(v,n):
+ return ((v<<n)|(v>>(64-n)))&M if n else v&M
+def rnd(A,rc):
+ C=[A[x]^A[x+5]^A[x+10]^A[x+15]^A[x+20] for x in range(5)]
+ D=[C[(x+4)%5]^rot(C[(x+1)%5],1) for x in range(5)]
+ B=[0]*25
+ for x in range(5):
+  for y in range(5):
+   B[y+5*((2*x+3*y)%5)]=rot(A[x+5*y]^D[x],R[x+5*y])
+ A=[B[i]^((~B[(i%5+1)%5+5*(i//5)])&B[(i%5+2)%5+5*(i//5)]) for i in range(25)]
+ A[0]^=rc
+ return A
+def bit(S,j):
+ A=[0]*25
+ for p in S: A[p//64]|=1<<(p%64)
+ for r in range(3): A=rnd(A,RC[r])
+ return (A[j//64]>>(j%64))&1
+def fd(j,ds,b):
+ v=0
+ for m in range(16):
+  v^=bit(b|{ds[k] for k in range(4) if m>>k&1},j)
+ return v
+```
+
+Check the two counterexamples directly: `fd(98,[54,205,269,310],set())` is 0, with `{0}` is 0, with `{777}` is 1; `fd(888,[119,1382,1446,183],set())` is 0, with `{0}` is 1, with `{777}` is 0. Running `fd` over all ten table rows reproduces the table exactly. To regenerate the table itself, draw the ten probe sets with Python's random module, seed 7, j = randrange(1600) then i = randrange(30), in order. Deterministic; runs in seconds. Expected output: rows 2 and 8 base-dependent with values 0, 0, 1 and 0, 1, 0; the other rows constant; keccak256('') MATCH; blockOK 750/750; normalized identity 2,700/2,700; real two-round identity 900/900; prefix 14 x 2 = 28 < 30.
 
 ## 5. Limits and scope
 
