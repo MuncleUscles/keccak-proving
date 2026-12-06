@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR layer, its challenges against the pinned grinds: grinding_bits and pr-142's bounds give 125 bits for s and beta",
+  "claim": "Composes the credited pr-142 (Tau.tau_step: with a false incoming claim, a passing G of degree at most 2 D makes the sumcheck's claim true at no more than 2 D points; a wrong opened value leaves the next claim true for at most 2 values of beta) with the grinds of a leanVM Keccak GKR layer at the track's pinned leanVM daa95928. prove_layer (stable_prover keccak_gkr layer.rs L39, L62) grinds grinding_bits(PRODUCT_BITS - 1) before s and grinding_bits(2) before beta, which verifier/src/keccak.rs checks (L155, L187); verifier/src/transcript.rs grinding_bits (L97-104) computes log = u128::BITS - (numerator - 1).leading_zeros() (0 for numerator <= 1) less 128 - SECURITY_BITS, SECURITY_BITS = 125, and keccak.rs fixes EMBED_BITS = 24, PRODUCT_BITS = 2 EMBED_BITS - 1. The selected theorem Kr.layer_grinds states, over a challenge field of 2^128 elements of characteristic two, for a packing of degree at most EMBED_BITS - 1 and a false incoming claim: (1) grinding_bits meets its documented contract, n 2^125 <= 2^128 2^grinding_bits(n) for every numerator 1 <= n < 2^128; (2) for every passing G of degree at most PRODUCT_BITS - 1 the bad challenges s form a set B with |B| 2^125 <= |E| 2^grinding_bits(PRODUCT_BITS - 1); (3) for every wrong opening the bad beta form a set B with |B| 2^125 <= |E| 2^grinding_bits(2). So the numerators the code grinds for are exactly pr-142's bounds (2 D = PRODUCT_BITS - 1 at D = EMBED_BITS - 1, and 2), and each of the layer's two challenges reaches the 125-bit round-by-round target.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum. pr-142 gives the bad-point counts 2 D and 2 without the code's constants or grinds; pr-144 counts transcript permutations, not grinding bits; no credited record models grinding_bits or ties the pinned grinds to the challenge bounds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/verifier/src/transcript.rs",
+      "relationship": "grinding_bits and SECURITY_BITS; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "the grinds before s and beta; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/verifier/src/keccak.rs",
+      "relationship": "EMBED_BITS, PRODUCT_BITS and the grind checks; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Credited. Completeness of the layer's equations; no prover routine."
+    }
+  ],
+  "research_direction": "Ladder 4: soundness of the pinned Keccak GKR layer, the round-by-round error of its two challenges after the grinds",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/verifier/src/transcript.rs",
+        "title": "leanVM verifier transcript.rs, keccak.rs and stable_prover keccak_gkr layer.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read grinding_bits and the layer's grinds after the credited pr-142, and composed its bounds with the pinned constants."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-layer-grinds.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-layer-grinds.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-142-06dad4831ab2-d06efdbd1c63",
+      "use": "Definitions Tau.Passes, Tau.aim, Tau.ev, Tau.projR, and through pr-138 Gkr.Claim, Gkr.opened, Gkr.linT. Selected theorem Tau.tau_step, clauses 2 and 3: at most 2 D bad points for s and at most 2 bad values of beta.",
+      "importance": "The bad-point counts themselves; this record supplies the pinned constants and grinding_bits and shows they meet the 125-bit target."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Covers the layer's two non-sumcheck challenges s and beta; the sumcheck rounds' own challenges and the proof-of-work model of a grind (a grind of g bits dividing the adversary's success by 2^g per query) are not modelled, the theorem states the counting inequality the doc's 2^-125 target means. The extra rejection of s in a proper subfield (to_limbs()[1] != 0) is not modelled."
+}
