@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, a layer from the pack rounds through the bit position: every round passes and the last claim is the summand at the folded tables",
+  "claim": "Composes the credited pr-166 (Kt.tail_rounds, one pack round of step 3) and pr-175 (Kq.position_rounds, one round of step 4) into the run of a leanVM Keccak GKR layer as prove_layer (crates/stable_prover/keccak_gkr/src/layer.rs L54-60, at the track's pinned leanVM daa95928) drives it: table::prove_rounds (table.rs L156-185) over every coordinate of the pack and segment, then prove_positions (layer.rs L157-175) over the eleven bits of a position. Over any field of characteristic two, the selected theorem Kc.layer_tail states, for every table R, every list of coordinates rs, every list of challenges ts of the same length and every list cs of eleven position challenges: (1) from the true claim claimv(R, rs), every pack round sends the honest round polynomial at every point (ok3, by induction over the rounds with pr-166 clause 1 at the table fold_rows leaves); (2) the claim the pack rounds end with is S at the last row T of the folded table (run3, pr-166 clause 2); (3) that claim, handed to step 4, is met by all eleven position rounds on the shift tables of T and the zero-padded weights: in every round the values at 0 and 1 add up to the current claim, the claim moves to the polynomial's value at the challenge, and the last claim equals w (kappa t0 + (kappa + t1) t2) at the tables folded at cs, the value the verifier compares with the openings (ok4, by induction over the rounds with pr-175 clauses 1 and 2, the hand-off by pr-175 clause 3 and a bridge identifying pr-166's S with pr-175's cube sum). So the honest prover's whole second half of a layer is accepted round by round and lands on the claim the openings must answer.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum. pr-166 and pr-175 each prove one round of their sumcheck for an arbitrary claim; neither runs its rounds, and neither connects step 3's last claim to step 4's first. The credited soundness records (pr-146, pr-155) compose the verifier's rounds for an adaptive prover, and pr-155 states in its limitations that it models no prover; pr-138 proves completeness of the annex's equations, not of the pinned prover's rounds. New here: the multi-round runs of both sumchecks as the pinned prover executes them, their hand-off, and the final value checked against the openings.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/155",
+      "relationship": "Credited. Adaptive soundness of one layer, verifier side; its limitations note that no prover is modelled."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "prove_layer and prove_positions composed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+      "relationship": "prove_rounds composed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Credited. Completeness of the layer's equations; no prover routine."
+    }
+  ],
+  "research_direction": "Ladder 4: completeness of the pinned stable prover's Keccak GKR layer, its pack rounds and position rounds composed end to end",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+        "title": "leanVM stable_prover keccak_gkr layer.rs and table.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read prove_layer after the credited one-round results pr-166 and pr-175, and composed their rounds into the layer's run."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-layer-tail-composed.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-layer-tail-composed.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-166-6d46411fcb61-b88c467a78ba",
+      "use": "Definitions Kt.claimv, Kt.sent, Kt.hround, Kt.fold, Kt.summ, Kt.peval. Selected theorem Kt.tail_rounds, both clauses: clause 1 at every pack round of the induction (the sent polynomial is the honest one, and read at the challenge it is the claim on the folded table), clause 2 at the end of the rounds (the claim with no coordinate left is S at the last row).",
+      "importance": "The pack-round half of the composition; without it every round's arithmetic would be re-proved."
+    },
+    {
+      "id": "pr-175-c3d92bc5e6b8-4fd793be23f1",
+      "use": "Definitions Kq.round, Kq.peval, Kq.fold, Kq.summand, Kq.shift, Kq.pad, Kq.along. Selected theorem Kq.position_rounds, all three clauses: clause 1 moves the claim to the folded tables in each position round, clause 2 is the verifier's check in each round, clause 3 hands step 3's S to the 2048-point cube.",
+      "importance": "The position-round half of the composition and its starting point; without it each round's cubic would be re-proved."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Composition of pr-166 and pr-175 by induction; the arithmetic of each round is theirs. Steps 1 and 2 (the product polynomial and s) and the skip's four rounds are not composed here, and neither is fill, which builds R from the witness. Challenges are arbitrary field elements; the transcript, Fiat-Shamir and grinding are outside. Completeness only; soundness is pr-155's."
+}
