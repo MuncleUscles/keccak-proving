@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "research-note",
+  "title": "Single-column Keccak-256 witness alignment (2|V| first-round ANDs) and complete 316-call SPHINCS- 3,204 B circuit bounds",
+  "claim": "Extending Cost Model A (XOR-AND over GF(2)) first-round rank analysis from contiguous windows (PR #89, PR #106, PR #152) to non-contiguous, column-aligned, and post-quantum tweakable-hash layouts establishes four exact results, each verified by a 24-round XOR-AND circuit compiler replayed bit-for-bit against eth_hash.auto.keccak (160/160 random trials). (1) Exact Single-Column Law: when all witnessed bits lie in a single Keccak column x_0, pi maps (x_0-1, x_0, x_0+1) to three adjacent positions (x'-1, x', x'+1) in each chi row while columns x_0 +/- 2 remain constant, yielding exactly 128*k first-round ANDs for k in {1,2,3,4} rate lanes (128, 256, 384, 512 ANDs for 8, 16, 24, 32 bytes; 320 for 20 bytes; 640 for a 5-lane 40-byte column in raw Keccak-f[1600]). Placing a full 32-byte witness in column 0 ({0,5,10,15}) or column 1 ({1,6,11,16}) cuts first-round ANDs from 1,600 (contiguous packed) and 1,534 (PR #152 contiguous minimum) to 512 (-1,088 ANDs/hash, 3.125x reduction). (2) Exhaustive classification: all 17 1-lane subsets cost 128; all 136 2-lane (16 B) subsets take only six ranks {256(21), 512(12), 576(45), 832(4), 896(33), 960(21)}; all 121 contiguous 16-byte offsets span [832, 1047] (unique min 832 at offset 112); all 105 contiguous two-node 16B+16B lane-aligned pairs take only four ranks {896(6), 960(12), 1536(30), 1600(57)}. (3) Auditing credited pq-evm-blueprints#120 (3,204 B / 316-hash SPHINCS-): right-padding two 16-byte children to 32 bytes ([64..79] U [96..111]) shares column 3 and scores 1,536, beating contiguous packed [64..95] (1,600) by 64 ANDs across 157 calls; meanwhile wp (1,088 B = 8*136 exact) hits the pad10*1 block cliff, forcing a 9th permutation (+38,400 ANDs for 0 data bytes). (4) Full 316-call SPHINCS- 3,204 B ledger: naive 326-perm baseline 12,518,400 ANDs -> PR #57 12,093,696 -> unmodified Yul #120 11,942,925 (public m) -> contiguous-optimal + packed fp/wp (321 perms) 11,630,605 -> single-column lane-scheduled (321 perms) 11,479,533 ANDs (-1,038,867 ANDs = 8.30% per signature, -463,392 over specialized Yul #120).",
+  "novelty": "PR #89 (whole preimages), PR #106 (32-byte windows), and PR #152 (one-block contiguous 32-byte offset profile, min 1,534) analyze only contiguous witness windows; PR #101 and PR #133 study shared Solidity mapping slots and shared-prefix two-block suffixes; open PR #165 treats m-bit prefix readouts. None of the 69 records on keccak-proving research@5799800 or open PRs through #168 proves the single-column 128*k / 2|V| pi-adjacency law (512 ANDs for 32 bytes, beating PR #152's 1,534 by 1,022 ANDs), exhaustively classifies all 136 2-lane and 105 two-node 16B+16B placements, or audits the 316-call SPHINCS- 3,204 B verifier layout (exposing the padded-vs-packed 1,536 vs 1,600 inversion and the 1,088 B pad10*1 9th-permutation cliff).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/89",
+      "relationship": "Credited first-round GF(2) quadratic-rank criterion and compiler for whole leading preimages (20 B = 1,280, 24 B saturates 1,600); generalized here to arbitrary non-contiguous and single-column witness lane sets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/106",
+      "relationship": "Credited exact first-round ranks for contiguous windows inside 32-byte preimages (29 B saturates); contrasted with non-contiguous single-column placements where 32 B costs 512."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/152",
+      "relationship": "Credited keccak-address-derivation: profiled all 104 contiguous 32-byte offsets in one block (min 1,534); our non-contiguous single-column theorem drops 32 B to 512 (-1,022 ANDs)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "Credited 256-bit final-round readout (37,056 one-block bound) used as baseline for the 316-call SPHINCS- 3,204 B ledger."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/165",
+      "relationship": "Open PR proving m-AND cost for m-bit keccak256 digest prefixes; cited transparently for the 128-bit T16 and 173-bit msg readouts composed in Section 4."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/120",
+      "relationship": "Credited W3D.SphincsMinus3204YulVerifier: supplies the exact 316-call byte layout audited in Sections 3-4 (155 single-node, 157 padded two-node, msg, digest, fp, wp)."
+    }
+  ],
+  "research_direction": "Single-column Keccak-256 witness alignment (2|V| first-round ANDs) and complete 316-call SPHINCS- 3,204 B Cost Model A bounds.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/579980004ed6ace70ada22d2db5752bf38b03353/research/submissions/keccak-address-derivation.json",
+        "title": "keccak-address-derivation (PR #152 on research@5799800)",
+        "authors": [
+          "cozicoo"
+        ],
+        "relationship": "Prior contiguous 32-byte offset profile extended here to non-contiguous, single-column, and PQ tweakable-hash placements.",
+        "priority_evidence": "Merged on keccak-proving research@579980004ed6ace70ada22d2db5752bf38b03353."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/120",
+        "title": "W3D.SphincsMinus3204YulVerifier (credited PR #120)",
+        "authors": [
+          "chimera-defi"
+        ],
+        "relationship": "Source of the 316-call byte-level SPHINCS- 3,204 B hash layouts audited in Sections 3-4.",
+        "priority_evidence": "Merged on pq-evm-blueprints research before this submission."
+      }
+    ],
+    "discovery_basis": "Surveyed all 69 submissions on keccak-proving research@5799800 and open PRs through #168 (zero prior records cover SPHINCS/XMSS/ADRS tweakable hashes or single-column lane alignment); derived the exact pi-adjacency single-column proof, exhaustively computed all 1-lane, 2-lane, contiguous 16 B, and two-node 16B+16B ranks, and verified 8 compiled 24-round circuits across 160 random trials against eth_hash.auto.keccak."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/single-column-keccak-pq-tweakable.md",
+    "reproduce": "In Python 3 with eth_hash.auto.keccak and FIPS 202 RHO/RC tables, compute exact GF(2) quadratic ranks over all 17 1-lane, 136 2-lane, 121 contiguous 16 B, and 105 two-node 16B+16B subsets; compile minimum-AND round-1 XOR-AND circuits composed with 22 full rounds and m-bit final readout for all 8 layouts in Section 3 and assert bit-for-bit agreement against eth_hash.auto.keccak; sum the 316-call ledger in Section 4. Validate with pnp check research/submissions/single-column-keccak-pq-tweakable.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2EaAc1D3964501b69e348F0B37A08dF19f0Fd7bC",
+    "contributions": "Derived the single-column 128*k / 2|V| pi-adjacency theorem, exhaustively computed all 1-lane, 2-lane, contiguous 16 B, and two-node 16B+16B ranks, audited the 316-call SPHINCS- 3,204 B layout (identifying the 1,536 vs 1,600 padding inversion and 1,088 B pad10*1 cliff), built and ran the 24-round XOR-AND circuit compiler against eth_hash.auto.keccak (160/160 passes), and authored the note with AI research assistance. Prior credited work (PR #57, #89, #106, #152, #165, pq-evm-blueprints#120) is cited and not claimed."
+  },
+  "limitations": "Non-formal research note in Cost Model A (XOR-AND over GF(2)) with Python compiler and eth_hash oracle verification rather than a Lean 4.36 six-checker proof. Exact optimality applies to the isolated first round; rounds 2..23 compose the standard 1,600-AND/round upper bound (Goal10 remains open), and final-round m-bit readouts cite open PR #165. Single-column lane scheduling requires protocol-level input-layout agreement (it is not a drop-in change for fixed-layout Yul #120). Hardware proving time, memory bandwidth, and EVM gas are outside Cost Model A."
+}
