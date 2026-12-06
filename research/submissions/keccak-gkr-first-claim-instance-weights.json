@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, the claims: first_claim weighs bits as words and instance_weights evaluates the RMFE embedding at s",
+  "claim": "The claims the leanVM Keccak GKR prover passes between layers, on the prover side, transcribed from crates/stable_prover/keccak_gkr/src/protocol.rs at the track's pinned leanVM daa95928: first_claim (L23-31) and instance_weights (L34-43). A claim says value = sum over segments, packs y, positions j and instances i of eq(point, (y, m)) weights[j] mu[i] bit(y, j, i). Over any field of characteristic two, the selected theorem Ki.claims states three things. First, first_claim's position weights lanes[j / 64] x^(j mod 64), with lanes = eq_table(r_lane) and F128::new(1 << z, 0) read as x^z, turn the claim on the 1600 bits of a state into the claim on its 25 lane words: sum_j weights[j] bit_j = sum over lanes l of eq(r_lane, l) times sum over z < 64 of x^z bit_(64 l + z), a random combination of the lanes as words in x. Second, its instance weights mu = eq_table(instance[..4]) and point instance[4..] split the caller's instance point: eq(instance, i + 16 y) = eq(instance[..4], i) eq(instance[4..], y) for i < 16. Third, instance_weights(s), mu_i = the sum of s^b over the set bits b < 24 of RMFE_EMBED[i], evaluates the embedding: for any sixteen bits c of a pack, sum_i c_i mu_i(s) equals the XOR of RMFE_EMBED[i] over the set c_i, read as a polynomial over GF(2), at s, so mu weighs a pack's instances by the embedding of its bits at the layer's point s.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum; no title names first_claim or instance_weights of the stable prover. The credited records on the layer (pr-138, pr-142, pr-146, pr-155) take the claim format from the annex on the verifier side, and the open verified-ethereum PR by nh0cksh0ck02 on RMFE bilinearity is on the experimental_prover crate. This proves that the prover's claim constructors produce the weights the annex's claim format specifies.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/protocol.rs",
+      "relationship": "first_claim and instance_weights transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Credited. Completeness of the layer's equations; no prover routine."
+    }
+  ],
+  "research_direction": "Ladder 4: the pinned stable prover's Keccak GKR claims, first claim and instance weights, refined against the claim format",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/protocol.rs",
+        "title": "leanVM stable_prover keccak_gkr protocol.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read the stable prover's claim constructors after modelling the layer's passes; proved they produce the weights of the annex's claim format."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-first-claim-instance-weights.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-first-claim-instance-weights.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Hand transcription with line citations. F128 is any field of characteristic two and F128::new(1 << z, 0) is modelled as x^z for a field element x. RMFE_EMBED is any table of 16 words below 2^24, so the third part holds for the pinned table among others. eq_table is modelled by its product formula, proved separately in our #176. next_weights is not covered. Completeness only."
+}
