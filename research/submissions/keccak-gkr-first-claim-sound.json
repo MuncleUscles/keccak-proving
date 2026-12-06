@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR proof, its first challenge: a wrong output word survives at most k/|E| points, and grinding_bits(k) reaches 125 bits",
+  "claim": "In a leanVM Keccak GKR proof at the track's pinned leanVM daa95928, verify_keccak (verifier/src/keccak.rs L250-268) and Witness::prove (keccak_gkr/src/lib.rs L73-78) grind grinding_bits(segment_bits + LANE_BITS), LANE_BITS = 5, and then draw the segment point and the lane point in one message: the first claim weighs the segments' output words by eq(segment, m) eq(r_lane, l), multilinear in those k = segment_bits + LANE_BITS coordinates. This is the reduction's first step, before any layer, and the only one whose error is in k variables at once. Over any finite field E, for the true words a and claimed words b on the k-cube, the selected theorem Ky.first_claim_sound states: (1) the first claim at a point r is the multilinear extension, the sum over x of eq(r, x) a(x); (2) if any claimed word is wrong, the points r at which the first claim on the claimed words equals the true one are at most a k / |E| fraction of E^k (Schwartz-Zippel on the nonzero multilinear difference, of total degree at most k); (3) over a field of 2^128 elements, for 1 <= k < 2^128, the grind the code runs before the draw meets the 125-bit target: (k / |E|) 2^125 <= 2^grinding_bits(k), grinding_bits transcribed from verifier/src/transcript.rs with SECURITY_BITS = 125. The proof shows the difference polynomial is nonzero by evaluating it on the cube at a wrong word, bounds its total degree by k, applies Mathlib's Schwartz-Zippel, and bounds grinding_bits.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum. Credited and open soundness results (pr-138, pr-142, pr-146, pr-155, pr-164, our #196) bound the layers' univariate challenges; pr-164 counts the outputs opening; none proves the first claim's k-variate Schwartz-Zippel bound or checks the code's grind before it against the 125-bit target.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+      "relationship": "verify_keccak's first grind and draw; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/lib.rs",
+      "relationship": "Witness::prove's first grind and draw; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/164",
+      "relationship": "Credited. Multi-layer adaptive soundness; does not prove the first claim's Schwartz-Zippel bound in Lean."
+    }
+  ],
+  "research_direction": "Ladder 4: soundness of the pinned Keccak GKR reduction, its first challenge against the pinned grind",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+        "title": "leanVM verifier keccak.rs and transcript.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read the one-message grind before the segment and lane points in verify_keccak and proved the bound it is sized for."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-first-claim-sound.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-first-claim-sound.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "The output words are abstract field values on the k-cube; the committed scalar, the outputs opening and the layers are not covered. Uniform challenges; the grind's effect is the code's numerator bound, not a model of the hash."
+}
