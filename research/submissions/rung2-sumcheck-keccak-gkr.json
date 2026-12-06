@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Multi-round sumcheck soundness for the deployed leanVM Keccak GKR: exact error 3*N/2^128 over GF(2^128) (Ladder 4, rung 2)",
+  "claim": "For the sumcheck reduction of the deployed leanVM Keccak GKR, a cheating prover that sends a wrong round polynomial at any round is caught except with probability at most 3*N/2^128, where N = depth*((log_steps-4+seg_log)+11) is the number of sumcheck rounds for the batch Shape - 63/2^128 (about 122.02 bits) at depth 1, 432/2^128 (about 119.25 bits) at depth 8, 1152/2^128 (about 117.83 bits) at depth 24, all at log_steps=9. The deployed design does NOT reach 128-bit soundness per message (its own target is 125 bits/message); the shortfall is the finding, not a failure. The bound is proved as a field-generic N-round union bound (exact rational form, mixed per-round degrees) instantiated at challenge field GF(2^128) with per-round degree 3 (gate-structure degree 2 from pr-10's chiGate plus one from the eq/weights factors read from the pinned leanVM code). Supporting counts: one Keccak round costs exactly 1600 field multiplications (pr-10 Bound 1600); naive prover 36,022,400 / 219,366,400 / 635,980,800 mults, linear-time prover 296,960 / 583,680 / 1,175,040 E-mults, verifier sumcheck work 3*N mults (depth 1/8/24); prover message 4 field elements per round, verifier at most 3 mults + 1 equality check per round (Horner). A KoalaBear^5 corollary (alternative arithmetization only, per-round degree 2) clears 128 bits: 48/p^5 (N=24) and 528/p^5 (N=264) are both < 2^-128, with p = 2130706433 proved prime by a Lucas certificate (witness a=3).",
+  "novelty": "Rung 2 of Ladder 4. Against rung 1 (PR #88, open, buxiwy): #88 is one round, field-generic, no costs, no field instantiation, no composition - its single-round lemma is re-proved inline here as prior art. Rung 2 adds the N-round union bound with mixed per-round degrees; the degree-3 bound tied to the deployed eq/weights factors; the concrete GF(2^128) instantiation with the exact Shape table (117.83-122.02 bits) and the explicit below-128 finding; the KoalaBear^5 corollary with Lucas primality certificate; and the prover/verifier cost counts (naive, linear-time, Horner, message size). Against pr-10 (credited): pr-10 proves the gate structure (1600 ANDs per round, 24-round composition to 38,400); rung 2 takes it as a formal dependency for the round cost and the chiGate two-factor degree lemma, and adds the sumcheck soundness analysis pr-10 does not contain. Against pr-27 (rejected): no stipulated formulas - every number is derived from the proved protocol/gate structure read from the pinned leanVM code.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Rung 1 (open, buxiwy): single-round sumcheck soundness, exact Schwartz-Zippel error d/|S|, field-generic. Its counting lemma (bad challenges <= d) is re-proved inline here as prior art and cited; rung 2 composes it over N rounds, instantiates the field and degree, and adds the cost counts. If #88 merges before submission, its lemma should become a formal dependency instead."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/artifacts/keccak-f1600-and-circuit.json",
+      "relationship": "pr-10 (credited, bundle 4977dc73308c7cfc0d8f4bc71ae59ba0841c5a0ac64d364b365c83858a3ade35): the 38,400-AND Keccak-f[1600] circuit (Bound24.result: Bound (circuitRound rc) 1600, Bound permutation 38400). Formal dependency: this submission reuses Bound24.circuitRound/Bound for the 1600-mult-per-round cost and Bound24.chiGate for the gate-structure degree (one product of two affine forms)."
+    },
+    {
+      "reference": "pr-4-94ab9246414e-04a509a78cfb",
+      "relationship": "Rejected (0 points) Keccak spec bundle. The track README still instructs contributors to reuse it, but pnp check hard-rejects non-credited dependencies (verified empirically: 'Dependency must be credited in this exact problem ledger and policy'), so pr-4 is NOT a dependency here; the Keccak round function is taken from credited pr-10 instead."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/artifacts/crt-rmfe-32-53.json",
+      "relationship": "pr-7 (credited): PolyRMFE 32 53 packing, the background for Ladder 4's reduction. Context only: no theorem of pr-7 is imported or used."
+    },
+    {
+      "reference": "pr-27-2cc1fab6d97f-8f5676851a62",
+      "relationship": "Rejected Wave 2 bundle that packaged WHIR/GKR/RMFE claims with stipulated parameter formulas and earned 0 points. This submission is the opposite shape: small unconditional theorems proved from first principles, with every number derived."
+    },
+    {
+      "reference": "J. T. Schwartz, Fast probabilistic algorithms for verification of polynomial identities (1980); R. Zippel, Probabilistic algorithms for sparse polynomials (1979)",
+      "relationship": "The classical root-counting bound; the mathematical core of the single-round lemma."
+    },
+    {
+      "reference": "C. Lund, L. Fortnow, H. Karloff, N. Nisan, Algebraic methods for interactive proof systems (1992)",
+      "relationship": "The sumcheck protocol whose per-round soundness is composed here over N rounds."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM (pinned d3228718029c792de015f75f469624ba2ac8f080): crates/stable_prover/keccak_gkr, crates/verifier/src/field.rs and transcript.rs",
+      "relationship": "The deployed design the instantiation reads: depth GKR layers, (log_steps-4+seg_log)+11 sumcheck rounds per layer, degree 3 from the eq/weights factors, challenge field E = GF(2^128). Read-only source for the parameters; no Rust code is formalized."
+    }
+  ],
+  "research_direction": "Ladder 4 rung 2: multi-round sumcheck soundness over GF(2^128) for 24-round Keccak-f[1600]",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM",
+        "title": "leanVM Keccak GKR prover/verifier (pinned d3228718029c792de015f75f469624ba2ac8f080)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Source of the deployed parameters (depth layers, round counts, degree 3, GF(2^128)) that the theorem instantiates.",
+        "priority_evidence": "Pinned upstream code, read 2026-12-05; parameters cited to specific files (layer.rs, transcript.rs, field.rs)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+        "title": "Single-round sumcheck soundness (Ladder 4, rung 1)",
+        "authors": [
+          "buxiwy"
+        ],
+        "relationship": "Prior rung whose counting lemma is re-proved inline as prior art; the composition, field, degree, and costs are new.",
+        "priority_evidence": "Open PR #88, created 2026-12-05; still open at submission time, so the lemma is re-proved inline rather than imported."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/artifacts/keccak-f1600-and-circuit.json",
+        "title": "Keccak-f[1600] AND circuit (pr-10, credited)",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Formal dependency: gate structure (Bound 1600/round) and chiGate two-factor form.",
+        "priority_evidence": "Credited ledger record pr-10-aa398be78c2d-f6c115ff234a, 600 points; dependency acceptance verified by pnp check."
+      }
+    ],
+    "discovery_basis": "Ledger check (pnp list 0 50, 41 records, zero credited sumcheck/GKR entries) and open-PR review showed Ladder 4 rung 2 unclaimed: only rung 1 exists (open PR #88). The deployed parameters were read from the pinned leanVM code (Step 3 verification), the degree-3 correction was derived from the eq/weights factors, and the field was corrected from KoalaBear^5 to GF(2^128) (verifier field.rs). Costs were derived from the same code and pr-10's gate counts. No result was split across PRs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rung2-sumcheck-keccak-gkr.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/rung2-sumcheck-keccak-gkr.json --lean."
+  },
+  "dependencies": [
+    {
+      "id": "pr-10-aa398be78c2d-f6c115ff234a",
+      "use": "Reuse Bound24's gate structure: Bound (circuitRound rc) 1600 for the 1600-mult-per-round prover cost, and chiGate = (1 + w (near i 1) z) * w (near i 2) z for the degree-2 gate factor in the degree-3 lemma.",
+      "importance": "The round-cost and gate-degree lemmas are direct applications of pr-10's credited theorems; without them the Keccak spec would have to be re-proved inline."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x60ff1874c6e48afdde3339b6a8691704e3041503",
+    "contributions": "Formalized the N-round sumcheck union bound (mixed degrees, exact rational form), the degree-3 factor lemmas, the GF(2^128) instantiation with Shape table, the cost-count lemmas, and the KoalaBear^5 corollary with Lucas primality certificate; wrote the Lean 4.36 proof and verified it locally against pinned Mathlib. Prior work reused: #88's single-round lemma (re-proved inline, cited as prior art); pr-10's Bound24 gate structure (formal dependency)."
+  },
+  "limitations": "Algebraic soundness bound in the GKR cost model for the stated arithmetization, conditional on the abstract per-round degree-3 model (the `bad` family with card <= 3 per round); it does not formalize the full GKR reduction, the WHIR openings, or any Rust code, and does not certify wall-clock proving speed or memory bandwidth. The combined openings+beta bound (93/2^128 at depth 1) is stated only conditionally: the openings+beta component (<=30/2^128) is a hypothesis, not formalized here. The prover-side F128 definition location was not confirmed (the verifier's E = GF(2^128) is authoritative for what is checked); the bound holds over any field of card 2^128 with the degree-3 structure. The KoalaBear^5 figures are a corollary for an alternative arithmetization, not the deployed design. pr-4 could not be used as a dependency (rejected, 0 points; pnp check hard-rejects non-credited dependencies); pr-10 is used instead. Verified locally with Lean 4.36.0 + pinned Mathlib (lake build) and pnp check (syntax-only); hosted 6-kernel preflight requires opening the PR (not done in this step)."
+}
