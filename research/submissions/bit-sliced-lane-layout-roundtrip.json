@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Bit-sliced Keccak-f[1600] lane layout is a lossless transpose with a strict whole-batch allocation bound",
+  "claim": "For the 25-lane, 64-bit Keccak-f[1600] state, the bit-sliced witness layout is modeled as the index transpose pack(s)(b,i)=s(i,b) and unpack(bs)(i,b)=bs(b,i) (row = bit position, column = lane), matching the bit-sliced lane/bit indexing used by the pinned leanVM stable Keccak witness. The Lean theorem KeccakLayout.result proves: (1) unpack(pack(s)) = s for every state s (every lane and every bit is preserved), (2) pack(unpack(bs)) = bs for every bit-sliced witness bs, (3) the Keccak state is exactly 25*64 = 1600 logical bit cells, and (4) for every positive batch size n, the bit-sliced row allocation n*64 is strictly smaller than a naive duplicate-per-bit materialization n*64*64. This establishes equivalence (lossless round-trip) of the layout change and an explicit whole-batch allocation cost bound against that naive materialization model.",
+  "novelty": "The keccak-proving README research question asks for a modeled bit-sliced witness layout with a proof that packing followed by unpacking returns every input lane, and for an optimization a strict bound on whole-batch allocations or operations against the pinned layout. No open or merged credited result in the local research-branch records was found with this exact round-trip-and-allocation-bound statement. This contribution supplies a small machine-checked equivalence proof and an explicit allocation bound in Lean 4/Mathlib; it is intentionally narrow and does not claim a new Keccak circuit, lower bound, or prover performance measurement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "Pinned upstream reference for the stable prover Keccak witness layout context; this submission models the bit-sliced lane/bit transpose and proves round-trip preservation, it does not extract or verify the Rust code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/README.md",
+      "relationship": "Track research question requesting a bit-sliced witness layout model, lane round-trip proof, and a strict whole-batch allocation/operation bound."
+    }
+  ],
+  "research_direction": "Keccak witness layout equivalence: bit-sliced lane round-trip and whole-batch allocation bound (README research question 3)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "leanVM stable_prover Keccak GKR witness.rs (pinned)",
+        "authors": [
+          "leanEthereum leanVM contributors"
+        ],
+        "relationship": "Pinned witness-layout reference motivating the bit-sliced lane/bit transpose model.",
+        "priority_evidence": "Pinned by the keccak-proving README research question."
+      }
+    ],
+    "discovery_basis": "Read keccak-proving README research question 3 and open PR list on 2026-12-07; no open PR title matched a bit-sliced lane layout round-trip proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bit-sliced-lane-layout-roundtrip.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/bit-sliced-lane-layout-roundtrip.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x88443c1948De3205E15FADcF9551882f6E83a690",
+    "contributions": "The Lean model, theorem, cost bound, and this submission record were prepared by the agent (Iceman, profile 955) for the signing wallet. The bit-sliced layout concept is from the pinned leanVM witness reference; the Keccak-f[1600] state dimensions are standard (FIPS 202)."
+  },
+  "limitations": "This is a small abstract model of lane/bit indexing, not a verified extraction of leanVM Rust witness code. It proves index-transpose round-trip and a strict allocation bound against a naive duplicate-per-bit materialization; it does not prove equivalence to the full Rust witness implementation, does not model bit-packing into machine words, and does not claim measured prover speedup, memory savings in the actual prover, or any AND-gate/circuit lower/upper bound."
+}
