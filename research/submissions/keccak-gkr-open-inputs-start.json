@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, open_inputs end to end: the opening at [low, pack] is the input claim with instance weights eq(low, .)",
+  "claim": "Composes the credited pr-174 (Ko.slices_spec, slices evaluates every slot bit at a pack point) and pr-176 (Ke.eq_tables: eq_table_serial fills eq(r, .), and eq_table's tensor split) into the whole of open_inputs, crates/stable_prover/keccak_gkr/src/open.rs L129-155 at the track's pinned leanVM daa95928: per instance i of a pack it sums slices at eq_table(pack) against slot_weights (L45-56) over the stack's slots and positions (per_instance), runs a first product_sumcheck on per_instance against the instance weights, folds slices over the instances at that sumcheck's challenges low with eq_table(low) (at_instance), runs a second product_sumcheck on at_instance against slot_weights, and returns the opening point [low, pack, slot]. Over any field of characteristic two, the selected theorem Kn.open_inputs_complete states, whenever the stack holds every committed slot of the S segments (1600 S <= 64 NS), the slices' chunks cover the packs (2^|pack| <= 64 C) and |low| = 4: (1) for any instance weights mu, sum_i mu[i] per_instance[i] is the claim on the inputs in protocol.rs' format, sum over instances, segments, positions and packs of eq(segment point, m) eq(pack, y) weights[j] mu[i] times the committed bit; (2) every at_instance entry is the committed column's multilinear extension at the opening point low ++ pack, instance bits first; (3) the sum the second product_sumcheck runs on, the committed columns' values at low ++ pack weighed by slot_weights, is exactly the claim on the inputs with the instance weights replaced by eq(low, .). So the opening the prover hands to the commitment speaks of the same committed bits, with the same segment, pack and position weights, as the claim the layers leave, the first sumcheck having only replaced mu by eq(low, .). The proof reads every slice by pr-174 clause 3, every eq_table entry by pr-176 clause 1, and joins eq(low, i) and eq(pack, y) into eq(low ++ pack, 16 y + i) by pr-176 clause 2.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum. pr-174 evaluates slices and pr-176 builds eq tables; neither models per_instance, at_instance, slot_weights or the opening point, nor relates the opening to the claim the layers leave. The credited layer records (pr-138, pr-155) end at the claim on the inputs and do not model its opening. This record replaces the separate start and point records (this PR and #185) by the single statement about the whole opening.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/open.rs",
+      "relationship": "open_inputs, slot_weights and slices' use; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Credited. Completeness of the layer's equations; no prover routine."
+    }
+  ],
+  "research_direction": "Ladder 4: completeness of the pinned stable prover's opening of the Keccak GKR input claim, end to end",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/open.rs",
+        "title": "leanVM stable_prover keccak_gkr open.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read open_inputs after the credited pr-174 and pr-176, and composed them into one statement from the input claim to the opening point."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-open-inputs-start.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-open-inputs-start.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-174-a1149aa6fc90-37d0243a12d3",
+      "use": "Definitions Ko.slice, Ko.pword, Ko.peq. Selected theorem Ko.slices_spec, clause 3: every slice entry at slot, instance i and bit z is the eq-weighted sum of that bit of word 16 y + i over the packs y.",
+      "importance": "The bit-sliced evaluation open_inputs is built on; without it transpose64 and BitFold would be re-proved."
+    },
+    {
+      "id": "pr-176-7098d9fc14a9-fecb7499cdf2",
+      "use": "Definitions Ke.serial, Ke.eqv. Selected theorem Ke.eq_tables, clause 1 (eq_table(pack) and eq_table(low) entries are eq) and clause 2 (the tensor split at L = 4, joining eq(low, i) and eq(pack, y) into eq(low ++ pack, 16 y + i)).",
+      "importance": "Turns the code's separate eq tables into the claim's pack weights and the single opening point."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "product_sumcheck's rounds are not modelled: the theorem fixes the vectors both sumchecks run on and the point they leave, not their round polynomials. The ring switch, output_words and open_outputs are not covered. Committed words are arbitrary 64-bit words, the field any of characteristic two. Completeness only."
+}
