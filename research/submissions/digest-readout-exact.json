@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The 256-bit digest readout of the pinned Keccak chi costs exactly 256 AND gates",
+  "claim": "In the pinned XOR-AND straight-line model over ZMod 2 (constant 1, input coordinates and affine combinations of earlier gates are free), let D map the 1,600-bit chi-input state of a Keccak-f[1600] round to the 256 chi output bits that form the first 32 digest bytes (state bits 0..255, lanes 0..3 of row 0). Readout bit o is x[o] + (1 + x[b o]) * x[c o], where b o = o + 64, c o = o + 128 for o < 192, and c o = o - 192 for o >= 192 (lane 3's second neighbour is lane 0 of the same row, because the pinned ln wraps x mod 5 inside the row). The artifact proves MCAtMost D 256 and (forall j, MCAtMost D j -> 256 <= j): a 256-gate program exists and no program with fewer gates computes D. The lower bound uses the 256 second-difference functionals lambda_o(f) = f(0) + f(e_b) + f(e_c) + f(e_b+e_c) at the quadratic pair of each output. Each is linear in f and vanishes on the constant 1 and on every coordinate, so k gates span at most k dimensions of their images, while lambda_o(D_o') is 1 exactly when the pairs agree, and the 256 pairs are distinct. The artifact also proves chi_eq, a checked identity to the pinned chi: for every state s and every o, D (bitsZ s) o = bitsZ (chi s) o; and an extension lemma adding 256 gates to any k-gate program for the chi-input state. Applied to the credited 36,800-gate 23-round prefix this gives 37,056 for one digest read of a permutation.",
+  "novelty": "pr-57 (credited) constructs a 256-bit readout at 37,056 gates and explicitly makes no optimality or lower-bound claim; the open research note pr-80 asserts that the last chi layer needs 256 ANDs for the digest saving but contains no formal proof; pr-131 (open) treats 5-bit row readouts; pr-156 (credited, same author) treats the 160-bit address readout. This bundle (a) machine-checks the matching lower bound, so the 256-bit digest readout is exact, (b) proves chi_eq, the equivalence of the readout to bitsZ of the pinned chi for all states, and (c) proves the composition lemma that extends any k-gate program for the state by exactly 256 gates. The lower-bound mechanism is a dual second-difference argument: the 256 functionals separate the 256 distinct output products, so each gate contributes at most one dimension.",
+  "limitations": "Proves a gate count in the pinned Cost Model A only. The 256 figure is the exact cost of the final chi layer read through the digest bits given the chi-input state; it does not by itself show that no circuit computes the digest of keccak256 with fewer gates, because such a circuit need not expose the full intermediate state. The sponge, pad10*1, FIPS 202 byte serialization and the 23-round circuit are not formalized: the 37,056 figure follows by applying the proven extension lemma to a 36,800-gate 23-round prefix. The identification with Keccak is checked at the chi-bit level against the pinned state, ln, chi, bit and bitsZ definitions restated verbatim from the credited pr-10 bundle (chi_eq), not against a formal sponge or byte-serialization specification. No claim is made about implementations, hardware, other cost models or higher-degree arithmetizations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "Credited formal result: constructs the 256-bit digest readout at 37,056 gates and explicitly makes no optimality or lower-bound claim. This bundle proves the matching lower bound for the readout layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/80",
+      "relationship": "Open research note: asserts that the last chi layer needs 256 ANDs for the digest saving (the 1,344 saving over 38,400), but supplies no Lean proof. This bundle machine-checks that assertion against the pinned chi."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "Credited formal baseline: gateSpan/MCAtMost and the Keccak state, ln, chi, bit and bitsZ definitions are restated verbatim so the bundle is self-contained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/131",
+      "relationship": "Open formal PR proving the exact cost of every subspace of linear readouts from a 5-bit chi row. Related technique at row level; neither imported nor used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/156",
+      "relationship": "Credited formal result by the same author: the 160-bit address readout costs exactly 160 gates. Same cost model and dual-functional technique, different credited statement (pr-152's address readout); this bundle treats pr-57's digest readout."
+    }
+  ],
+  "research_direction": "Cost Model A: exact AND cost of the 256-bit digest readout of the pinned chi",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+        "title": "Reading only 256 bits of one keccak permutation costs 37,056 AND gates, 1,344 below 38,400",
+        "authors": [
+          "dhozil"
+        ],
+        "relationship": "Supplies the statement formalized here: reading the 256 digest bits of the last round costs 256 AND gates, giving 37,056. The PR proves the upper bound and states no lower bound.",
+        "priority_evidence": "Merged and credited on this track (2026-12-05T09:06:09Z)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/80",
+        "title": "Digest bounds are not permutation bounds: the pr-57/#41 readout audit and a negative two-round window result",
+        "authors": [
+          "Rainyy99"
+        ],
+        "relationship": "States the 256-AND digest saving as an audit observation without a formal proof; this bundle is the machine-checked exactness result.",
+        "priority_evidence": "Open research note on the track at the time of submission."
+      }
+    ],
+    "discovery_basis": "Searched all track PRs and artifacts. The 256-bit digest readout appears as an upper-bound construction in the credited pr-57 and as an informal audit claim in the open note pr-80; no accepted artifact proves a lower bound for it. The readout is written from the pinned ln indices (x wraps mod 5 inside a row), and chi_eq is checked against the pinned chi, bit and bitsZ definitions. The second-difference dual argument and the composition lemma were developed and checked offline with Lean 4.36 and Mathlib fc4f59e5."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/digest-readout-exact.json",
+    "reproduce": "Run the pinned pnp check research/submissions/digest-readout-exact.json --lean (Lean 4.36.0, Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842). The selected theorem is DigestReadout.exact_cost; DigestReadout.chi_eq is the equivalence to the pinned chi."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Selected the digest-readout target, derived the pinned x-wrap readout, developed the second-difference lower-bound argument, the chi-bit equivalence and the composition lemma, and wrote and checked the Lean 4.36 formalization against the pinned Mathlib in this session."
+  }
+}
