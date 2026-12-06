@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] is a bijection with an explicit inverse: a 171-term inverse of theta's column-parity map, inverse rho-pi, chi^3 and iota",
+  "claim": "KeccakTheta.result proves in core Lean, for the anchor's own definitions (theta, rhoPi, chi, iota, round, rounds, keccakF, RC, rhoOff copied verbatim), that theta and the full 24-round keccakF are bijections of the 1600-bit state, each with an explicit two-sided inverse. The inverse of theta is constructive: theta acts on the 320 column-parity bits as multiplication by p = 1 + X + X^4 Z in GF(2)[X, Z]/(X^5 - 1, Z^64 - 1) (X shifts columns, Z rotates bits), and the proof certifies the 171-term polynomial q = p^959 as its two-sided inverse (p^960 = 1). thetaInv recovers the column parities with q, rebuilds the D lanes and XORs them out. A translation lemma reduces each of q*p = 1 and p*q = 1 to one kernel-evaluated 513-term parity mask at a single position instead of 320 of them. The inverse of rho-pi is the explicit lane permutation (x, y) -> (y, 2x + 3y mod 5) with right rotations, chi^-1 = chi^3 (the anchor's chi_order), iota is an involution, and keccakF^-1 applies the inverse rounds in reverse order. This makes FIPS 202's statement that Keccak-f[1600] is a permutation a theorem about the track's specification, with an executable inverse that downstream proofs can reuse.",
+  "novelty": "Credited pr-16 proves that theta is injective privately, inside its proof that the linear layer is surjective, via a kernel argument and Mathlib's finiteness; no record states that theta or keccakF is a bijection, and none gives an explicit inverse. New here: the explicit inverse of theta (the 171-term column-parity inverse polynomial, certified by a one-point kernel check after a translation lemma), explicit inverses of rho-pi, chi and iota, and the exported two-sided inverse of the full 24-round permutation. That Keccak-f is invertible is classical (FIPS 202; Keccak reference 3.0 studies theta's inverse); the contribution is the formal, explicit, exported version.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines Keccak-f[1600] as a permutation; this record proves bijectivity for the track's Lean transcription with explicit inverses."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "The Keccak reference studies the inverse of theta and its dense column-parity structure; the inverse polynomial here is computed independently and certified in the kernel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4",
+      "relationship": "Season 1 anchor keccak-arithmetization-goals (bundle 8a00c8df…): source of the definitions copied verbatim and of chi_order, whose proof is reused for chi^-1 = chi^3."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/16",
+      "relationship": "Credited pr-16 proves theta injective privately (theta_kernel) within its two-round bound; this record gives the explicit inverse and exports bijectivity of theta and of the full permutation."
+    }
+  ],
+  "research_direction": "Equivalence and structural facts for the track's 24-round Keccak-f[1600] specification: invertibility with explicit inverses.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "States that Keccak-f[1600] is a permutation; formalized here for the anchor's transcription with explicit inverses.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Searched the research branch and all open PR heads for exported bijectivity or inverse statements for theta or keccakF; found only pr-16's private injectivity lemma. The inverse polynomial was computed by repeated squaring in GF(2)[X, Z]/(X^5 - 1, Z^64 - 1) and verified (p^960 = 1, p * p^959 = 1) before being certified in Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-f1600-explicit-inverse.json",
+    "reproduce": "Run pnp check research/submissions/keccak-f1600-explicit-inverse.json --lean; the selected theorem is KeccakTheta.result (core Lean, no imports, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf69A259a7DfA29322e0a5F85477ba76aD8AE4F02",
+    "contributions": "Computation and kernel certification of the inverse of theta's column-parity map, the translation-invariance reduction, explicit inverses of rho-pi and iota, and the assembly of the two-sided inverse of Keccak-f[1600]."
+  },
+  "limitations": "Structural statement only: no AND-count, circuit-cost or soundness claim. The definitions are the anchor's, copied verbatim (not imported, to keep the bundle dependency-free and its statement under 22 KB); a reader should check the copy against bundle 8a00c8df. The inverse is a mathematical function on the Lean State type; no claim is made about the efficiency of computing it or about the multiplicative complexity of the inverse permutation."
+}
