@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, soundness of the next claim: with a wrong t, next_weights' claim holds for at most two beta (pr-142)",
+  "claim": "Composes the credited pr-142 (Tau.tau_step, clause 3: if one of the three opened values is wrong, the claim handed to the next layer in pr-138's form is true for at most 2 values of beta) with the prover side of a leanVM Keccak GKR proof at the track's pinned leanVM daa95928. prove_layer (layer.rs L54-71) sends t, the three values prove_positions (L157-176) returns, samples beta, and protocol.rs next_weights (L47-56) builds by scatter w[j] += eq[j], w[along(j,1)] += beta eq[j], w[along(j,2)] += beta^2 eq[j] over the code's index arithmetic along(j, k) = 64 ((j/64 mod 5 + k) mod 5 + 5 (j/64/5)) + j mod 64, then linear_transpose; the instance weights are each unit vector's embedding at s. Over any field of characteristic two, the selected theorem Kk.next_claim_sound states, for a packing (emb, tab) of degree at most D, pack weights e summing to 1, packs' bit states y before the round and any eq_table(local): if any of the three values v the prover sends for t differs from the true opening at local, the claim the code leaves (value v[0] + beta v[1] + beta^2 v[2], instance weights the embeddings of the unit vectors at s, position weights Lin^T of next_weights' loop) is true for at most two values of beta. The proof shows the code's index along agrees with pr-138's wire along and that next_weights' scatter equals the gather sum_k beta^k eq[i^{+(5-k)}] pr-142 states its claim with (through pr-138's shift bijection), then applies pr-142 clause 3.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum. pr-142 bounds beta for the annex's gather form of the weights; no credited record carries that bound to the prover's next_weights scatter over the code's index arithmetic, so the bound was not yet a statement about the code's next claim.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/protocol.rs",
+      "relationship": "next_weights; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "prove_layer's t and beta; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Credited. Completeness of the layer's equations; no prover routine."
+    }
+  ],
+  "research_direction": "Ladder 4: soundness of the pinned stable prover's Keccak GKR layer, the beta step of the claim next_weights builds",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/protocol.rs",
+        "title": "leanVM stable_prover keccak_gkr protocol.rs and layer.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read next_weights after the credited pr-142 and pr-138, and carried pr-142's beta bound to the claim the code builds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-next-claim-sound.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-next-claim-sound.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-142-06dad4831ab2-d06efdbd1c63",
+      "use": "Definitions Tau.ev, Tau.projR, and through pr-138 Gkr.Claim, Gkr.opened, Gkr.linT, Gkr.along, Gkr.shift, Gkr.near_inv. Selected theorem Tau.tau_step, clause 3: a wrong opened value leaves the next claim true for at most 2 values of beta.",
+      "importance": "The soundness bound itself; this record supplies the bridge from the code's next_weights scatter to the gather form the bound is stated on."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "linear_transpose is taken as pr-138's Lin^T on weights; the packing (emb, tab) and its degree bound are hypotheses, as in pr-142; the grind before beta is not modelled. Soundness of the beta step only."
+}
