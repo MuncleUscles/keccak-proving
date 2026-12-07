@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's q_keccak slot map: the 25 input lanes and 14 spare columns ride distinct slots",
+  "claim": "leanVM@daa95928's q_keccak slot map, transcribed from crates/verifier/src/layout.rs: KECCAK_IN, KECCAK_OUT, KECCAK_CNT (L398-400), QKECCAK_SLOTS and QKECCAK_SPARE (L410-412), spare_local (L406-408) and qkeccak_slot (L429-436). The KECCAK reduction commits a step's state every KECCAK_DEPTH rounds; at the pinned depth 12 that is 25 lanes times 24/12 = 50 slots, padded to 64, leaving 14 spare slots. spare_local names the local KECCAK column riding spare slot k (the columns before the value lanes at k < 15, the read counts after them otherwise), and qkeccak_slot sends a global KECCAK column to its slot: an input lane to its lane slot, a spare column to a slot past the committed states. The selected theorem Klay.keccak_qslot states five things. First, every spare slot k < 14 receives the column spare_local k and maps to slot 50 + k. Second, every input lane l < 25 maps to slot l. Third, the map is injective: two columns with the same slot are the same column. Fourth, spare slots and lane slots never collide, 50 + k is never an l < 25. Fifth, the constants are the pinned ones, 50 = 25 * (24 / 12) and 14 = 2^6 - 50. The proofs are the identity spare_local k = k on the spare range, the case split of the two ranges, and omega on the arithmetic.",
+  "novelty": "Checked on 2026-12-07 against all submissions and artifacts on research/: none mentions qkeccak_slot or QKECCAK_SLOTS. keccak-gkr-slot-weights (#241) models the prover's open.rs slot_weights loop, not the layout's slot map; #283 models the stacked witness allocator and StackShape; keccak-cells-layout and keccak-gkr-shape-ledger model the cells and the shape's sizes. No record states which committed column rides which q_keccak slot or that the spare slots and lane slots are disjoint.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/layout.rs",
+      "relationship": "The q_keccak constants, spare_local and qkeccak_slot (L398-436) transcribed and refined; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/241",
+      "relationship": "Merged. The prover's slot_weights loop over the committed block; not the layout's slot map."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/283",
+      "relationship": "Merged. The stacked witness allocator and StackShape; not the q_keccak slot assignment."
+    }
+  ],
+  "research_direction": "Ladder 4: the q_keccak slot map of the KECCAK table",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/layout.rs",
+        "title": "leanVM crates/verifier/src/layout.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The slot constants, spare_local and qkeccak_slot transcribed and refined; code and licence remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Read layout.rs while checking how the reduction puts the KECCAK table's own columns into the q_keccak slots; qkeccak_slot is that assignment and no record models it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-qkeccak-slot-map.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-qkeccak-slot-map.json --lean. Axioms: propext, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Target, transcription, statement and Lean by the wallet's agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "The slot map's search over spare_local is modelled by the equivalent threshold test c < 14, which holds at the pinned depth 12 because every spare local is below the value lanes (0..13 < 15); at a depth whose spare range reached the read counts the two would differ. The global column bases, the table widths and the reduction's zero weight on spare slots are not modelled, and no cost is claimed. A structural identity between the pinned map and the slot assignment, not a bit-level refinement."
+}
