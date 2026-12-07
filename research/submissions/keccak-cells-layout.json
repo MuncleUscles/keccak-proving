@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's KECCAK cell layout: thirteen cells hold the 25 lanes in two layouts, and one linear form selects between them",
+  "claim": "leanVM@daa95928's KECCAK instruction memory layout, transcribed from crates/verifier/src/layout.rs keccak_cell_lanes (L304-317), layout_limb (L319-335) and crates/stable_prover/lean_vm_core/src/keccak.rs state_of_cells and cells_of_state (L42-70). The VM's KECCAK is Keccak-f[1600] of 25 lanes that thirteen 128-bit cells hold, two limbs to a cell, and it reads and writes them in one of two layouts. In the even layout lanes 0..16 sit at limb positions 0..16, position 17 is free, and lane p - 1 sits at position p for p >= 18; in the odd layout position 0 is free and lane p - 1 sits at every position p >= 1. The selected theorem Klay.keccak_cells states, over an arbitrary limb type, five things. First, both layouts are total: every lane has a limb position and the position reads that lane back. Second, writing a state into cells and reading it back returns the state, in either layout. Third, reading cells into a state and writing them back returns the cells whenever the free limb is the default, so no other lane is disturbed. Fourth, the two layouts differ by one lane's offset: lanes 17..24 occupy the same limb positions in both, lanes 0..16 sit one limb later in the odd layout, and the free limb moves from even position 17 to odd position 0. Fifth, in a ring of characteristic two the flush's linear form a + flag*(a + b) is a when the flag is zero and b when it is one, so one constraint system carries both layouts. The proofs are the coverage bijection behind the two round trips, the shift law relating the layouts limb by limb, and the characteristic-two collapse a + (a + b) = b.",
+  "novelty": "Checked on 2026-12-07 by grepping all 109 submissions and artifacts in research/ for keccak_cell_lanes, state_of_cells, cells_of_state, layout.rs and 'thirteen cells', and by listing the open and merged PR titles on keccak-proving. No submission or artifact mentions the KECCAK instruction's cell layout: keccak-gkr-shape-ledger (#238) proves the committed column's sizes, keccak-gkr-open-slices models the prover's slices and transpose64, and #241 models slot_weights - none states how the 25 lanes are packed into the thirteen cells or how the flush selects a layout. Open PR #221 proves a bit-sliced lane transpose (pack/unpack of 25 x 64 bits), not the 13-cell 128-bit layout, and no open PR title names the cell layout, the odd/even layouts or layout_limb.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/layout.rs",
+      "relationship": "keccak_cell_lanes (L304-317) and layout_limb (L319-335) transcribed and refined; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/lean_vm_core/src/keccak.rs",
+      "relationship": "state_of_cells and cells_of_state (L42-70), the routines modelled; upstream's, unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/221",
+      "relationship": "Open, another contributor's. A bit-sliced 25x64 lane transpose; not the 13-cell layout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/238",
+      "relationship": "Merged. Shape's slot and stack sizes; not the cell layout."
+    }
+  ],
+  "research_direction": "Ladder 4: the KECCAK instruction's cells and the one flush for both layouts",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/layout.rs",
+        "title": "leanVM crates/verifier/src/layout.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "keccak_cell_lanes and layout_limb transcribed and refined; code and licence remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Read layout.rs while checking how the KECCAK instruction moves its state through memory; keccak_cell_lanes is the table behind state_of_cells and cells_of_state, and layout_limb is the flush's selector, and no record models either."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-cells-layout.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-cells-layout.json --lean. Axioms: propext, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Target, transcription, statement and Lean by the wallet's agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Hand transcription with line citations. The limbs are modelled as an arbitrary inhabited type, so the 128-bit cell pairing and the field F128 are not modelled; the state is a total function on the naturals rather than a fixed 25-entry vector; the flush is modelled by its selector identity, not by the full constraint system, and the permutation itself is not modelled. A structural identity between the pinned layout and the two routines, with no cost claimed."
+}
