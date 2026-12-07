@@ -502,6 +502,166 @@ def polynomialRemainder (value modulus : UInt32) : UInt32 :=
   let degree := degreeOf modulus
   reducePolynomial modulus degree (degreeOf value + 1 - degree) value
 
+/-- Each step XORs a shifted copy of the modulus or leaves the input alone.
+An evaluator at a root of the modulus annihilates all those shifted copies. -/
+theorem reducePolynomial_preserves_eval (eval : UInt32 → F) (add : F → F → F)
+    (zero : F) (add_zero : ∀ x, add x zero = x)
+    (eval_xor : ∀ a b, eval (a ^^^ b) = add (eval a) (eval b))
+    (modulus : UInt32) (degree steps : Nat) (value : UInt32)
+    (annihilates : ∀ n < steps, eval (modulus <<< UInt32.ofNat n) = zero) :
+    eval (reducePolynomial modulus degree steps value) = eval value := by
+  induction steps generalizing value with
+  | zero => rfl
+  | succ steps ih =>
+    simp only [reducePolynomial]
+    rw [ih _ (fun n hn => annihilates n (Nat.lt_succ_of_lt hn))]
+    split
+    · rfl
+    · rw [eval_xor, annihilates steps (Nat.lt_succ_self steps), add_zero]
+
+theorem remainder_preserves_eval (eval : UInt32 → F) (add : F → F → F)
+    (zero : F) (add_zero : ∀ x, add x zero = x)
+    (eval_xor : ∀ a b, eval (a ^^^ b) = add (eval a) (eval b))
+    (value modulus : UInt32)
+    (annihilates : ∀ n < degreeOf value + 1 - degreeOf modulus,
+      eval (modulus <<< UInt32.ofNat n) = zero) :
+    eval (polynomialRemainder value modulus) = eval value :=
+  reducePolynomial_preserves_eval eval add zero add_zero eval_xor _ _ _ _ annihilates
+
+theorem remainder_columns_eval (eval : UInt32 → F) (add : F → F → F)
+    (zero : F) (add_zero : ∀ x, add x zero = x)
+    (eval_xor : ∀ a b, eval (a ^^^ b) = add (eval a) (eval b))
+    (modulus : UInt32)
+    (annihilates : ∀ m ∈ masks, ∀ n < degreeOf m + 1 - degreeOf modulus,
+      eval (modulus <<< UInt32.ofNat n) = zero) :
+    (masks.map (fun m => polynomialRemainder m modulus)).map eval = masks.map eval := by
+  rw [List.map_map]
+  apply List.map_congr_left
+  intro m member
+  exact remainder_preserves_eval eval add zero add_zero eval_xor m modulus (annihilates m member)
+
+private theorem lt_power_of_top_bit_clear {value bit : Nat}
+    (upper : value < 2 ^ (bit + 1))
+    (clear : value.testBit bit = false) : value < 2 ^ bit := by
+  apply Nat.lt_of_not_ge
+  intro lower
+  have nonzero : value ≠ 0 := by
+    have positive := Nat.two_pow_pos bit
+    omega
+  have below := (Nat.log2_lt nonzero).2 upper
+  have above : ¬ value.log2 < bit := fun h => Nat.not_lt_of_ge lower ((Nat.log2_lt nonzero).1 h)
+  have atTop : value.log2 = bit := by omega
+  have set := Nat.testBit_log2 nonzero
+  rw [atTop, clear] at set
+  contradiction
+
+theorem reducePolynomial_degree_bound (modulus : UInt32) (nonzero : modulus.toNat ≠ 0)
+    (steps : Nat) (value : UInt32) (width : degreeOf modulus + steps ≤ 32)
+    (upper : value.toNat < 2 ^ (degreeOf modulus + steps)) :
+    (reducePolynomial modulus (degreeOf modulus) steps value).toNat < 2 ^ degreeOf modulus := by
+  induction steps generalizing value with
+  | zero => exact upper
+  | succ n ih =>
+    let bit := degreeOf modulus + n
+    have bitWidth : bit < 32 := by dsimp [bit]; omega
+    have widthN : n < 32 := by dsimp [bit] at bitWidth; omega
+    have modUpper : modulus.toNat < 2 ^ (degreeOf modulus + 1) :=
+      (Nat.log2_lt nonzero).1 (Nat.lt_succ_self _)
+    have shiftedUpper : (modulus.toNat <<< n) < 2 ^ (bit + 1) := by
+      rw [Nat.shiftLeft_eq, show bit + 1 = degreeOf modulus + 1 + n by dsimp [bit]; omega, Nat.pow_add]
+      exact Nat.mul_lt_mul_of_pos_right modUpper (Nat.two_pow_pos n)
+    have bitLimit : 2 ^ bit < 2 ^ 32 := Nat.pow_lt_pow_right (by decide) bitWidth
+    have shiftLimit : modulus.toNat <<< n < 2 ^ 32 :=
+      Nat.lt_of_lt_of_le shiftedUpper (Nat.pow_le_pow_right (by decide) width)
+    have highNat : ((1 : UInt32) <<< UInt32.ofNat bit).toNat = 2 ^ bit := by
+      rw [UInt32.toNat_shiftLeft, UInt32.toNat_ofNat',
+        Nat.mod_eq_of_lt (show bit < UInt32.size from Nat.lt_trans bitWidth (by decide)),
+        Nat.mod_eq_of_lt bitWidth]
+      simp [Nat.shiftLeft_eq, Nat.mod_eq_of_lt bitLimit]
+    have shiftedNat : (modulus <<< UInt32.ofNat n).toNat = modulus.toNat <<< n := by
+      rw [UInt32.toNat_shiftLeft, UInt32.toNat_ofNat',
+        Nat.mod_eq_of_lt (show n < UInt32.size from Nat.lt_trans widthN (by decide)),
+        Nat.mod_eq_of_lt widthN,
+        Nat.mod_eq_of_lt shiftLimit]
+    have shiftedBit : (modulus.toNat <<< n).testBit bit = true := by
+      rw [Nat.testBit_shiftLeft]
+      have h : n ≤ bit := by dsimp [bit]; omega
+      simp [h, show bit - n = modulus.toNat.log2 by simp [bit, degreeOf],
+        Nat.testBit_log2 nonzero]
+    simp only [reducePolynomial]
+    change (reducePolynomial modulus (degreeOf modulus) n
+      (if value &&& ((1 : UInt32) <<< UInt32.ofNat bit) == 0 then value
+       else value ^^^ (modulus <<< UInt32.ofNat n))).toNat < 2 ^ degreeOf modulus
+    apply ih _ (Nat.le_of_lt bitWidth)
+    apply lt_power_of_top_bit_clear
+    · split
+      · exact upper
+      · rw [UInt32.toNat_xor, shiftedNat]
+        exact Nat.xor_lt_two_pow upper shiftedUpper
+    · have masked : (value &&& ((1 : UInt32) <<< UInt32.ofNat bit)).toNat.testBit bit =
+          value.toNat.testBit bit := by
+        rw [UInt32.toNat_and, highNat, Nat.testBit_and, Nat.testBit_two_pow_self, Bool.and_true]
+      split
+      · rename_i h
+        have hz : value &&& ((1 : UInt32) <<< UInt32.ofNat bit) = 0 := by simpa using h
+        simpa [hz] using masked.symm
+      · rename_i h
+        have set : value.toNat.testBit bit = true := by
+          cases hb : value.toNat.testBit bit
+          · exfalso
+            apply h
+            have hz : (value &&& ((1 : UInt32) <<< UInt32.ofNat bit)).toNat = 0 := by
+              rw [UInt32.toNat_and, highNat]
+              apply Nat.eq_of_testBit_eq
+              intro i
+              by_cases eq : bit = i
+              · subst i
+                simp [Nat.testBit_and, hb]
+              · simp [Nat.testBit_and, Nat.testBit_two_pow_of_ne eq]
+            have eq : value &&& ((1 : UInt32) <<< UInt32.ofNat bit) = 0 :=
+              UInt32.toNat_inj.mp hz
+            simp [eq]
+          · rfl
+        rw [UInt32.toNat_xor, shiftedNat, Nat.testBit_xor, set, shiftedBit]
+        rfl
+
+private theorem degreeOf_lt_width (value : UInt32) : degreeOf value < 32 := by
+  by_cases h : value.toNat = 0
+  · simp [degreeOf, h]
+  · exact (Nat.log2_lt h).2 value.toBitVec.isLt
+
+theorem polynomialRemainder_degree_bound (value modulus : UInt32)
+    (nonzero : modulus.toNat ≠ 0) :
+    (polynomialRemainder value modulus).toNat < 2 ^ degreeOf modulus := by
+  unfold polynomialRemainder
+  have hmodulus := degreeOf_lt_width modulus
+  have hvalue := degreeOf_lt_width value
+  apply reducePolynomial_degree_bound modulus nonzero
+  · omega
+  · by_cases h : value.toNat = 0
+    · rw [h]
+      exact Nat.two_pow_pos _
+    · apply (Nat.log2_lt h).1
+      change degreeOf value < degreeOf modulus + (degreeOf value + 1 - degreeOf modulus)
+      omega
+
+private theorem pack_degree_bound (degree : Nat) (cs : List UInt32)
+    (columns : ∀ c ∈ cs, c.toNat < 2 ^ degree) (bits : List Bool) :
+    (pack cs bits).toNat < 2 ^ degree := by
+  induction cs generalizing bits with
+  | nil => exact Nat.two_pow_pos _
+  | cons c cs ih =>
+    cases bits with
+    | nil => exact Nat.two_pow_pos _
+    | cons b bs =>
+      have bound := ih (fun x hx => columns x (List.mem_cons_of_mem c hx)) bs
+      cases b with
+      | false => exact bound
+      | true =>
+        change ((pack cs bs) ^^^ c).toNat < 2 ^ degree
+        rw [UInt32.toNat_xor]
+        exact Nat.xor_lt_two_pow bound (columns c List.mem_cons_self)
+
 def polynomialGcd : Nat → UInt32 → UInt32 → UInt32
   | 0, a, _ => a
   | n + 1, a, b =>
@@ -540,6 +700,42 @@ theorem modulusCollides_iff_collision (modulus : UInt32) :
     simpa [eq] using picks
   · intro h
     exact ⟨0, h, rfl⟩
+
+/-- A reduced-column collision is exactly a collision in the original encoder
+evaluated at a root whose evaluation separates remainders below the degree. -/
+theorem modulus_collision_at_root (modulus : UInt32) (nonzero : modulus.toNat ≠ 0)
+    (eval : UInt32 → F) (zero : F) (add : F → F → F)
+    (add_zero : ∀ x, add x zero = x) (eval_zero : eval 0 = zero)
+    (eval_xor : ∀ a b, eval (a ^^^ b) = add (eval a) (eval b))
+    (annihilates : ∀ m ∈ masks, ∀ n < degreeOf m + 1 - degreeOf modulus,
+      eval (modulus <<< UInt32.ofNat n) = zero)
+    (separates : ∀ a b : UInt32, a.toNat < 2 ^ degreeOf modulus →
+      b.toNat < 2 ^ degreeOf modulus → eval a = eval b → a = b) :
+    modulusCollides modulus = true ↔ ∃ a b : List Bool,
+      a.length = masks.length ∧ b.length = masks.length ∧ a ≠ b ∧
+      packWith zero add (masks.map eval) a = packWith zero add (masks.map eval) b := by
+  let cs := masks.map fun column => polynomialRemainder column modulus
+  have columns : ∀ c ∈ cs, c.toNat < 2 ^ degreeOf modulus := by
+    intro c member
+    obtain ⟨m, _, rfl⟩ := List.mem_map.mp member
+    exact polynomialRemainder_degree_bound m modulus nonzero
+  have length : cs.length = masks.length := List.length_map _
+  have evaluation (bits : List Bool) :
+      eval (pack cs bits) = packWith zero add (masks.map eval) bits := by
+    rw [pack_transport eval zero add eval_zero eval_xor,
+      remainder_columns_eval eval add zero add_zero eval_xor modulus annihilates]
+  have collision := modulusCollides_iff_collision modulus
+  change (modulusCollides modulus = true ↔ ∃ a b : List Bool,
+    a.length = cs.length ∧ b.length = cs.length ∧ a ≠ b ∧ pack cs a = pack cs b) at collision
+  rw [collision]
+  rw [length]
+  constructor
+  · rintro ⟨a, b, la, lb, ne, eq⟩
+    exact ⟨a, b, la, lb, ne, by rw [← evaluation a, ← evaluation b, eq]⟩
+  · rintro ⟨a, b, la, lb, ne, eq⟩
+    refine ⟨a, b, la, lb, ne, separates _ _ (pack_degree_bound _ cs columns a)
+      (pack_degree_bound _ cs columns b) ?_⟩
+    rwa [evaluation a, evaluation b]
 
 def oddCandidates (degree : Nat) : List Nat :=
   if degree == 1 then [2, 3]
@@ -621,6 +817,8 @@ end AnnexC.CollisionCount
 #print axioms AnnexC.CollisionCount.degree_four
 #print axioms AnnexC.CollisionCount.count_by_fibers
 #print axioms AnnexC.CollisionCount.small_degree_weight
+#print axioms AnnexC.CollisionCount.remainder_columns_eval
+#print axioms AnnexC.CollisionCount.modulus_collision_at_root
 
 -- Executable cross-check only. The final theorem must certify this count
 -- and link the executable rank predicate to the deployed evaluator.
