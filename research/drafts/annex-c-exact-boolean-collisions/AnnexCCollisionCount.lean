@@ -667,9 +667,33 @@ def polynomialGcd : Nat → UInt32 → UInt32 → UInt32
   | n + 1, a, b =>
     if b == 0 then a else polynomialGcd n b (polynomialRemainder a b)
 
+/-- Squaring a binary polynomial places coefficient i at position 2*i.
+These masks interleave the low sixteen bits in four stages. -/
+def squareCoefficients (a : BitVec 32) : BitVec 32 :=
+  let a := a &&& 0xffff
+  let a := (a ||| (a <<< 8)) &&& 0x00ff00ff
+  let a := (a ||| (a <<< 4)) &&& 0x0f0f0f0f
+  let a := (a ||| (a <<< 2)) &&& 0x33333333
+  (a ||| (a <<< 1)) &&& 0x55555555
+
 def polynomialSquare (a : UInt32) : UInt32 :=
-  (List.range 16).foldl (fun acc i =>
-    if (a >>> UInt32.ofNat i) &&& 1 == 0 then acc else acc ^^^ (1 <<< UInt32.ofNat (2*i))) 0
+  UInt32.ofBitVec (squareCoefficients a.toBitVec)
+
+set_option maxHeartbeats 4000000 in
+theorem squareCoefficients_correct (a : BitVec 32) :
+    squareCoefficients a = (List.range 16).foldl (fun (acc : BitVec 32) i =>
+      acc ^^^ (((a >>> i) &&& (1 : BitVec 32)) <<< (2*i))) 0 := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  have positions : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 ∨
+      i = 8 ∨ i = 9 ∨ i = 10 ∨ i = 11 ∨ i = 12 ∨ i = 13 ∨ i = 14 ∨ i = 15 ∨
+      i = 16 ∨ i = 17 ∨ i = 18 ∨ i = 19 ∨ i = 20 ∨ i = 21 ∨ i = 22 ∨ i = 23 ∨
+      i = 24 ∨ i = 25 ∨ i = 26 ∨ i = 27 ∨ i = 28 ∨ i = 29 ∨ i = 30 ∨ i = 31 := by omega
+  rcases positions with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    simp [squareCoefficients, List.range_succ]
 
 def frobenius (modulus : UInt32) (steps : Nat) (x : UInt32) : UInt32 :=
   (List.range steps).foldl
@@ -736,6 +760,22 @@ theorem modulus_collision_at_root (modulus : UInt32) (nonzero : modulus.toNat �
     refine ⟨a, b, la, lb, ne, separates _ _ (pack_degree_bound _ cs columns a)
       (pack_degree_bound _ cs columns b) ?_⟩
     rwa [evaluation a, evaluation b]
+
+/-- Minimality rules out evaluation collisions between distinct low-degree
+binary polynomials, since their XOR is another low-degree polynomial. -/
+theorem minimal_root_separates (degree : Nat) (eval : UInt32 → F) (zero : F)
+    (add : F → F → F) (eval_xor : ∀ a b, eval (a ^^^ b) = add (eval a) (eval b))
+    (add_self : ∀ x, add x x = zero)
+    (minimal : ∀ a : UInt32, a.toNat < 2 ^ degree → eval a = zero → a = 0)
+    (a b : UInt32) (aBound : a.toNat < 2 ^ degree) (bBound : b.toNat < 2 ^ degree)
+    (eq : eval a = eval b) : a = b := by
+  have bound : (a ^^^ b).toNat < 2 ^ degree := by
+    rw [UInt32.toNat_xor]
+    exact Nat.xor_lt_two_pow aBound bBound
+  have vanishes : eval (a ^^^ b) = zero := by
+    rw [eval_xor, eq, add_self]
+  have same := congrArg (fun v : UInt32 => v ^^^ b) (minimal _ bound vanishes)
+  simpa [UInt32.xor_assoc] using same
 
 def oddCandidates (degree : Nat) : List Nat :=
   if degree == 1 then [2, 3]
@@ -863,6 +903,8 @@ end AnnexC.CollisionCount
 #print axioms AnnexC.CollisionCount.modulus_collision_at_root
 #print axioms AnnexC.CollisionCount.countClassRange_append
 #print axioms AnnexC.CollisionCount.degree_sixteen_first_chunk
+#print axioms AnnexC.CollisionCount.squareCoefficients_correct
+#print axioms AnnexC.CollisionCount.minimal_root_separates
 
 -- Executable cross-check only. The final theorem must certify this count
 -- and link the executable rank predicate to the deployed evaluator.
