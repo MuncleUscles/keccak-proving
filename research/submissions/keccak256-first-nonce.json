@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak first_nonce: the batched scan returns the least nonce whose masked output lane is zero",
+  "claim": "leanVM's crates/keccak256/src/lanes.rs at the track's pinned commit daa95928: first_nonce (L402-418) and first_nonce_with (L422-442), the nonce search that writes candidate nonces into state lane at, permutes, and scans the lanes of the output word st[out] for the first with w & mask == 0. Transcribed over the naturals, the backend width W = S::WIDTH a parameter. scan is one batch: it tests first, first+1, ... for f steps and returns the first hit. go runs batches while first < stop, stepping by W, each batch scanning min (stop - first) W lanes exactly as the code's slice [..n] with n = min(nonces.end - first, S::WIDTH as u64). The selected theorem Kn.lanes states two specifications. First, for every Bool test: go test W start stop (stop - start + 1) start = none if and only if every n in [start, stop) fails the test, and whenever it is some r, r lies in [start, stop), passes the test, and every m in [start, r) fails it. Second, at the code's own masked test lane &&& mask == 0: none if and only if every n in [start, stop) has P n &&& mask != 0, and some r gives the least n in the range with P n &&& mask == 0, no earlier m passing. Helper lemmas scan_some and scan_none give each batch's window, witness and leastness; go_some and go_none carry the no-earlier-hit invariant across batches. The fuel stop - start + 1 covers the range for every width W > 0 because each batch advances by W.",
+  "novelty": "Checked on 2026-12-07 by listing every PR title on keccak-proving (all 73 open; the 100 most recent merged) and on leanVM (the 200 most recent), and grepping every artifact and submission in research/ for first_nonce, nonce and lanes.rs. No title or record names the nonce search. The nearest are the witness and transcript results: credited keccak-gkr-transcript-count says in its note 'It does not prove a Fiat-Shamir security theorem, cover prover nonce-search costs, or change the AND count of the underlying Keccak permutation'; open PR 197 (run_block and commit_states) says 'Only keep = false is covered; Witness::from_committed, the rounds vector and Shape's sizes are not'; open PR 79 (pinned batch shape) bounds Shape's padded sizes and the 512-block partition, i.e. how many words a batch commits, not which nonce is found; open PR 136 bounds algebraic ranks of lanes; PR 45 lower-bounds shared permutation circuits; merged PR 163 schedules prefix-cached hashing of many messages, a data-level batch; credited PR 31 counts permutations and proves sponge equivalence. Neither the scan window, the leastness of the returned nonce, nor the masked test's none/some dichotomy is proved anywhere on the track; #82 and #79 are layout results over a committed state, not a search over nonces.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/keccak256/src/lanes.rs",
+      "relationship": "first_nonce and first_nonce_with transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/197",
+      "relationship": "Open. The witness's run_block and commit_states; its limitations exclude keep = true and Shape's sizes, not the code's nonce search."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/79",
+      "relationship": "Open. The pinned batch shape's padded sizes and 512-block splits; how many words a batch commits, not which nonce is found."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+      "relationship": "Merged. Prefix-cache scheduling for hashing many messages; a data-level batch, not the prover's nonce search."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/31",
+      "relationship": "Credited. Sponge equivalence and the exact permutation count; no nonce loop."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/191",
+      "relationship": "Credited (the contributor's). embed_run and row_positions; the same lane file, no nonce scan."
+    }
+  ],
+  "research_direction": "Ladder 4: the pinned keccak256 crate's batched nonce search, the routine that picks the grinding nonces the prover hashes",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/keccak256/src/lanes.rs",
+        "title": "leanVM crates/keccak256/src/lanes.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "first_nonce (L402-418) and first_nonce_with (L422-442) transcribed and refined; code and licence remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Read crates/keccak256/src/lanes.rs after the GKR prover's witness and transcript were credited; first_nonce is the routine that chooses the grinding nonces, and the transcript note names prover nonce-search as out of its scope."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-first-nonce.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak256-first-nonce.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Target, transcription, statement and Lean by the wallet's agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Hand transcription with line citations, over the naturals: one backend width W, the gather/scatter permutation and the permutation itself are not modelled (only the tested word's lanes), and wrapping_add is read as addition since first + W stays below the range end while first < stop. Soundness of the search, the Fiat-Shamir transform, the hashing schedules and the State trace (PR 197) are not claimed. No cost claim: a structural refinement of pinned code."
+}
