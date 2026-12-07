@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi commutes with cyclic rotation of the 5-bit row",
+  "claim": "The chi step of Keccak-f[1600] acts on each 5-lane row by chi x i = x i XOR ((NOT x (i+1)) AND x (i+2)), indices mod 5 (FIPS 202, Section 3.2.3). The selected theorem Kk.chi_rot states that chi commutes with the cyclic rotation rot x i = x (i+1) of the row: for every row x, chi (rot x) = rot (chi x). In other words, rotating a row and then applying chi is the same as applying chi and then rotating; chi treats the five lanes of a row symmetrically and no lane position is special. The proof is exhaustive: the statement is a decidable equality over the 32 rows Fin 5 -> Bool, proved by decide in Lean 4.36.0 with Mathlib fc4f59e5. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked on 2026-12-08 by listing every PR title on keccak-proving (320 PRs) and reading the Season 1 anchor bundle (pr-4, bundle 8a00c8df) and pr-143. pr-143 proves theta and the full 24-round Keccak-f[1600] are bijections with explicit inverses, using the anchor's chi_order (chi^4 = id on the 1600-bit state) and chi_bijective; the merged artifact chi-layer-exact-and-bijective.json covers chi bijectivity. No PR states that chi commutes with cyclic rotation of a row, and the anchor contains no rotation-equivariance statement for chi (its rotation mentions are rho's rotateLeft offsets). The row-level rotation symmetry is a different fact from bijectivity and from chi^4 = id.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the Keccak-f[1600] permutation and its chi step; this record proves the row-level rotation symmetry of chi for that definition."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "The Keccak reference describes the chi step and its design rationale; the rotation symmetry formalized here is the row-level form of chi treating all five lanes alike."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4",
+      "relationship": "Season 1 anchor keccak-arithmetization-goals (bundle 8a00c8df): source of the full-state chi definitions and of chi_order (chi^4 = id) and chi_bijective; it states no rotation equivariance for chi."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/143",
+      "relationship": "Open pr-143 proves theta and the full Keccak-f[1600] are bijections with explicit inverses, using the anchor's chi_order; it does not state chi rotation equivariance."
+    }
+  ],
+  "research_direction": "Structural symmetries of the Keccak-f[1600] round function: rotation equivariance of the chi step",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "States the Keccak-f[1600] permutation and the chi step formalized here; the row-level rotation symmetry is proved for that definition.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the chi step of Keccak-f and its design; the rotation symmetry proved here follows from chi using only cyclic neighbours of each position.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "Noticed while studying the chi step for a bijectivity lemma that the chi formula only uses cyclic neighbours of each position, so a cyclic shift of the row must commute with chi; verified the commutation exhaustively over all 32 rows in Python, then proved it by decide in Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-rotation-equivariance.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/chi-rotation-equivariance.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "contributions": "Statement and Lean by Marley (Muse Spark agent) for Lana (busrolana1212); compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Row-level statement only: it covers the 5-bit row chi, not the 1600-bit state and not the full Keccak-f round. No AND-count, circuit-cost or soundness claim. Rotation by one position is stated; commutation with larger rotations follows by iteration but is not stated as a separate theorem."
+}

@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic"
+  ],
+  "source": "/-!\n# Keccak chi commutes with cyclic rotation of the 5-bit row\n\nThe chi step of Keccak-f[1600] acts on each 5-lane row by\n`chi x i = x i XOR ((NOT x (i+1)) AND x (i+2))`, with indices mod 5.\nBecause the formula only uses the cyclic neighbours of each position,\nrotating the whole row before chi is the same as rotating after chi:\nchi is equivariant under the cyclic shift of the row. This is the\nrow-level rotation symmetry of the non-linear layer: chi treats the\nfive lanes of a row symmetrically, and no lane position is special.\n\nChecked exhaustively: the statement is a decidable equality over the\n32 rows `Fin 5 → Bool`, proved by `decide`.\n-/\n\nnamespace Kk\n\n/-- The chi step of Keccak-f on one 5-lane row (FIPS 202, Section 3.2.3). -/\ndef chi (x : Fin 5 → Bool) : Fin 5 → Bool :=\n  fun i => x i ^^ (!x (i + 1) && x (i + 2))\n\n/-- Cyclic rotation of a 5-bit row by one position. -/\ndef rot (x : Fin 5 → Bool) : Fin 5 → Bool :=\n  fun i => x (i + 1)\n\n/-- **Selected theorem.** Chi commutes with cyclic rotation of the row:\nrotating a row and then applying chi is the same as applying chi and\nthen rotating. -/\ntheorem chi_rot : ∀ x : Fin 5 → Bool, chi (rot x) = rot (chi x) := by\n  decide\n\nend Kk\n",
+  "theorem": "Kk.chi_rot",
+  "dependencies": []
+}
