@@ -487,6 +487,117 @@ theorem collision_transport (x : Nat) (embed : UInt32 → F)
     rwa [pack_transport embed zero add zero_eq xor_eq,
       pack_transport embed zero add zero_eq xor_eq]
 
+/-- Descending binary polynomial long division. The modulus is monic of
+degree `degree`, and the shift counter starts above the largest quotient term. -/
+def reducePolynomial (modulus : UInt32) (degree : Nat) : Nat → UInt32 → UInt32
+  | 0, value => value
+  | n + 1, value =>
+    let high := (1 : UInt32) <<< UInt32.ofNat (degree + n)
+    let next := if value &&& high == 0 then value else value ^^^ (modulus <<< UInt32.ofNat n)
+    reducePolynomial modulus degree n next
+
+def degreeOf (a : UInt32) : Nat := a.toNat.log2
+
+def polynomialRemainder (value modulus : UInt32) : UInt32 :=
+  let degree := degreeOf modulus
+  reducePolynomial modulus degree (degreeOf value + 1 - degree) value
+
+def polynomialGcd : Nat → UInt32 → UInt32 → UInt32
+  | 0, a, _ => a
+  | n + 1, a, b =>
+    if b == 0 then a else polynomialGcd n b (polynomialRemainder a b)
+
+def polynomialSquare (a : UInt32) : UInt32 :=
+  (List.range 16).foldl (fun acc i =>
+    if (a >>> UInt32.ofNat i) &&& 1 == 0 then acc else acc ^^^ (1 <<< UInt32.ofNat (2*i))) 0
+
+def frobenius (modulus : UInt32) (steps : Nat) (x : UInt32) : UInt32 :=
+  (List.range steps).foldl
+    (fun a _ => polynomialRemainder (polynomialSquare a) modulus) x
+
+/-- Rabin's criterion for a degree which is a power of two. -/
+def primePowerDegreeTest (degree : Nat) (modulus : UInt32) : Bool :=
+  let x := polynomialRemainder 2 modulus
+  let half := frobenius modulus (degree / 2) x
+  (degree == 1 || polynomialGcd 32 modulus (half ^^^ x) == 1) &&
+    (frobenius modulus (degree - degree / 2) half == x)
+
+def modulusCollides (modulus : UInt32) : Bool :=
+  ((masks.map (fun column => polynomialRemainder column modulus)).foldlM
+    (fun basis column => insertPivot column basis) []).isNone
+
+theorem modulusCollides_iff_collision (modulus : UInt32) :
+    let cs := masks.map fun column => polynomialRemainder column modulus
+    modulusCollides modulus = true ↔ ∃ a b : List Bool,
+      a.length = cs.length ∧ b.length = cs.length ∧ a ≠ b ∧ pack cs a = pack cs b := by
+  dsimp only
+  unfold modulusCollides
+  rw [fold_detects_dependence _ [] [] trivial (fun _ => Iff.rfl), dependence_selection]
+  apply Iff.trans _ (zero_xor_iff_packing_collision _)
+  constructor
+  · rintro ⟨v, picks, eq⟩
+    change v = 0 at eq
+    simpa [eq] using picks
+  · intro h
+    exact ⟨0, h, rfl⟩
+
+def oddCandidates (degree : Nat) : List Nat :=
+  if degree == 1 then [2, 3]
+  else (List.range (2^(degree-1))).map fun i => 2^degree + 2*i + 1
+
+def countCollisionClasses (degree : Nat) : Nat × Nat :=
+  (oddCandidates degree).foldl (fun (all, bad) m =>
+    let modulus := UInt32.ofNat m
+    if primePowerDegreeTest degree modulus then
+      (all + 1, bad + (if modulusCollides modulus then 1 else 0))
+    else (all, bad)) (0, 0)
+
+def weightedCount (degrees : List Nat) : Nat :=
+  degrees.foldl (fun count degree => count + degree * (countCollisionClasses degree).2) 0
+
+/-- Once minimal-polynomial fibers are constructed, rank is constant on
+each fiber. This lemma reduces a count over represented challenges to
+the weighted count over their polynomial classes. -/
+theorem count_by_fibers (bad : A → Bool) (classes : List (List A × Bool))
+    (invariant : ∀ c ∈ classes, ∀ x ∈ c.1, bad x = c.2) :
+    ((classes.flatMap Prod.fst).filter bad).length =
+      (classes.map fun c => if c.2 then c.1.length else 0).sum := by
+  induction classes with
+  | nil => rfl
+  | cons c rest ih =>
+    have here := invariant c (by simp)
+    have later : ∀ d ∈ rest, ∀ x ∈ d.1, bad x = d.2 :=
+      fun d hd => invariant d (List.mem_cons_of_mem c hd)
+    have count : (c.1.filter bad).length = if c.2 then c.1.length else 0 := by
+      cases flag : c.2
+      · have no : ∀ x ∈ c.1, bad x = false := by
+          intro x hx
+          exact (here x hx).trans flag
+        simpa [flag] using congrArg List.length
+          (List.filter_eq_nil_iff.mpr (fun x hx => by simp [no x hx]) : c.1.filter bad = [])
+      · have yes : ∀ x ∈ c.1, bad x = true := by
+          intro x hx
+          exact (here x hx).trans flag
+        simpa [flag] using congrArg List.length
+          (List.filter_eq_self.mpr yes : c.1.filter bad = c.1)
+    simp [List.flatMap_cons, List.filter_append, count, ih later]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 4000000 in
+theorem degree_one_and_two : countCollisionClasses 1 = (2, 2) ∧
+    countCollisionClasses 2 = (1, 1) := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+theorem degree_four : countCollisionClasses 4 = (3, 3) := by decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+theorem degree_eight : countCollisionClasses 8 = (30, 30) := by decide
+
+theorem small_degree_weight : weightedCount [1, 2, 4, 8] = 256 := by
+  simp [weightedCount, degree_one_and_two.1, degree_one_and_two.2, degree_four, degree_eight]
+
 def countChunk (start length : Nat) : Nat :=
   (List.range length).foldl (fun n i => if collides (start + i) then n + 1 else n) 0
 
@@ -505,7 +616,14 @@ end AnnexC.CollisionCount
 #print axioms AnnexC.CollisionCount.collides_iff_nonempty_zero_xor
 #print axioms AnnexC.CollisionCount.collides_iff_packing_collision
 #print axioms AnnexC.CollisionCount.collision_transport
+#print axioms AnnexC.CollisionCount.modulusCollides_iff_collision
+#print axioms AnnexC.CollisionCount.degree_one_and_two
+#print axioms AnnexC.CollisionCount.degree_four
+#print axioms AnnexC.CollisionCount.count_by_fibers
+#print axioms AnnexC.CollisionCount.small_degree_weight
 
 -- Executable cross-check only. The final theorem must certify this count
 -- and link the executable rank predicate to the deployed evaluator.
 #eval AnnexC.CollisionCount.countChunk 0 65536
+#eval [1, 2, 4, 8, 16].map AnnexC.CollisionCount.countCollisionClasses
+#eval AnnexC.CollisionCount.weightedCount [1, 2, 4, 8, 16]
