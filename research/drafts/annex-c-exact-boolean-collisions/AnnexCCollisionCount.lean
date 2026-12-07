@@ -78,10 +78,13 @@ theorem eliminate_pivot (tail : List UInt32) (pivot bit x : UInt32)
       exact bitNonzero (set.symm.trans (xorSpan_zero_mask tail bit x tailZero member))
     simp [set, bitNonzero, impossible]
 
+def pivotBit (v : UInt32) : UInt32 :=
+  UInt32.ofBitVec (BitVec.twoPow 32 v.toBitVec.ctz.toNat)
+
 def insertPivot (value : UInt32) : List (UInt32 × UInt32) → Option (List (UInt32 × UInt32))
   | [] =>
     if value == 0 then none
-    else some [(value &&& (0 - value), value)]
+    else some [(pivotBit value, value)]
   | (bit, pivot) :: tail =>
     (insertPivot (if value &&& bit == 0 then value else value ^^^ pivot) tail).map
       ((bit, pivot) :: ·)
@@ -107,6 +110,69 @@ theorem insert_rejects_exactly_span (basis : List (UInt32 × UInt32)) (value : U
     rw [Option.isNone_map, ih _ rest]
     exact (eliminate_pivot _ pivot bit value nonzero set zero (mask value)).symm
 
+private theorem lowBit_valid (v : UInt32) (nonzero : v ≠ 0) :
+    let b := pivotBit v
+    b ≠ 0 ∧ (∀ x : UInt32, x &&& b = 0 ∨ x &&& b = b) ∧ v &&& b = b := by
+  have hv : v.toBitVec ≠ 0 := by
+    intro h
+    exact nonzero (UInt32.toBitVec_inj.mp h)
+  let i := v.toBitVec.ctz.toNat
+  have hi : i < 32 := BitVec.ctz_lt_iff_ne_zero.mpr hv
+  have set : v.toBitVec.getLsbD i = true := BitVec.getLsbD_true_ctz_of_ne_zero hv
+  refine ⟨?_, ?_, ?_⟩
+  · intro zero
+    have eq := congrArg (fun x : UInt32 => x.toBitVec.getLsbD i) zero
+    simp [pivotBit, i, hi] at eq
+  · intro x
+    simp only [← UInt32.toBitVec_inj, UInt32.toBitVec_and, pivotBit,
+      BitVec.and_twoPow]
+    cases x.toBitVec.getLsbD i <;> simp [i] at *
+  · apply UInt32.toBitVec_inj.mp
+    simp [pivotBit, BitVec.and_twoPow, i, set]
+
+private theorem reduce_bit (x pivot bit : UInt32)
+    (mask : x &&& bit = 0 ∨ x &&& bit = bit) (set : pivot &&& bit = bit) :
+    (if x &&& bit == 0 then x else x ^^^ pivot) &&& bit = 0 := by
+  rcases mask with hz | hb
+  · simp [hz]
+  · by_cases empty : bit = 0
+    · simp [empty]
+    · simp [hb, empty, mask_xor, set]
+
+theorem insert_preserves_echelon (basis next : List (UInt32 × UInt32)) (v : UInt32)
+    (valid : echelon basis) (inserted : insertPivot v basis = some next) :
+    echelon next ∧ (∀ bit : UInt32, v &&& bit = 0 →
+      (∀ c ∈ basis.map Prod.snd, c &&& bit = 0) → ∀ c ∈ next.map Prod.snd, c &&& bit = 0) := by
+  induction basis generalizing v next with
+  | nil =>
+    by_cases h : v = 0
+    · simp [insertPivot, h] at inserted
+    · simp [insertPivot, h] at inserted
+      subst next
+      have low := lowBit_valid v h
+      exact ⟨⟨low.1, low.2.1, low.2.2, by simp, trivial⟩, by simp⟩
+  | cons pair tail ih =>
+    obtain ⟨bit, pivot⟩ := pair
+    obtain ⟨nonzero, mask, set, zero, rest⟩ := valid
+    let reduced := if v &&& bit == 0 then v else v ^^^ pivot
+    change (insertPivot reduced tail).map ((bit, pivot) :: ·) = some next at inserted
+    cases h : insertPivot reduced tail with
+    | none => simp [h] at inserted
+    | some updated =>
+      simp [h] at inserted
+      subst next
+      have step := ih updated reduced rest h
+      refine ⟨⟨nonzero, mask, set, step.2 bit (reduce_bit v pivot bit (mask v) set) zero,
+        step.1⟩, ?_⟩
+      intro keep vZero oldZero c member
+      have pZero := oldZero pivot (by simp)
+      rcases List.mem_cons.mp member with same | memTail
+      · simpa [same] using pZero
+      · have reducedZero : reduced &&& keep = 0 := by
+          dsimp [reduced]
+          split <;> simp [vZero, pZero, mask_xor]
+        exact step.2 keep reducedZero (fun d hd => oldZero d (List.mem_cons_of_mem _ hd)) c memTail
+
 def collides (x : Nat) : Bool :=
   let ps := powers (UInt32.ofNat x)
   (masks.foldlM (fun pivots m => insertPivot (evalMask m ps) pivots) []).isNone
@@ -114,6 +180,7 @@ def collides (x : Nat) : Bool :=
 def countChunk (start length : Nat) : Nat :=
   (List.range length).foldl (fun n i => if collides (start + i) then n + 1 else n) 0
 
+set_option maxRecDepth 4096 in
 theorem zero_and_one_collide : countChunk 0 2 = 2 := by decide
 
 end AnnexC.CollisionCount
@@ -121,6 +188,7 @@ end AnnexC.CollisionCount
 #print axioms AnnexC.CollisionCount.zero_and_one_collide
 #print axioms AnnexC.CollisionCount.eliminate_pivot
 #print axioms AnnexC.CollisionCount.insert_rejects_exactly_span
+#print axioms AnnexC.CollisionCount.insert_preserves_echelon
 
 -- Executable cross-check only. The final theorem must certify this count
 -- and link the executable rank predicate to the deployed evaluator.
