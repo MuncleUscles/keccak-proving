@@ -741,12 +741,54 @@ def oddCandidates (degree : Nat) : List Nat :=
   if degree == 1 then [2, 3]
   else (List.range (2^(degree-1))).map fun i => 2^degree + 2*i + 1
 
-def countCollisionClasses (degree : Nat) : Nat × Nat :=
-  (oddCandidates degree).foldl (fun (all, bad) m =>
+def tallyClasses (degree : Nat) (candidates : List Nat) (initial : Nat × Nat) : Nat × Nat :=
+  candidates.foldl (fun (all, bad) m =>
     let modulus := UInt32.ofNat m
     if primePowerDegreeTest degree modulus then
       (all + 1, bad + (if modulusCollides modulus then 1 else 0))
-    else (all, bad)) (0, 0)
+    else (all, bad)) initial
+
+def countCollisionClasses (degree : Nat) : Nat × Nat :=
+  tallyClasses degree (oddCandidates degree) (0, 0)
+
+def countClassRange (degree first count : Nat) : Nat × Nat :=
+  tallyClasses degree ((List.range' first count).map fun i => 2^degree + 2*i + 1) (0, 0)
+
+private theorem tallyClasses_offset (degree : Nat) (candidates : List Nat)
+    (initial offset : Nat × Nat) :
+    tallyClasses degree candidates (initial.1 + offset.1, initial.2 + offset.2) =
+      let tallied := tallyClasses degree candidates initial
+      (tallied.1 + offset.1, tallied.2 + offset.2) := by
+  induction candidates generalizing initial with
+  | nil => rfl
+  | cons m ms ih =>
+    rcases initial with ⟨all, bad⟩
+    simp only [tallyClasses, List.foldl_cons]
+    split
+    · simpa only [tallyClasses, Nat.add_right_comm] using
+        ih (all + 1, bad + if modulusCollides (UInt32.ofNat m) then 1 else 0)
+    · exact ih (all, bad)
+
+theorem countClassRange_append (degree first left right : Nat) :
+    countClassRange degree first (left + right) =
+    let a := countClassRange degree first left
+    let b := countClassRange degree (first + left) right
+    (a.1 + b.1, a.2 + b.2) := by
+  unfold countClassRange
+  rw [← List.range'_append_1 (s := first) (m := left) (n := right), List.map_append]
+  simp only [tallyClasses, List.foldl_append]
+  have h := tallyClasses_offset degree
+    ((List.range' (first + left) right).map fun i => 2^degree + 2*i + 1)
+    (0, 0) (countClassRange degree first left)
+  simpa [countClassRange, tallyClasses, Nat.add_comm] using h
+
+theorem degree_sixteen_full_range : countCollisionClasses 16 = countClassRange 16 0 32768 := by
+  simp only [countCollisionClasses, oddCandidates, Nat.reduceBEq, Bool.false_eq_true, ite_false,
+    List.range_eq_range', countClassRange, Nat.reduceSub, Nat.reducePow]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 12000000 in
+theorem degree_sixteen_first_chunk : countClassRange 16 0 128 = (10, 8) := by decide
 
 def weightedCount (degrees : List Nat) : Nat :=
   degrees.foldl (fun count degree => count + degree * (countCollisionClasses degree).2) 0
@@ -819,6 +861,8 @@ end AnnexC.CollisionCount
 #print axioms AnnexC.CollisionCount.small_degree_weight
 #print axioms AnnexC.CollisionCount.remainder_columns_eval
 #print axioms AnnexC.CollisionCount.modulus_collision_at_root
+#print axioms AnnexC.CollisionCount.countClassRange_append
+#print axioms AnnexC.CollisionCount.degree_sixteen_first_chunk
 
 -- Executable cross-check only. The final theorem must certify this count
 -- and link the executable rank predicate to the deployed evaluator.
