@@ -450,6 +450,43 @@ theorem collides_iff_packing_collision (x : Nat) :
       a.length = cs.length ∧ b.length = cs.length ∧ a ≠ b ∧ pack cs a = pack cs b :=
   (collides_iff_nonempty_zero_xor x).trans (zero_xor_iff_packing_collision _)
 
+def packWith (zero : F) (add : F → F → F) : List F → List Bool → F
+  | c :: cs, b :: bs => if b then add (packWith zero add cs bs) c else packWith zero add cs bs
+  | _, _ => zero
+
+theorem pack_transport (embed : UInt32 → F) (zero : F) (add : F → F → F)
+    (zero_eq : embed 0 = zero)
+    (xor_eq : ∀ a b, embed (a ^^^ b) = add (embed a) (embed b))
+    (cs : List UInt32) (bits : List Bool) :
+    embed (pack cs bits) = packWith zero add (cs.map embed) bits := by
+  induction cs generalizing bits with
+  | nil => exact zero_eq
+  | cons c cs ih =>
+    cases bits with
+    | nil => exact zero_eq
+    | cons b bs => cases b <;> simp [pack, packWith, ih, xor_eq]
+
+theorem collision_transport (x : Nat) (embed : UInt32 → F)
+    (zero : F) (add : F → F → F) (zero_eq : embed 0 = zero)
+    (xor_eq : ∀ a b, embed (a ^^^ b) = add (embed a) (embed b))
+    (injective : ∀ a b, embed a = embed b → a = b) :
+    let cs := masks.map fun m => evalMask m (powers (UInt32.ofNat x))
+    collides x = true ↔ ∃ a b : List Bool, a.length = cs.length ∧ b.length = cs.length ∧
+      a ≠ b ∧ packWith zero add (cs.map embed) a = packWith zero add (cs.map embed) b := by
+  dsimp only
+  have localCollision := collides_iff_packing_collision x
+  dsimp only at localCollision
+  rw [localCollision]
+  constructor
+  · rintro ⟨a, b, la, lb, ne, eq⟩
+    refine ⟨a, b, la, lb, ne, ?_⟩
+    rw [← pack_transport embed zero add zero_eq xor_eq,
+      ← pack_transport embed zero add zero_eq xor_eq, eq]
+  · rintro ⟨a, b, la, lb, ne, eq⟩
+    refine ⟨a, b, la, lb, ne, injective _ _ ?_⟩
+    rwa [pack_transport embed zero add zero_eq xor_eq,
+      pack_transport embed zero add zero_eq xor_eq]
+
 def countChunk (start length : Nat) : Nat :=
   (List.range length).foldl (fun n i => if collides (start + i) then n + 1 else n) 0
 
@@ -467,6 +504,7 @@ end AnnexC.CollisionCount
 #print axioms AnnexC.CollisionCount.collides_iff_dependence
 #print axioms AnnexC.CollisionCount.collides_iff_nonempty_zero_xor
 #print axioms AnnexC.CollisionCount.collides_iff_packing_collision
+#print axioms AnnexC.CollisionCount.collision_transport
 
 -- Executable cross-check only. The final theorem must certify this count
 -- and link the executable rank predicate to the deployed evaluator.
