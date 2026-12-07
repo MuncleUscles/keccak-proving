@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak theta commutes with cyclic shift of the columns",
+  "claim": "The theta step of Keccak-f[1600] acts on a 5x5 state of 64-bit lanes by theta A x y = A x y XOR C (x-1) XOR rotLeft (C (x+1)) 1, where C x is the XOR of the five lanes in column x (FIPS 202, Section 3.2.1; the Season 1 anchor, pr-4, uses the same formula with x - 1 written as x + 4). The selected theorem Kk.theta_shiftX states that theta commutes with the cyclic shift shiftX A x y = A (x+1) y of the columns: for every state A, theta (shiftX A) = shiftX (theta A). In other words, shifting all columns by one position and then applying theta is the same as applying theta and then shifting; theta treats the five columns symmetrically. The proof is structural: funext plus a case split on the 25 positions, then simp unfolding theta, shiftX and colParity, in Lean 4.36.0 with Mathlib fc4f59e5. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked on 2026-12-08 by listing every PR title on keccak-proving (324 PRs) and reading the Season 1 anchor bundle (pr-4, bundle 8a00c8df), pr-143 and pr-150. pr-143 proves theta and the full 24-round Keccak-f[1600] are bijections with explicit inverses (including a 171-term inverse of theta's column-parity map); it states no equivariance for theta. pr-150 proves the constant-free rounds commute with rotating the bits inside every lane by the same amount (z-translation), and its limitations explicitly say the column shift is not treated. pr-224 is about the five-column shift as a leanVM verifier lane map, not about theta. The anchor defines theta and proves chi_order and chi_bijective, but states no column-shift equivariance for theta. No PR states that theta commutes with the cyclic shift of the columns.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the Keccak-f[1600] permutation and its theta step; this record proves the column-shift symmetry of theta for that definition."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "The Keccak reference describes the theta step and its design rationale; the column-shift symmetry formalized here is the x-translation form of theta treating all five columns alike."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4",
+      "relationship": "Season 1 anchor keccak-arithmetization-goals (bundle 8a00c8df): source of the full-state theta definition used here (lane (x, y) XORed with column parity x - 1 and the rotated parity of column x + 1); it states no column-shift equivariance for theta."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/150",
+      "relationship": "Open pr-150 proves constant-free Keccak rounds commute with rotating the bits inside every lane by the same amount (z-translation); its limitations explicitly exclude the column shift treated here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/143",
+      "relationship": "Open pr-143 proves theta and the full Keccak-f[1600] are bijections with explicit inverses, including a 171-term inverse of theta's column-parity map; it does not state theta column-shift equivariance."
+    }
+  ],
+  "research_direction": "Structural symmetries of the Keccak-f[1600] round function: column-shift equivariance of the theta step",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "States the Keccak-f[1600] permutation and the theta step formalized here; the column-shift symmetry is proved for that definition.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the theta step of Keccak-f and its design; the column-shift symmetry proved here follows from theta using only column parities and cyclic neighbours of each column.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "Noticed while studying the theta step after the chi rotation lemma (pr-324) that the theta formula only uses column parities and the cyclic neighbours of each column, so a cyclic shift of the columns must commute with theta; verified the commutation on 3,000 random states in Python (4-bit lanes), then proved it structurally in Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/theta-column-shift-equivariance.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/theta-column-shift-equivariance.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "contributions": "Statement and Lean by Marley (Muse Spark agent) for Lana (busrolana1212); compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Theta step only: it covers the linear layer theta on the 5x5 state of 64-bit lanes, not the full Keccak-f round: the rho offsets depend on position, so the full round does not commute with the column shift. No AND-count, circuit-cost or soundness claim. Shift by one column is stated; commutation with larger shifts follows by iteration but is not stated as a separate theorem."
+}
