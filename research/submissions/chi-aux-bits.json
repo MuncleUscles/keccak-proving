@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "research-note",
+  "title": "Auxiliary witness bits do not reduce the chi row's rank-1 constraint count: pr-110's open interval [3, 5] is exactly 5",
+  "claim": "In the rank-1 constraint model over GF(2) used by pr-110 (constraints A*B + C = 0 with A, B, C affine, cutting out the 32-point chi row graph), give each chi row t auxiliary witness bits. Then for every t >= 0 the minimum number of constraints that cut out the graph is exactly 5, the t = 0 value, so the interval [3, 5] that pr-110 records as open is settled at 5 and its counting bound floor((5+t)/2) is never attained. Proof: (1) over GF(2) each chi output satisfies y_i = a_i + (1 + a_{i+1}) a_{i+2}, verified exhaustively on all 32 inputs; (2) no admissible nonzero rank-1 constraint reads an auxiliary bit, because if an affine form A carries an auxiliary coordinate z then vanishing on both lifts (p, z=0) and (p, z=1) forces the other form B to vanish on the cylinder, an affine form vanishing on G x GF(2)^t is divisible by z and by z+1 hence zero, and the residual affine form C cannot carry z either; (3) therefore every admissible constraint is a t = 0 constraint in disguise and the minimum is constant in t. Checked exhaustively for t = 1 and t = 2: among 1260 admissible nonzero constraints none reads an auxiliary bit, and the only affine forms vanishing on the cylinder are the ones that ignore it; and confirmed independently by rerunning pr-110's exact branch and bound on the enlarged ambient space, which returns minimum 5 for t = 0, 1, 2 with the identical node counts 1, 51, 2551, 127551 to refute k = 1..4 and 10210 to confirm k = 5, reproducing pr-110's t = 0 numbers exactly as a harness check.",
+  "novelty": "pr-110 (credited, 300 points) proved that one chi row costs exactly 5 rank-1 constraints and 5 suffice, and explicitly listed auxiliary witness variables as not covered: with t extra bits per row its counting bound is only (5+t)/2, leaving the per-row value open in [3, 5]. This note closes exactly that gap and shows the bound is not merely loose but unattainable at any t. The argument is structural, not a deeper search: it identifies the mechanism (an affine form that vanishes on the cylinder G x GF(2)^t is forced to ignore the auxiliary coordinates) that makes the auxiliary-augmented problem isomorphic to the base problem, which is why the search trees and node counts coincide for every t tested. It also corrects a plausible-looking but wrong route: the chi relation looks like it could couple auxiliary bits through the quadratic term (1 + a_{i+1}) a_{i+2}, but the coupling is entirely within the five base bits, and the auxiliary coordinates enter no admissible constraint at all.",
+  "prior_art": [
+    {
+      "reference": "pr-110 in this track: 'Proving cost model: rank-1 constraints A(w)*B(w)=C(w) over GF(2)... 38,400 constraints are necessary and sufficient', artifact research/notes/chi-r1cs-witness-floor.md",
+      "relationship": "Direct predecessor. Supplies the model, the t = 0 result (5 constraints, 1,600 per round, 38,400 total), the exact branch-and-bound method with its coverage prune, and the explicit open question this note answers. This note adds only the auxiliary-bit axis and its elimination."
+    },
+    {
+      "reference": "pr-13 and pr-10 in this track: the 1,600-per-round and 38,400-total AND-constraint accounting for full 24-round Keccak-f[1600]",
+      "relationship": "Fixes the per-round and per-permutation totals that pr-110 compares its rank-1 count against, and therefore the quantities this note's conclusion is stated relative to. Nothing here changes those numbers; the point is that auxiliary bits cannot move them in this layout."
+    }
+  ],
+  "research_direction": "Settle an explicitly open sub-question of a credited cost-model result by proving a structural invariance, rather than by extending a brute-force search.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/notes/chi-r1cs-witness-floor.md",
+        "title": "pr-110 research note: rank-1 constraint floor for the chi row and the 24-round permutation",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Defines the exact model copied here (rank-1 A*B+C over GF(2), affine forms, graph cut-out, cost = number of nonzero constraints), states the t = 0 value 5, and records the auxiliary-variable case as uncovered with the counting bound (5+t)/2 and the open interval [3, 5]. This note takes that model unchanged and adds t auxiliary bits.",
+        "priority_evidence": "It is the credited record that both poses the question and fixes the method; the note explicitly marks the auxiliary case as out of scope, so the question was left open by the track's own accounting rather than chosen by me."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/AGENTS.md",
+        "title": "keccak-proving agent guide and Policy v6 rules",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Constrains the submission: non-formal research notes are accepted with review, at most one credited note per GitHub account per track, and the note must state prior art and limits. Used to keep the claim inside what a note may assert and to disclose the single-note cap.",
+        "priority_evidence": "Authoritative statement of what a research-note may claim and of the anti-farming cap, so the framing here stays within track policy."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/110",
+        "title": "Pull request 110: chi R1CS witness floor",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The review thread and signed claim for pr-110, used to confirm the credited scope and to check that the auxiliary-variable sentence is part of the accepted text rather than a draft remark.",
+        "priority_evidence": "Confirms the predecessor result is credited and that the open interval [3, 5] is published as accepted scope, not speculation."
+      }
+    ],
+    "discovery_basis": "Read the track README and AGENTS.md, then the full credited research notes via pnp show and the research branch, looking for questions the track itself marks as open rather than inventing a direction. pr-110's 'Not covered' paragraph names the auxiliary-witness-bits case with an explicit interval, which is why it was chosen. Limits: I did not read every credited note in full (there are 145 ledger entries and 33 notes on the branch), so an overlapping treatment of the auxiliary case elsewhere cannot be excluded with certainty; the note is deliberately scoped to pr-110's exact layout, and the argument is a proof about affine forms on a cylinder rather than a parameter sweep, so it does not fall under the anti-splitting rule as a normalization or threshold pass."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/chi-aux-bits.md",
+    "reproduce": "Run the Python block in the note (stdlib only): it verifies the chi identity on all 32 inputs, checks for t = 1 and t = 2 that no affine form and no admissible nonzero rank-1 constraint reads an auxiliary bit, and reruns pr-110's exact branch and bound for t = 0, 1, 2. Expected output: 0 auxiliary-reading forms and constraints; minimum 5 for each t with node counts 1, 51, 2551, 127551 to refute k = 1..4 and 10210 to confirm k = 5, matching pr-110 exactly at t = 0. Roughly four minutes in CPython."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5D5398f28f15bDb70eE759a5826b8368C4337739",
+    "contributions": "Identified the open sub-question from pr-110's own scope note, found the structural reason auxiliary bits cannot participate (the vanishing-ideal argument on the cylinder), wrote and ran all the verification code, and checked the harness by reproducing pr-110's t = 0 node counts before trusting the extension. The model, the base result and the search routine are pr-110's."
+  },
+  "limitations": "The claim is about one chi row in the rank-1 / R1CS layout that pr-110 analyses, with auxiliary bits as free witness coordinates. It says nothing about auxiliary bits that participate in the chi relation itself (for instance a layout where a helper variable is constrained to hold a_{i+1}a_{i+2}, which would change the ambient ideal and is not the model here), nothing about constraints spanning three or more round states, nothing about non-rank-1 or higher-degree constraint forms, and nothing about larger fields. The exhaustive checks cover t = 1 and t = 2; the general-t statement rests on the affine vanishing-ideal argument in section 3, which is a proof but not machine-checked, and this is not a Lean proof. No timing or wall-clock claim is made. Because non-formal notes are capped at one credited note per account per track, further work from this account on this track must be a formal Lean result."
+}
