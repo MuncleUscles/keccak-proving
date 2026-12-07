@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's stacked witness: the allocator tiles and aligns every committed column, and the stack shape commits the fewest whole lanes",
+  "claim": "PROVED IN THIS SUBMISSION (Lean 4.36.0, core Lean, no imports; axioms propext, Classical.choice, Quot.sound): the stacked multilinear witness's allocator and lane shape at leanVM@daa95928: `stack_offsets` in `crates/verifier/src/multilinear.rs` L134-L145, and `placements_of`, `StackShape` and `split_stack` in `crates/stable_prover/lean_vm_core/src/witness.rs`, with MIN_STACKED_LOG = 16 and LOG_BATCH = 6. A committed column is a block of `2^k` words, `k` its log size; the placed words are the blocks' total. The allocator sorts the committed indices by (larger block first, then index) and walks the sorted order with a running total, giving column `i` the total of the blocks before it. The theorem `StackLayout.result` proves, for every list of committed log sizes: (1) the sorted order is a permutation of `0..n-1` and is descending, so every earlier block is a multiple of every later one; (2) the walk carves the stack exactly: the first window starts at 0, each window starts where the previous ended, each fits inside the placed total, and the walk ends exactly at the total, which is the `split_stack` assertion `placements[i].offset == placed` at every step; (3) every offset is a multiple of the column's own block size, so each committed column's window is aligned; (4) the shape's arithmetic: with `mu = max (log2_ceil placed) 16`, `lane_block = 2^(mu-6)`, `n_lanes = max 1 (ceil(placed/lane_block))` and `committed_len = n_lanes*lane_block`, the committed length covers the placed words, exceeds them by less than one lane when anything is placed, is a whole number of lanes, is at most `2^mu`, and uses at most 64 lanes; and `16 <= mu` and `mu >= log2_ceil placed`. This is the implementation bridge the layout relies on: the allocator cannot overlap, leave a gap or misalign a committed column, and its lane count is the least whole number of LOG_BATCH-level lanes covering the placed columns.",
+  "novelty": "Checked on 2026-12-07 against every artifact, submission and open PR on the research branch. Grepping research/ for `stack_offsets`, `placements_of`, `split_stack`, `StackShape`, `n_lanes`, `committed_len` and `MIN_STACKED_LOG` finds no formal record: the merged records on this prover cover the traced state (run_block and commit_states: #197, #238, #251, #252), the GKR schedule and its rounds (#205, #207, #216, #181), the opening (#241), and the batch shape (#79, #266), not the stacked witness's allocator. Open PR #82 is a research note (not Lean) on the keccak prover's single-witness layout round-trip and an empirical held-block bound for that layout; it does not model `multilinear.rs`'s `stack_offsets` or `witness.rs`'s placements, `StackShape` and `split_stack`, and it is open, not merged. The novelty is the allocator's correctness as an allocation theorem (exact tiling, per-column alignment from the descending order, and the shape's lane arithmetic as a strict covering bound), not a definitional restatement: the statements constrain the pinned algorithm's actual outputs, including the executable lane minimum. No record on the research branch proves these.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/multilinear.rs",
+      "relationship": "L134-L145 (`stack_offsets`: `order.sort_by_key(|&i| (Reverse(sizes[i]), i))`, `offsets[index] = total; total += 1 << sizes[index]`, `log2_ceil(total)`) and `log2_ceil` as `64 - value.saturating_sub(1).leading_zeros()`. Transcribed as a Nat allocator; code and Apache-2.0/MIT license remain upstream's."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/lean_vm_core/src/witness.rs",
+      "relationship": "`Placement`, `StackShape`, `placements_of` (committed = flatten of the Some kappas; `stack_offsets(&committed)`; VIRTUAL for None; `mu = max(placed_log, MIN_STACKED_LOG)`; `n_lanes = placed.div_ceil(1 << (mu - LOG_BATCH)).max(1)`; `committed_len = n_lanes << (mu - LOG_BATCH)`) and `split_stack`'s offset-sorted assert. Transcribed; code and license remain upstream's."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/82",
+      "relationship": "Open research note (not a Lean artifact) on the keccak prover's single-witness layout round-trip and an empirical held-block bound (`ceil(n/512)` heap words). Different object: it does not model the stacked multilinear allocator, `placements_of`, `StackShape` or `split_stack`. Read on 2026-12-07 as scoping evidence; no text is reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/238",
+      "relationship": "Merged formal record (this wallet) on the keccak prover's `Shape` size table, `commit_states`' word count and single-batch bounds. It does not model the stacked witness's allocator, its order, offsets or lane shape."
+    }
+  ],
+  "research_direction": "The stacked multilinear witness: the sorted allocator tiles and aligns every committed column, and StackShape commits the fewest whole lanes.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/multilinear.rs",
+        "title": "leanVM verifier multilinear.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "`stack_offsets` L134-L145 and `log2_ceil`; transcribed as a Nat allocator and the order key, not copied as a proof.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 is the track README's leanVM pin; read on 2026-12-07."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/lean_vm_core/src/witness.rs",
+        "title": "leanVM stable_prover lean_vm_core witness.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "`placements_of`, `StackShape` and `split_stack`; the constants MIN_STACKED_LOG = 16 and LOG_BATCH = 6 are taken from `verifier/src/layout.rs` and `verifier/src/whir.rs`. Transcribed.",
+        "priority_evidence": "Same pinned commit; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Read the pinned `stack_offsets`, `placements_of`, `StackShape` and `split_stack`, modelled the sort key, the running-total walk and the lane arithmetic, and proved tiling, alignment and the covering bounds over all committed size lists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-stack-layout.json",
+    "reproduce": "Load the artifact with the track-pinned tools: `pnp check research/submissions/keccak-gkr-stack-layout.json --lean` (Lean 4.36.0, no imports). Locally `#print axioms StackLayout.result` reports only propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "Transcribed `stack_offsets`, `placements_of`, `StackShape` and `split_stack`'s assert from the pinned Rust, chose the statements, and wrote the Lean definitions and proofs in this session. No upstream text is reused; the Lean development is original. The Rust implementation is leanEthereum's under Apache-2.0/MIT."
+  },
+  "limitations": "Hand transcription of the pinned Rust into Nat. The Rust `sort_by_key(|i| (Reverse sizes[i], i))` is modelled by core Lean's `mergeSort` with the same key; the theorem proves the mergeSort result is a permutation and pairwise descending, but not that a stable sort with this strict total key is the unique such order (uniqueness of the sorted permutation is not formalized). `placements_of`'s assignment of VIRTUAL to uncommitted columns and the kappas-to-offsets correspondence are not modelled; the theorem is stated on the committed block list, which is what both sides pass to `stack_offsets` in the pinned code. `split_stack`'s mutable-slice carving is modelled by the `Carves` predicate (the assert chain and extents), not by executable slices; the buffer-length precondition `q.len() >= committed_len` is a runtime precondition and is not modelled. Machine sizes (64-bit usize/u64, no overflow in `1 << sizes[i]` or in the total) and `log2_ceil`'s bit trick in the saturated zero case are not modelled beyond the Nat definition `nextPowerOfTwo.log2`. The lane bound uses the level-0 batch `2^LOG_BATCH = 64`; how later folding levels batch lanes is outside this record. No runtime, byte-memory, soundness or gas claim. No dependency is declared."
+}
