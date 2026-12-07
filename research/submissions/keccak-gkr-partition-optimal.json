@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's batch padding as a partition problem: the block floor is optimal, blocks of 512 attain it, and the single-batch crossover is exact",
+  "claim": "PROVED IN THIS SUBMISSION (Lean 4.36.0, core Lean, no imports; axioms propext, Classical.choice, Quot.sound): the optimal padded-batch partition of the batch-size rule in `Shape::new` (leanVM@daa95928 `crates/stable_prover/keccak_gkr/src/witness.rs` L29-L42). A proof over `p` inputs pads to `max(512, p)` and then to the next power of two, committing `nOf p = (max 512 p).nextPowerOfTwo` instance columns; a batch's committed words are `slots * nOf p`, with `slots` fixed by the depth. Splitting `n` inputs into parts `l` costs `partCost l =` the sum of `nOf` over the parts. The theorem proves, for every `n` and every list of batch sizes: (1) `partCost l >= 512 * ceil(l.sum / 512)` — no partition of `n` inputs commits fewer than `ceil(n/512)` blocks of 512 instance columns; (2) the canonical partition (`ceil(n/512) - 1` blocks of 512 plus the remainder) sums to `n` for every `n`, and for `n >= 1` its cost is exactly `512 * ceil(n/512)`, so the minimum over all partitions is exactly the block floor; (3) `nOf n = 512 * nextPow2(ceil(n/512))`, i.e. one padded batch is `512` times the next power of two of its block count; (4) the block floor never exceeds `nOf n`, and for `n >= 1` a single batch costs exactly the floor iff `ceil(n/512)` is a power of two — otherwise the split is strictly cheaper, by exactly `512 * (nextPow2(ceil(n/512)) - ceil(n/512))` instance columns; (5) one more input changes the floor by between `0` and `512` instance columns. This decides README question 2: the minimum is the block floor, attained by blocks of 512, and the strict single-batch crossover is exactly the power-of-two condition on the block count.",
+  "novelty": "Checked on 2026-12-07 against every artifact and submission on the research branch. `keccak-gkr-shape-ledger` (merged #238, this wallet) proves `Shape`'s size table, `commit_states`' word count and single-batch bounds on committed words per real permutation, but not a minimum over partitions, an attaining partition, or a crossover; grepping the submissions for `partition`, `blockFloor`, `nextPowerOfTwo` and `popcount` finds no formal record of a partition optimum (the shape ledger is the only formal one naming `next_power_of_two`). Open PR #198 is a research note (`kind: research-note`, `research/notes/keccak-padded-batch-partition-bounds.md`) that states the single-batch bounds and a popcount partition of the `ceil(n/512)` blocks in prose; it is not a Lean artifact, it remains open, and the track's question 2 asks to prove the crossover in Lean. This record proves the combinatorial optimum over every list of parts, the partition attaining it, the exact `512 * nextPow2(blocks)` identity and the strict crossover criterion, with no reuse of the note's text or arguments. No record on the research branch proves these.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "L29-L42 (`Shape::new`: `n = if n_instances < BLOCK { BLOCK } else { n_instances }`, `n_log = n.next_power_of_two().ilog2()`, `n() = 1 << n_log`) and L53-L55 (`n_blocks = n / BLOCK`). Transcribed; code and Apache-2.0/MIT license remain upstream's."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/198",
+      "relationship": "Open research note (`research-note`) stating the same single-batch bounds and the `ceil(n/512)`-block partition in prose. It is not a Lean artifact; this record is a formal proof of the partition optimum, its attaining partition and the exact crossover (no text or argument reused)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/238",
+      "relationship": "Merged formal record (this wallet) on `Shape`'s size table, the committed word count and single-batch bounds per real permutation. It does not model a split into several proofs, the minimum over partitions, or the crossover proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/README.md",
+      "relationship": "Question 2: `Given several allowed power-of-two batch sizes, determine the minimum committed words for n inputs. State the cost of extra proof instances, compare with one padded batch and prove the crossover in Lean.` This record answers it for the pinned padding rule."
+    }
+  ],
+  "research_direction": "The minimum committed words over all padded power-of-two batch partitions of n inputs: the block floor, its attaining partition, and the exact crossover.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "leanVM stable_prover keccak_gkr witness.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "`Shape::new` L29-L42 and `n_blocks` L53-L55; transcribed as a Nat padding rule, not copied as a proof.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 is the track README's leanVM pin; read on 2026-12-07."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/198",
+        "title": "Tight padded-batch overhead bounds and optimal power-of-two partitioning (open research note)",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "States the bounds and the block partition in prose; read on 2026-12-07 as the scoping evidence. No text or proof is reused; the Lean development is original.",
+        "priority_evidence": "Open on 2026-12-07 (not merged); its note lists the same README question 2 target."
+      }
+    ],
+    "discovery_basis": "Read the pinned `Shape::new` padding rule and README question 2, then the open note #198 stating the same bounds informally. Modelled a batch's cost as `nOf`, defined the block count and the canonical partition, and proved the combinatorial lower bound, its attainment, the `512 * nextPow2(blocks)` identity and the strict crossover."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-partition-optimal.json",
+    "reproduce": "Load the artifact with the track-pinned tools: `pnp check research/submissions/keccak-gkr-partition-optimal.json --lean` (Lean 4.36.0, no imports). Locally `#print axioms PartitionLedger.result` reports only propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "Transcribed `Shape::new`'s padding rule from the pinned Rust, chose the statements, and wrote the Lean definitions and proofs in this session. No upstream or note text is reused; the Lean development is original. The Rust implementation is leanEthereum's under Apache-2.0/MIT."
+  },
+  "limitations": "Hand transcription of the padding rule into Nat (`max 512 n`, then `nextPowerOfTwo`). The cost is `slots` times the instance-column count, with `slots = 25 * (24 / depth)` fixed by the depth and factored out, so the theorem minimizes instance columns (equivalently committed words for each depth), not bytes or field elements. Per-proof overhead (the `C_proof` of the open note #198) is not modelled: the crossover proved here is the pure capacity crossover, so a split that saves columns may still cost more when a proof has a positive fixed cost. The machine-size precondition (`usize` bounds, `stack_log < usize::BITS`) is not modelled; that is #238's object. `nextPowerOfTwo` is Lean's Nat function, the same rounding for the modelled range. No runtime, gas, soundness or byte-memory claim. No dependency is declared."
+}
