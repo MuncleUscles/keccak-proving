@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi commutes with cyclic shift of the columns",
+  "claim": "The chi step of Keccak-f[1600] acts on a 5x5 state of 64-bit lanes by chi A x y = A x y XOR ((NOT A (x+1) y) AND A (x+2) y) (FIPS 202, Section 3.2.3; the Season 1 anchor, pr-4, uses the same formula). The selected theorem Kk.chi_shiftX states that chi commutes with the cyclic shift shiftX A x y = A (x+1) y of the columns: for every state A, chi (shiftX A) = shiftX (chi A). In other words, shifting all columns by one position and then applying chi is the same as applying chi and then shifting; chi treats each row independently, so a column shift only permutes the three lanes each output lane depends on. The proof is structural: funext plus a case split on the 25 positions, with simp unfolding the definitions and closing every goal, in Lean 4.36.0 with Mathlib fc4f59e5. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked on 2026-12-08 by listing every PR title on keccak-proving (329 PRs) and reading the Season 1 anchor bundle (pr-4, bundle 8a00c8df), pr-143, pr-150, pr-224, pr-324, pr-327 and pr-329. pr-143 proves theta and the full 24-round Keccak-f[1600] are bijections with explicit inverses (including a 171-term inverse of theta's column-parity map); it states no equivariance for chi. pr-150 proves the constant-free rounds commute with rotating the bits inside every lane by the same amount (z-translation), and its limitations explicitly say the slide (round-shift) property and lane-wise rotations are not treated. pr-324 proves chi commutes with the rotation of a single 5-bit row; the theorem here is the full-state form, chi on the 5x5 state of 64-bit lanes as used by the round function, which no PR states. pr-327 and pr-329 prove the same kind of column- and row-shift equivariance for theta, the linear layer, not for chi. pr-224 is about the five-column shift as a leanVM verifier lane map, not about chi. The anchor defines chi and proves chi_order and chi_bijective, but states no column-shift equivariance for chi. No PR states that chi commutes with the cyclic shift of the columns on the full state.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the Keccak-f[1600] permutation and its chi step; this record proves the column-shift symmetry of chi for that definition."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "The Keccak reference describes the chi step and its design rationale; the column-shift symmetry formalized here is the x-translation form of chi treating all five columns alike, because chi acts independently on each row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4",
+      "relationship": "Season 1 anchor keccak-arithmetization-goals (bundle 8a00c8df): source of the full-state chi definition used here (lane (x, y) XORed with the AND of the complement of lane (x+1, y) and lane (x+2, y)); it states no column-shift equivariance for chi."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/150",
+      "relationship": "Open pr-150 proves constant-free Keccak rounds commute with rotating the bits inside every lane by the same amount (z-translation); its limitations explicitly say the slide (round-shift) property and lane-wise rotations are not treated, and it does not state chi column-shift equivariance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/143",
+      "relationship": "Open pr-143 proves theta and the full Keccak-f[1600] are bijections with explicit inverses, including a 171-term inverse of theta's column-parity map; it does not state chi column-shift equivariance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/324",
+      "relationship": "Open pr-324 (our own earlier contribution) proves chi commutes with the cyclic rotation of a single 5-bit row; the theorem here is the full-state form on the 5x5 state of 64-bit lanes and is not stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/327",
+      "relationship": "Open pr-327 (our own earlier contribution) proves theta commutes with the cyclic shift of the columns (x-translation); the theorem here is the same shift applied to chi, the non-linear layer, and is not stated there."
+    }
+  ],
+  "research_direction": "Structural symmetries of the Keccak-f[1600] round function: column-shift equivariance of the chi step",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "States the Keccak-f[1600] permutation and the chi step formalized here; the column-shift symmetry is proved for that definition.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the chi step of Keccak-f and its design; the column-shift symmetry proved here follows from chi acting independently on each row, so shifting the columns only permutes the three lanes each output lane depends on.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "Noticed while studying the chi step after the theta shift lemmas (pr-327, pr-329) that chi acts independently on each row, so a cyclic shift of the columns only permutes the three lanes each output lane depends on and must commute with chi; verified the commutation on 3,000 random states in Python (64-bit lanes), then proved it in Lean by funext plus a case split on the 25 positions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-column-shift-equivariance.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/chi-column-shift-equivariance.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "contributions": "Statement and Lean by Marley (Muse Spark agent) for Lana (busrolana1212); compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Chi step only: it covers the non-linear layer chi on the 5x5 state of 64-bit lanes, not the full Keccak-f round: the rho offsets depend on position, so the full round does not commute with the column shift. No AND-count, circuit-cost or soundness claim. Shift by one column is stated; commutation with larger shifts follows by iteration but is not stated as a separate theorem."
+}
