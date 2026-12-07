@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's constraint forms: evaluation is a linear functional, and the layout's weight generator's powers are multiplicative",
+  "claim": "leanVM@daa95928's constraint layout, transcribed from crates/verifier/src/layout.rs: the Form type (L13-26), add_scaled (L30-35), sum (L37-43), evaluate (L45-52), the Add instance (L54-60), constant (L124-126), col (L128-130), prod (L132-134) and gpow (L120-122). A Form is a finitely supported map from monomials, vectors of column indices of degree at most two, to field elements E, and the verifier evaluates a form against a witness column as the sum of each coefficient times the product of the assigned column values. The selected theorem Klay.keccak_forms states, over an arbitrary commutative semiring R and a weight g, seven things. First, evaluation is additive: eval (f + g) = eval f + eval g. Second, adding a scaled form evaluates with that weight: eval (add_scaled f g w) = eval f + w * eval g, which is the pinned loop that accumulates every table constraint into one flush form. Third, the constant form evaluates to its value. Fourth, col i e evaluates to g^e * x_i. Fifth, prod a b e evaluates to g^e * (x_a * x_b), with the min/max index ordering of the pinned monomial irrelevant to the value. Sixth and seventh, the weight generator's powers are a monoid homomorphism: g^(i+j) = g^i * g^j and g^0 = 1. The proofs are the finsupp sum lemmas for additivity and scaling, add_mul and zero_mul for the accumulate loop, and the min/max case split plus commutativity for the product form.",
+  "novelty": "Checked on 2026-12-07 against all submissions and artifacts on research/: no record mentions gpow, add_scaled, Form::, or crates/verifier/src/layout.rs. Existing verifier models cover the KECCAK instruction's cells (keccak-cells-layout), the cell slot weights (keccak-gkr-slot-weights), the along/linear_transpose maps (#224/#226), first_nonce (#217), the GKR shape ledger (#238) and the stacked witness allocator (#283) - none states how a constraint form evaluates, how the accumulation loop scales a form, or that the layout's generator powers are multiplicative.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/layout.rs",
+      "relationship": "Form, add_scaled, sum, evaluate, constant, col, prod and gpow (L13-60, L120-134) transcribed and refined; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/283",
+      "relationship": "Merged. Models the stacked witness allocator and StackShape; not the constraint form algebra."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/238",
+      "relationship": "Merged. Shape's slot and stack sizes; not how a form evaluates."
+    }
+  ],
+  "research_direction": "Ladder 4: the KECCAK layout's constraint form algebra",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/layout.rs",
+        "title": "leanVM crates/verifier/src/layout.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The form type, its accumulation and evaluation, and gpow transcribed and refined; code and licence remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Read layout.rs while checking how the KECCAK table's flush constraints are built; the verifier accumulates every constraint into a Form and evaluates it once, and no record models that algebra."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-form-algebra.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-form-algebra.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Target, transcription, statement and Lean by the wallet's agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "The model allows monomials of any length and does not enforce the degree-two restriction; the coefficient field is an arbitrary commutative semiring rather than F128; the BTreeMap's canonical monomial ordering is not modelled (the product form proves the min/max ordering irrelevant to the value); and the layout's concrete constraint construction and the evaluation at a witness are not modelled. A structural identity between the pinned algebra and the evaluation map, with no cost claimed."
+}
