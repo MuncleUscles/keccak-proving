@@ -342,6 +342,114 @@ theorem collides_iff_nonempty_zero_xor (x : Nat) :
   · intro h
     exact ⟨0, h, rfl⟩
 
+/-- Evaluation of one Boolean input against an ordered column vector. -/
+def pack : List UInt32 → List Bool → UInt32
+  | c :: cs, b :: bs => if b then pack cs bs ^^^ c else pack cs bs
+  | _, _ => 0
+
+def difference : List Bool → List Bool → List Bool
+  | a :: as, b :: bs => (a != b) :: difference as bs
+  | _, _ => []
+
+theorem pack_difference (cs : List UInt32) (a b : List Bool)
+    (la : a.length = cs.length) (lb : b.length = cs.length) :
+    pack cs (difference a b) = pack cs a ^^^ pack cs b := by
+  induction cs generalizing a b with
+  | nil => simp [pack]
+  | cons c cs ih =>
+    cases a with
+    | nil => simp at la
+    | cons x a =>
+      cases b with
+      | nil => simp at lb
+      | cons y b =>
+        simp at la lb
+        have step := ih a b la lb
+        have commute (p q r : UInt32) : p ^^^ (q ^^^ r) = q ^^^ (p ^^^ r) := by
+          rw [← UInt32.xor_assoc, ← UInt32.xor_assoc, UInt32.xor_comm p q]
+        cases x <;> cases y <;> simp [pack, difference, step]
+        · exact UInt32.xor_assoc _ _ _
+        · first | exact xor_swap _ _ _ | exact (UInt32.xor_assoc _ _ _).symm.trans (xor_swap _ _ _)
+        · rw [UInt32.xor_assoc, commute c (pack cs b)]
+          simp
+
+theorem selected_input (h : Selection cs used value) :
+    ∃ bits : List Bool, bits.length = cs.length ∧ bits.contains true = used ∧
+      pack cs bits = value := by
+  induction h with
+  | empty => exact ⟨[], rfl, rfl, rfl⟩
+  | skip _ ih =>
+    obtain ⟨bits, length, found, eval⟩ := ih
+    exact ⟨false :: bits, by simp [length], by simpa using found, by simpa [pack] using eval⟩
+  | take _ ih =>
+    obtain ⟨bits, length, _, eval⟩ := ih
+    exact ⟨true :: bits, by simp [length], by simp, by simp [pack, eval]⟩
+
+theorem input_selection (cs : List UInt32) (bits : List Bool)
+    (len : bits.length = cs.length) :
+    Selection cs (bits.contains true) (pack cs bits) := by
+  induction cs generalizing bits with
+  | nil =>
+    cases bits with
+    | nil => exact .empty
+    | cons _ _ => simp at len
+  | cons c cs ih =>
+    cases bits with
+    | nil => simp at len
+    | cons b bits =>
+      simp at len
+      cases b
+      · simpa [pack] using Selection.skip (v := c) (ih bits len)
+      · simpa [pack] using Selection.take (v := c) (ih bits len)
+
+theorem difference_contains (a b : List Bool) (len : a.length = b.length) :
+    (difference a b).contains true = true ↔ a ≠ b := by
+  induction a generalizing b with
+  | nil => cases b <;> simp_all [difference]
+  | cons x a ih =>
+    cases b with
+    | nil => simp at len
+    | cons y b =>
+      simp at len
+      have rest : true ∈ difference a b ↔ a ≠ b := by simpa using ih b len
+      cases x <;> cases y <;> simp [difference, rest]
+
+theorem difference_length (a b : List Bool) (len : a.length = b.length) :
+    (difference a b).length = a.length := by
+  induction a generalizing b with
+  | nil => cases b <;> simp [difference]
+  | cons x as ih =>
+    cases b with
+    | nil => simp at len
+    | cons y bs =>
+      simp at len
+      simp [difference, ih bs len]
+
+theorem zero_xor_iff_packing_collision (cs : List UInt32) :
+    Selection cs true 0 ↔ ∃ a b : List Bool,
+      a.length = cs.length ∧ b.length = cs.length ∧ a ≠ b ∧ pack cs a = pack cs b := by
+  constructor
+  · intro h
+    obtain ⟨a, len, found, eval⟩ := selected_input h
+    have zeroPack (cols : List UInt32) : pack cols (List.replicate cols.length false) = 0 := by
+      induction cols with
+      | nil => rfl
+      | cons _ cols ih => simpa [List.length_cons, List.replicate_succ, pack] using ih
+    refine ⟨a, List.replicate cs.length false, len, by simp, ?_, eval.trans (zeroPack cs).symm⟩
+    intro eq
+    simp [eq] at found
+  · rintro ⟨a, b, la, lb, diff, eq⟩
+    have len := la.trans lb.symm
+    have picked := input_selection cs (difference a b) ((difference_length a b len).trans la)
+    rw [(difference_contains a b len).mpr diff, pack_difference cs a b la lb, eq, UInt32.xor_self] at picked
+    exact picked
+
+theorem collides_iff_packing_collision (x : Nat) :
+    let cs := masks.map fun m => evalMask m (powers (UInt32.ofNat x))
+    collides x = true ↔ ∃ a b : List Bool,
+      a.length = cs.length ∧ b.length = cs.length ∧ a ≠ b ∧ pack cs a = pack cs b :=
+  (collides_iff_nonempty_zero_xor x).trans (zero_xor_iff_packing_collision _)
+
 def countChunk (start length : Nat) : Nat :=
   (List.range length).foldl (fun n i => if collides (start + i) then n + 1 else n) 0
 
@@ -358,6 +466,7 @@ end AnnexC.CollisionCount
 #print axioms AnnexC.CollisionCount.fold_detects_dependence
 #print axioms AnnexC.CollisionCount.collides_iff_dependence
 #print axioms AnnexC.CollisionCount.collides_iff_nonempty_zero_xor
+#print axioms AnnexC.CollisionCount.collides_iff_packing_collision
 
 -- Executable cross-check only. The final theorem must certify this count
 -- and link the executable rank predicate to the deployed evaluator.
