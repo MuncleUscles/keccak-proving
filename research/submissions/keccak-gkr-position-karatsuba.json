@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Stable Keccak GKR: two Karatsuba products preserve the position sumcheck and save 4,094 field multiplications per layer",
+  "research_direction": "Challenge I-D, exact cost and coefficient-preserving refinement of the pinned full 24-round leanVM Keccak GKR prover",
+  "claim": "In stable leanVM's bit-position sumcheck at d3228718, two Karatsuba cross-term identities reduce the 12 generic field multiplications per table pair to 10 and preserve all four transmitted cubic coefficients. Replaying any common transcript absorption, challenge sampling and table-fold transition gives identical cubics and state. Over each 2048-entry position sweep the count falls from 24,564 to 20,470. The source executes one sweep per shape.depth layer, so the saving is exactly 4,094 times shape.depth under this multiplication meter.",
+  "novelty": "Credited PR #175 proves the existing honest cubic and PR #189 accounts for the next claim. This submission changes the arithmetic computing that same cubic, proves equality for every input and adaptive replay and counts both programs by actually incrementing a generic multiplication meter. The two factorings are short changes to one pinned stable-prover loop. PR #276 addresses different experimental PowerField operations.",
+  "limitations": "The Rust loop and its inputs are transcribed into Lean. The proof covers the full position-sumcheck multiplication count, not total prover cost, CPU time, compiler code generation or the soundness of the original protocol. The factored loop introduces six additional field additions per pair. Transcript preservation assumes the same transition and initial state on both sides, so the patch preserves the existing transcript and challenges under the same randomness. The number of sweeps is shape.depth, including when it is below 24.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718/crates/stable_prover/keccak_gkr/src/layer.rs#L157-L198",
+      "relationship": "Pinned original loop, local table length and challenge-fold sequence."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718/crates/stable_prover/keccak_gkr/src/lib.rs",
+      "relationship": "Pinned layer loop establishes one position sweep per shape.depth across the complete 24-round protocol's segments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/175",
+      "relationship": "Credited proof that the existing position-round loop sends the honest sumcheck cubic. This preserves that implementation's four coefficients while reducing its multiplication count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/189",
+      "relationship": "Credited next-claim and folded-table result. This change preserves those inputs by reusing the same challenge and fold transition."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/175",
+        "title": "leanVM's Keccak GKR prover, step 4: prove_positions and position_round send the honest cubic of the bit-position sumcheck",
+        "authors": [
+          "PR #175 contributors"
+        ],
+        "relationship": "Prior correctness result for the same source loop. No proof body or declaration is imported.",
+        "priority_evidence": "Merged and credited canonically as pr-175-c3d92bc5e6b8-4fd793be23f1."
+      }
+    ],
+    "discovery_basis": "Inspected the pinned stable prover loop and current research queue. Karatsuba multiplication is classical. The application is to both products in the pinned loop, with an operation counter and equality of adaptive replay."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "contributions": "PowerVANO, assisted by Codex, identified the two factorings in the pinned Rust loop and proved the coefficient, operation-count and replay results in Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-position-karatsuba.json",
+    "reproduce": "pnp check research/submissions/keccak-gkr-position-karatsuba.json --lean"
+  }
+}
