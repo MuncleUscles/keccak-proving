@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Rust run_block's 512-instance load produces the same state with implicit and explicit zero padding",
+  "claim": "For every list of 25-u64 instances and any number of appended zero instances that fits in one 512-instance block, the transcribed run_block load and transpose placement return exactly the same initialized state as implicit zero padding. Every 64*w+i access is within the block, selects a real instance exactly below the original length, and reads zero otherwise. Equality is preserved by any common continuation from that state, including the fixed keep/depth continuation at the cited boundary.",
+  "novelty": "Discharges the zero-extension premise explicitly left by credited Keccak PR #262 at the boundary where run_block consumes the input slice. The proof derives equality of the complete initialized state from the actual get/map_or load rule, the 25 by 8 by 64 loop domains and the transpose placement. It does not assume that run_block ignores an explicit zero suffix.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/262",
+      "relationship": "Credited chunk-and-padding bridge assumes zero-extension invariance of run_block. This proof supplies it at the initialized-state boundary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/243",
+      "relationship": "Credited reconstruction models run_block on already padded windows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/197",
+      "relationship": "Open round-trace proof addresses FIPS output bits. This proof addresses observational equality of two different input slice lengths at the actual loader."
+    }
+  ],
+  "research_direction": "Refine the stable Keccak prover boundary between chunked input preparation and the bitsliced witness state.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs#L126-L159",
+        "title": "Pinned leanVM Rust implementation",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Defines the execution and data-layout boundary formalized in this submission.",
+        "priority_evidence": "The URL fixes the upstream commit and the function line range."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation and the remaining proof obligation with the linked credited and open records."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-run-block-zero-extension.json",
+    "reproduce": "Compile with Lean 4.36.0 --trust=0 and audit KeccakRunBlock.zeroExtension_and_paddingBoundary."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex formalized the result for halihalibt."
+  },
+  "limitations": "Hand model of the input boundary. Transpose and the downstream deterministic continuation are shared functions. No proof of the transpose circuit, FIPS round semantics, compiler refinement, or runtime."
+}
