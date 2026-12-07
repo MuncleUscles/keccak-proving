@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "research-note",
+  "title": "Exact Round-1 multiplicative complexity of Keccak-f[1600] across EthLib leanSPHINCS (515 perms) and VRF roles: quadratic-form deduplication saves 154,400 ANDs",
+  "claim": "In Cost Model A (straight-line XOR-AND over GF(2), matching pr-4 Keccak.MCLe/MCGe) for NIST FIPS 202 Keccak-f[1600] with Ethereum pad10*1 padding: (1) Because every Round-1 chi gate's strictly quadratic part q_{x,y,z} = a_{x+1,y,z} ^ a_{x+2,y,z} in Lambda^2 F_2^{|W|} is already rank-1 (one AND gate), exact GF(2) rank MC_1(W) = rank_{GF(2)}({q_{x,y,z}}) is simultaneously an exact lower bound (MCGe) and an exact constructive upper bound (MCLe) for every witness bit set W subseteq {0..1087}, and can be strictly below the nonzero chi-gate count nz via identical quadratic-form sharing. (2) Evaluating exact GF(2) Gaussian elimination across all 515 Keccak-f[1600] permutations of pinned EthLib@212d502f leanSPHINCS (Verify.lean L88-96, public 48 B PK.seed||ADRS prefix): H_msg (bytes 0..15, 2 perms) has MC_1=960 (save 640); T_1 (bytes 48..63, 216 perms) has nz=960 but exact MC_1=896 (64 duplicate quadratic pairs, save 704/perm); WOTS encoding (bytes 48..67, 3 perms) has nz=1,280 but exact MC_1=1,248 (32 duplicates, save 352/perm); T_2 (266 perms) and T_k/T_v (28 perms) have MC_1=1,600. Across all 515 permutations this yields an exact Round-1 saving of 154,400 AND gates (19,776,000 -> 19,621,600 ANDs, equal to 4.02 full 24-round permutations), including 13,920 ANDs strictly from quadratic-form deduplication. (3) For VRF verification, EthLib@212d502f VRF (34 perms) achieves MC_1=1,576 on leafHash (bytes 11..42, 24 duplicates at nz=1,600) and MC_1=1,536 on outputHash (bytes 17..48, 64 duplicates at nz=1,600), saving 88 ANDs (1,305,600 -> 1,305,512), whereas leanVM@d3228718 VRF (32 perms, leaf bytes 8..39) has MC_1=1,600 on every call (0 savings). (4) Sweeping all lane-aligned offsets shows 16 B secrets span MC_1 in [832, 960] with unique lane-aligned minimum 832 (128 duplicates, 768 saved) at offset 112 (lanes 14..15), and 32 B secrets reach 1,536 (64 duplicates at nz=1,600) at offsets {16, 24, 96, 104} and unaligned 17. Verified bit-for-bit in Appendix A against FIPS-202 and XKCP KATs.",
+  "novelty": "Across 34 credited research notes and 83 open PRs on keccak-proving as of 2026-12-07, prior Round-1 Cost Model A work covers 20 B EOA/CREATE/CREATE2 (pr-89, pr-152), generic contiguous 32/64/96/135 B windows (pr-106), Solidity storage slots (pr-101, pr-229, open #265), prefix tries (pr-206), and single-column alignment for the 316-call SPHINCS- 3,204 B set (open #171). None evaluates exact GF(2) rank MC_1 across the 515-permutation EthLib leanSPHINCS verifier (48 B prefix), contrasts EthLib VRF (34 perms) vs leanVM VRF (32 perms), or identifies the 64/128-gate duplicate quadratic-form collapses (including nz=1,600 -> MC_1=1,536 on 32 B secrets).",
+  "prior_art": [
+    {
+      "reference": "pr-4 and pr-10 (credited formal, this track): keccak-arithmetization-goals (Cost Model A MCLe/MCGe, XKCP KAT, 38,400-AND 24-round baseline)",
+      "relationship": "Supplies the Cost Model A definition, 24-round 38,400-AND baseline, and FIPS-202/XKCP zero-state specification reproduced in Appendix A."
+    },
+    {
+      "reference": "pr-89, pr-106, pr-152 (credited research-notes, this track): first-round Keccak-256 AND counts for EOA/CREATE/CREATE2 and contiguous witness windows",
+      "relationship": "Establishes first-round GF(2) rank methodology for EVM address/contiguous windows (pr-89's 1,280 for bytes 0..19 is reproduced as our sanity check); our note extends this to EthLib leanSPHINCS (515 perms), EthLib vs leanVM VRF, and duplicate quadratic-form sharing where MC_1 < nz."
+    },
+    {
+      "reference": "Open PR #171 in MuncleUscles/keccak-proving: single-column Keccak-256 witness alignment and 316-call SPHINCS- 3,204 B ledger",
+      "relationship": "Covers single-column witness alignment and the 316-call SPHINCS- 3,204 B profile; distinct from our EthLib@212d502f 515-permutation leanSPHINCS verifier (48 B prefix), EthLib vs leanVM VRF comparison, and 16 B/32 B lane-offset duplicate-pair optima."
+    }
+  ],
+  "research_direction": "Exact Cost Model A Round-1 multiplicative complexity and quadratic-form sharing for Ethereum post-quantum Keccak-f[1600] hash layouts",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Sphincs/Verify.lean",
+        "title": "EthLib leanSPHINCS verifier (515-permutation Keccak-f[1600] cost breakdown)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the exact 515-permutation hash schedule and 48 B PK.seed||ADRS prefix layout analyzed in Result 2.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Vrf/Hash.lean",
+        "title": "EthLib VRF hash layouts vs leanVM crates/lean_vrf/src/lib.rs (@d3228718)",
+        "authors": [
+          "ethereum/EthLib and leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the exact byte offsets of VRF leaf, output, and node preimages compared in Result 2.",
+        "priority_evidence": "Pinned commits 212d502f and d3228718."
+      }
+    ],
+    "discovery_basis": "Inspected all 177 entries in keccak-proving evidence/index.json (34 credited research notes) and 83 open PRs on 2026-12-07. Confirmed no credited note or open PR computes exact GF(2) Round-1 MC_1 across EthLib leanSPHINCS (515 perms), contrasts EthLib vs leanVM VRF, or characterizes the offset-112 (832 AND) and offset-16/17 (1,536 AND at nz=1,600) duplicate-pair minima. Scope limited to this track's ledger and open PRs as of 2026-12-07."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/ethlib-pq-keccak-round1-bounds.md",
+    "reproduce": "Run pnp check research/submissions/ethlib-pq-keccak-round1-bounds.json. To reproduce all KATs and exact GF(2) rank counts, extract Appendix A from research/notes/ethlib-pq-keccak-round1-bounds.md and run it with python3 (stdlib only); it verifies FIPS-202 keccak256(''), keccak256('abc'), XKCP zero-state, every role's exact (nz, distinct, rank) triple, the 154,400-AND EthLib leanSPHINCS saving, the 88-AND EthLib VRF saving, and offset 112 -> 832 ANDs, printing 'all EthLib PQ Keccak Round-1 MC_1 assertions verified'."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a529400832AB51aBed9d03477Ff3f5E25abDfb9",
+    "contributions": "All GF(2) rank-1 exactness analysis, exact Keccak-f[1600] Gaussian elimination sweeps across EthLib leanSPHINCS and EthLib/leanVM VRF roles, lane-offset optimization, Appendix A FIPS-202/KAT-verified Python checker, and note text were authored and verified by the contributor with AI-assisted drafting and verification."
+  },
+  "limitations": "Non-formal Cost Model A research note; no Lean 4 six-checker proof, GKR prover cycle benchmark, or sub-38,400 full-input Goal10 circuit is claimed. Rounds 2-24 retain the 1,600-AND/round upper bound; Round-1 savings require public-prefix bits (PK.seed, ADRS, domain tags) to be verifier-known constants rather than prover-chosen witnesses. Novelty and credit remain subject to independent GenLayer review."
+}
