@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's witness rounds vector: 25 slices at r*BLOCK_LEN hold the pre-chi states, and each committed state is chi of its slice",
+  "claim": "PROVED IN THIS SUBMISSION (Lean 4.36.0, core Lean, no imports; axioms propext, Quot.sound): the `keep = true` trace `run_block` builds for the prover's layers, transcribed from leanVM@daa95928 `crates/stable_prover/keccak_gkr/src/witness.rs` L121-L183 and read by `Witness::layer` L252-L255. `run_block` starts `rounds` with the input state and, before each round's `chi`, appends `linear(state)`: slice 0 is the input, slice r of 1..24 is the state `chi` of round r is applied to, and the state after round 24's `chi` is not a slice. With BLOCK_LEN = BITS*BLOCK_WORDS and TRACE_LEN = (ROUNDS+1)*BLOCK_LEN, the theorem proves in one statement, for arbitrary `linear` and round functions `chi`: (1) BLOCK_LEN = 12,800 and TRACE_LEN = 320,000 = 25*BLOCK_LEN words per block, so 625 words per instance; (2) slice 0 is the input; (3) slice r+1 is `linear` of the state after r rounds; (4) the state after r+1 rounds is `chi` of round r+1 applied to that state; (5) the flat vector at offset r*BLOCK_LEN + x is slice r word x for r < 25 and x < BLOCK_LEN, and is 0 past TRACE_LEN, so `layer`'s read of a round is in bounds exactly for the 25 stored slices; (6) for every positive depth and m >= 1, the state after depth*m committed rounds is `chi` of round depth*m applied to the trace slice at that same round: the committed state is the round function's output on the slice the trace stores. This is the `rounds` vector that the open witness record (PR 197) explicitly excludes; no record states where the trace's slices sit, what they hold, or how a committed state relates to its slice.",
+  "novelty": "Checked on 2026-12-07 by listing every merged and open PR title on keccak-proving and grepping every artifact and submission in `research/` for `rounds`, `keep`, `trace` and `slice`: no record names the witness rounds vector or its slices. Open PR 197 (the witness state trace) says in its limitations: `run_block` is modelled with `keep = false` ...; `the rounds vector of keep = true`, `Witness::from_committed` and the batch's `Shape` sizes are not covered. Merger #216 proves the segment/round schedule (`Shape::round`) and composes it with Keccak-f, but states that the witness' bit slicing is not covered. Merged #238 (this wallet) proves `Shape`'s sizes; merged #243 (this wallet) proves the `from_committed` rebuild. None fixes the trace's layout, its pre-chi contents, or the commitment relation proved here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "L121-L183 (`run_block` with `keep`: the initial state, the pre-chi `u` append, the round loop) and L252-L255 (`layer`'s `round * BLOCK_LEN`), transcribed. Code and Apache-2.0/MIT license remain upstream's."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/197",
+      "relationship": "Open formal record on the `keep = false` trace; its limitations explicitly exclude `the rounds vector of keep = true` and Shape's sizes. The present record fills that stated gap (dependencies empty, no proof reuse)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/216",
+      "relationship": "Open record on the segment/round schedule and Keccak-f composition. It proves which round each layer checks, not where the witness trace stores the pre-chi states; it states that the witness' bit slicing is not covered."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/238",
+      "relationship": "Merged formal record (this wallet) on Shape's slot and stack sizes. It gives the committed block's word count, not the kept trace of 25 slices or its layout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/243",
+      "relationship": "Merged formal record (this wallet) on Witness::from_committed, which rebuilds blocks from the commitment. It does not model the `rounds` vector of `keep = true`."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/README.md",
+      "relationship": "The track asks to prove the same 24 rounds with fewer operations or less memory; the exact size and contents of the prover's kept trace is the witness-side memory ledger."
+    }
+  ],
+  "research_direction": "The keep = true witness trace of leanVM's stable Keccak GKR prover: its 25 round slices, layout and relation to the committed states.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "leanVM stable_prover keccak_gkr witness.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "`run_block` L126-L183 and `Witness::layer` L252-L255; transcribed, not copied as a proof.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 is the track README's leanVM pin; read on 2026-12-07."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/197",
+        "title": "Keccak GKR witness state trace (open formal record)",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "States in its limitations that the rounds vector of keep = true is not covered.",
+        "priority_evidence": "Read on 2026-12-07 as the scoping evidence for this target."
+      }
+    ],
+    "discovery_basis": "Read the pinned `run_block` with `keep` and `layer`'s offset, then PR 197's stated limitation excluding the rounds vector. Formalized the 25 slices, their offsets, the pre-chi contents and the committed-state relation over Nat, proving the layout equations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-rounds-trace.json",
+    "reproduce": "Load the artifact with the track-pinned tools: `pnp check research/submissions/keccak-gkr-rounds-trace.json --lean` (Lean 4.36.0, no imports). Locally `#print axioms RoundsTrace.result` reports only propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "Transcribed `run_block`'s `keep` trace and `layer`'s offset from the pinned Rust, chose the statements, and wrote the Lean definitions and proofs in this session. No upstream proof is reused; the Lean development is original. The Rust implementation is leanEthereum's under Apache-2.0/MIT."
+  },
+  "limitations": "Hand transcription into Nat; `linear` and the round function `chi` are arbitrary, so the theorem fixes the trace's layout and the states it stores, not the Keccak values (`chi` and `linear` are modelled by PR 197, the commitment cadence by PR 216). Slices are functions of their word index; `Vec` growth and allocator behaviour are not modelled, and TRACE_LEN is the capacity the code reserves, (ROUNDS+1)*BLOCK_LEN. The commitment relation assumes positive depth and m, as `run_block` does. No byte-memory, runtime, soundness or gas claim. No dependency is declared."
+}
