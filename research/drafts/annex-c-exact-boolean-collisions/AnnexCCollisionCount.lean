@@ -173,9 +173,174 @@ theorem insert_preserves_echelon (basis next : List (UInt32 × UInt32)) (v : UIn
           split <;> simp [vZero, pZero, mask_xor]
         exact step.2 keep reducedZero (fun d hd => oldZero d (List.mem_cons_of_mem _ hd)) c memTail
 
+private theorem xor_swap (x y z : UInt32) :
+    x ^^^ y ^^^ z = x ^^^ z ^^^ y := by
+  rw [UInt32.xor_assoc, UInt32.xor_assoc, UInt32.xor_comm y z]
+
+private theorem span_commute (tail : List UInt32) (a b x : UInt32) :
+    xorSpan (a :: b :: tail) x ↔ xorSpan (b :: a :: tail) x := by
+  simp only [xorSpan, xor_swap x a b]
+  constructor <;> intro h <;> rcases h with (h | h) | (h | h)
+  · exact Or.inl (Or.inl h)
+  · exact Or.inr (Or.inl h)
+  · exact Or.inl (Or.inr h)
+  · exact Or.inr (Or.inr h)
+  · exact Or.inl (Or.inl h)
+  · exact Or.inr (Or.inl h)
+  · exact Or.inl (Or.inr h)
+  · exact Or.inr (Or.inr h)
+
+private theorem span_add_pivot (tail : List UInt32) (pivot v x : UInt32) :
+    xorSpan (pivot :: (v ^^^ pivot) :: tail) x ↔ xorSpan (v :: pivot :: tail) x := by
+  have cancel : (x ^^^ pivot) ^^^ (v ^^^ pivot) = x ^^^ v := by
+    rw [← UInt32.xor_assoc, xor_swap x pivot v]
+    simp [UInt32.xor_assoc]
+  simp only [xorSpan, ← UInt32.xor_assoc x v pivot, cancel]
+  constructor <;> intro h <;> rcases h with (h | h) | (h | h)
+  · exact Or.inl (Or.inl h)
+  · exact Or.inr (Or.inr h)
+  · exact Or.inl (Or.inr h)
+  · exact Or.inr (Or.inl h)
+  · exact Or.inl (Or.inl h)
+  · exact Or.inr (Or.inl h)
+  · exact Or.inr (Or.inr h)
+  · exact Or.inl (Or.inr h)
+
+theorem insertion_span (basis next : List (UInt32 × UInt32)) (v : UInt32)
+    (inserted : insertPivot v basis = some next) (x : UInt32) :
+    xorSpan (next.map Prod.snd) x ↔ xorSpan (v :: basis.map Prod.snd) x := by
+  induction basis generalizing v next x with
+  | nil =>
+    by_cases h : v = 0
+    · simp [insertPivot, h] at inserted
+    · simp [insertPivot, h] at inserted
+      subst next
+      rfl
+  | cons pair tail ih =>
+    obtain ⟨bit, pivot⟩ := pair
+    let reduced := if v &&& bit == 0 then v else v ^^^ pivot
+    change (insertPivot reduced tail).map ((bit, pivot) :: ·) = some next at inserted
+    cases h : insertPivot reduced tail with
+    | none => simp [h] at inserted
+    | some updated =>
+      simp [h] at inserted
+      subst next
+      change xorSpan (pivot :: updated.map Prod.snd) x ↔
+        xorSpan (v :: pivot :: tail.map Prod.snd) x
+      have e : xorSpan (pivot :: updated.map Prod.snd) x ↔
+          xorSpan (pivot :: reduced :: tail.map Prod.snd) x := by
+        change (_ ∨ _) ↔ (_ ∨ _)
+        exact or_congr (ih updated reduced h x) (ih updated reduced h (x ^^^ pivot))
+      rw [e]
+      unfold reduced
+      split
+      · exact span_commute _ _ _ _
+      · exact span_add_pivot _ _ _ _
+
+/-- A dependence exists when a new column is a combination of its predecessors. -/
+def hasDependence (seen : List UInt32) : List UInt32 → Prop
+  | [] => False
+  | v :: vs => xorSpan seen v ∨ hasDependence (v :: seen) vs
+
+inductive Selection : List UInt32 → Bool → UInt32 → Prop where
+  | empty : Selection [] false 0
+  | skip : Selection vs used x → Selection (v :: vs) used x
+  | take : Selection vs used x → Selection (v :: vs) true (x ^^^ v)
+
+private theorem empty_selection (h : Selection vs used x) : used = false → x = 0 := by
+  induction h with
+  | empty => intro _; rfl
+  | skip _ ih => exact ih
+  | take _ _ => simp
+
+private theorem select_none (vs : List UInt32) : Selection vs false 0 := by
+  induction vs with
+  | nil => exact .empty
+  | cons _ _ ih => exact .skip ih
+
+theorem dependence_selection (seen pending : List UInt32) :
+    hasDependence seen pending ↔ ∃ x, Selection pending true x ∧ xorSpan seen x := by
+  induction pending generalizing seen with
+  | nil =>
+    constructor
+    · exact False.elim
+    · rintro ⟨x, h, _⟩
+      cases h
+  | cons v tail ih =>
+    constructor
+    · intro h
+      rcases h with first | rest
+      · exact ⟨v, by simpa using Selection.take (v := v) (select_none tail), first⟩
+      · obtain ⟨x, picked, sx⟩ := (ih (v :: seen)).mp rest
+        rcases sx with unshifted | shifted
+        · exact ⟨x, .skip picked, unshifted⟩
+        · exact ⟨x ^^^ v, .take picked, shifted⟩
+    · rintro ⟨x, picked, sx⟩
+      cases picked with
+      | skip h => exact Or.inr ((ih _).mpr ⟨x, h, Or.inl sx⟩)
+      | @take _ used y _ h =>
+        cases used with
+        | false =>
+          have e := empty_selection h rfl
+          subst y
+          exact Or.inl (by simpa using sx)
+        | true => exact Or.inr ((ih _).mpr ⟨y, h, Or.inr sx⟩)
+
+theorem fold_detects_dependence (pending seen : List UInt32)
+    (basis : List (UInt32 × UInt32)) (valid : echelon basis)
+    (same : ∀ x, xorSpan (basis.map Prod.snd) x ↔ xorSpan seen x) :
+    (pending.foldlM (fun pivots v => insertPivot v pivots) basis).isNone = true ↔
+      hasDependence seen pending := by
+  induction pending generalizing basis seen with
+  | nil => simp [hasDependence, List.foldlM]
+  | cons v tail ih =>
+    have dependent := (insert_rejects_exactly_span basis v valid).trans (same v)
+    cases h : insertPivot v basis with
+    | none =>
+      have hit : xorSpan seen v := dependent.mp (by simp [h])
+      simp [List.foldlM, h, hasDependence, hit]
+    | some next =>
+      have miss : ¬ xorSpan seen v := by
+        intro hit
+        have no := dependent.mpr hit
+        simp [h] at no
+      have newValid := (insert_preserves_echelon basis next v valid h).1
+      have newSame (x : UInt32) :
+          xorSpan (next.map Prod.snd) x ↔ xorSpan (v :: seen) x :=
+        (insertion_span basis next v h x).trans (or_congr (same x) (same (x ^^^ v)))
+      simpa [List.foldlM, h, hasDependence, miss] using ih (v :: seen) next newValid newSame
+
 def collides (x : Nat) : Bool :=
   let ps := powers (UInt32.ofNat x)
   (masks.foldlM (fun pivots m => insertPivot (evalMask m ps) pivots) []).isNone
+
+theorem collides_iff_dependence (x : Nat) :
+    collides x = true ↔
+      hasDependence [] (masks.map fun m => evalMask m (powers (UInt32.ofNat x))) := by
+  have recode (ms : List UInt32) (initial : List (UInt32 × UInt32)) :
+      ms.foldlM (fun pivots m => insertPivot (evalMask m (powers (UInt32.ofNat x))) pivots)
+        initial =
+      (ms.map fun m => evalMask m (powers (UInt32.ofNat x))).foldlM
+        (fun pivots v => insertPivot v pivots) initial := by
+    induction ms generalizing initial with
+    | nil => rfl
+    | cons m ms ih =>
+      simp only [List.map_cons, List.foldlM_cons]
+      cases insertPivot (evalMask m (powers (UInt32.ofNat x))) initial <;> simp [ih]
+  simp only [collides]
+  rw [recode]
+  exact fold_detects_dependence _ [] [] trivial (fun _ => Iff.rfl)
+
+theorem collides_iff_nonempty_zero_xor (x : Nat) :
+    collides x = true ↔
+      Selection (masks.map fun m => evalMask m (powers (UInt32.ofNat x))) true 0 := by
+  rw [collides_iff_dependence, dependence_selection]
+  constructor
+  · rintro ⟨v, picks, eq⟩
+    change v = 0 at eq
+    simpa [eq] using picks
+  · intro h
+    exact ⟨0, h, rfl⟩
 
 def countChunk (start length : Nat) : Nat :=
   (List.range length).foldl (fun n i => if collides (start + i) then n + 1 else n) 0
@@ -189,6 +354,10 @@ end AnnexC.CollisionCount
 #print axioms AnnexC.CollisionCount.eliminate_pivot
 #print axioms AnnexC.CollisionCount.insert_rejects_exactly_span
 #print axioms AnnexC.CollisionCount.insert_preserves_echelon
+#print axioms AnnexC.CollisionCount.insertion_span
+#print axioms AnnexC.CollisionCount.fold_detects_dependence
+#print axioms AnnexC.CollisionCount.collides_iff_dependence
+#print axioms AnnexC.CollisionCount.collides_iff_nonempty_zero_xor
 
 -- Executable cross-check only. The final theorem must certify this count
 -- and link the executable rank predicate to the deployed evaluator.
