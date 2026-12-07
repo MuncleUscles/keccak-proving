@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "imports": [],
+  "source": "\nnamespace KeccakTracePrefix\n\n/-- Keep mode executes all rounds. The commitment-only branch stops at\n    ROUNDS - depth and commits exactly the segment starts before ROUNDS. -/\ndef trace (round : Nat → S → S) (state : S) : Nat → S\n  | 0 => state\n  | r + 1 => round (r + 1) (trace round state r)\n\ndef readCommitted (round : Nat → S → S) (initial : S) (keep : Bool)\n    (depth segment : Nat) : Option S :=\n  let atRound := depth * segment\n  if atRound ≤ (if keep then 24 else 24 - depth) then\n    some (trace round initial atRound)\n  else none\n\ntheorem keep_commitment_agrees (round : Nat → S → S) (initial : S)\n    (depth segment : Nat) (positive : 0 < depth) (divides : depth ∣ 24)\n    (written : segment < 24 / depth) :\n    readCommitted round initial false depth segment =\n      readCommitted round initial true depth segment ∧\n    readCommitted round initial false depth segment =\n      some (trace round initial (depth * segment)) := by\n  obtain ⟨k, hk⟩ := divides\n  have divEq : 24 / depth = k := by rw [hk, Nat.mul_div_cancel_left _ positive]\n  have step : segment + 1 ≤ k := by omega\n  have mul := Nat.mul_le_mul_left depth step\n  rw [Nat.mul_add, Nat.mul_one, ← hk] at mul\n  have h₁ : depth * segment ≤ 24 - depth := by omega\n  have h₂ : depth * segment ≤ 24 := by omega\n  simp [readCommitted, h₁, h₂]\n\nend KeccakTracePrefix\n\n",
+  "theorem": "KeccakTracePrefix.keep_commitment_agrees",
+  "dependencies": []
+}
