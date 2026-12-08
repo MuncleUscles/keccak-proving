@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two-block EthLib keccak256 digest requires at least 258 binary AND gates",
+  "research_direction": "Enrolled Policy v7 milestone keccak256-twoblock-digest-circuit-lower-258 over EthLib.Cryptography.Hash.Keccak.keccak256.",
+  "claim": "Every XOR-AND straight-line circuit (unbounded fan-in affine XOR wires and binary AND gates) computing all 256 digest bits of the pinned EthLib.Cryptography.Hash.Keccak.keccak256 on all 200-byte two-block inputs (48 rounds of Keccak-f[1600] with pad10*1 padding) requires at least 258 binary AND gates (258 ≤ g). The theorem keccak256_twoblock_xor_and_circuit_ge_258 is stated directly over imported EthLib.Cryptography.Hash.Keccak.keccak256 with zero custom statement definitions and zero dependencies.",
+  "novelty": "Provides a self-contained formal Lean 4 proof of the enrolled 258-AND lower bound directly against EthLib.Cryptography.Hash.Keccak.keccak256. Fixes the 136-byte first block and the upper 501 bits of the 64-byte second block to zero, varying only the low 11 bits of the second block (2,048 messages, smaller than the 13-bit / 8,192-input family used in PR 81's non-formal note). Packs all 2,048 states simultaneously into 25 arbitrary-precision Nat lanes, proves bit-for-bit equivalence between the 2,048-way lane-packed (SWAR) 48-round evaluation and EthLib.Cryptography.Hash.Keccak.keccak256, computes all 4th-order cube sums over the 330 four-dimensional coordinate subcubes via an 11-step SWAR Fast Möbius Transform, shows that 4-cube sums annihilate all 1,600 input wires and the first two AND gates (since gate 0 has degree at most 2 and gate 1 has degree at most 3 over GF(2) via idempotence (A0 && B0) && (A0 && B0) = A0 && B0), and certifies rank 256 over GF(2) via kernel-reduced forward Gaussian elimination into 256 pivots combined with a Steinitz-exchange dimension argument, yielding 256 ≤ g - 2.",
+  "limitations": "Establishes the lower bound 258 ≤ g specifically for binary AND gate count in the XOR-AND straight-line circuit model on 200-byte inputs to EthLib.Cryptography.Hash.Keccak.keccak256. Direct 4th-order cube-sum rank on the 256-bit digest matrix has at most 256 columns and therefore cannot exceed 258 without a stronger gate-elimination argument. Does not prove lower bounds for full-state 24-round Keccak-f[1600] (separate milestone) or upper bounds / SNARK prover runtimes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/81",
+      "relationship": "Merged non-formal research note (two-block-keccak256-lower-bound) claiming a 258-AND lower bound for the two-block keccak256 digest by varying 13 bits of block 2 (8,192 inputs) and reporting rank 256 on weight-at-least-8 ANF coefficients plus two low-degree gates via the doubling bound in an external script; no Lean formalization and not verified against EthLib.Cryptography.Hash.Keccak.keccak256."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/44",
+      "relationship": "Credited formal 1,606-AND lower bound (full-keccak-degree-eight-bound) for all 1,600 output bits of 24-round Keccak-f[1600] on a standalone model; does not cover the 256-bit two-block EthLib.Cryptography.Hash.Keccak.keccak256 digest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "Credited formal readout upper bound (keccak256-and-bound) in pr-10's standalone XOR-AND model whose declared theorem proves the +256 final-round chi read-out extension lemma, and whose same bundle source also machine-checks concrete auxiliary instantiations for one 24-round permutation read through 256 digest bits (oneBlockResult, 37,056 = 23*1,600 + 256 AND gates) and a padded two-block sponge (twoBlockResult, 75,456 = 38,400 + 37,056 AND gates); not certified by this submission or stated over EthLib.Cryptography.Hash.Keccak.keccak256."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/135",
+      "relationship": "Open unmerged PR investigating a 267-AND lower bound on a custom 136-byte model over a 16-bit cube; independent model and not stated over EthLib.Cryptography.Hash.Keccak.keccak256."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned EthLib specification defining keccak256 (along with keccakF, round, and State used in the equivalence proof), over which the theorem statement is formulated directly with zero custom statement definitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1ce6ec30927dc78318dbee44c0694f799df6006f/.open-math/open-policy.json",
+      "relationship": "Policy v7 enrollment on configBranch main (pinned commit 1ce6ec30927d) of milestone keccak256-twoblock-digest-circuit-lower-258 whose exact statement_hash this bundle matches."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/81",
+        "title": "A 258-AND lower bound for the two-block keccak256 digest",
+        "authors": [
+          "alchemist199 (krisxyz)"
+        ],
+        "relationship": "Non-formal research note (two-block-keccak256-lower-bound) claiming the 258-AND two-block digest lower bound via weight-at-least-8 ANF rank 256 on a 13-bit input family plus two low-degree gates by the doubling bound.",
+        "priority_evidence": "Merged non-formal research note on MuncleUscles/keccak-proving prior to this formalization."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Hash.Keccak specification",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the pinned keccak256 function referenced directly by the theorem statement.",
+        "priority_evidence": "Pinned in keccak-proving Policy v7 at commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Surveyed open enrolled Policy v7 milestones on MuncleUscles/keccak-proving at research commit b6f93992a4b7 (2026-12-08), found no merged formal Lean 4 proof of keccak256-twoblock-digest-circuit-lower-258 in the repository archive, and constructed a self-contained 11-bit / 330-cube 2,048-way lane-packed (SWAR) Fast Möbius and forward-elimination Lean 4 proof directly over EthLib.Cryptography.Hash.Keccak."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-twoblock-digest-circuit-lower-258.json",
+    "reproduce": "pnp check research/submissions/keccak256-twoblock-digest-circuit-lower-258.json --lean"
+  },
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "contributions": "playfaculty directed the research, verification, and release checks, and developed the 2,048-way lane-packed (SWAR) EthLib.Cryptography.Hash.Keccak.keccak256 equivalence proof, the 11-step SWAR Fast Möbius transform, the 4-cube degree-3 two-gate elimination, and the verified GF(2) forward-elimination rank proof. Prior non-formal notes and upstream EthLib definitions are credited separately."
+  }
+}
