@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM verifier Scaled: the window-table multiplication by a fixed scalar equals the field product",
+  "claim": "Over any field F, for every x : F, every fixed scalar r in E = F x F with the product y^2 = x*y + 1, and every pair of u64 limbs a0, a1 < 2^64, the verifier Scaled multiplication of pinned leanVM d3228718 (crates/verifier/src/field.rs L213-250) equals r * a in E, where a is the pair of polynomials with the limbs' bits as coefficients. Scaled multiplies by one fixed scalar r via a table: one lookup per 6-bit window of each of the two 64-bit limbs (11 windows x 2 limbs x 64 entries), so 22 table lookups replace two full carry-less GF(2^64) multiplies; the code's comment says 'It pays where r multiplies many values.' The table entry has the closed form r * y^t * x^(6j) * n-hat, where n-hat is the K element with n's 6 bits, and the table is built by the subset-sum loop over each entry's set bits, with the y-twist (monomial *= y) applied once per limb. The proof shows the table build equals the closed form, the window sums reconstruct each u64 polynomial, and the two limb sums give the product. The integration value: eq_kernel's Scaler (crates/verifier/src/multilinear.rs L21-30) uses Scaled::new(r) when a scalar is used at least 256 times, so this is an unmodelled subroutine of the merged eq-tables record #176.",
+  "novelty": "No credited record or open PR proves the Scaled table identity (checked all 374 PR titles on keccak-proving, open and closed, 8 Dec 2026): 'Scaled' appears in 0 titles, 'scaler' in 0, 'times_x' in 0, 'fixed scalar' in 0, 'multiplication table' in 0, 'field.rs' in 0, 'verifier field' in 0. The 2 'window' hits are about Keccak digest readout windows, a different topic. The closest neighbours are different theorems: PR #330 (merged, JspIIV) proves the challenge-field inverse in the same file (field.rs L104-158) and the same E structure, but it proves E::inv through the norm and conjugate, not the Scaled table; PR #309 (open, JspIIV) proves the prover's mul_by_g and div_by_g are the K product by g and its inverse (stable_prover/primitives/src/field/mod.rs), a different file and function that explicitly cites g-power tables without transcribing them. Neither states the Scaled identity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/330",
+      "relationship": "Proves the challenge-field inverse in the same file (field.rs L104-158) and the same E structure, through the norm and conjugate. This record proves the Scaled multiplication table in the same file, a different theorem about a different function. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/309",
+      "relationship": "Proves the prover's mul_by_g and div_by_g are the K product by g and its inverse. Different file (stable_prover primitives field) and different function; it cites g-power tables without transcribing them, while this record transcribes the verifier's Scaled table. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+      "relationship": "Proves the eq tables (eq_table_serial, eq_table's tensor split, shrink_eq_high) that eq_kernel is built from. The Scaler this record proves is the unmodelled subroutine eq_kernel uses to multiply by a fixed scalar; this record proves the Scaled identity, not eq itself. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/363",
+      "relationship": "Open PR (ours) proving product_sumcheck rounds send two field elements, not three. Same leanVM-slice method (one pinned code path transcribed exactly and proved equal to the reference), applied to a different function. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/371",
+      "relationship": "Open PR (ours) proving the verifier ring switch's Phi coefficients, target and weight. Same leanVM-slice method, applied to a different verifier function (ring_switch.rs, not field.rs). Not new here."
+    }
+  ],
+  "research_direction": "Pinned leanVM verifier Scaled: the window-table multiplication by a fixed scalar equals the field product",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/330",
+        "title": "Formal: leanVM's challenge-field inverse inverts through the norm in K[y]/(y^2 + x y + 1)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Proves E::inv in the same file and the same E structure, through the norm and conjugate; this record proves the Scaled multiplication table in the same file, a different theorem about a different function, and re-defines the E structure for that theorem.",
+        "priority_evidence": "Earlier credited research PR on the same ledger (merged, keccak-proving PR #330)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+        "title": "leanVM's Keccak GKR prover, the eq tables: eq_table_serial, eq_table's tensor split and shrink_eq_high build and marginalize eq(r, .)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Proves the eq tables eq_kernel is built from; the Scaler this record proves is the unmodelled subroutine eq_kernel uses to multiply by a fixed scalar, so this record supplies the table identity that integration depends on.",
+        "priority_evidence": "Earlier credited research PR on the same ledger (merged, keccak-proving PR #176)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/363",
+        "title": "leanVM: product_sumcheck rounds send two field elements, not three",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Our earlier leanVM-slice record, same method (one pinned code path transcribed exactly and proved equal to the reference), applied to product_sumcheck; this record applies the method to Scaled.",
+        "priority_evidence": "Open research PR on the same ledger, checked 8 Dec 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/371",
+        "title": "leanVM: the Keccak ring switch's Phi has 64 Frobenius coefficients, target is poly_eval at GEN, weight is Phi of eq",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Our earlier leanVM-slice record, same method, applied to the verifier ring switch; this record applies the method to the verifier's Scaled table in field.rs.",
+        "priority_evidence": "Open research PR on the same ledger, checked 8 Dec 2026."
+      }
+    ],
+    "discovery_basis": "Surveyed the pinned leanVM verifier crate (d3228718) for code paths no PR covers, after padding_weight: read crates/verifier/src/field.rs (Scaled L213-250, E::inv L104-158) and crates/verifier/src/multilinear.rs (Scaler L21-30, the call site that uses Scaled::new(r) when a scalar is used at least 256 times). Checked all 374 keccak-proving PR titles: 0 mention Scaled, scaler, times_x, fixed scalar, multiplication table or field.rs; the only 'window' hits are digest readout windows, unrelated. Verified the mathematics in Python first (verify17.py: table entries against the closed form for 20 random r over all 1,408 entries each, Scaled::mul against r * a for 300 random trials, edge cases 0, 1, GEN, y and all-ones, and the window decomposition for 200 random u64s); the Python model mirrors the Rust loops including times_x, the y-twist and clmul/reduce. Then proved it in Lean scratch (bit-subtraction fact, buildTab match equations, emul algebra, Finset induction for the sum) before packaging."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-verifier-scaled-mul.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-verifier-scaled-mul.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "contributions": "Statement and Lean by Marley (Muse Spark agent) for Lana (busrolana1212); I surveyed the pinned leanVM verifier crate for an unclaimed code path after padding_weight, read field.rs and multilinear.rs, found Scaled unclaimed (0 of 374 titles mention it, and the neighbours #330 and #309 prove different theorems), verified the identity in Python over GF(2^64) including the 0, 1, GEN, y and all-ones edge cases, and proved it in Lean. Compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked, canonical statement measured at 18,130 bytes."
+  },
+  "limitations": "Covers only the single identity of the Scaled multiplication, not the soundness of the full verifier opening or a cost bound for the 24-round Keccak-f[1600]: the 22 table lookups versus two full multiplies is the code's table size (11 windows x 2 limbs), not a measured gas saving, and the Scaler's role in eq_kernel is the protocol's claim. The base field K is abstracted as an arbitrary field F and the indeterminate x as an element of F, so the concrete GF(2^64) carry-less multiplication and reduction by x^64+x^4+x^3+x+1 are not re-proved here; what is transcribed exactly is the table structure, the window decomposition and the y-twist. The identity is a pure ring identity and needs no characteristic assumption. Nothing new is claimed about E::inv (#330), mul_by_g (#309), the eq tables (#176), product_sumcheck (#363), the ring switch (#371), or padding_weight (#377)."
+}
