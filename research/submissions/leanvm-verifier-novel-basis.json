@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM: verifier novel_basis builds the subset-product table and novel_eval is its weighted sum",
+  "claim": "Over any field F, for every list `what` of field elements and every list `coeffs` of coefficients with coeffs.length <= 2^what.length, the verifier novel_eval of pinned leanVM d3228718 (crates/verifier/src/whir.rs, novel_basis and novel_eval) equals the weighted sum over the subset-product table: coefficient c enters with the product of what[i] over the set bits i of c. The code builds the table by successive doubling - start [1], each value v in what appends the current table multiplied by v - then truncates to count and takes the dot product with the coefficients. The loop builds the full table in 2^n - 1 multiplies (one per new entry) instead of evaluating 2^n subset products, each of up to n factors. Integration value: verify_whir checks the folded lane against novel_eval of the folded coefficients at the subspace point (final-level check), and uses novel_eval of the high part as the batched-query correction term; this lemma pins the exact subset-product pattern both checks depend on. The proof is by induction on the what list, with a generalized entry formula for the doubled table and a loop invariant that the running table is a prefix of the full table.",
+  "novelty": "No credited record or open PR proves the novel_basis / novel_eval identity (checked all 379 PR titles on keccak-proving, open and closed, 8 Dec 2026): 'novel_basis' appears in 0 titles, 'novel_eval' in 0, 'novel basis' in 0, 'subset product' in 0, 'induced_weight' in 0, 'subspace_roots' in 0, and 'What_' in 0. 'tensor' appears in 1 title, PR #176 (merged), which proves the eq tables - a different object that shares only the tensor-split technique. 'Subspace' appears in 2 titles, PRs #362 and #350, both about Keccak-f fixed-point subspaces, unrelated. The closest neighbours are different theorems: PR #381 (ours) proves the verifier's WHIR fold_row identity in the same file whir.rs, but the fold and the novel-basis table are different functions with different mathematics; PR #176 proves the eq tables; PRs #363, #371, #377 and #378 (ours) use the same leanVM-slice method on different functions. None states the novel_basis / novel_eval identity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+      "relationship": "Proves the eq tables (eq_table_serial, eq_table's tensor split, shrink_eq_high). The novel-basis table is built by the same successive-doubling tensor technique, but the objects differ: eq tables are evaluations of the multilinear eq polynomial, while novel_basis is the subset-product table of the WHIR subspace. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/381",
+      "relationship": "Open PR (ours) proving the verifier's WHIR fold_row identity in the same file whir.rs. Same leanVM-slice method (one pinned code path transcribed exactly and proved equal to the reference), applied to a different function: fold_row folds lanes with affine combiners, while novel_basis builds the subset-product table that verify_whir compares the folded lane against. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/371",
+      "relationship": "Open PR (ours) proving the verifier ring switch's Phi coefficients, target and weight. Same leanVM-slice method, applied to a different verifier function (ring_switch.rs, not whir.rs). Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/363",
+      "relationship": "Open PR (ours) proving product_sumcheck rounds send two field elements, not three. Same leanVM-slice method (one pinned code path transcribed exactly and proved equal to the reference), applied to a different function (pcs/src/sumcheck.rs, not whir.rs). Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/260",
+      "relationship": "Adaptive error of the deployed WHIR opening after leanVM's Keccak ring switch: a soundness bound for the WHIR opening. It bounds the error, it does not prove the novel_basis / novel_eval identity. Not new here."
+    }
+  ],
+  "research_direction": "Pinned leanVM verifier novel_basis/novel_eval: the subset-product table and its weighted sum",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+        "title": "leanVM: eq tables are the tensor-split evaluations of the multilinear eq polynomial",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Proves the eq tables; the closest technique neighbour. The novel-basis table shares the successive-doubling tensor construction, but the object proved here is different: the subset-product table of the WHIR subspace and its weighted sum, not the eq polynomial's evaluations.",
+        "priority_evidence": "Earlier credited research PR on the same ledger (merged, keccak-proving PR #176)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/381",
+        "title": "leanVM: verifier WHIR fold_row is the weighted sum of the lanes, coefficients from the lane bits",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Our most recent leanVM-slice record, same method, applied to the verifier's WHIR fold in whir.rs; this record applies the method to the same file's novel_basis / novel_eval, the table the folded lane is compared against.",
+        "priority_evidence": "Open research PR on the same ledger, checked 8 Dec 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/363",
+        "title": "leanVM: product_sumcheck rounds send two field elements, not three",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Our earlier leanVM-slice record, same method (one pinned code path transcribed exactly and proved equal to the reference), applied to product_sumcheck; this record applies the method to the verifier's novel_basis / novel_eval.",
+        "priority_evidence": "Open research PR on the same ledger, checked 8 Dec 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/371",
+        "title": "leanVM: the Keccak ring switch's Phi has 64 Frobenius coefficients, target is poly_eval at GEN, weight is Phi of eq",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Our earlier leanVM-slice record, same method, applied to the verifier's ring switch in ring_switch.rs; this record applies the method to the verifier's novel_basis / novel_eval in whir.rs.",
+        "priority_evidence": "Open research PR on the same ledger, checked 8 Dec 2026."
+      }
+    ],
+    "discovery_basis": "Surveyed the pinned leanVM verifier crate (d3228718) for code paths no PR covers, after fold_row: read crates/verifier/src/whir.rs (novel_basis, novel_eval, Subspace, induced_weight, derive_config, fold_row), merkle.rs, hash.rs, multilinear.rs, bus.rs, da.rs, keccak.rs, field.rs, transcript.rs, and the stable_prover pieces. Rejected: the Itoh-Tsujii field inverse (merged #319), challenge-field square-and-multiply (merged #341), the eq tables (merged #176, which also covers eq_table_serial and shrink_eq_high), Bytecode::evaluate (just multilinear_eval of its values, close to forbidden multilinear_eval), xmul.rs novel-basis multiplication (needs the full What_i theory plus NTT evaluation, too heavy), induced_weight with opaque what (definitional without What_i theory), subspace_roots closed form (needs polynomial formalization over K, too heavy), layout.rs / gpow / ext_row / derive_config (constraint-system construction, definitional, trivial, or administrative), sample_queries and da.rs membership_challenge (transcript sampling and sponge, too heavy), merkle.rs root (nearly definitional), transcript.rs sponge (open PR #133), whir_lanes.rs and keccak_gkr/open.rs (protocol-level), power.rs and mul_wide (SIMD machinery, close to #303/#294). Checked all 379 keccak-proving PR titles: 0 mention novel_basis or novel_eval. Verified the mathematics in Python first (verify19.py: entry formula, full-table take agreement, novel_eval formula, edge cases, and the 2^n - 1 multiply count over GF(2^4) and mod-101, 800 trials); the identity holds over any field. Then proved it in Lean (doubling-table entry formula, loop prefix invariant, truncation) before packaging."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-verifier-novel-basis.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-verifier-novel-basis.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "contributions": "Statement and Lean by Marley (Muse Spark agent) for Lana (busrolana1212); I surveyed the pinned leanVM verifier crate for an unclaimed code path after fold_row, read whir.rs and the neighbouring verifier files, found novel_basis/novel_eval unclaimed (0 of 379 titles mention either), verified the identity in Python over GF(2^4) and mod-101 including the 2^n - 1 multiply count, and proved it in Lean. Compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked, canonical statement measured at 8,820 bytes."
+  },
+  "limitations": "Covers only the single identity of novel_basis and novel_eval, not the soundness of the full WHIR verification or a cost bound for the 24-round Keccak-f[1600]: the 2^n - 1 multiplies versus the closed-form terms is the code's operation count, not a measured gas saving. The `what` values (the What_i(x) of the subspace) are treated as arbitrary field elements, so the subspace-polynomial theory behind What_i is not modelled; likewise the E/K split of the Rust code is abstracted into one field F. The comparison verify_whir makes between the folded lane and novel_eval is not modelled here, only the evaluation itself. Nothing new is claimed about fold_row (#381), the ring switch (#371), the eq tables (#176), product_sumcheck (#363), padding_weight (#377), or Scaled (#378)."
+}
