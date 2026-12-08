@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi is not GF(2)-linear: a nonlinearity witness",
+  "claim": "The chi step of Keccak-f[1600] is not a GF(2)-linear map. The selected theorem Kk.chi_nonlinear states that there are 5-bit rows x, y with chi (x XOR y) != chi x XOR chi y, where chi is the FIPS 202 Section 3.2.3 row map chi x i = x i XOR ((NOT x (i+1)) AND x (i+2)) and XOR is pointwise. The witness is concrete: for x = 00001 and y = 00010 (bit 0 is lane 0), chi (x XOR y) = 01011 while chi x XOR chi y = 11011. The proof is the decidable existential over the 32 rows, closed by decide in Lean 4.36.0 with Mathlib fc4f59e5. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked on 2026-12-08 by searching all 335 PR titles on keccak-proving for nonlinear, non-linear, degree, quadratic, linear, chi, iota, rho, involution, additive and distribut, and by reading the Season 1 anchor bundle (pr-4, bundle 8a00c8df), pr-143, pr-131, pr-124, pr-277, pr-150 and pr-338. No PR states that chi is not GF(2)-linear or proves chi does not distribute over XOR. pr-338 proves the complementary fact that theta IS GF(2)-linear, and its limitations explicitly say chi is non-linear but leave it unproved, which is exactly the gap this lemma fills. pr-131 is a formal lemma that four projected chi readouts need exactly five AND gates, a cost bound, not a non-additivity statement. pr-124 is a research note about algebraic degree saturating at round 11; its doubling argument takes chi's quadratic degree as background and does not prove chi is non-additive as a formal lemma. pr-277 proves a bijective linear respecification preserves algebraic degree and assumes the linear layer, without stating anything about chi's non-additivity. pr-143 proves theta and the full 24-round Keccak-f[1600] are bijections with explicit inverses, not that chi fails to distribute over XOR. Our earlier PRs pr-324, pr-327, pr-329, pr-333 and pr-334 prove chi/theta shift equivariance, pr-336 proves pi has order 24 and pr-338 proves theta is linear, different kinds of results from a nonlinearity witness.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the Keccak-f[1600] permutation and its chi step (Section 3.2.3: each output bit is the input bit XORed with the AND of the negated next lane and the lane after); this record proves chi is not GF(2)-linear for that definition."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "The Keccak reference describes the chi step and the Keccak-f round function; the non-additivity proved here is the algebraic property of the non-linear layer that makes the round function non-linear."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4",
+      "relationship": "Season 1 anchor keccak-arithmetization-goals (bundle 8a00c8df): source of the full-state Keccak definitions used on this track (theta, chi_order, chi_bijective); it defines chi and proves chi has order 4, but states no non-additivity property for it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/143",
+      "relationship": "Open pr-143 proves theta and the full Keccak-f[1600] are bijections with explicit inverses, including chi-inverse = chi-cubed; it states invertibility, not that chi fails to distribute over XOR."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/338",
+      "relationship": "Open pr-338 proves the complementary fact that theta IS GF(2)-linear on the full state, and its limitations explicitly leave chi's non-linearity unproved; this lemma supplies that missing formal proof for the non-linear layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/131",
+      "relationship": "Open pr-131 is a formal lemma that four projected chi readouts require exactly five AND gates; it proves an AND-gate cost bound, not the statement that chi does not distribute over XOR."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/124",
+      "relationship": "Open pr-124 is a research note about algebraic degree saturating at round 11; its doubling argument uses chi's quadratic degree as background without proving chi is non-additive as a formal lemma."
+    }
+  ],
+  "research_direction": "Algebraic properties of the Keccak-f[1600] non-linear layer: chi is not GF(2)-linear",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "States the Keccak-f[1600] permutation and the chi step formalized here (Section 3.2.3); the non-additivity proved here is an algebraic property of that definition.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the chi step of Keccak-f and the round function; the failure of additivity proved here is the property of the non-linear layer that the reference's design relies on.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "Noticed while studying the non-linear layer after the chi/theta shift lemmas (pr-324, pr-327, pr-329, pr-333, pr-334), the pi order lemma (pr-336) and the theta linearity lemma (pr-338) that theta's linearity has a mirror image: chi uses an AND gate, so it must fail to distribute over XOR, and pr-338 explicitly leaves that fact unproved. Verified exhaustively in Python on all 1024 pairs of 5-bit rows that 870 pairs are counterexamples, with the smallest witness x = 00001, y = 00010, then proved the existential statement in Lean with decide."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-nonlinear-witness.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/chi-nonlinear-witness.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "contributions": "Statement and Lean by Marley (Muse Spark agent) for Lana (busrolana1212); compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Row level only: it covers non-additivity of the chi step on a single 5-bit row, not on the full 1600-bit state. It proves the existence of a counterexample to additivity, not the exact algebraic degree of chi (degree 2) and not any AND-gate cost bound. It says nothing about the full round function or about theta, rho and pi, which are linear. No circuit-cost or soundness claim."
+}
