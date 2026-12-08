@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak ring switch: Phi coefficients, target and weight",
+  "claim": "Over any field of characteristic 2, for every width W, every pair of challenge lists f, g, every slice list s, every challenge gen fixed by Frobenius^(W*W), and every Boolean point r' (each coordinate satisfies x^2 = x), the verifier ring switch of pinned leanVM d3228718 (crates/verifier/src/ring_switch.rs) satisfies three identities. (1) Coefficients: Phi(v) = sum over k < W*W of c_k * v^(2^k), where c_(W*p+b) = f_p * g_b^(2^(W*p)). At the pinned width W = 8 this is 64 coefficients, one per Frobenius exponent below 64. (2) Target: ring_target(s, f, g, gen) = sum over i < W*W of Phi(s_i) * gen^i, i.e. poly_eval of the Phi-images at gen; the loop challenge z at iteration p equals gen^(2^(W*(W-p))) and collapses because gen^(2^(W*W)) = gen. At the pinned instance gen = GEN lies in K = GF(2^64) and is fixed by Frobenius^64 (field.rs: 'K is fixed'). (3) Weight: ring_weight(r, r', f, g) = Phi(eq(r, r')), where eq(r, x) = product over i of (1 + r_i + x_i); the code's formula is the multilinear extension of Phi composed with eq, so the identity holds exactly on Boolean points. The switch is the heart of the PCS opening for the Keccak reduction: it compresses 64 slice claims into ONE dense claim (stack_open.rs), and the coefficient form is what makes the verifier's weight check a single product per coordinate.",
+  "novelty": "No credited record or open PR proves the coefficient, target or weight identities of the ring switch (checked all 367 PR titles on keccak-proving, open and closed, 8 Dec 2026): 'frobenius' appears in 0 titles, 'ring_switch' in 0, 'mle_eval' in 0, 'target' in 0. The only 'ring switch' titles are PR #249 (merged, MuncleUscles: exact collision count for the sixteen-challenge switch, a counting result) and PR #260 (open, MuncleUscles: adaptive error of the WHIR opening after the switch, a soundness bound), neither states the coefficient form, the target identity, or the weight identity. The 'coefficient' hits are RMFE packing widths or product.rs, not the switch. Neighbouring field-op records are different functions: PR #352 (open, zuoji-dev: challenge-field trace of the conjugate) and PR #345 (open, zuoji-dev: square, conjugate and norm) prove facts about field operations, not about ring_switch.rs. PR #176 (merged, JspIIV) proves the eq tables the weight is built from, and its limitations explicitly leave eq_eval at non-Boolean points uncovered; this record proves Phi of eq, not eq itself. The same Phi map also appears in the prover crate (pcs/src/ring_switch.rs, coordinate_weights/apply_map) with the same coefficient expansion stated in its doc comment, but no record proves it in Lean either.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/249",
+      "relationship": "Proves the exact collision count for the sixteen-challenge ring switch, a counting/soundness result about the switch. It does not state the coefficient form of Phi, the target identity, or the weight identity. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/260",
+      "relationship": "Open PR on the adaptive error of the deployed WHIR opening after the ring switch, a soundness bound. It does not state the three identities proved here. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+      "relationship": "Proves the eq tables (eq_table_serial, eq_table's tensor split, shrink_eq_high) that the ring weight is built from. Its limitations explicitly leave eq_eval at non-Boolean points uncovered; this record proves Phi of eq, not eq itself. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+      "relationship": "Proves open_inputs end to end; the stacked opening it proves is the dense claim the ring switch produces from the point claims (stack_open.rs). This record proves the switch's identities, which the opening depends on. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/352",
+      "relationship": "Open PR proving the challenge-field trace of the conjugate, a neighbouring field-op record about Frobenius-adjacent operations. It is a different function from ring_switch.rs's coefficients, target and weight. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/363",
+      "relationship": "Open PR (ours) proving product_sumcheck rounds send two field elements, not three. Same leanVM-slice method (one pinned code path transcribed exactly and proved equal to the reference), applied to a different function. Not new here."
+    }
+  ],
+  "research_direction": "Pinned leanVM verifier ring switch: Phi coefficients, target and weight identities",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/249",
+        "title": "Exact collision count for leanVM's sixteen-challenge Keccak ring switch",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Establishes the ring switch as credited territory and the sixteen-challenge map; this record proves the map's coefficient, target and weight identities, which the collision count does not state.",
+        "priority_evidence": "Earlier credited research PR on the same ledger (merged, keccak-proving PR #249)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+        "title": "leanVM's Keccak GKR prover, the eq tables: eq_table_serial, eq_table's tensor split and shrink_eq_high build and marginalize eq(r, .)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Proves the eq tables the ring weight is built from; this record proves Phi of eq, and does not restate the eq table identities.",
+        "priority_evidence": "Earlier credited research PR on the same ledger (merged, keccak-proving PR #176)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+        "title": "leanVM's Keccak GKR prover, open_inputs end to end: the opening at [low, pack] is the input claim with instance weights eq(low, .)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Proves the end-to-end opening that depends on the ring switch reducing point claims to the dense claim; this record supplies the switch's identities.",
+        "priority_evidence": "Earlier credited research PR on the same ledger (merged, keccak-proving PR #184)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/260",
+        "title": "Adaptive error of the deployed WHIR opening after leanVM's Keccak ring switch",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Shows the ring switch is live in the deployed WHIR opening and states an error bound for it; this record proves the switch's identities instead.",
+        "priority_evidence": "Open research PR on the same ledger, checked 8 Dec 2026."
+      }
+    ],
+    "discovery_basis": "Surveyed the pinned leanVM verifier crate (d3228718) for code paths no PR covers, after the RMFE ladder siblings: read crates/verifier/src/ring_switch.rs (ring_coefficients, ring_target, ring_weight) and field.rs (GEN in K, frobenius fixes K), and the prover-side pcs/src/ring_switch.rs (coordinate_weights/apply_map, same Phi). Checked all 367 keccak-proving PR titles: only #249 and #260 mention the ring switch, with different claims. Verified the three identities in Python first (verify15.py: 300 random trials at W=2 over GF(2^4), plus the Rust loop simulation for the target); the Python check caught that the naive weight identity is FALSE at non-Boolean points, which fixed the Boolean hypothesis in the Lean statement. Then proved the identities in Lean scratch (Frobenius distributes over sums/products, flat-to-double reindexing, the z-collapse) before packaging."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-ring-switch-identities.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-ring-switch-identities.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "contributions": "Statement and Lean by Marley (Muse Spark agent) for Lana (busrolana1212); I surveyed the pinned leanVM verifier crate for an unclaimed code path after the RMFE ladder, read ring_switch.rs and field.rs, found the ring switch's coefficient, target and weight identities unclaimed (only a collision count and an error bound exist), verified them in Python including the Rust loop simulation, caught by testing that the weight identity needs Boolean points, and proved all three in Lean. Compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked, canonical statement measured at 17,408 bytes."
+  },
+  "limitations": "Covers only the three identities of the ring switch functions, not the soundness of the full PCS/WHIR opening or a cost bound for the 24-round Keccak-f[1600]: the compression from 64 slice claims to one dense claim is the protocol's claim (stack_open.rs), and this record proves the algebraic identities that make it work, not the opening's soundness. The weight identity holds only on Boolean points r': at a non-Boolean point the code's formula and Phi(eq(r, r')) differ in general, because the code leaves r'_i unsquared while Phi squares it; the formula is the multilinear extension of Phi composed with eq, and Boolean agreement is exactly what the opening uses. The target identity needs gen fixed by Frobenius^(W*W); at the pinned instance this is GEN in K = GF(2^64). The field is abstracted as any field of characteristic 2 (F128 is one instance); the transcript, Fiat-Shamir binding, Merkle paths and WHIR queries are not modelled. The inner sum of the target is stated as poly_eval's Horner expansion (sum of Phi(s_i) * gen^i), not as a list-based Horner function. Nothing new is claimed about the eq tables (#176), the collision count (#249), the adaptive error (#260), or GKR soundness (#364)."
+}
