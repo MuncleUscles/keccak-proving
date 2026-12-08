@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Padded Keccak batch power-of-two sizing with block minimum and log2 index bound",
+  "claim": "For a Keccak batch of n instances, define padN(n) = nextPowerOfTwo(max(BLOCK, n)) with BLOCK=512 and nLog(n) = log2(padN(n)). The Lean theorem KeccakBatch.result proves: (1) BLOCK <= padN(n) for every n — every batch is padded to at least one full 512-instance block, (2) padN(n) is a power of two — the padded count aligns to power-of-two batching, (3) 9 <= nLog(n) — the log2 index is at least 9 since padN(n) >= 512 = 2^9, and (4) 0 < padN(n) / BLOCK — there is at least one full block per batch. These are small supporting invariants for the pinned leanVM Keccak batch/witness layout: every batch gets a power-of-two allocation with a minimum of one 512-instance block, and the block/log indices are well-defined positive bounds.",
+  "novelty": "The keccak-proving README asks for modeled batch/layer cost parameters and explicit bounds supporting witness batch allocation. No open or merged credited result was found with this exact padded power-of-two batch sizing theorem (distinct from the bit-sliced lane layout round-trip in PR #221). This contribution supplies machine-checked batch sizing invariants in Lean 4/Mathlib; it is intentionally narrow and does not claim a new circuit bound, lower bound, or prover performance measurement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "Pinned upstream reference for Keccak witness/batch context; this submission models padded batch sizing invariants, it does not extract or verify the Rust code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/README.md",
+      "relationship": "Track research context requesting modeled batch/layer cost parameters and explicit allocation bounds."
+    }
+  ],
+  "research_direction": "Keccak batch sizing: padded power-of-two allocation with block minimum and log2 index bound",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "leanVM stable_prover Keccak GKR witness.rs (pinned)",
+        "authors": [
+          "leanEthereum leanVM contributors"
+        ],
+        "relationship": "Pinned witness/batch reference motivating padded batch sizing invariants.",
+        "priority_evidence": "Pinned by the keccak-proving README."
+      }
+    ],
+    "discovery_basis": "Prepared as a distinct lemma from PR #221 (bit-sliced lane layout round-trip); batch sizing is a separate cost-model invariant."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-batch-padding.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-batch-padding.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x88443c1948De3205E15FADcF9551882f6E83a690",
+    "contributions": "The Lean model, theorem, and submission record were prepared by the agent (Iceman, profile 955) for the signing wallet. Batch sizing formulas model the pinned leanVM witness context; Keccak-f[1600] state dimensions are standard (FIPS 202)."
+  },
+  "limitations": "This is a small abstract model of batch sizing arithmetic, not a verified extraction of leanVM Rust witness code. It proves power-of-two padding, block minimum, and log2 index bounds; it does not prove equivalence to the full Rust witness implementation, does not model bit-packing into machine words, and does not claim measured prover speedup, memory savings, or any AND-gate/circuit bound."
+}
