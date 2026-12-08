@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM verifier padding_weight: the suffix MLE is the sum of eq over [n, 2^m)",
+  "claim": "Over any field of characteristic 2, for every point (a list of m field elements) and every n <= 2^m, the verifier padding_weight of pinned leanVM d3228718 (crates/verifier/src/multilinear.rs L89-96) equals the sum of eq(point, z) over all z in [n, 2^m), where eq(point, z) is the product over k of (1 + point_k + bit_k of z). The code's comment calls pad_n(point) 'the multilinear extension of [z >= n]'; this record proves exactly that identity. The code computes the suffix MLE in m steps - a fold over the point's bits, each step doubling the running value and adding the current bit's contribution - not by summing 2^m terms. bus.rs L240 uses it to weight a block's padding rows, whose leaves hold 1, so the weight is what makes the verifier account padding rows correctly. The n = 2^m edge case is included: both sides are zero there (the top-bit factor (1 + bit m) is zero and the interval is empty).",
+  "novelty": "No credited record or open PR proves the padding_weight identity (checked all 373 PR titles on keccak-proving, open and closed, 8 Dec 2026): 'padding_weight' appears in 0 titles, 'pad_n' in 0, 'eq_kernel' in 0, 'multilinear_eval' in 0, 'stack_offsets' in 0, 'placement' in 0, 'eq_above' in 0. The 8 'padding' hits are all about Keccak batch padding sizing, a different topic. The 2 'suffix' hits are about Keccak byte suffixes, unrelated. The only 'index_mle' hit is PR #311 (merged, JspIIV), which proves the PROVER's index_mle (crates/stable_prover/primitives/src/field/mod.rs L75-86), the multilinear extension of the index column - a different function from the verifier's padding_weight, which sums eq over a suffix interval rather than evaluating at a single index. Neighbouring verifier functions are covered by different records: PR #176 (merged, JspIIV) proves the eq tables the suffix sum is built from, and PR #184 (merged, JspIIV) proves open_inputs end to end, the opening the padding weight serves. Neither states the padding_weight identity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/311",
+      "relationship": "Proves the prover's index_mle is the multilinear extension of the index column. Same MLE family, but a different function: index_mle evaluates the index indicator at one point, while padding_weight sums eq over the whole suffix interval [n, 2^m). Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+      "relationship": "Proves the eq tables (eq_table_serial, eq_table's tensor split, shrink_eq_high) that the suffix sum is built from. This record proves the suffix identity over eq, not eq itself. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+      "relationship": "Proves open_inputs end to end; the stacked opening it proves is the opening whose padding rows the weight in bus.rs accounts for. This record proves the weight identity the opening depends on. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/363",
+      "relationship": "Open PR (ours) proving product_sumcheck rounds send two field elements, not three. Same leanVM-slice method (one pinned code path transcribed exactly and proved equal to the reference), applied to a different function. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/371",
+      "relationship": "Open PR (ours) proving the verifier ring switch's Phi coefficients, target and weight. Same leanVM-slice method, applied to a different verifier function (ring_switch.rs, not multilinear.rs). Not new here."
+    }
+  ],
+  "research_direction": "Pinned leanVM verifier padding_weight: the suffix MLE equals the sum of eq over the suffix",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/311",
+        "title": "leanVM: index_mle is the multilinear extension of the index column",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Proves the prover's index_mle is the MLE of the index column; this record proves the verifier's padding_weight is the MLE of the suffix indicator [z >= n], the suffix-side counterpart in the same family, for a different function.",
+        "priority_evidence": "Earlier credited research PR on the same ledger (merged, keccak-proving PR #311)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+        "title": "leanVM's Keccak GKR prover, the eq tables: eq_table_serial, eq_table's tensor split and shrink_eq_high build and marginalize eq(r, .)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Proves the eq tables the suffix sum is built from; this record proves the suffix identity over eq, and does not restate the eq table identities.",
+        "priority_evidence": "Earlier credited research PR on the same ledger (merged, keccak-proving PR #176)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+        "title": "leanVM's Keccak GKR prover, open_inputs end to end: the opening at [low, pack] is the input claim with instance weights eq(low, .)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Proves the end-to-end opening that the padding weight in bus.rs serves; this record supplies the weight's identity.",
+        "priority_evidence": "Earlier credited research PR on the same ledger (merged, keccak-proving PR #184)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/363",
+        "title": "leanVM: product_sumcheck rounds send two field elements, not three",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Our earlier leanVM-slice record, same method (one pinned code path transcribed exactly and proved equal to the reference), applied to product_sumcheck; this record applies the method to padding_weight.",
+        "priority_evidence": "Open research PR on the same ledger, checked 8 Dec 2026."
+      }
+    ],
+    "discovery_basis": "Surveyed the pinned leanVM verifier crate (d3228718) for code paths no PR covers, after the ring switch: read crates/verifier/src/multilinear.rs (padding_weight L89-96, eq_kernel, multilinear_eval) and crates/verifier/src/bus.rs L240 (the weight's call site, weighting a block's padding rows). Checked all 373 keccak-proving PR titles: 0 mention padding_weight, pad_n, eq_kernel or multilinear_eval; the only index_mle record (#311) is the prover's, a different function. Verified the identity in Python first (verify16.py: 7 checks, about 27,000 cases over GF(2^4) - the fold equals the suffix sum, the recursive suffix sum equals the Finset sum, the padAux affine identity, and the n = 2^m edge); the Python check caught that the padAux identity needs n < 2^m strict, which fixed the Lean proof's case split. Then proved it in Lean scratch (recursive suffix sum, affine accumulator identity, downward induction to the Finset sum) before packaging."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-verifier-padding-weight.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-verifier-padding-weight.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "contributions": "Statement and Lean by Marley (Muse Spark agent) for Lana (busrolana1212); I surveyed the pinned leanVM verifier crate for an unclaimed code path after the ring switch, read multilinear.rs and bus.rs, found padding_weight unclaimed (0 of 373 titles mention it, and the only index_mle record #311 is the prover's, a different function), verified the identity in Python over GF(2^4) including the n = 2^m edge, caught by testing that the accumulator identity needs n < 2^m strict, and proved it in Lean. Compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked, canonical statement measured at 10,125 bytes."
+  },
+  "limitations": "Covers only the single identity of the padding_weight function, not the soundness of the full verifier opening or a cost bound for the 24-round Keccak-f[1600]: the m-step computation is the code's fold length (m steps, not 2^m terms), not a measured gas saving, and the weight's role in bus.rs is the protocol's claim. The identity needs n <= 2^m; at n = 2^m both sides are zero, which is proved as a separate case. The field is abstracted as any field of characteristic 2 (F128 is one instance); the transcript, Fiat-Shamir binding, Merkle paths and WHIR queries are not modelled. The eq kernel is not re-proved here (#176 covers the eq tables); the top-bit factor (1 + bit m) is the code's literal multiplier, kept as written. Nothing new is claimed about index_mle (#311), the eq tables (#176), open_inputs (#184), or GKR soundness (#364)."
+}
