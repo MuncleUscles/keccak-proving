@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "algorithm",
+  "title": "In-place leanVM Keccak chi row with exactly two saved wraparound words",
+  "claim": "The Lean theorem checks a proposed in-place alternative to the five neighboring u-table loads in leanVM run_block's chi loop. For one horizontal row and any fixed bit position and packed instance word, the exact five UInt64 outputs of the ordered overwrite pass equal chi of the original five words. It needs to retain source lanes 0 and 1. Under increasing write order and the raw-operand rule (overwritten input cells can be supplied only by preserved originals), these are exactly the needed saved inputs: lane 3 fetches old lane 0, and lane 4 fetches old lanes 0 and 1. Every permitted cache has at least two entries and the explicit implementation attains two. The result is independent of the round index.",
+  "novelty": "PR 344 establishes a dependency-aware overwrite schedule for multilinear fold compaction. Its write-before-read obligation is different from the cyclic wraparound in the pinned witness's chi loop. PR 255 addresses construction of the input slice before any round and PR 163 addresses caching of absorption prefixes. This submission supplies an executable same-buffer chi schedule and a matching sharp retained-operand bound for the actual forward five-lane order.",
+  "research_direction": "Alias-safe lane-local chi scheduling in leanVM Keccak GKR",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/344",
+      "relationship": "Credited implementation-anchored in-place overwrite proof for the multilinear fold. Supplies the alias-safety proof pattern."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/255",
+      "relationship": "Credited result for the same witness module, on lane initialization and append locality before the chi loop."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+      "relationship": "Credited narrow scheduling result for Keccak prefix-cache absorption; it does not model per-row chi updates."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs#L168-L178",
+      "relationship": "Provides the forward output order, the separate input table, lane neighbors and the UInt64 Boolean expression."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/344",
+        "title": "Verify alias-safe in-place compaction for leanVM Keccak multilinear fold",
+        "authors": [
+          "xiaoyu7799"
+        ],
+        "relationship": "Precedent for formalizing source-read preservation under a concrete write schedule.",
+        "priority_evidence": "Merged Keccak PR #344."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs#L168-L178",
+        "title": "Pinned Rust run_block chi updates",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Source for the per-word chi reference and the increasing lane order.",
+        "priority_evidence": "Immutable Rust revision daa959283d51d0c63bb85b475db02f271df5ba84."
+      }
+    ],
+    "discovery_basis": "Read merged PRs 344, 163 and 255, their selected claims, and pinned witness.rs. Checked the neighboring witness and Keccak row results for overlap. This result isolates the five-lane wraparound and establishes an executable overwrite schedule and the exact original-operand storage requirement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-keccak-chi-two-saved-words.json",
+    "reproduce": "Prepend import Init to the artifact source and run Lean 4.36.0. The selected theorem is ChiRowInPlace.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "contributions": "Derived the concrete row overwrite schedule, formalized the Rust chi reference, and proved preservation and the conditional two-word lower bound with Codex assistance."
+  },
+  "limitations": "One independent UInt64 coordinate of the five-lane row is modeled, for arbitrary input words. The lower bound is restricted to the forward order and preserving the original raw operands, and does not concern alternative Boolean encodings or schedules. Iota, the linear preprocessing, register allocation, SIMD emission, the remaining prover trace and measured runtime are outside the result."
+}
