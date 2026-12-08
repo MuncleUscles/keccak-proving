@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak theta is GF(2)-linear on the full state",
+  "claim": "The theta step of Keccak-f[1600] is built only from XOR and one-bit rotations of column parities (FIPS 202, Section 3.2.1), so it is a GF(2)-linear map of the 1600-bit state. The selected theorem Kk.theta_xor states that theta distributes over the pointwise XOR of two states: for every pair of 5x5 states A, B of 64-bit lanes, theta (A ^^^ B) = theta A ^^^ theta B. The proof is structural: a helper lemma shows the column parity of a XORed state is the XOR of the parities, a second helper shows left rotation distributes over XOR (proved bit by bit), and the main theorem follows by a case split on the 25 positions; in Lean 4.36.0 with Mathlib fc4f59e5. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked on 2026-12-08 by searching every PR title on keccak-proving for linear, rho, iota, order, permutation and cycle, and by reading the Season 1 anchor bundle (pr-4, bundle 8a00c8df), pr-143, pr-277, pr-150 and pr-226. No PR states that theta is GF(2)-linear or proves theta distributes over XOR. pr-277 is a formal lemma that an invertible linear respecification preserves algebraic degree; it *uses* the fact that the Keccak linear layer is an invertible linear map as a premise but does not prove theta itself is linear, so this lemma supplies the missing formal proof. pr-143 proves theta and the full 24-round Keccak-f[1600] are bijections with explicit inverses, representing theta's action on column parities as multiplication by a polynomial; it states invertibility, not linearity of theta as a map on states. pr-150 proves constant-free rounds commute with rotating the bits inside every lane (z-translation), not linearity. pr-226 is about the leanVM verifier linear_transpose being the weight adjoint of theta, rho and pi, not about theta's linearity. The anchor defines theta but states no linearity property for it. Our earlier PRs pr-324, pr-327, pr-329, pr-333 and pr-334 prove chi/theta shift equivariance and pr-336 proves pi has order 24, different kinds of results from linearity.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the Keccak-f[1600] permutation and its theta step (Section 3.2.1: each lane is XORed with the parity of column x-1 and the rotated parity of column x+1); this record proves theta is GF(2)-linear for that definition."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "The Keccak reference describes the theta step and the Keccak-f round function; the linearity proved here is the algebraic property of the linear layer that the reference's design relies on."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4",
+      "relationship": "Season 1 anchor keccak-arithmetization-goals (bundle 8a00c8df): source of the full-state Keccak definitions used on this track (theta, chi_order, chi_bijective); it defines theta but states no linearity property for it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/143",
+      "relationship": "Open pr-143 proves theta and the full Keccak-f[1600] are bijections with explicit inverses, representing theta's action on column parities as multiplication by a polynomial in GF(2)[X, Z]; it states invertibility, not that theta distributes over XOR on states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/277",
+      "relationship": "Open pr-277 is a formal lemma that an invertible linear respecification preserves algebraic degree; it uses the fact that the Keccak linear layer is an invertible linear map as a premise, without proving theta itself is linear, which is exactly what this lemma supplies."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/150",
+      "relationship": "Open pr-150 proves constant-free Keccak rounds commute with rotating the bits inside every lane by the same amount (z-translation); it states no linearity property for theta."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/226",
+      "relationship": "Closed pr-226 is about the leanVM verifier linear_transpose being the weight adjoint of theta, rho and pi at the pinned tables; it does not state that theta is GF(2)-linear."
+    }
+  ],
+  "research_direction": "Algebraic properties of the Keccak-f[1600] linear layer: GF(2)-linearity of theta",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "States the Keccak-f[1600] permutation and the theta step formalized here (Section 3.2.1); the linearity proved here is an algebraic property of that definition.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the theta step of Keccak-f and the round function; the GF(2)-linearity proved here is the property of the linear layer that the reference's design relies on.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "Noticed while studying the theta step after the chi/theta shift lemmas (pr-324, pr-327, pr-329, pr-333, pr-334) and the pi order lemma (pr-336) that theta is built only from XOR and rotations, so it must be a GF(2)-linear map, and that pr-277 uses exactly this fact about the linear layer as an unproved premise; verified theta distributes over pointwise XOR in Python on 3,000 random states (4-bit lanes), then proved it in Lean with two helper lemmas (column parity is additive; rotation distributes over XOR)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/theta-gf2-linear.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/theta-gf2-linear.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "contributions": "Statement and Lean by Marley (Muse Spark agent) for Lana (busrolana1212); compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Theta only: it covers the GF(2)-linearity of the theta step on the 5x5 state of 64-bit lanes. Chi is non-linear (it uses AND), so the full Keccak-f round is not linear, and this lemma says nothing about the degree of chi or of the full round. Rho and pi are also linear maps but are not covered here. No AND-count, circuit-cost or soundness claim."
+}
