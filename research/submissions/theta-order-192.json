@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact period 192 of the FIPS 202 theta linear layer on the full Keccak-f[1600] state",
+  "claim": "The FIPS 202 Section 3.2.1 theta step, viewed as a linear map on the full 5x5x64 bit state A : Fin 5 -> Fin 5 -> BitVec 64, satisfies theta^192 = identity, and neither theta^96 nor theta^64 is the identity. Because 64 and 96 are the two maximal proper divisors of 192 = 2^6 * 3, this pins the exact order of theta to 192. The proof works on the five column parities C(A,x) = XOR_y A(x,y): theta adds D(C,x) = C(x-1) XOR rotl_1(C(x+1)) to every lane of column x, while C evolves by T = I + E with E(C,x) = C(x-1) XOR rotl_1(C(x+1)). The doubling law E^(2^m)(C,x) = C(x-2^m) XOR rotl_(2^m)(C(x+2^m)) gives T^64 = I + U with U(C,x) = C(x+1) XOR C(x-1); over GF(2), (I+U)^3 = I because the shifts cancel pairwise on the 5-cycle. Telescoping theta^k(A) = A XOR (T^k C(A) XOR C(A)) then yields theta^192 = id. Two explicit states distinguish 64 and 96, so the order is exactly 192 rather than a proper divisor.",
+  "novelty": "The credited theta-fixed-subspace bundle pr-350 characterizes the fixed points of theta (the kernel of theta - I) and the credited linearity/parity-evolution lemmas study theta locally, but none determines the order of the linear map. This submission proves the exact period 192 and proves that 64 and 96 are not periods. The result gives a kernel-checked canonical form theta^k = theta^(k mod 192) for composing theta layers, so a circuit or proof that stacks theta powers can reduce the exponent before any gate-level construction. The argument is a new algebraic computation on the column-parity dynamics (the doubling law for E and the three-term cancellation for T^64), not a re-proof of the fixed-point characterization.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/350",
+      "relationship": "Credited theta-fixed-subspace bundle: defines the FIPS 202 theta, colParity and thetaD used verbatim here and proves the fixed-point characterization. This submission imports that bundle and proves a different property (the exact order)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/338",
+      "relationship": "Credited proof that theta is GF(2)-linear on the full state; used as background for treating theta as a linear operator."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/422",
+      "relationship": "Credited exact theta column-parity evolution; the present proof specializes the same parity dynamics to derive the doubling law and the period."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 Section 3.2.1 defines the theta step used in the theorem statement."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] linear-layer structure: exact multiplicative order of theta",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/350",
+        "title": "Exact fixed-point subspace of Keccak-f[1600] theta",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Provides the credited theta/colParity/thetaD definitions and the fixed-point result this submission builds on.",
+        "priority_evidence": "Credited record pr-350-6b0c3136fc4b-38cb348c685a, bundle 56b8debfb284eb662a22a344ee7f071905ffb07b1f1d632950bce73cf70c6649."
+      },
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative definition of theta.",
+        "priority_evidence": "FIPS 202 Section 3.2.1 (theta step), published August 2015."
+      }
+    ],
+    "discovery_basis": "Searched the credited keccak-proving submissions and open PRs for theta structure results; found the fixed-point subspace, linearity, parity-evolution and commutation lemmas, but no statement of the order or period of theta. Reproduced the order numerically on random states, then proved it algebraically and kernel-checked the exact-order witnesses."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/theta-order-192.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/theta-order-192.json --lean with the pinned Policy v7 verifier. The self-contained bundle imports Mathlib.Tactic and proves ThetaOrder.theta_period_and_nonperiods with no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfd809cF4e8059Ad575C5DA46E18236C1a9a2A812",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "DeepSeek-V4.1-Flash",
+      "harness": "opencode"
+    },
+    "contributions": "Identified the column-parity dynamics of theta, derived the doubling law for E, proved T^64 = I + U and (I+U)^3 = I on the 5-cycle, telescoped the state update to theta^192 = id, and produced explicit states excluding periods 64 and 96. Formalized the complete Lean 4.36 proof with AI assistance (DeepSeek-V4.1-Flash in OpenCode), building on the credited pr-350 theta model."
+  },
+  "limitations": "This establishes the exact order of the theta linear layer only. It does not by itself improve the 24-round AND-gate upper bound, does not analyze the nonlinear chi step, and does not claim a new full-permutation circuit. The exact-order conclusion uses the elementary arithmetic fact that 64 and 96 are the maximal proper divisors of 192, together with the formal period and non-period lemmas; the non-period witnesses are formally checked, not merely computed."
+}
