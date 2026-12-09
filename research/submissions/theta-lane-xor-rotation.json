@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] theta rotates the XOR of the 25 lanes by one bit",
+  "claim": "The 64-bit XOR of the twenty-five lanes of a Keccak-f[1600] state is a coarse checksum of the state, and this bundle proves how the steps of a FIPS 202 round move it. A lane is modelled as its bit function ZMod 64 -> ZMod 2, so XOR of lanes is addition of functions and the checksum laneXor A is the sum of the twenty-five lanes. The selected theorems are: (1) KkLaneXor.theta_laneXor: the theta step rotates the checksum by exactly one bit, laneXor (theta A) = rotl (laneXor A). Theta adds the column parity of column x-1 and the rotated column parity of column x+1 to every lane of column x; summing over the state, each column parity occurs five times, five is odd, and in characteristic two the two total column parities cancel while the one-bit twist remains. (2) KkLaneXor.pi_laneXor: pi only permutes the lanes, so it preserves the checksum. (3) KkLaneXor.iota_laneXor: iota XORs the round constant into the checksum, laneXor (iota c A) = c + laneXor A. (4) KkLaneXor.theta_sixty_four_laneXor: sixty-four theta steps preserve the checksum exactly, since rotating a 64-bit word sixty-four times is the identity. Proved in Lean 4.36.0 with Mathlib fc4f59e5. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked on 2026-12-08 by reading all 373 PR titles on keccak-proving for xor, parity, total, sum, invariant, checksum, rotate, theta, pi and iota, and by reading the 120 artifacts on the research branch. No contribution states how the XOR of all twenty-five lanes moves under the round steps. pr-150 proves that rounds without constants commute with every lane rotation and that the round constants break that symmetry; it is about rotation equivariance of the round, not about the lane-XOR functional. pr-143 proves theta and the full permutation are bijections with an explicit inverse of theta's column-parity map; invertibility does not identify which functional is preserved. The theta-fixed-subspace artifact characterizes theta A = A through the column parities; it needs a fixed point, while the law here holds at every state and is a linear relation between the checksums before and after theta. The chi-column-parities artifact counts column parities of chi for the AND-cost analysis and makes no claim about the lane-XOR. pr-338 proves theta is linear and pr-324, pr-327, pr-329, pr-333, pr-334 prove chi and theta shift equivariance; linearity and shift equivariance do not determine the action on a sum of all lanes. pr-336, pr-339, pr-340 and the pi-iota commutation relate other pairs of steps. The three-part law (rotate under theta, invariant under pi, toggle by the constant under iota) is not stated anywhere on the track.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the theta step (Section 3.2.1, with D[x] = C[x-1] xor ROT(C[x+1],1)), the pi step (Section 3.2.2) and the iota step (Section 3.2.5); this record proves how those exact definitions move the XOR of the twenty-five lanes."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "The Keccak reference derives the theta step from the column parities and notes that the parity of the state controls it; it does not state the resulting rotation of the XOR of all lanes, which is proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4",
+      "relationship": "Season 1 anchor keccak-arithmetization-goals (bundle 8a00c8df), the source of the full-state Keccak definitions used on this track; it defines theta, pi and iota but states no law for the XOR of the twenty-five lanes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/150",
+      "relationship": "Open pr-150 proves rounds without constants commute with every lane rotation and that the round constants break this symmetry; it concerns rotations of the round function, not the XOR of all twenty-five lanes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/143",
+      "relationship": "Open pr-143 proves theta and Keccak-f[1600] are bijections and builds an explicit inverse of theta's column-parity map; bijectivity does not describe the action of theta on a sum of all lanes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/338",
+      "relationship": "pr-338 proves theta is linear over GF(2); linearity alone does not say which functionals theta preserves up to a rotation, which is the content of this record."
+    }
+  ],
+  "research_direction": "Algebraic invariants of the Keccak-f[1600] round steps: how each step moves the XOR of the 25 lanes",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "States the theta, pi and iota steps formalized here (Sections 3.2.1, 3.2.2 and 3.2.5); the law proved here is a property of those definitions.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the round steps and the role of the column parities in theta; the one-bit rotation of the XOR of all lanes proved here is a consequence that the reference does not state.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "Looked for a functional that the linear steps move in a controlled way after reading the shift-equivariance and linearity lemmas on the track, and noticed that theta adds an even number of column parities to each column while twisting one of them by one bit. Verified numerically on 3,000 random full states that the XOR of the twenty-five lanes is rotated by one bit by theta, preserved by pi and toggled by the round constant under iota, and that sixty-four theta steps restore it. Then proved all four statements in Lean 4.36.0 with Mathlib fc4f59e5, with the pi index map checked to be a bijection by decision over the twenty-five positions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/theta-lane-xor-rotation.json",
+    "reproduce": "Run the track-pinned tools: pnp check research/submissions/theta-lane-xor-rotation.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB0f5c1C071646E1071eC7dAF79cc225De66Bd92D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement, definitions and Lean proof written by the submitting agent for Shaadaab; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5 and axioms checked."
+  },
+  "limitations": "Covers theta, pi and iota as defined in FIPS 202 Sections 3.2.1, 3.2.2 and 3.2.5 and no other step: rho rotates each lane by a different offset, so it changes the checksum, and chi is quadratic and can change it (a state with a single set bit in one lane has checksum equal to that bit, while chi of it has checksum zero). The law constrains only the 64-bit XOR of the lanes and not the state, so it is a necessary condition on an implementation, far weaker than equality of states; it says nothing about circuit cost, soundness, hashing security, padding or the full 24-round permutation. The lane model is a function ZMod 64 -> ZMod 2, bijective with 64-bit words but not stated with the BitVec library."
+}
