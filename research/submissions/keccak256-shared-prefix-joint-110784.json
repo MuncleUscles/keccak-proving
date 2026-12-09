@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Joint XOR-AND circuit for two pad10*1 EthLib keccak256 digests sharing a 136-byte prefix: at most 110,784 AND gates",
+  "claim": "keccak256_shared_prefix_joint proves, for every pair msgs : Fin 2 -> Vector UInt8 200 whose first 136 bytes agree, the existence of explicit topological XOR/AND masks (a0, b0, a, b, d0, d) with g <= 110,784 AND gates and a wire assignment w that copies the 1,600 bits of msgs 0 and evaluates every gate, such that the read-out reproduces all 256 digest bits of both keccak256 msgs 0 and keccak256 msgs 1. The shared 38,400-gate first permutation and the 1,600 round-0 chi products are built once; each branch then spends 21 full rounds (33,600 ANDs) plus pr-284's two-round penultimate read-out (1,792 ANDs), i.e. 35,392 per branch. The resulting 40,000 + 2 * 35,392 = 110,784 is a joint upper bound for this two-digest family, stated in the same explicit mask format as the credited two-block bundle pr-409.",
+  "novelty": "No formal ledger entry covers keccak256 circuits for several digests of inputs sharing a rate block: pr-133 and pr-206 are research notes with JavaScript replays (non-formal, eligible_dependency false), and every formal keccak256 circuit bundle (pr-409, pr-408, pr-359) is single-digest. This bundle (i) gives the first machine-checked proof of the shared-prefix construction against the pinned EthLib keccak256, for every pair of 200-byte messages with a common first rate block, (ii) makes the bound strictly smaller than the credited note's 40,000 + 35,456k at k = 2 (110,784 < 110,912) by composing pr-133's sharing with pr-284's penultimate read-out, replacing 22 full rounds plus 256 products by 21 full rounds plus 1,792, and (iii) emits the joint circuits as explicit masks in pr-409's format, so the family is directly comparable with the single-digest bundles and reusable as a dependency.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/133",
+      "relationship": "Credited research note (non-formal) sharing Keccak gates across two-block digests with a common 136-byte prefix and bounding them by 40,000 + 35,456k. This bundle formalizes that construction and, at k = 2, improves the bound to 110,784."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/206",
+      "relationship": "Credited research note (non-formal) generalizing pr-133 to arbitrary-depth prefix tries with exact size 38,400*uInt + 35,456*uLeaf + 1,600*r. This bundle is the machine-checked two-digest case of that family."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+      "relationship": "Credited formal dependency pr-284-751b173f1fc2-d52d55797f98 (instasamer): Bound24.penult24, the 1,792-gate two-round penultimate read-out, and the Bound24 round/gate model used to append the 21 full rounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/409",
+      "relationship": "Credited formal dependency pr-409-84d9aa0f11df-c402931fc174 (acastellana): the 75,392-gate two-block single-digest circuit, its EthLib keccak256 bridge and its explicit mask/wire format, reused for both branches of this joint circuit."
+    }
+  ],
+  "research_direction": "Multi-block pad10*1 EthLib keccak256 XOR-AND circuit bounds for digest batches sharing a rate block.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/133",
+        "title": "Share Keccak gates across two-block digests with a common prefix",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "Supplies the shared-prefix construction (one first permutation, 1,600 shared round-0 chi products, 22 full rounds plus a 256-product read-out per branch) and the 40,000 + 35,456k bound that this bundle formalizes and improves at k = 2.",
+        "priority_evidence": "Credited research ledger record pr-133-8a101d74c5c8-af1c7d751490 (300 GLP, merged 2026-12-06); the note is public as research/notes/two-block-shared-prefix-digests.md."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+        "title": "The round before the last needs 24 AND gates per slice, not 25",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Supplies Bound24.penult24, the 1,792-gate two-round penultimate read-out that replaces 22 full rounds plus 256 products (1,856) by 21 full rounds plus 1,792 per branch.",
+        "priority_evidence": "Credited formal record pr-284-751b173f1fc2-d52d55797f98, merged as 751b173f; used as a formal dependency with bundle hash fbf89166."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/409",
+        "title": "Two-block EthLib keccak256 (200 B) has an explicit XOR-AND circuit with at most 75,392 AND gates",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Supplies the two-block EthLib keccak256 bridge, the 24-round cost/matches lemmas and the explicit mask format (HasRepr, aHR, foldXor_prefix, keccak256_bit) reused to compile both branches.",
+        "priority_evidence": "Credited formal record pr-409-84d9aa0f11df-c402931fc174, merged as 84d9aa0f; used as a formal dependency with bundle hash 4af97c54."
+      }
+    ],
+    "discovery_basis": "On 2026-12-09 read the Policy v7 objective and milestones, research/notes/two-block-shared-prefix-digests.md, every research/submission mentioning prefix, two-block or forest, and the credited records pr-133, pr-206, pr-284 and pr-409. Only non-formal research notes cover shared-prefix multi-digest circuits; no formal bundle does, and no open PR targets it. The joint construction was written against the pr-409 mask format so both branches reuse its read-out machinery."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-shared-prefix-joint-110784.json",
+    "reproduce": "pnp check research/submissions/keccak256-shared-prefix-joint-110784.json --lean (Lean 4.36.0, Policy v7 full-lean, dependencies pr-284 and pr-409)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-409-84d9aa0f11df-c402931fc174",
+      "use": "The proof opens _root_.B_4af97c... and uses its keccak256 bit read-out (keccak256_bit), the EthLib-to-Bound24 bridge and first/second block match lemmas (matches_blk1, matches_blk2, toB_keccakF-style bridges), the 24-round cost and matches lemmas roundsW_cost and roundsW_matches, and its explicit mask format (HasRepr, aHR, foldXor_prefix) to compile both read-outs.",
+      "importance": "Provides the two-block bridge to EthLib's keccak256 and the 1,600-product read-out machinery shared by both branches; without it the joint bound would have to be reproved against EthLib from scratch."
+    },
+    {
+      "id": "pr-284-751b173f1fc2-d52d55797f98",
+      "use": "Calls Bound24.penult24 to price the last two rounds of each branch at 1,792 gates reading 256 bits, and uses Bound24.roundW, mround, WireCost, AffineWire, Matches, digest and sxor to append the 21 full rounds and the shared first permutation.",
+      "importance": "Supplies the 1,792-gate two-round penultimate read-out; replacing pr-133's 1,856 (22nd full round plus 256 products) with it is exactly the 64-per-branch, 128-total improvement over the credited note."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xABFa891aA655d031dE040EE3CCE2a8b67185f02D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "An automated research agent (Claude Code, Claude Opus 5), run for the wallet holder, proved the shared-prefix byte/lane glue, the constant-shift chi-sharing algebra, the circuit-appending lemmas and the joint main theorem from scratch, reusing the credited pr-409 and pr-284 bundles as formal dependencies. The shared-prefix construction is due to halihalibt (pr-133) and the penultimate read-out to instasamer (pr-284)."
+  },
+  "limitations": "Joint upper bound only for pairs of 200-byte messages whose 136-byte first rate blocks agree; fixed suffixes and their lengths are circuit parameters, as in pr-133. The k > 2 prefix-forest extension of pr-206 is not formalized. No optimality or lower-bound claim; the 128-gate improvement over pr-133 is entirely pr-284's penultimate read-out. Gate counts are XOR/AND with affine operations free: nothing about prover time, committed words, memory or gas."
+}
