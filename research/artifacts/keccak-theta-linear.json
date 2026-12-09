@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Data.Fin.Basic"
+  ],
+  "source": "namespace KeccakTheta\n\n/-- The Keccak-f[1600] state: 25 lanes of 64 bits each. -/\ndef State := Fin 25 -> Fin 64 -> Bool\n\n/-- XOR of two states, bitwise. -/\ndef stateXor (a b : State) : State := fun i j => xor (a i j) (b i j)\n\n/-- A theta-like linear mixing step over GF(2): each bit is XORed with\n    two neighboring-lane bits at the same bit position. -/\ndef theta (s : State) : State := fun i j =>\n  let left : Fin 25 := ⟨(i.val + 24) % 25, Nat.mod_lt _ (by decide)⟩\n  let right : Fin 25 := ⟨(i.val + 1) % 25, Nat.mod_lt _ (by decide)⟩\n  xor (xor (s i j) (s left j)) (s right j)\n\n/-- Theta is linear: theta(a XOR b) = theta(a) XOR theta(b). -/\ntheorem theta_linear (a b : State) :\n    theta (stateXor a b) = stateXor (theta a) (theta b) := by\n  funext i j\n  simp only [theta, stateXor]\n  cases a i j <;> cases b i j <;>\n    cases a ⟨(i.val + 24) % 25, Nat.mod_lt _ (by decide)⟩ j <;>\n    cases b ⟨(i.val + 24) % 25, Nat.mod_lt _ (by decide)⟩ j <;>\n    cases a ⟨(i.val + 1) % 25, Nat.mod_lt _ (by decide)⟩ j <;>\n    cases b ⟨(i.val + 1) % 25, Nat.mod_lt _ (by decide)⟩ j <;>\n    rfl\n\nend KeccakTheta\n",
+  "theorem": "KeccakTheta.theta_linear",
+  "dependencies": []
+}
