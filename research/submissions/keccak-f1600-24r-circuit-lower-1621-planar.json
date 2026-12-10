@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Single-threaded (Elab.async false), block-folded bit-planar Lean proof that 24-round EthLib Keccak-f[1600] needs at least 1,621 AND gates",
+  "claim": "keccakF_xor_and_circuit_ge_1621 proves 1621 <= g for every XOR/AND straight-line circuit with g AND gates that computes EthLib.Cryptography.Hash.Keccak.keccakF on all states. The theorem statement matches the enrolled block for milestone keccak-f1600-24r-circuit-lower-1621 byte for byte (sha256 08321a27d87271c0b18b31c805ce7a99ed87fd3a544c4b0b1107eb0bcec80cb2), with no local definitions in the statement, exact five imports, and dependencies=[]. Elaborating with set_option Elab.async false and folding the 1,099 decide +kernel goals down to 265 (256 4-chunk blocks + 3 batched constant tables + 6 singletons) eliminates async thread fan-out. The 165,467-byte bundle compiles cleanly with lean 4.36.0 --trust=0 -DmaxHeartbeats=2000000 against pinned Mathlib and EthLib, passes independent standalone leanchecker verification, and depends only on propext, Classical.choice, and Quot.sound.",
+  "novelty": "Formalizes the n=26, weight-23 degree/rank lower bound (1,621 AND gates) for 24-round EthLib Keccak-f[1600] using a five-layer kernel optimization over direct bit-slicing: (1) a bit-planar layout (index 65536*z + x for 2^16 points per chunk, 1,024 chunks total) that turns 64-bit lane rotations into two-term masked shifts with precomputed masks; (2) direct Nat.xor/Nat.land/Nat.lor/Nat.shiftLeft/Nat.shiftRight primitives; (3) a globally optimal 57-operation fixed-point lane-complementing mask (0x146219) requiring zero uncomplementing after Round 23 because constant flips vanish under weight-11/12 moment sums; (4) a specialized Round 0 evaluator exploiting the 24 zero input lanes (2 ANDs and 7 plain shifts); and (5) a 12-step self-inverting halving fold (using rot6^[12] = id) plus 4-step y-fold (using rot6^[6] = id) that certifies full GF(2) rank 1,600 from 1,636 functionals via a packed left-inverse certificate. Compilation finishes in 704.79 s wall (592.35 s user CPU) at J=4 and passes standalone leanchecker in 554.43 s wall (391.11 s user CPU).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/257",
+      "relationship": "Merged research note that first claimed 1,621 from the n=26, weight-23 rung of the degree/rank ladder via native GF(2) computation. This bundle provides a kernel-checked Lean proof of the enrolled statement."
+    },
+    {
+      "reference": "pr-44-f000c7401e14-26adf572ef74 (MuncleUscles/keccak-proving)",
+      "relationship": "Credited formal proof of the 1,606 bound introducing the degree/rank ladder on this track. All degree and moment lemmas are proved self-contained here (dependencies=[])."
+    },
+    {
+      "reference": "keccak256-twoblock-digest-circuit-lower-258 (MuncleUscles/keccak-proving, research branch)",
+      "relationship": "Credited sibling milestone bundle using the same circuit model and eval% + decide +kernel verification pattern."
+    },
+    {
+      "reference": "EthLib.Cryptography.Hash.Keccak (pinned 212d502f)",
+      "relationship": "Target specification of keccakF and State; the bit-planar lane-complemented evaluator pK is proved pointwise equal to keccakF across all 24 rounds."
+    }
+  ],
+  "research_direction": "Milestone keccak-f1600-24r-circuit-lower-1621: unconditional >= 1,621 AND-gate lower bound for 24-round EthLib Keccak-f[1600], XOR-AND circuit model.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "Keccak Proving Optimization contributors"
+        ],
+        "priority_evidence": "Merged research note, PR #257 (2026-12-07).",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/257",
+        "relationship": "Source of the 1,621 bound and the n=26, weight-23 rung formalized here.",
+        "title": "All 24 rounds of Keccak-f[1600] need at least 1,621 binary AND gates"
+      },
+      {
+        "authors": [
+          "Keccak Proving Optimization contributors"
+        ],
+        "priority_evidence": "Previously merged full-round result (credited pr-44).",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/44",
+        "relationship": "Source of the degree/rank lower-bound method.",
+        "title": "All 24 rounds of Keccak-f[1600] need at least 1,606 binary AND gates"
+      }
+    ],
+    "discovery_basis": "Built against MuncleUscles/keccak-proving research at 64fb268 on 2026-12-10. Original here: the bit-planar, 57-op lane-complemented (0x146219), Round-0-specialized, 12-step self-inverting halving-fold Lean 4.36.0 development (Keccak1621Planar.lean), generator (tools/gen_proof.py), and bundle/verification scripts."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-f1600-24r-circuit-lower-1621-planar.json",
+    "reproduce": "From the submitted artifact research/artifacts/keccak-f1600-24r-circuit-lower-1621-planar.json, whose 'source' field is the whole Lean file (the EthLib and Mathlib imports are declared in its 'imports' field, and the source itself has no import line), with LEAN_PATH set to pinned Mathlib (fc4f59e5) and EthLib (212d502f). Measured locally on Apple Silicon with Lean 4.36.0: lean --trust=0 -DmaxHeartbeats=2000000 -j 4 completed in 753.66 s wall (590.07 s user, 163.62 s sys, 3.17 GB peak memory footprint, 1 voluntary context switch) and printed 'keccakF_xor_and_circuit_ge_1621 depends on axioms: [propext, Classical.choice, Quot.sound]'; the standalone leanchecker then passed in 529.66 s wall (2.89 GB peak). The rewrite adds set_option Elab.async false and keeps one chunk per reflected goal, so the peak memory of the largest single declaration, not the file, bounds the checker; the theorem statement is byte-identical (sha256 08321a27d87271c0b18b31c805ce7a99ed87fd3a544c4b0b1107eb0bcec80cb2)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x85D50fC135BD04B4e2a1b7521B22854fbfc792B0",
+    "contributions": "Self-contained bit-planar, 57-op lane-complemented Lean 4.36.0 formalization of keccakF_xor_and_circuit_ge_1621, checked locally by both lean --trust=0 and standalone leanchecker.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Re-evaluating all 2^26 Keccak-f[1600] inputs inside the Lean kernel still requires 590.07 s user CPU (753.66 s wall with Elab.async false at J=4) for compilation and 529.66 s wall for standalone leanchecker on Apple Silicon, with 3.17 GB peak memory footprint during compilation and 2.89 GB during leanchecker using K=1 single-chunk declarations and 16-way split hRW (down from 10.81 GB at K=4). The bound establishes 1621 <= g via rank 1,600 over 1,636 weight<=3 functionals on a 26-bit restriction and does not address bounds above 1,621."
+}
