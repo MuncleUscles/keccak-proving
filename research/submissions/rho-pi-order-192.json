@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact order 192 of the Keccak-f[1600] rho-pi step, with 24-step lane rotation by 40",
+  "claim": "The selected theorem KeccakRhoPi.rhoPi_order_192 proves that the FIPS 202 rho-pi step (Sections 3.2.2 and 3.2.3: lane (x, y) moves to (y, 2x + 3y) and is rotated by its Table 2 offset) has exact order 192 as a map on the full 1600-bit state. Concretely, for the state type Fin 5 -> Fin 5 -> BitVec 64 and n-fold iteration `iter rhoPi n`: (1) iter rhoPi 192 A = A for every state A; (2) 192 is minimal: every n > 0 with iter rhoPi n A = A for all A is divisible by 192; (3) the 24-step map is explicit: iter rhoPi 24 fixes lane (0, 0) and rotates every other lane by exactly 40 bits, because the rho offsets sum to 680 = 40 (mod 64) around pi's single 24-cycle; (4) every bit outside the origin lane has orbit size exactly 192 under rho-pi, so the 1536 non-origin bits split into 8 cycles of length 192 while the 64 origin-lane bits are fixed. The proof is structural: iterating rho-pi n times reads at lane p the input lane iter piIdxInv n p rotated by an accumulated offset accum n p; the lane permutation facts and the 24-step offset sum are kernel-checked by decide, and minimality is forced by single-bit test states (lane part gives 24 | n, rotation part gives 64 | 40 * (n/24), hence 8 | n/24). Proved in Lean 4.36.0, core Lean only (no Mathlib imports). Axioms: propext, Quot.sound. The exact rho-pi period is the linear-layer invariant behind trail-propagation and linear-invariance arguments for multi-round Keccak bounds: there is no rho-pi-invariant bit support of size below 192 away from lane (0, 0).",
+  "novelty": "Checked on 2026-12-10 against all credited records in research/submissions/ and all open PRs on MuncleUscles/keccak-proving. No credited or open result states the order of the rho-pi step. Closest prior work: open PR #336 proves pi alone has order 24 with cycle structure [1, 24] (the lane permutation without rotations); open PR #143 proves theta and the full Keccak-f[1600] are bijections and uses rho-pi bijectivity as a component, but states no period for rho-pi; the credited theta fixed-point subspace record characterizes ker(theta - I), a different map; credited pi-iota and rho-iota commutation records concern round-constant placement, not iteration order; the credited FIPS table-generation record verifies the rho offsets and pi indices against FIPS 202 Algorithms 2-3 but proves no dynamical property of the composed step; closed PR #436 claimed period 192 for theta alone, a different map, and was not merged. This record is the first to determine the exact period of the composed rho-pi step (192 = 24 * 8, from the 40-bit residual rotation after one pi cycle), the explicit 24-step form, and the resulting bit-orbit decomposition. The pi cycle structure appears only as an internal kernel-checked lemma, not as the claimed result.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 Sections 3.2.2 and 3.2.3 and Table 2 define the pi lane permutation and rho rotation offsets whose composition rhoPi is formalized and whose exact order is proved here."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "The Keccak reference Section 2.3 describes rho and pi as the linear diffusion steps; the 24-cycle structure of pi and the 40-bit residual rotation after 24 rho-pi steps are the classical mechanism behind the period 192 formalized here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/336",
+      "relationship": "Open PR #336 proves the pi lane permutation alone has order 24 with cycle structure [1, 24]; it does not compose pi with the rho rotations and states no order for rho-pi. The cycle structure is reused here only as an internal lemma."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/143",
+      "relationship": "Open PR #143 proves theta and the full 24-round Keccak-f[1600] are bijections with explicit inverses, using rho-pi bijectivity as a component; it does not determine the iteration period of rho-pi."
+    }
+  ],
+  "research_direction": "Algebraic structure of the Keccak-f[1600] linear layer: exact period and bit-orbit decomposition of rho-pi",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] pi step (Section 3.2.2), rho step (Section 3.2.3) and Table 2 rotation offsets formalized here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes rho and pi as the linear diffusion steps of Keccak-f and the lane-cycle structure underlying the period computation.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "Prior-art search on 2026-12-10: all 185 records in research/submissions/ on the research branch were scanned for rho/pi/order/cycle/period results, and all open PRs on MuncleUscles/keccak-proving were checked by title and body. The pi cycle structure and order 24 were found claimed by open PR #336, theta bijectivity by open PR #143, and a theta period-192 claim in closed PR #436; no credited or open result determines the order of the composed rho-pi step. The period computation (offset sum 680 = 40 mod 64 around the 24-cycle, 24 * 64 / gcd(40, 64) = 192) was verified independently in Python over GF(2) lane arithmetic before formalization. Search limits: records merged after the search date and results outside this track were not covered."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rho-pi-order-192.json",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/rho-pi-order-192.json --lean. The Lean source also compiles standalone with Lean 4.36.0 (core Lean only) under --trust=0 -DwarningAsError=true. Axioms: propext, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7D819449Da4Bd21613857358E00efa09f0618108",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean 4.36.0 proof, prior-art search and independent Python verification of the cycle/offset arithmetic for this submission. AI-assisted (Muse) drafting and proof development; every proof step is kernel-checked and the file compiles with --trust=0 -DwarningAsError=true with axioms propext and Quot.sound only.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "high"
+    }
+  },
+  "limitations": "Determines the exact period and bit-orbit decomposition of the standalone rho-pi step on the full 5x5x64 state. It does not by itself prove any AND-gate lower bound: the connection to the I-B ladder is that rho-pi has no invariant bit support below 192 off the origin lane, which constrains linear-layer trail propagation, but turning that into a circuit bound still requires the theta/chi interaction analysis. The pi 24-cycle structure used internally overlaps open PR #336 and is not claimed as new."
+}
