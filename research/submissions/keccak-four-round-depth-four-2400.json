@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Four rounds of EthLib Keccak-f[1600] need at least 2,400 AND gates at multiplicative depth four",
+  "claim": "KeccakDepthFour.result : KeccakDepthFour.Statement, over EthLib's own Keccak-f[1600] round (EthLib.Cryptography.Hash.Keccak.round at 212d502f, any four round indices r1..r4, so any round constants): every XOR-AND circuit of multiplicative depth four with k AND gates (m1 stage-1 gates with operands affine in the 1,600 input bits; m2 stage-2, m3 stage-3 and the rest stage-4 gates, each reading the inputs and the gates of earlier stages; the 1,600 outputs affine in everything; XOR and constants free), m1 + m2 + m3 <= k, whose outputs equal the bits of round r4 (round r3 (round r2 (round r1 A))) on every state A, has 800 <= m1, m1 + 1600 <= k and 2400 <= k.\n\nProof, all kernel-checked. (1) A degree-16 coefficient formula for four rounds. In u = lambda(x) after round 1's linear layer, four rounds equal N_{o+1} N_{o+2} up to degree 15 for any constants, where N_f sums M_{w+1} M_{w+2} over w in lambdaSupport f and M is the three-round degree-8 part. So the degree-16 ANF coefficient of output o on a 16-set S is the sum over its 12,870 8-subsets T of K_{o+1}(T) K_{o+2}(S \\ T), K a sum of three-round counts. (2) Isolated 16-sets: if S is eight row pairs and no other pair lies in S, only unions of four of the pairs count, so the sum is over the 35 splits of the pairs (proved). (3) The cost bound. Evaluated split by split, (2) still cost about 138 s per lane in the official six-kernel check (measured), about 3,500 s for 25 lanes, three times the hosted 1,100 s. A bit-parallel evaluator brings it to about 21 s per lane in the same check: 1,600-bit reader masks of the three-round outputs (25 lane masks checked once, rotated along z, completeness proved), a prefilter on each support tree, a halving bit enumeration, and one 1,600-bit vector per split giving every output's coefficient at once; each step is proved equal to the coefficient. (4) Depth four: along a translation h fixing every stage-1 operand, gate derivatives have degree 0, 2, 6 and 14. For each u-bit i0 a certificate (o, seven pairs R) has coefficient 1 on R and {i0, i0+1}, 0 on R and {i0+1, i0+2}, and every other completion has a lonely bit; so the degree-15 coefficient of the derivative at R and u_{i0+1} is (lambda h)_{i0}, h = 0, and 800 <= m1. For each output a diagonal isolated 16-set (coefficient 1 there, 0 for the 1,599 others) makes the outputs independent modulo degree 2, so m1 + 1600 <= k. Each lane is checked at z = 0 by four decide +kernel checks (lambda's inverse supports, the reader mask, the diagonal set, the essential set); z-rotation covariance is proved.",
+  "novelty": "The first four-round entry of the policy's ladder (evidence index, 9 Dec: no four-round bound is credited). Four rounds are degree 16, and the obstacle was the certificate's kernel cost, not the counting: the four-round coefficient is a sum over 12,870 splits of products of three-round counts. Even reduced to 35 splits, a first evaluator measured about 138 s per lane in the official six-kernel check, about 3,500 s for 25 lanes, so a 25-lane certificate could not be checked within the hosted 1,100 s. New here: the degree-16 product formula for four rounds, the isolated-set reduction to 35 splits, and a bit-parallel evaluator with z-rotated reader masks, proved equal to the coefficient, at about 21 s per lane. The depth-four counting (derivative degrees 0/2/6/14) extends #435's lemma by one stage; the bound 2,400 is the same number as #435's at three rounds, and neither result implies the other.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/435",
+      "relationship": "Ours, credited: three rounds at depth three need 2,400 ANDs. This record includes its source as library code (the coefficient calculus, the lambda bridge, the degree-8 count kappa and its evaluator) and extends its counting lemma by one stage. Its theorem neither implies this one nor follows from it; the degree-16 formula, the split reduction and the evaluator are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/125",
+      "relationship": "Credited (Hex-Capital): two rounds at depth two need 2,400 ANDs. Its operand-counting idea (a translation fixing the first-stage operands) is the root of the first-stage count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/413",
+      "relationship": "Credited (using-system): three rounds need 1,907 ANDs with no depth limit. Per-lane certificate checking follows it. Nothing at four rounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/208",
+      "relationship": "Open note (Badutitem): #125's annihilation step does not lift past depth two. Not used here: the count needs output derivatives of degree at most 14, not quadratic ones."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/123",
+      "relationship": "Credited (Hex-Capital): two rounds at depth two with a row-local first stage need 3,200. A different class and round count."
+    },
+    {
+      "reference": "ethereum/EthLib@212d502f, EthLib/Cryptography/Proofs/Hash/Keccak/{Linear,Permutation,Rounds,State}.lean",
+      "relationship": "The permutation the theorem is about and the upstream lemmas used as a library: lambdaSupport, toNat_bit_lambda, bit_chi, bit_iotaWith, round_eq_iotaWith, theta/rho/pi_injective, RHO, State.ext_bit, State.bit_xor. No gate-count statement there."
+    }
+  ],
+  "research_direction": "Multi-round AND-gate lower-bound ladder (>= 3 rounds): the 2,400 rung at four rounds, depth four.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "New proof. The four-round degree-16 product formula, the isolated-set split reduction, the bit-parallel evaluator and its correctness proof, the depth-four counting and both certificates are ours; the certificates were found by a seeded search over the 25 lanes at z = 0, ranked by measured kernel cost, and are checked in the kernel. The three-round parts are our credited #435; the depth-two counting idea is #125's (credited in prior art)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-four-round-depth-four-2400.json",
+    "reproduce": "pnp check research/submissions/keccak-four-round-depth-four-2400.json --lean (Lean 4.36.0, Policy v7 image open-math-full-lean-v7@sha256:feaf5a3f (EthLib 212d502f), no dependencies; six-kernel check of KeccakDepthFour.result, about 850 s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. Claude Opus 5.5 wrote the four-round proofs: the degree-16 formula, the split reduction, the bit-parallel evaluator and its correctness, the depth-four counting and the certificate search; the three-round parts are from our #435. Credits: the depth-two operand-counting idea is from #125 (Hex-Capital); per-lane certificate checking follows #413 (using-system); #208 (Badutitem) located where #125's argument stops; the permutation and its bit-level round lemmas are EthLib's (212d502f). Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "Depth-restricted: multiplicative depth four, the least at which four rounds (degree 16) are computable. Nothing about unrestricted four-round circuits or deeper ones. The standard circuit uses 6,400 ANDs at depth four; the gap from 2,400 to 6,400 stays open. Stages 2 to 4 are counted together (m1 + 1,600 <= k), as in #435, so the bound stays at 2,400; a separate stage-2 count has no route (it would also lift #435). The certificates come from a seeded search ranked by kernel cost; the kernel checks them."
+}
