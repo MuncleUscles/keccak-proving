@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "algorithm",
+  "title": "Trace-only rebuilding of the stable Keccak GKR witness with exact allocation and transpose savings",
+  "claim": "The trace-only algorithm rebuilds every retained witness block and every padding alias exactly from the committed input lanes. For H held blocks, W real blocks and C=24/depth, it saves 12,800*((1+C)*H+W) temporary u64 payload words summed over block executions, 200*(C*H+H-W) transposes of 64 by 64 bits, and one complete chi/iota pass per held block. The original and replacement run the same 24 linear layers.",
+  "novelty": "The original from_committed constructs a 512-input staging vector for each real block, calls run_block with keep=true, and immediately drops the committed-lane return value. The replacement loads input columns into slice zero, emits each linear output directly into its permanent trace slice, and stops before the final unobserved nonlinear pass. Its scan of pre-chi states needs only 23 nonlinear transitions. The Lean result compares the old append execution and the new scan in the actual block layout, including unused physical lanes of partially filled blocks and the shared zero sentinel.",
+  "limitations": "Proof covers the pinned witness reconstruction and its source-level allocation and transpose counts. Temp words exclude the common retained trace, stack locals, scheduler and allocator overhead. The aggregate saving sums per-block payloads across executions. No end-to-end prover timing claim is made.",
+  "research_direction": "Reduce stable-prover witness allocations and operations while preserving every exposed pre-chi lane and padding alias.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/256",
+      "relationship": "The accepted selected theorem identifies the trace of the original 24-step execution. We invoke it to prove equality with a new 23-transition scan of successive pre-chi states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/243",
+      "relationship": "Establishes the held-block interpretation and the single shared padding block. We use its layout conventions, including arbitrary physical slots in a partially occupied block."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "Source of the original work schedule, 64-by-64 transpose, slot-major inputs, eight-word bit positions and padding behavior. The replacement specializes only from_committed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/221",
+      "relationship": "Earlier proof compares against bit-materialized duplication. Our baseline is the original Rust reconstruction path, which already operates on bit-sliced words."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/256",
+        "title": "The run_block keep trace as its append loop",
+        "authors": [
+          "zroaqaq"
+        ],
+        "relationship": "The accepted selected theorem identifies the trace of the original 24-step execution. We invoke it to prove equality with a new 23-transition scan of successive pre-chi states.",
+        "priority_evidence": "Public prior work predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/243",
+        "title": "Committed-input witness reconstruction",
+        "authors": [
+          "zroaqaq"
+        ],
+        "relationship": "Establishes the held-block interpretation and the single shared padding block. We use its layout conventions, including arbitrary physical slots in a partially occupied block.",
+        "priority_evidence": "Public prior work predating this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "Pinned stable Keccak GKR witness implementation",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Source of the original work schedule, 64-by-64 transpose, slot-major inputs, eight-word bit positions and padding behavior. The replacement specializes only from_committed.",
+        "priority_evidence": "Public prior work predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/221",
+        "title": "Lossless bit-sliced layout and allocation bound",
+        "authors": [
+          "dhozil"
+        ],
+        "relationship": "Earlier proof compares against bit-materialized duplication. Our baseline is the original Rust reconstruction path, which already operates on bit-sliced words.",
+        "priority_evidence": "Public prior work predating this submission."
+      }
+    ],
+    "discovery_basis": "We traced the Rust caller that discards the committed-lanes vector and identified the final chi/iota pass as unobserved. We implemented a safe Rust replacement, compared it against the pinned word kernels, measured allocations, and proved a direct pre-chi scan equivalent to the credited append-loop model."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/trace-only-witness-reconstruction.json",
+    "reproduce": "Replay TraceOnly.selected with the credited PR #256 artifact. The selected theorem covers every positive block count, admissible fill and positive depth dividing 24. The PR describes an independent Rust differential run."
+  },
+  "dependencies": [
+    {
+      "id": "pr-256-35bfc280aba5-20a65fb56d27",
+      "use": "RunBlockBridge.result identifies the executed keep=true trace with the list of linear pre-chi states. The equality to the specialized scan uses its first conjunct.",
+      "importance": "Provides the certified original execution against which the optimization is proved equivalent."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed this work with Codex. Codex designed the specialized trace path, wrote and tested the Rust implementation, and formalized the refinement and resource bounds. Prior execution and layout work is credited above.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Offline Rust differential replay, allocation measurement and Lean verification"
+    }
+  }
+}
