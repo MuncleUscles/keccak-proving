@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "algorithm",
+  "title": "Eliminate the 512-instance Keccak padding run and broadcast verified checkpoints into committed columns",
+  "claim": "For every valid input count, block count and depth dividing 24, the optimized writer returns the same word at every slot-major committed address as the pinned chunk writer. Whenever a padded suffix exists, the extra 512-instance Keccak padding run disappears. With S=25*(24/depth) slots, a partial last real block supplies all padding values directly and saves 512*S retained u64 words; an empty or block-aligned input computes one scalar zero trace and saves 511*S retained words.",
+  "novelty": "The first unused instance of a partial final real block has already traversed every committed checkpoint as an all-zero input. Reuse its word separately in each slot. At an exact block boundary there is no such sample, so a single scalar zero input supplies the broadcast values. The proof follows an arbitrary sampled bit through the packed theta/rho/pi/chi/iota schedule for every round, then binds both branches to the existing slot-major writer. In particular it validates the fallback when there are no real blocks.",
+  "limitations": "The saving counts retained padding-vector payloads per commit_states call with a padded suffix. All real blocks and all final commitment words are still written. The theorem parameterizes the rotation and round-constant tables and applies to the pinned tables. It makes no end-to-end timing or cryptographic security claim.",
+  "research_direction": "Reduce memory and redundant round work in stable-prover commitments to padded batches while preserving all committed lanes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/262",
+      "relationship": "We use the accepted slot-major address theorem and the real chunk lookup from CommitChunkBridge.result. They identify the exact public word which the replacement must reproduce."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/197",
+      "relationship": "Earlier work states lane semantics of the committed trace. Our separate operational proof follows each bit through the packed linear, chi and iota layers and uses the result to eliminate the extra padding run."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "The pinned implementation computes the full 512-instance padding block once, stores every slot at stride 512, and shares that array across all later empty blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/499",
+      "relationship": "Targets the subsequent from_committed path. This algorithm applies before reconstruction, in commit_states, while the raw input and committed real chunks are available."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/262",
+        "title": "The committed-state chunk and padding writer",
+        "authors": [
+          "zroaqaq"
+        ],
+        "relationship": "We use the accepted slot-major address theorem and the real chunk lookup from CommitChunkBridge.result. They identify the exact public word which the replacement must reproduce.",
+        "priority_evidence": "Public prior work predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/197",
+        "title": "Stable Keccak GKR witness follows FIPS 202 at every depth",
+        "authors": [
+          "yoyoblair333-wq"
+        ],
+        "relationship": "Earlier work states lane semantics of the committed trace. Our separate operational proof follows each bit through the packed linear, chi and iota layers and uses the result to eliminate the extra padding run.",
+        "priority_evidence": "Public prior work predating this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "Pinned leanVM commit_states and run_block",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The pinned implementation computes the full 512-instance padding block once, stores every slot at stride 512, and shares that array across all later empty blocks.",
+        "priority_evidence": "Public prior work predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/499",
+        "title": "Trace-only witness reconstruction",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Targets the subsequent from_committed path. This algorithm applies before reconstruction, in commit_states, while the raw input and committed real chunks are available.",
+        "priority_evidence": "Public prior work predating this submission."
+      }
+    ],
+    "discovery_basis": "While testing witness reconstruction, we identified an unused scalar sample already present in the last real committed chunk. We implemented the broadcast and its scalar fallback, tested them against pinned Rust, and formalized the packed-to-scalar and slot-address equalities."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/broadcast-keccak-commit-padding.json",
+    "reproduce": "Replay PadRound.certified_padding with the PR #262 dependency. The selected statement contains the packed round recurrence, scalar recurrence, layout, tail sample and exact retained-word savings."
+  },
+  "dependencies": [
+    {
+      "id": "pr-262-9fb8fc09542d-de186f957433",
+      "use": "Apply the native selected theorem to read the final slot-major address and to recover the stored final real chunk used as the padding source.",
+      "importance": "Supplies the verified original writer against which the optimized output is compared."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed this work with Codex. Codex developed the partial-block reuse and scalar fallback, supplied the Rust implementation and differential test, and formalized the packed round, output equality and space saving. Prior layout proofs are credited above.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Isolated Rust source replay, Lean kernel checks and native dependency audit"
+    }
+  }
+}
