@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Prove batched Keccak-256 sponge conformance and exact grouped dispatch costs",
+  "claim": "Keccak.result proves byte-for-byte equality with the scalar Keccak-256 sponge for every output of a batch of equal-length suffixes sharing a whole-rate-block prefix. It models the pinned fused SIMD path through gathers, a zero-filled partial word, the two XOR padding masks, first-row finalization and the scalar remainder. For p shared blocks, n digests, width w and suffix length len, the model counts p + (n / w + n % w) * (len / 136 + 1) group or scalar dispatches and p + n * (len / 136 + 1) total lane calls.",
+  "novelty": "Links the pinned batched input and output indexing, partial-word and coincident pad cases, and projected final row to complete Keccak-256 byte equality and exact dispatch counts. The prior scalar sponge result and abstract prefix scheduler give scalar absorption and shared-prefix accounting. The earlier keccak_f_many result gives the gather, permutation and scatter equivalence at the state level.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/31",
+      "relationship": "Establishes the scalar multi-block sponge, padded block-stream injectivity and scalar permutation count used as the scope of comparison."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+      "relationship": "Establishes an abstract prefix-cache schedule. The present result accounts for full-width dispatches and scalar remainders alongside the fused byte equality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/223",
+      "relationship": "Establishes state-wise gather, permutation and scatter for keccak_f_many. The present result follows the byte-message and fused-padding path of hash_many_from_state_uninit."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/keccak256/src/lanes.rs#L458-L500",
+      "relationship": "Pins the implemented inputs, dispatch partition, last-block word loads, padding masks, and first-row output used to build the Lean model."
+    }
+  ],
+  "research_direction": "Check the fused pad10*1 batch-sponge construction and its dispatch cost at leanVM’s byte and word boundary",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/keccak256/src/lanes.rs#L458-L500",
+        "title": "leanVM fused batched Keccak-256 sponge",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Source for complete groups, scalar trailing messages, partial-word absorption and first-row finalization.",
+        "priority_evidence": "The immutable upstream revision contains these routines before this contribution."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Public permutation constants, rate orientation and sponge padding construction for the reference model.",
+        "priority_evidence": "FIPS 202 specified the permutation and sponge construction in 2015."
+      }
+    ],
+    "discovery_basis": "Reviewed the pinned fused Rust path, scalar sponge and prefix-cache contributions, the earlier keccak_f_many theorem, and current public Keccak track search results for batch and sponge."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-batched-sponge-conformance.json",
+    "reproduce": "Check the paired artifact with the pinned Policy v7 preflight at the exact PR head. Lean 4.36.0 trust-zero elaboration, serialized kernel replay and the pinned canonical statement audit run over Keccak.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe3ec0Db260B72355b05dC9a05f2743fFEb87135f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Formalized the pinned batched byte and lane model, checked equivalence and dispatch counts, and audited the serialized Lean result with Codex."
+  },
+  "limitations": "The model assumes a correctly sized flat byte buffer, positive backend width for Rust correspondence, and a common prefix covering whole blocks. Cost counts group or scalar permutation dispatches separately from total lane calls. It abstracts runtime backend selection, allocation, machine-integer overflow, and elapsed time."
+}
