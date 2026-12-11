@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Formal lemma: iota does not commute with theta or chi, exact defect formulas",
+  "claim": "For the Keccak-f[1600] step mappings theta, chi and iota (FIPS 202) on the full 25-lane BitVec 64 state, this proves exact formulas for theta-after-iota and chi-after-iota for every round constant c and every state A, plus sharp commutation criteria. Theta-after-iota equals theta(A) xored with an explicit defect state: c at lane (0,0), c on all of column 1, rotl-1 c on all of column 4, zero elsewhere. Chi-after-iota agrees with iota-after-chi on every lane except (3,0), where it is A[3,0] ^ ((~A[4,0]) & (A[0,0] ^ c)), and (4,0), where it is A[4,0] ^ ((~(A[0,0] ^ c)) & A[1,0]). Consequently iota commutes with theta for all states iff c = 0, and iota commutes with chi for all states iff c = 0. This pins down exactly how a round constant spreads when it cannot be absorbed past theta or chi, complementing the known commutation of iota with pi and rho.",
+  "novelty": "The merged pi-iota-commute lemma explicitly states in its limitations that it says nothing about the interaction of iota with theta or chi. The track also has rho-iota commutation (PR 340), theta linearity and chi non-linearity lemmas. None of the merged submissions or the 197 open PRs checked on 2026-12-12 states the theta/chi side: that iota fails to commute with theta and chi for every nonzero constant, with the exact defect. The defect formulas are the usable form for round-constant absorption and fused chi/iota circuit arguments: they show the constant reaches columns 1 and 4 through theta, and enters chi nonlinearly at exactly two lanes, (3,0) and (4,0).",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines theta (Section 3.2.1), chi (Section 3.2.4) and iota (Section 3.2.5); this record proves exact defect formulas and non-commutation criteria for those definitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/pi-iota-commute.json",
+      "relationship": "Merged pi-iota commutation lemma; its limitations section explicitly leaves the interaction of iota with theta and chi open, which is exactly what this record settles."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/340",
+      "relationship": "Rho commutes with iota (rho offset of lane (0,0) is 0); theta and chi behave oppositely, as proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/338",
+      "relationship": "Theta is GF(2)-linear on the full state; linearity is what makes the theta defect a constant state independent of A."
+    }
+  ],
+  "research_direction": "Exact commutation and defect algebra between Keccak step mappings, for round-constant absorption arguments.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "States the theta, chi and iota step mappings formalized here; the defect formulas are structural properties of those definitions.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "The step mappings are the standard FIPS 202 definitions, restated self-containedly over a 5x5 array of BitVec 64 lanes. The defect formulas were derived by hand from theta linearity (column parities of the delta state) and by tracing which chi outputs read lane (0,0), then verified by brute-force Python on 2000 random states and constants before formalizing. Prior-art search: titles of all merged submissions and all 197 open PRs on MuncleUscles/keccak-proving checked 2026-12-12; no theta-iota or chi-iota commutation/defect result found. The mathematics is elementary; the contribution is the exact machine-checked statement completing the iota commutation picture."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/iota-theta-chi-noncommutation.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/iota-theta-chi-noncommutation.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC83CAC7dAd9ab92A545342799ba7b77f99cbea02",
+    "contributions": "Derived the defect formulas, verified them numerically, wrote the Lean proof (core Lean only, no Mathlib lemmas needed beyond the imported tactic environment), and checked it locally with Lean 4.36.0: compiles clean, axioms exactly propext, Classical.choice, Quot.sound. AI-assisted (Muse Spark agent) under the account holder's direction.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This is a structural lemma about single step mappings, not a circuit-size or proving-cost bound. It does not by itself improve any AND-gate lower or upper bound for Keccak-f[1600]. Definitions are self-contained restatements of FIPS 202 theta/chi/iota over BitVec 64 lanes, not imported from EthLib, so equivalence to a pinned external specification is by inspection of the definitions, not machine-checked here. The commutation criteria quantify over all states; for a fixed state, accidental commutation with nonzero c is possible and not classified."
+}
