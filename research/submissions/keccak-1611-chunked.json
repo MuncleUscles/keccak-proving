@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Prove that 24-round Keccak-f[1600] needs at least 1,611 binary AND gates",
+  "claim": "Proves MCGe keccakF 1611: every XOR-AND program computing the full 24-round Keccak-f[1600] permutation needs at least 1,611 binary AND gates. The proof extends the credited formal floor of 1,606 (pr-44, Lane24.result) by 5 gates on the same degree/rank lemma (FullCube.lowerByRank). The 17-bit cube is split into 16 chunks of 2^13 points (high 4 bits fixed per chunk); each chunk is the credited n=13 WireGrid from pr-44 with a prefix-parameterized seed and state. The 16 chunk tables are concatenated into full 2^17-bit raws and a direct 17-bit Mobius transform is applied. 3,214 masks of width 13 are selected; the 1,600 selected rows have rank 1,600, so with h=11 the lower bound is 1,600+11=1,611. The same artifact also carries the 38,400-gate upper bound (Bound keccakF 38400) from pr-10.",
+  "novelty": "This is the first machine-checked formal lower bound above the credited 1,606 floor for the 24-round permutation. The direct n=17 design does not fit in the verifier: kernel evaluation of the 2^17-point certificate tables exceeds the memory limit, so the proof introduces a chunked design that reuses pr-44's n=13 WireGrid per chunk and applies the direct 17-bit Mobius transform to the concatenated raws. A shared precomputed table of the 16 chunk finals (eval%) replaces 25,600 repeated 24-round folds with cheap lookups, which is what makes the full candidate compile inside the 1,100-second preflight cap (678 seconds locally). The mask selection (3,214 masks, width 13, rank 1,600) is verified exactly, not by sampling.",
+  "limitations": "Counts only binary AND gates in the published XOR-AND model; XOR, complement, constants and rewiring are affine and free. This is a fixed 24-round permutation bound on every input state. The bound 1,611 is 10 gates below the enrolled 1,621 milestone (keccakF_xor_and_circuit_ge_1621), which remains open; the chunked design is specific to the n=17/W=13 rung and does not by itself give a general n-ladder. The proof depends on pr-44 (degree/rank lemma and n=13 WireGrid) and pr-10 (38,400-gate circuit).",
+  "research_direction": "Keccak-f[1600] multiplicative-complexity ladder: formal lower-bound rungs above the credited 1,606 floor",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/44",
+      "relationship": "Credited formal floor: Lane24.result proves MCGe keccakF 1606 at n=13, W=8, 2,380 masks, rank 1,600. This record extends the same degree/rank lemma by 5 gates to 1,611 and reuses its WireGrid machinery per chunk."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-1621-and-n26-w23.json",
+      "relationship": "Credited research note (pr-257): n=26, W=23, 2,952 masks, rank 1,600, bound 1,621. A computational note, not a Lean proof; it names the ladder the formal rungs climb but does not formalize any rung above 1,606."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-f1600-and-circuit.json",
+      "relationship": "pr-10 proves the 38,400-AND straight-line circuit for the full permutation (Bound24.result). This record reuses it for the upper-bound half of Chunked17.result."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+      "relationship": "Sections 3.1-3.4 specify the state, round mappings and constants for Keccak-f[1600]; the gate model and cost target follow the standard."
+    },
+    {
+      "reference": "https://keccak.team/keccak_specs_summary.html",
+      "relationship": "Team Keccak specifications summary: the five round transformations and the one nonlinear operation per bit that the XOR-AND model counts."
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "pr-44-f000c7401e14-26adf572ef74",
+      "use": "FullCube.lowerByRank is the lower-bound engine: on an affine slice, arbitrary-program gate i lies in polynomial grade i+2, masks of cardinality at least h+2 have zero coefficients on the first h gates, and the remaining gates span the 1,600-dimensional output observation space, so k >= 1,600 + h. The n=13 WireGrid (Table, seed, initial, Rel, step, final, raw, output) is reused per chunk with a prefix-parameterized seed and state, and Direct24 rows/buildRows/atRow plus Lane24 observed/bank/run/forward/triangular supply the rank-witness machinery.",
+      "importance": "Without pr-44 there is no degree/rank lemma and no chunk table machinery; the entire 1,611 certificate is built on its n=13 rung. The chunked design is a reuse of pr-44, not a replacement."
+    },
+    {
+      "id": "pr-10-aa398be78c2d-f6c115ff234a",
+      "use": "Bound24.result supplies the 38,400-gate upper bound (Bound permutation 38400) that forms the first half of Chunked17.result, and its Bound24 namespace provides the MCGe/Computes/program_iff/permutation_eq definitions the certificate is stated in.",
+      "importance": "The upper bound and the statement vocabulary come from pr-10; without it the record could not state the combined Bound-and-MCGe result."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-1611-chunked.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-1611-chunked.json --lean."
+  },
+  "attribution": {
+    "wallet": "0x1CE6505AA38252Dea76271B6fBE5660ecF8e4c5E",
+    "contributions": "thesathing, assisted by Muse, designed the chunked n=17/W=13 rung, verified the mask selection and rank exactly, and formalized the full certificate in Lean: 17-bit transform/read machinery, chunk finals, point/output correspondence, rows, rank witness and the MCGe 1611 certificate. The degree/rank lemma and n=13 WireGrid are pr-44; the 38,400-gate circuit is pr-10.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+        "title": "FIPS PUB 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Sections 3.1-3.4 specify the state, round mappings and constants for Keccak-f[1600].",
+        "priority_evidence": "Final standard published in August 2015."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/44",
+        "title": "Formal 1,606 AND-gate lower bound for 24-round Keccak-f[1600] (Lane24.result)",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Supplies the degree/rank lemma, the n=13 WireGrid and the rank-witness machinery this record extends to 1,611.",
+        "priority_evidence": "Credited formal record pr-44, merged into research."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-1621-and-n26-w23.json",
+        "title": "1,621-AND lower bound for 24-round Keccak-f[1600] (n=26, W=23) research note",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Names the published ladder (n=13/W=8 to 1,606 formal; n=18/W=13 to 1,611 note; n=26/W=23 to 1,621 note) and the max-width correction at n=17/W=13 that this record formalizes.",
+        "priority_evidence": "Credited research note pr-257."
+      }
+    ],
+    "discovery_basis": "Reviewed the credited formal floor (pr-44, 1,606), the published ladder and the 1,621 research note (pr-257). The n=17/W=13 rung (3,214 masks, rank 1,600, bound 1,611) was verified exactly; the direct n=17 formalization was measured to exceed the verifier memory limit, so the chunked design reusing pr-44 per chunk was built and compiled."
+  }
+}
