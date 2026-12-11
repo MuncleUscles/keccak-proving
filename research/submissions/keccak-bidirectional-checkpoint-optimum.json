@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact bidirectional checkpoint replay for the 24-round Keccak witness",
+  "claim": "For any register count s ≥ 1, achieving any budget for reverse-order streaming of EthLib Keccak-f[1600] boundaries is equivalent to forward-only replay of some length 24−b plus b forward and b inverse rounds. With the original input and one mutable state, replay costs exactly 82,240 scheduled ANDs versus 480,000 with forward-only steps. For 6 through 24 mutable states the exact cost is 1,600(48−s). The Lean artifact proves these claims and explicit upper bounds at every intermediate capacity.",
+  "novelty": "Contracting every backward-used edge yields a converse for arbitrary interleavings, register overwrites and checkpoint copies. An excursion at the first terminal emission lifts any shorter forward schedule to the original chain. The 24-round exact costs count inverse rounds alongside forward replay, and the semantic interpreter uses EthLib round and its genuine inverse.",
+  "limitations": "Fixed-price whole-round replay model with free copies, original input reads and ordered emissions. A slot stores an entire state. Field operations, XOR cost, memory bandwidth, elapsed time and arbitrary shared Boolean circuits fall outside the cost model. The 2–5 register costs are Lean-certified upper bounds. Matching lower bounds there come from a separate numerical shortest-path search.",
+  "research_direction": "Reduce scheduled nonlinear operations under a Keccak witness memory budget while preserving the reverse-order output of all official round boundaries.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/326",
+      "relationship": "Studies forward replay, nested checkpoints and the binomial Revolve frontier on the same 24-round trajectory. It supplies the prior application and a forward-only comparison."
+    },
+    {
+      "reference": "https://doi.org/10.1145/347837.347846",
+      "relationship": "Classical forward replay with bounded storage for reverse-order access."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "Supplies the 1,600-AND forward-round implementation used as a fixed price."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/512",
+      "relationship": "Supplies the 1,920-AND inverse-round implementation used as a fixed price."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/326",
+        "title": "Forward checkpointing of the Keccak GKR witness",
+        "authors": [
+          "ikwuoz"
+        ],
+        "relationship": "Studies forward replay, nested checkpoints and the binomial Revolve frontier on the same 24-round trajectory. It supplies the prior application and a forward-only comparison.",
+        "priority_evidence": "Published baseline reviewed in the cited project record or original paper."
+      },
+      {
+        "reference": "https://doi.org/10.1145/347837.347846",
+        "title": "Algorithm 799: Revolve: An Implementation of Checkpointing for the Reverse or Adjoint Mode of Computational Differentiation",
+        "authors": [
+          "Andreas Griewank",
+          "Andrea Walther"
+        ],
+        "relationship": "Classical forward replay with bounded storage for reverse-order access.",
+        "priority_evidence": "Published baseline reviewed in the cited project record or original paper."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+        "title": "38,400-AND forward Keccak trace",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Supplies the 1,600-AND forward-round implementation used as a fixed price.",
+        "priority_evidence": "Published baseline reviewed in the cited project record or original paper."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/512",
+        "title": "46,080-AND reconstruction of the 25 round boundaries from the final state",
+        "authors": [
+          "dhozil"
+        ],
+        "relationship": "Supplies the 1,920-AND inverse-round implementation used as a fixed price.",
+        "priority_evidence": "Published baseline reviewed in the cited project record or original paper."
+      }
+    ],
+    "discovery_basis": "Quantified the tradeoff between the credited inverse-round construction and forward checkpoint replay. Exhaustive small-storage searches suggested a contraction invariant. The formal proof prices arbitrary interleavings and verifies the physical state reads, writes, and ordered outputs on the actual EthLib permutation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-bidirectional-checkpoint-optimum.json",
+    "reproduce": "Check MixedReplay.keccak_replay_frontier in the formal bundle. Its reachable proof includes the general contraction and lifting argument, one-slot lower bound, storage floor, explicit feasible schedules, and real-state replay. Exact one-slot and six-through-24-slot results require no experimental hypothesis. The PR also provides standalone C++20 Dijkstra code to reproduce the small-capacity comparison."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed the work with OpenAI Codex. Codex designed and formalized the mixed-schedule equivalence, lower bounds, explicit plans and EthLib replay, and wrote the independent search. The earlier forward-checkpoint result and the two round-cost antecedents are credited separately.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Isolated Lean, six kernel checks and an exhaustive C++20 search"
+    }
+  }
+}
