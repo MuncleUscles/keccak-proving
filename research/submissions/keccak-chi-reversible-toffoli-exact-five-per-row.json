@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Reversible Keccak chi layer costs exactly five Toffoli gates per row: 1,600 for the full layer, any ancilla",
+  "claim": "Contribution.result proves the exact Toffoli frontier for reversible in-place computation of the Keccak chi layer. The circuit model is a register file of n rows of 5+k bits (five main bits and k ancilla bits per row) with CNOT gates and Toffoli gates (either control polarity on the first control), executed in list order from the input in the main bits and zero ancilla, ending with the chi output x_i xor ((not x_{i+1}) and x_{i+2}) in the main bits and unrestricted garbage in the ancilla. For every n, every ancilla count k per row, and every such circuit, the Toffoli count is at least 5*n, with CNOTs free and arbitrary cross-row mixing allowed; and two ancilla bits per row with exactly 5*n Toffoli gates suffice. For the 320-row Keccak-f[1600] chi layer the exact Toffoli count is therefore 1,600 for any ancilla budget, attained with 640 ancilla bits: extra ancilla, garbage tolerance and free CNOTs cannot buy a single Toffoli below the irreversible AND optimum.",
+  "novelty": "No credited or open work prices reversible (CNOT/Toffoli) computation of the chi layer: searches for Toffoli, CNOT, reversible, ancilla, garbage, unitary and quantum across open, closed and merged PRs return no chi circuit paper. Credited records price the irreversible XOR-AND cost (forward layer exactly 1,600 AND gates); open in-place work shows two temporary bits suffice for sequential evaluation of one row but counts no reversible gates and proves no lower bound. The new content is the matching pair: an extraction showing every register bit of any reversible circuit lies in the XOR-span of the affine wires and one product wire per Toffoli gate, so the 5n linearly independent polar forms of the chi outputs force 5n Toffoli gates regardless of ancilla or garbage; and an explicit in-place schedule (save bits 0 and 1 by CNOT into two ancilla bits, then five Toffoli gates in write order reading only original or saved controls) attaining 5n. The dichotomy is sharp in the ancilla axis: the bound is independent of k, so ancilla cannot substitute for Toffoli gates in the chi layer.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited submission chi-layer-exact-and-bijective: full chi layer exactly 1,600 AND gates",
+      "relationship": "Prices irreversible XOR-AND computation. This result prices reversible CNOT/Toffoli in-place computation with zero-initialized ancilla and garbage allowed, and shows the Toffoli optimum equals the AND optimum at 1,600, independent of the ancilla budget."
+    },
+    {
+      "reference": "keccak-proving open PR #421: in-place 5-bit Keccak chi evaluation using two temporary bits",
+      "relationship": "Shows sequential in-place evaluation of one row with two temporary bits. It counts no reversible gates and has no lower bound; here two ancilla bits per row are used in a CNOT/Toffoli schedule proved Toffoli-optimal among all ancilla budgets."
+    },
+    {
+      "reference": "keccak-proving open PR #366: in-place leanVM Keccak chi row with exactly two saved wraparound words",
+      "relationship": "Packed-word in-place evaluation retaining source lanes 0 and 1. Different model (word-level witness computation); no reversible gate count or optimality statement."
+    },
+    {
+      "reference": "keccak-proving open PR #687: exact XOR-AND multiplicative complexity of one Keccak chi row is five",
+      "relationship": "Single-row irreversible AND optimum. Here the five-per-row bound is proved for reversible circuits on n rows jointly, with ancilla and garbage, where controls may read any register bit including previously computed outputs."
+    }
+  ],
+  "research_direction": "keccak: reversible/quantum resource frontier -- exact Toffoli count for in-place chi layer computation at any ancilla budget",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Algorithm 4), whose reversible Toffoli cost is priced exactly here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Reversible and quantum resource estimates for Keccak count Toffoli gates and ancilla for the chi layer, but the track's exact results are all in the irreversible XOR-AND model. The extraction observation is that a Toffoli gate XORs a product of two register bits into its target and a CNOT XORs one register bit, so by induction every register bit, as a function of the input, lies in the XOR-span of the affine wires and one product wire per Toffoli gate -- exactly the span whose polar forms the chi outputs force to dimension 5n. Hence no ancilla budget or garbage tolerance can go below 5n Toffoli gates. The matching schedule saves the two wraparound input bits per row into ancilla by CNOT and updates the five main bits in order, each Toffoli reading only original or saved controls, attaining 5n with two ancilla bits per row. Formalized in Lean with Mathlib-only imports, compiled locally with Lean 4.36.0, no sorry or native_decide, no credited dependencies; axioms propext, Classical.choice, Quot.sound. Duplication checked against credited submissions and open, closed and merged PRs for Toffoli, CNOT, reversible, ancilla, garbage, unitary, quantum and in-place chi computation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-reversible-toffoli-exact-five-per-row.json",
+    "reproduce": "pnp check research/submissions/keccak-chi-reversible-toffoli-exact-five-per-row.json --lean; locally compiled with Lean 4.36.0 against Mathlib (no credited dependencies), theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of credited submissions and PRs, reversible extraction lower bound and in-place Toffoli schedule, Lean formalization, submission record drafting."
+  },
+  "limitations": "Scope is one chi layer (n independent five-bit rows, in particular the 320-row Keccak-f[1600] layer) computed in place with CNOT and Toffoli gates, zero-initialized ancilla organized per row, and garbage allowed in the final ancilla. It does not price clean-ancilla (uncomputed) reversible computation, T-count or Clifford+T decomposition of the Toffoli gates, Toffoli depth, or composition with the affine theta-rho-pi-iota layer across rounds; those build on the single-layer exact count proved here."
+}
