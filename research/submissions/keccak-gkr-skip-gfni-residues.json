@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's experimental Keccak GKR prover, the GFNI skip: residues at 24 points of GF(2^8) fix every block sum of the four bit-level rounds",
+  "claim": "Kg.result proves in core Lean that the residue arithmetic of skip_gfni.rs in leanVM's experimental Keccak GKR prover (crates/experimental_prover/keccak_gkr at the track's pinned daa95928) is exact. The model transcribes gf_mul (the GF2P8MULB byte product, L99-111), the POWERS search (the first 24 bytes t that are the least of their eight conjugates t^(2^j), and their powers up to x^191, L114-136), EVAL (L160-182) and WEIGHT (L184-201) applied to bytes, run_group's three-product grouping e[2](w[0]e[1] + w[1]e[3]) + e[4](w[2]e[3] + w[3]e[0]) + e[0](w[4]e[1]) (L414-445), RMFE_EMBED and Rmfe::embed's byte tables (rmfe.rs), and the reference path it must match: skip_row_portable (kernels.rs L188-199) with mul_wide (gf2_64.rs software::clmul) and SkipAcc::get's carry. The theorem states four things: (1) EVAL on a pack's two bytes gives the residues of its embedding at each point; (2) WEIGHT on a weight's 16 bytes gives its residues, for every weight below 2^128; (3) residues are XOR-linear, so the extension of the packs carries over to their residues; (4) for every block, a list of rows of five 128-bit weights and five 24-bit factors, the portable block sum T is below 2^174 (degree at most 173, the bound the source asserts), and a polynomial Q below 2^192 has run_group's residues at all 24 points exactly when Q = T. So the 192 residue bits determine the block sum, and CRT, the inverse of the residue map, reads back exactly the portable path's polynomial.",
+  "novelty": "No credited record or open PR covers the experimental prover: a search of the research branch and every PR head on 2026-12-06 finds no record citing crates/experimental_prover, skip_gfni.rs, gf_mul, POWERS or CRT. The source asserts the degree bound in a compile-time check and tests the GFNI path against the portable one on random blocks; this record proves the property for every block. The proof is self-contained: the GF(2^8) product is shown commutative and associative from its bilinearity and 64 and 512 basis checks, the residue at a point is shown to be a ring map from binary polynomials (residue of a carry-less product is the byte product of residues, through the powers law of POWERS), and injectivity of the 192 by 192 residue map is certified by a row order and a lower-triangular elimination, checked in the kernel, that turn it into a unit upper-triangular map.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/experimental_prover/keccak_gkr/src/skip_gfni.rs",
+      "relationship": "gf_mul, POWERS, EVAL, WEIGHT and run_group transcribed; its comment states that a polynomial of degree below 192 is fixed by its residues modulo 24 distinct irreducibles of degree 8, which this record proves for the pinned points."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/experimental_prover/keccak_gkr/src/kernels.rs",
+      "relationship": "skip_row_portable and SkipAcc::get, the reference path, transcribed; its test checks SkipBlock against skip_block_portable on three random blocks."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/experimental_prover/keccak_gkr/src/rmfe.rs",
+      "relationship": "Rmfe::embed and byte_table transcribed, with RMFE_EMBED from crates/verifier/src/keccak.rs."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/experimental_prover/primitives/src/field/gf2_64.rs",
+      "relationship": "mul_wide's portable software::clmul, transcribed as the carry-less product."
+    }
+  ],
+  "research_direction": "Machine-checked exactness of the arithmetic shortcuts leanVM's Keccak GKR provers use to cut operations.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/experimental_prover/keccak_gkr/src/skip_gfni.rs",
+        "title": "leanVM experimental_prover keccak_gkr skip_gfni.rs",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The code transcribed and proved exact.",
+        "priority_evidence": "Pinned by the track at commit daa959283d51d0c63bb85b475db02f271df5ba84."
+      }
+    ],
+    "discovery_basis": "Searched the research branch and all PR heads for crates/experimental_prover, skip_gfni.rs, gf_mul, POWERS and CRT; none states or proves the residue arithmetic. The left-inverse and the triangular certificate were computed and cross-checked with an independent script before the proof, which re-checks the certificate in the kernel."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-skip-gfni-residues.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-skip-gfni-residues.json --lean; the selected theorem is Kg.result (core Lean, no imports, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf69A259a7DfA29322e0a5F85477ba76aD8AE4F02",
+    "contributions": "Transcription of gf_mul, the POWERS search, EVAL, WEIGHT, run_group, Rmfe::embed, skip_row_portable and mul_wide; the GF(2^8) field laws, the residue homomorphism and the triangular injectivity certificate; the exactness theorem."
+  },
+  "limitations": "Hand transcription with file citations, not a checked refinement of the compiled Rust. The AVX-512/AVX2 registers, transpose_bytes and extend8 are modelled by the values they hold: a factor's residue is res i of its polynomial, which part 3 makes the residue of the extended packs, and a row's factors and weights are given directly rather than read from a witness block. The CRT table built by Gauss-Jordan elimination is not transcribed: the theorem proves that the residue map is injective on polynomials below x^192, so its inverse, which CRT is, is unique and returns the block sum. The POWERS loop is modelled as the first 24 of the filtered bytes 1..255. Exactness only: no cost or soundness claim."
+}
