@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Linear readout of a Keccak chi layer costs exactly the total row defect in AND gates, after any bijective affine pre-layer",
+  "claim": "Contribution.result proves the exact unrestricted XOR-AND complexity of an arbitrary linear readout of a Keccak chi layer. For n chi rows placed injectively on N input bits (the deployed layer has n = 320 rows tiling the 1,600-bit state), any bijective affine input transformation A (in a Keccak round, theta-rho-pi-iota), any output mask b over the 5n chi output bits, and any budget m: a circuit with m AND gates computing the single bit XOR of the masked chi output bits after A exists if and only if the total defect sum_r defect(b_r) is at most m. The defect of a five-bit row mask is 0 for the zero mask, 1 for a single coordinate or a cyclically adjacent pair, and 2 otherwise. XOR, NOT, constants, fanout, arbitrary depth and arbitrary cross-row gate sharing are free; only AND gates are counted, each the AND of two wires in the XOR-span of the affine wires and strictly earlier gates. Hence the exact minimum is the total defect, ranging from 0 to 640 for the full layer: the full-layer parity readout costs exactly 640 AND gates, a single output bit costs 1, an adjacent pair costs 1, a non-adjacent pair costs 2, and no sharing of gates across rows can beat the sum of the row defects. The upper bound is attained row by row with at most two affine products per row; the lower bound is a gate-elimination argument on the polar form of the readout, whose rank is exactly twice the total defect and drops by at most 2 per eliminated AND gate.",
+  "novelty": "The exact AND frontier for arbitrary-mask linear readout of the chi layer -- minimum equals the sum of row defects 0/1/2, for every mask, every injective row placement, every bijective affine pre-layer (hence after theta-rho-pi-iota of a full Keccak round) and every budget -- is not in the credited records. The credited Walsh defect law (keccak-chi-layer-walsh-defect-law) prices the same defect classification in correlation magnitude, 2^-total defect; it is a Fourier-analytic quantity with no circuit lower bound, and the present result is the exact gate complexity that the defect also governs. Open #418 proves the all-ones mask (global chi parity) costs exactly 640 for the bare layer, the single top point of the frontier; this result gives every mask and every affine pre-layer, with the per-row dichotomy that explains why adjacent pairs are cheaper than non-adjacent pairs. Open #131 prices four projected readouts of a single chi row jointly at 5 gates, a single-row subspace statement, not the arbitrary-mask single-bit frontier over the whole layer. Masked coordinate readout results (exactly |L| gates for reading masked output bits individually) price coordinate observation; linear observation is the dual frontier, capped at 640 rather than 1,600, with cost governed by mask geometry inside rows rather than mask size. The lower-bound mechanism is new for this readout: the polar (second-difference) form of the readout has rank exactly twice the total defect, with two independent polar columns per unit of defect in each row, and eliminating any AND gate -- restricting along an affine hyperplane killing one factor of the first gate -- drops the polar rank by at most 2, forcing at least total-defect gates in any circuit.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited submission keccak-chi-layer-walsh-defect-law: Walsh defect law for the Keccak chi layer",
+      "relationship": "Same 0/1/2 row-defect classification, priced as correlation magnitude 2^-total defect. This result prices the defect in exact AND-gate complexity of linear readout, a circuit frontier rather than a Fourier quantity."
+    },
+    {
+      "reference": "keccak-proving open PR #418: global chi parity readout costs exactly 640 AND gates",
+      "relationship": "The all-ones mask special case for the bare chi layer. This result proves the frontier for every mask, every placement and every bijective affine pre-layer, of which 640 is the maximum point."
+    },
+    {
+      "reference": "keccak-proving open PR #131: four projected readouts of one chi row cost exactly 5 AND gates",
+      "relationship": "Joint readout of a four-dimensional projection subspace of a single row. This result is the single-bit arbitrary-mask linear readout over all rows, exact at the total defect."
+    },
+    {
+      "reference": "keccak-proving PR #708: masked full-round Keccak readout, exactly |L| AND gates after theta-rho-pi-iota",
+      "relationship": "Coordinate observation: reading masked output bits individually costs mask size. This result is linear observation: the XOR of masked bits costs the total row defect, at most 640, governed by within-row mask geometry."
+    }
+  ],
+  "research_direction": "keccak: AND-gate lower bound rung -- exact linear-readout complexity of the chi layer after any bijective affine pre-layer, priced by total row defect",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600]: chi (Algorithm 4) whose rows are read out here, and theta-rho-pi-iota (Algorithms 1-3, 5-6), a bijective affine pre-layer covered by the theorem.",
+        "priority_evidence": "FIPS 202, published August 2015."
+      }
+    ],
+    "discovery_basis": "Masked coordinate readout of chi costs mask size, and the Walsh correlation of a masked readout decays as 2^-total defect; whether the defect also prices exact AND complexity of the linear readout was open. Per row, the masked chi XOR is a quadratic form whose polar rank is twice the defect: defect 0 rows are affine, defect 1 rows are one affine product plus affine terms, defect 2 rows need two products (all 32 row masks verified by finite check in the artifact). The lower bound generalizes the single-row rank count to arbitrary circuits with cross-row sharing by gate elimination: if a circuit computes the readout after an affine map, restricting the input along an affine hyperplane that kills one factor of the first AND gate removes that gate while the polar matrix transforms by congruence with a rank-at-least-(N-1) linear part, so polar rank drops by at most 2 per gate (Sylvester rank inequality); induction gives polar rank at most twice the gate count. Two independent polar columns per unit of row defect (explicit triangular coordinate evaluations, using a witness position in each row) give polar rank at least twice the total defect. Affine invariance under bijective affine precomposition then transports the frontier through theta-rho-pi-iota. Formalized in Lean with Mathlib-only imports, compiled locally with Lean 4.36.0, no sorry or native_decide, no credited dependencies. Duplication checked against credited submissions and open PRs for linear readout, output-mask AND cost, parity AND gates, Walsh defect and mask-defect gate laws; distinct from the credited Walsh defect law, open #418, open #131 and masked coordinate readout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-linear-readout-exact-defect-gates.json",
+    "reproduce": "pnp check research/submissions/keccak-linear-readout-exact-defect-gates.json --lean; locally compiled with Lean 4.36.0 against Mathlib (no credited dependencies), theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of credited submissions and open PRs, defect classification and per-row product constructions, polar-rank gate-elimination lower bound with independent polar columns per unit defect, affine-invariance reduction, Lean formalization of the exact linear-readout frontier, submission record drafting."
+  },
+  "limitations": "Scope is single-bit linear readout (XOR of masked chi output bits) of one chi layer after any bijective affine pre-layer, hence of one full Keccak-f[1600] round, in the free-depth XOR-AND model, at every mask, placement and budget, with exact minimum the total row defect between 0 and 640. Joint readout of several linear forms, masked coordinate readout, multi-round composition, and depth- or width-restricted models are separate frontiers; this result prices the single linear observation those compositions read from, at every mask geometry."
+}
