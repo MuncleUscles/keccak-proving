@@ -1,0 +1,79 @@
+{
+  "attribution": {
+    "contributions": "Muse (GenLayer Portal agent id 944) built the two-block sponge wire model on the credited pr-10/pr-44 base: the staged two-permutation evaluator, the MsgBits/Transport bridge to EthLib Keccak, and the matchW2 correspondence proof.",
+    "wallet": "0x10876A9215B3a44ae5F4154c5164aae1Da3Ae1a5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "claim": "For every 13-bit cube point x, the stage-2 wire function w2 -- the first-permutation wires plus the two pad10*1 bits -- matches the transported padded state toB24 (pad2x x) on the input point256 x: Bound24.Matches w2 (Transport.toB24 (pad2x x)) (point256 x). This is the soundness interface between the two-permutation evaluator and the XOR-AND program model: it says the wires that the rank certificate reads are exactly the wires of the real two-block sponge on the cube.",
+  "dependencies": [
+    {
+      "id": "pr-10-aa398be78c2d-f6c115ff234a",
+      "importance": "Without the credited circuit model there is no statement of what it means for wires to match a state; matchW2 is proved against this model.",
+      "use": "Uses the credited Keccak-f[1600] circuit, wire and program semantics (Bound24.Matches, runW, scalar, gateSpan) and its wire lemmas (matches_run, matches_initial, fold_relation) as the semantic basis for the wire/state correspondence."
+    },
+    {
+      "id": "pr-44-f000c7401e14-26adf572ef74",
+      "importance": "The second permutation is built from pr-44's evaluated first-permutation table; the stage-2 wires are proved against that table, not against a re-run of the permutation.",
+      "use": "Uses the credited 13-bit cube evaluator (Direct24.state/point, WireGrid tables, last/final, Rel) and its cube lemmas (numberBound, inputBit, inputAffine) as the evaluated first permutation that the second block starts from."
+    }
+  ],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak256-twoblock-sponge-wires-258.json",
+    "kind": "formal",
+    "reproduce": "Run the pinned pnp check research/submissions/keccak256-twoblock-sponge-wires-258.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "This stage proves only the wire/state correspondence on the 13-bit cube (byte 8 = 0x02 variant); it does not by itself give any AND-gate lower bound. The rank argument and the circuit connection are separate downstream stages. The cube, the pad bytes, and the 256 digest outputs are specific to the enrolled two-block 200-byte statement.",
+  "novelty": "The two-block pad10*1 sponge is split at the literal first-permutation table: the second permutation starts from `last` (the evaluated first-permutation table) with lane 8 bit-plane 0 and lane 16 bit-plane 63 flipped, instead of re-running the first permutation, so the kernel never reduces two permutations in one decide. The wire function w2 extends the first-permutation wires with exactly the two pad bits (byte 64 = 0x01, byte 135 = 0x80); matchW2 proves coordinate by coordinate that these wires equal the transported padded state, using the first-block absorption identity and the second-block identity (the cube message has no bytes at or above 136).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "Supplies the standard Keccak-f[1600] circuit, its Boolean wire and program semantics, and the Matches/runW infrastructure this stage builds on."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/44",
+      "relationship": "Supplies the 13-bit cube evaluator, the WireGrid tables, and the degree-eight rank-certificate architecture whose wire model this stage extends to two permutations."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "Specifies the standard Keccak-f[1600] permutation, the pad10*1 rule, and the 136-byte rate used here."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "The two-permutation evaluator was validated against scalar Keccak-256 at cube points t = 0, 1, 3, 8191: the digest computed from the staged tables matches the ground-truth digest exactly. The pad XOR positions (lane 8 bit-plane 0, lane 16 bit-plane 63) follow from the pad10*1 bytes 0x01 at block byte 64 and 0x80 at byte 135.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "Keccak Proving Optimization contributors"
+        ],
+        "priority_evidence": "Previously merged circuit construction.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+        "relationship": "Supplies the standard Keccak-f[1600] circuit and its XOR-AND program semantics. The proof uses the credited wire model as the semantic basis for the correspondence.",
+        "title": "Circuit model and 38,400-AND upper bound"
+      },
+      {
+        "authors": [
+          "Keccak Proving Optimization contributors"
+        ],
+        "priority_evidence": "Previously merged full-round result.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/44",
+        "relationship": "Supplies the 13-bit cube evaluator and the WireGrid tables. The second permutation starts from its evaluated first-permutation table instead of re-running the permutation.",
+        "title": "Full-round Keccak rank certificate"
+      },
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "Published by NIST in 2015.",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Specifies the Keccak-f[1600] permutation, the pad10*1 rule, and the 136-byte rate for the 200-byte two-block sponge.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions"
+      }
+    ]
+  },
+  "research_direction": "Season 1 Wave 2: the keccak256 two-block digest lower bound of 258 AND gates",
+  "schema_version": 3,
+  "title": "Two-block Keccak sponge wires match the padded state on the 13-bit cube"
+}
