@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Masked full-round Keccak readout: exactly |L| AND gates after theta-rho-pi-iota, saving 1,600-|L| against the full round",
+  "claim": "Contribution.result proves the exact unrestricted XOR-AND complexity of masked readout of one full Keccak-f[1600] round. The round is chi composed with the complete affine layer theta-rho-pi-iota of FIPS 202 (theta column parities, rho lane rotations by an arbitrary lane offset table, in particular the Algorithm 2 offsets, pi lane permutation, iota round-constant XOR, for every rho offset table and round-constant bit vector, hence the deployed round at every round index), formalized bit by bit on the flattened 1,600-bit state with FIPS 202 section 3.1.2 indexing 64*(x+5y)+z and chi rows (y,z) tiling the state. For every mask L of distinct chi output bits and every budget m: a circuit with at most m AND gates computing all masked round outputs exists if and only if L.length <= m. XOR, NOT, constants, fanout, arbitrary depth and arbitrary cross-row mixing are free; only AND gates are counted, each the AND of two wires in the XOR-span of the affine wires and strictly earlier gates. Hence the exact minimum is L.length AND gates for every mask: 1,600 for the full round, 256 for a 256-bit digest readout, 160 for a 160-bit address readout, saving exactly 1,600 - L.length AND gates against computing the full round when only the masked bits are read. The bound is attained with one AND gate per masked output. Rigidity is proved in the artifact as a separate lemma: in every optimal circuit every gate is essential -- deleting any single gate from the span support makes some masked output uncomputable from the affine wires and the remaining gates. The affine layer is proved bijective inside the artifact, including a self-contained proof that theta is a bijection (explicit inverse of the column-parity operator composed with a nilpotent z-shift), so the exact frontier is invariant under the full theta-rho-pi-iota pre-layer rather than only for the bare chi layer.",
+  "novelty": "The exact masked-readout law for a full Keccak round -- minimum AND count equals mask size after the complete theta-rho-pi-iota affine layer, for every mask, every rho offset table, round-constant vector and budget, with one-gate-per-output attainment and in-artifact essentiality of every gate in every optimal circuit -- is not in the credited records. Credited masked-keccak-chi-readout-exact-gates proves the same mask-size law for the bare chi layer at arbitrary row placement, with no linear pre-layer; it does not cover readout after theta-rho-pi-iota, where each masked output is a quadratic function of all 1,600 input bits through theta diffusion, and its statement has no theta bijectivity. This result closes that gap: the exact frontier is unchanged by the full affine layer, proved by affine invariance of the XOR-AND span model under bijective affine precomposition together with an in-artifact proof that theta (hence theta-rho-pi-iota) is bijective. Open #562 covers simultaneous full forward chi plus masked inverse/second-iterate readout for the bare layer; open #544 identifies masked round windows from probes, a different identification result with no gate frontier. The lower-bound mechanism is an ANF quadratic-coefficient rank argument: each chi output has coefficient 1 at its own edge-pair monomial and 0 at every other output's, affine wires have no quadratic coefficient, so coefficient extraction from span derivations makes the gate-to-mask coefficient map surjective and counting forces at least L.length gates; deleting one gate forces essentiality by the same support count.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited submission masked-keccak-chi-readout-exact-gates: Masked Keccak chi readout, exactly |L| AND gates for every mask and row placement",
+      "relationship": "Bare chi layer with no linear pre-layer, arbitrary placement. This result adds the complete theta-rho-pi-iota affine layer of a full Keccak-f[1600] round at the deployed placement and every round-constant vector, proving the exact mask-size frontier survives theta diffusion, with gate essentiality proved in-artifact, with theta bijectivity proved in-artifact."
+    },
+    {
+      "reference": "keccak-proving open PR #562: Exact AND frontier for masked second-iterate and inverse Keccak chi readouts",
+      "relationship": "Simultaneous full forward chi plus masked inverse/second-iterate readout of the bare layer. This result is masked forward readout of the full round alone, exact at L.length with saving 1,600 - L.length against the full round."
+    },
+    {
+      "reference": "keccak-proving open PR #544: Three probes identify independently oriented and output-masked Keccak round windows",
+      "relationship": "Probe identification of masked round windows. This result is the exact AND-gate frontier for masked full-round readout, a complexity law rather than an identification result."
+    }
+  ],
+  "research_direction": "keccak: AND-gate lower bound rung -- exact masked full-round readout after theta-rho-pi-iota, saving 1,600-|L| AND gates",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600]: theta (Algorithm 1), rho (Algorithm 2), pi (Algorithm 3), chi (Algorithm 4), iota (Algorithms 5-6) and the section 3.1.2 state indexing used throughout the artifact.",
+        "priority_evidence": "FIPS 202, published August 2015."
+      }
+    ],
+    "discovery_basis": "The credited bare-chi masked-readout law left open whether theta diffusion changes the exact frontier: after theta-rho-pi-iota every masked output depends quadratically on the whole state, so a priori the affine layer could force extra AND gates or allow sharing below mask size. The key observation is that the XOR-AND span model is invariant under bijective affine precomposition of the input (affine wires stay affine, gates map to gates, and the inverse of a bijective affine map is affine), so the whole question reduces to bijectivity of theta-rho-pi-iota. Rho, pi and iota are explicit coordinate permutations and constant XORs; theta bijectivity is proved from scratch: on the kernel, column parities satisfy c = U(V c) with U an x-direction operator with explicit inverse and V = 1 + z-shift nilpotent of index 64 since V^64 = 1 + z-shift^64 = 0 over GF(2), and U, V commute, so c = 0. The bare-layer frontier itself is reproved inside the artifact by an ANF quadratic-coefficient rank argument (Mobius inversion over ZMod 2, identity coefficient matrix over the mask, supported-vector counting), so the artifact is self-contained with no credited dependencies. Formalized in Lean with Mathlib-only imports, compiled locally with Lean 4.36.0, no sorry or native_decide. Duplication checked against credited submissions and open PR titles for masked round readout, theta masked readout and full-round readout; distinct from the credited bare-chi masked readout, open #562 and open #544."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/masked-keccak-round-readout-exact-gates.json",
+    "reproduce": "pnp check research/submissions/masked-keccak-round-readout-exact-gates.json --lean; locally compiled with Lean 4.36.0 against Mathlib (no EthLib import, no credited dependencies), theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of credited submissions and open PRs, affine-invariance reduction for the XOR-AND span model, self-contained theta bijectivity proof via explicit column-parity inverse and nilpotent z-shift, ANF quadratic-coefficient rank argument, Lean formalization of the full theta-rho-pi-iota layer and exact masked-readout frontier with gate essentiality, submission record drafting."
+  },
+  "limitations": "Scope is masked forward readout of a single Keccak-f[1600] round (chi after theta-rho-pi-iota) in the free-depth XOR-AND model, at every round-constant vector, every mask and every budget, with exact minimum L.length AND gates, saving 1,600 - L.length against the full round, with gate essentiality proved in-artifact as a separate lemma. Multi-round composition, simultaneous inverse or second-iterate readout, and depth- or width-restricted models are separate frontiers; this result prices the single full round those compositions read from, at every mask size from empty to full."
+}
