@@ -27,12 +27,14 @@ permissions:
   contents: read
   packages: read
 jobs:
+  # A variable that is not set is null, and GitHub compares null with a string as numbers,
+  # so null equals '0'. format() makes the variable a string before it is compared.
   preverify:
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'schedule' && !contains(fromJSON('["0","off","false"]'), vars.OPEN_PREVERIFY_SWEEP)) ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'skipped' && !contains(fromJSON('["0","off","false","schedule"]'), vars.OPEN_PREVERIFY_SWEEP)) ||
+      (github.event_name == 'schedule' && !contains(fromJSON('["0","off","false"]'), format('{0}', vars.OPEN_PREVERIFY_SWEEP))) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'skipped' && !contains(fromJSON('["0","off","false","schedule"]'), format('{0}', vars.OPEN_PREVERIFY_SWEEP))) ||
       (github.event.action == 'created' && github.event.issue.pull_request && (startsWith(github.event.comment.body, 'Open-Mathematics-Claim: ') || startsWith(github.event.comment.body, 'Open-Mathematics-Process: '))))
     environment: protocol
     # One job for every trigger except the sweep, which runs one job per slot.
@@ -63,7 +65,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: MuncleUscles/pnp.fun
-          ref: 9b16506a57b2e9f2094f5336f9e86fe4fa22e16b
+          ref: 8030a9fa4fe3c80fbe6cd536bd959c28cb7e9596
           path: protocol
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
