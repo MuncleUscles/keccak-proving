@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact single stuck-at-fault test length of a Keccak chi layer: three patterns, 72 for 24 layers",
+  "claim": "The canonical Keccak-f[1600] chi layer has 320 rows, each computing y_i = x_i xor ((not x_{i+1}) and x_{i+2}) for i in Z5 with five NOT gates, five AND gates and five XOR gates per row: 4,800 gates per layer, 9,600 single gate-output stuck-at faults. A test pattern is a 1,600-bit layer input and detects a fault when the faulty output bit differs from the correct one. The theorem CT.main proves a list of patterns detects every single stuck-at fault of every NOT, AND and XOR gate in the layer if and only if it contains at least 3 patterns, and that across n chi layers with per-layer test access a total pattern budget suffices if and only if it is at least 3n; for the 24 chi layers of Keccak-f[1600] the exact test length is therefore 72 patterns. The lower bound is the chi-specific adjacency obstruction: adjacent AND gates in a row cannot both output 1, since g_i = 1 forces x_{i+2} = 1 and hence g_{i+1} = 0, so one pattern activates at most two of the five AND gates of any row and two patterns leave some AND gate at 0 throughout, making its stuck-at-0 fault undetectable. The matching construction repeats three explicit row patterns (01011, 10101, 11110) on all 320 rows; they detect all NOT, AND and XOR stuck-at faults, so the naive one-pattern-per-gate test collapses to three patterns and two are impossible.",
+  "novelty": "Chi costs on this track are priced as AND-gate counts under input restrictions and masked readouts (#667, #708, #730), row multiplicative complexity (#687), and ternary repair limbs for omitted chi digits (#637); fault behaviour appears only in the shared-weight iota/state-link error analysis (#756). None of those determines the manufacturing-test cost of the chi circuit: how many input patterns are necessary and sufficient to expose every single stuck-at fault in its 4,800 gates. The new content is the exact threshold 3 against arbitrary pattern lists, driven by an obstruction with no analogue in gate counting: the AND outputs of a chi row form an independent set on the 5-cycle (no two adjacent AND gates fire together), capping activation at two gates per row per pattern. The same three patterns also cover all NOT and XOR stuck-at faults, and the bound composes exactly over the 24 chi layers to 72 patterns with per-layer test access.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/637",
+      "relationship": "Credited exact ternary/quaternary repair-limb budget for two omitted chi digits per row over 24 layers. Prices auxiliary repair registers for missing chi data; it does not price test patterns or stuck-at fault detection in the chi circuit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/756",
+      "relationship": "Exact shared-weight iota and state-link error across 24 transitions when faults are injected. Analyses error propagation of injected faults, not the number of test patterns needed to detect single stuck-at gate faults in a chi layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/667",
+      "relationship": "Exact AND cost of Keccak chi under input restrictions (one gate per free-neighbour output). Prices chi in AND gates, not in fault-detection test length."
+    }
+  ],
+  "research_direction": "Exact test-length thresholds for the Keccak-f[1600] chi circuit under single stuck-at faults, composed over 24 layers.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/637",
+        "title": "Two missing chi digits per row: exactly 243 ternary or 240 quaternary repair limbs for 24 Keccak layers",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Establishes that fault/repair-adjacent chi budgets are priced on this track in a repair-register model; the present result prices the dual manufacturing-test resource, input patterns that expose stuck-at faults.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/667",
+        "title": "Exact AND cost of Keccak chi under any input restriction",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Prices the chi layer in AND gates; extended here to the test-length cost of the same canonical circuit.",
+        "priority_evidence": "Track contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Searched the track's credited and open contributions for stuck-at, test length, test patterns, fault detection and scan results; no test-length result exists, and fault-adjacent work is limited to repair limbs (#637) and injected-error propagation (#756). The contribution is identifying the adjacent-AND activation obstruction (at most two of five row AND gates fire under any pattern), the exact three-pattern threshold covering NOT, AND and XOR stuck-at faults simultaneously, its exact composition over 24 layers, and the core-only formalization against arbitrary pattern lists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-stuck-at-test-length-three.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and audit CT.main (axioms: propext, Classical.choice, Quot.sound). Core-only, no imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact single stuck-at-fault test length of the canonical Keccak chi layer (three patterns; 72 across 24 layers with per-layer test access), self-contained core-only Lean (no imports): adjacent-AND activation lower bound against arbitrary pattern lists and the explicit three-pattern construction covering all NOT, AND and XOR stuck-at faults."
+  },
+  "limitations": "The fault model is single gate-output stuck-at faults in the canonical chi layer circuit (five NOT, five AND and five XOR gates per row, NOT gate per AND input as written in y_i = x_i xor ((not x_{i+1}) and x_{i+2})), observed at the layer output with per-layer test access. It does not price test access or scan-chain hardware, multiple or bridging faults, wire faults, faults in theta/rho/pi/iota circuitry, or joint testing of all 24 rounds through the permutation input without per-layer access; the 72-pattern figure is the sum of the exact per-layer test lengths under that access model."
+}
