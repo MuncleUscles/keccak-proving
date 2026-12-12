@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak unpad exact: succeeds iff empty at rate 0, iff pad at positive rate",
+  "claim": "Contribution.unpad_characterization proves, over the pinned EthLib Keccak pad, trailingPaddingSize and unpad, with no hypotheses: unpad rate padded = some msg iff (rate = 0 and padded and msg are both empty) or (0 < rate and padded = pad rate msg); on a genuinely padded string trailingPaddingSize (pad rate msg) = rate - msg.size % rate exactly; unpad inverts pad at every positive rate; trailingPaddingSize a = 0 iff a is empty; and at rate 0 only the empty string unpads to itself.",
+  "novelty": "Checked 2026-12-12 against open keccak-proving PRs: no PR mentions unpad or trailingPaddingSize. The nearest neighbour, open PR #619, characterizes the forward padding bytes; this result is the inverse direction: the exact success condition of the unpadding checker, the exact candidate padding size it reads off a padded string, and the rate-zero defect, none of which is stated upstream in EthLib (Unpad.lean has no accompanying proofs).",
+  "prior_art": [
+    {
+      "reference": "keccak-proving open PR #619: EthLib Keccak pad10*1 padding exact characterization, 0 hypotheses",
+      "relationship": "Nearest neighbour: forward characterization of paddingByte/padding/pad bytes. This submission proves the inverse unpad/trailingPaddingSize characterization instead and does not reuse its proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Unpad.lean",
+      "relationship": "Pinned upstream definitions of trailingPaddingSize and unpad; the file ships without proofs, and its doc comment asserts the rate-zero behaviour proved here."
+    }
+  ],
+  "research_direction": "pad10*1 keccak256 sponge over pinned EthLib padding: exact inverse (unpad) characterization complementing the forward padding characterization",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak",
+        "title": "EthLib Cryptography Hash Keccak (pinned 212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions of paddingByte, padding, pad, trailingPaddingSize and unpad that the theorem is about.",
+        "priority_evidence": "Policy v7 pin EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 per FULL-LEAN.md."
+      },
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard, section 5.1 Algorithm 9 (pad10*1)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the multi-rate padding whose EthLib inverse is characterized here.",
+        "priority_evidence": "FIPS 202 published 2015, predates this submission."
+      }
+    ],
+    "discovery_basis": "Scouted the keccak-proving frontier for an unclaimed machine-checked lemma: EthLib's Keccak Unpad module had definitions and doc assertions but no proofs and no open PR, so its exact success condition was derived and proved from the pinned definitions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-unpad-characterization.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait on the PR (hosted Policy v7 6-checker), or pnp check research/submissions/keccak-unpad-characterization.json --lean with the pinned v7 image. The bundled source was also compiled locally with Lean 4.36.0 against a verbatim transcription of the pinned definitions; #print axioms reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x342798c45C101A4d4Efe388f88A5bE0A9975730F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: frontier scouting, derivation of the exact unpad success condition and rate-zero defect, and the complete Lean proof (byte-list characterization of the padding, exact trailingPaddingSize on padded strings, both directions of the iff)."
+  },
+  "limitations": "Scope is the pinned EthLib padding layer only: this characterizes when unpad accepts and what trailingPaddingSize reads, but says nothing about Keccak-f[1600] circuit bounds, sponge security, or rates beyond the byte-string model. The rate-zero case is a defect characterization of the pinned definition, not a proposed upstream change."
+}
