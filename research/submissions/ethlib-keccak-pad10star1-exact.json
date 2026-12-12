@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak pad10*1 padding exact: rate-len%rate bytes, 0x81 iff len%rate=rate-1, pad=rate*blockCount, 0 hypotheses",
+  "claim": "Contribution.result proves, over pinned EthLib paddingByte, padding, pad, blockCount, RATE_256 and RATE_512 (EthLib.Cryptography.Hash.Keccak), with zero custom definitions and 0 hypotheses on the rate, length or message: the pad10*1 padding has exactly rate - len % rate bytes at every rate including 0; byte i of the padding is paddingByte rate len i inside that range and 0 outside it; the padding byte is exactly 0x81 in the collapsed single-byte case rate - len % rate = 1, exactly 0x01 at the first byte otherwise, exactly 0x80 at the last byte otherwise, and exactly 0 at every other index, so it is nonzero exactly at the first or last padding position; the collapse holds if and only if 0 < rate and len % rate = rate - 1; at a positive rate the padding length is between 1 and rate and is a whole extra block if and only if len % rate = 0; the padded message is byte-for-byte the message followed by those padding bytes, its size is msg.size + (rate - msg.size % rate), and at a positive rate that size is exactly rate * blockCount rate msg.size, so it splits into exactly blockCount rate-sized blocks with no partial final block; at rate 0 the padding is empty, pad is the identity and blockCount is 1; at the deployed rates 136 and 72 the padding is 1..rate bytes and collapses to 0x81 exactly at len % 136 = 135 resp. len % 72 = 71. This is the exact sponge block-boundary certificate for the pinned padding layer that the credited sponge results consume.",
+  "novelty": "Checked 2026-12-12 against all 225 open keccak-proving PR titles and bodies fetched from the GitHub API: zero hits for paddingByte, blockCount, 0x81 or rate - len, and GitHub issue search over all PRs in the repo returns 0 for paddingByte and 0 for blockCount (code search needs authentication, HTTP 401). The only open pad10*1 neighbour is PR #516, which characterizes when the two pad bits injected by Internal.xorBlockByte inside stateBeforeLastPermutation are dropped; it states nothing about the padding, pad or blockCount functions, their sizes, or their bytes. The slug files are absent from the research branch (HTTP 404 for both paths). Pinned upstream EthLib.Cryptography.Hash.Keccak defines paddingByte, padding, pad and blockCount with no theorems about them in that module.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving open PR #516: EthLib Keccak pad10*1 defect, dropped pad bits, 0 hypotheses",
+      "relationship": "Nearest neighbour: exact defect of the xorBlockByte pad-bit injections inside stateBeforeLastPermutation. This result is the complementary padding-layer certificate over paddingByte, padding, pad and blockCount: exact padding size, exact byte at every index, collapse condition, and padded size equals rate times blockCount."
+    },
+    {
+      "reference": "keccak-proving credited PR #31: multi-block keccak256 FIPS 202 sponge on M pad10*1 (500 pts, per PR #516 prior art)",
+      "relationship": "Sponge conformance and permutation count at the deployed rate. This result supplies the exact block-boundary arithmetic underneath it for every rate and length, including the degenerate rate 0 and the whole-extra-block case."
+    },
+    {
+      "reference": "ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 EthLib/Cryptography/Hash/Keccak.lean lines 450-502",
+      "relationship": "Pinned definitions of paddingByte, padding, pad and blockCount, stated there without theorems. This result proves their complete exact characterization in one bundled theorem with 0 hypotheses and 0 custom definitions."
+    }
+  ],
+  "research_direction": "pad10*1 keccak256 sponge over pinned EthLib padding/pad/blockCount: exact block-boundary size and byte characterization, 0 hypotheses",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash",
+        "title": "EthLib Cryptography Hash Keccak (pinned 212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions of paddingByte, padding, pad, blockCount, RATE_256 and RATE_512 that the theorem characterizes exactly.",
+        "priority_evidence": "Policy v7 pin EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 per FULL-LEAN.md."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the sponge construction and pad10*1 padding whose byte-exact EthLib realization this theorem characterizes.",
+        "priority_evidence": "FIPS 202, published August 2015."
+      }
+    ],
+    "discovery_basis": "Scouted ethpq tracks for one creditable formal contribution; keccak-proving owns pad10*1 keccak256 territory, and the pinned EthLib padding layer had definitions but no exact size, byte, collapse or block-count characterization in the module or in any open PR. Bundled every fact into one theorem to avoid anti-splitting rejection, framed as sponge block-boundary exactness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-pad10star1-exact.json",
+    "reproduce": "pnp check research/submissions/ethlib-keccak-pad10star1-exact.json --lean under Policy v7; locally compiled clean with Lean 4.36.0 against EthLib.Cryptography.Hash.Keccak built from the pinned EthLib@212d502f sources (subset build: EthLib.Base.Bytes and EthLib.Cryptography.Hash.Keccak only, no Mathlib), #print axioms gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xec7A73A3441EF21aeC981A36c683E280BBdC4A8a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: track and competition scouting, derivation of the bundled exact characterization, Lean proof, local compile and axiom check, submission packaging. Human reviews before any PR, signing or submission."
+  },
+  "limitations": "Scope is the pinned EthLib padding layer (paddingByte, padding, pad, blockCount) and its exact block-boundary arithmetic. It does not prove sponge indifferentiability, circuit bounds, or that downstream absorb code injects the pad bits correctly at nonstandard rates; the xorBlockByte injection defect is the separate subject of open PR #516. The rate 0 clauses characterize the pinned definitions as written, not a usable sponge."
+}
