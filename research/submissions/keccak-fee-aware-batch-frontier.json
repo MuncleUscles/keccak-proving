@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "algorithm",
+  "title": "Exact fee-aware Keccak batch partitioning by one capacity rounding per allowed shape",
+  "claim": "For m real instances put N=ceil(m/512). For each allowed dyadic tier a in units of 512, round N up to its least multiple T of a, then greedily unpack T using the allowed tiers. These candidates decide every cost cutoff and proof-count limit over every feasible partition, using the pinned committed stack plus any nonnegative integer fee per additional proof. Their number equals the number of allowed tiers. Each candidate reconstructs a legal partition and every offered Shape meets the 64-bit guard.",
+  "novelty": "Minimum padding can use too many proofs, and the single proof may waste capacity. The optimum can lie strictly between them. We prove a two-coordinate dominance theorem for divisible capacity ladders: normalize all lowest-tier batches into carries and a remainder. If removing the remainder still covers demand, recurse at the next tier; otherwise the exact-demand mixed-radix representation dominates the plan. Composed ceiling divisions reduce every candidate to one round-up at an original allowed tier. The proof handles skipped tiers and repeated use of the maximum permitted shape.",
+  "limitations": "The fixed proof fee is an input in equivalent committed words. The result does not estimate verifier time, calibration of that fee or peak concurrent memory. Batch instances can be assigned to any of the allowed shapes, and the model charges each committed stack in full. The empty workload admits an empty plan.",
+  "research_direction": "Find the globally best padded-batch partition when Keccak proof instances carry a fixed cost or a hard count limit.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/238",
+      "relationship": "The selected native result gives the committed-stack cost of each permitted Shape. Our partition theorem sums these actual stack costs and checks each offered batch against the 64-bit size rule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/198",
+      "relationship": "States the pure-capacity binary decomposition and the cost inequality for a specified split against one proof. We optimize over all splits with an arbitrary proof fee, proof-count cap, maximum capacity and possibly skipped intermediate sizes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/266",
+      "relationship": "The zero-fixed-cost case reaches the 512-instance floor. Our result also handles capacity-overprovisioned optima and recovers an explicit partition at the minimizing cost."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "Specifies the 512 minimum, power-of-two shapes, round depth, stack size and machine guard that define the practical batch choices."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/238",
+        "title": "Exact stack and machine-size ledger for the stable Keccak GKR prover",
+        "authors": [
+          "zroaqaq"
+        ],
+        "relationship": "The selected native result gives the committed-stack cost of each permitted Shape. Our partition theorem sums these actual stack costs and checks each offered batch against the 64-bit size rule.",
+        "priority_evidence": "Public prior work predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/198",
+        "title": "Tight padded-batch overhead and binary partition crossover",
+        "authors": [
+          "dorinalunar"
+        ],
+        "relationship": "States the pure-capacity binary decomposition and the cost inequality for a specified split against one proof. We optimize over all splits with an arbitrary proof fee, proof-count cap, maximum capacity and possibly skipped intermediate sizes.",
+        "priority_evidence": "Public prior work predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/266",
+        "title": "Pure-capacity optimum for padded batches",
+        "authors": [
+          "zroaqaq"
+        ],
+        "relationship": "The zero-fixed-cost case reaches the 512-instance floor. Our result also handles capacity-overprovisioned optima and recovers an explicit partition at the minimizing cost.",
+        "priority_evidence": "Public prior work predating this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "Pinned stable Keccak GKR Shape",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Specifies the 512 minimum, power-of-two shapes, round depth, stack size and machine guard that define the practical batch choices.",
+        "priority_evidence": "Public prior work predating this submission."
+      }
+    ],
+    "discovery_basis": "We compared earlier pure-padding and one-versus-split thresholds with fee-aware schedules. Normalizing the smallest tier exposed a finite candidate set. A mixed-radix carry proof and a ceiling-composition identity reduced the search to one multiple per permitted shape."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-fee-aware-batch-frontier.json",
+    "reproduce": "Replay BatchFees.round_each_tier with the credited ShapeLedger.result from PR #238. Vary the gaps, fee, proof cap or word budget in the selected theorem. A separate coin-change DP cross-check is described in the PR."
+  },
+  "dependencies": [
+    {
+      "id": "pr-238-916fe293f179-8065624a1e08",
+      "use": "Use ShapeLedger.result to convert each exact power-of-two batch stack into its true per-column cost times padded capacity, then sum over competing partitions.",
+      "importance": "Binds the cost minimized by the optimizer to the pinned prover Shape rather than an arbitrary cost coefficient."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed this work with Codex. Codex derived the tier-rounding and dominance proof, formalized the cost decision and reconstruction, and checked it against an independent dynamic program. The prior batching and stack results are credited above.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Isolated Lean formalization and independent coin-change differential checks"
+    }
+  }
+}
