@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Binary Keccak packing modulo any polynomial has asymptotic rate at most 3/7, even with joint CRT decoding",
+  "claim": "Let m be any monic binary polynomial of degree d with r distinct irreducible factors. If a shared binary-linear encoder and a linear decoder recover k independent coordinate products from E(x)E(y) mod m, then 2k ≤ d+r and 7k ≤ 3d+6r. Moreover 7tk ≤ (3t+6)d+6t·2^t for every natural t. Thus even when the entire factorization changes with d, limsup k/d ≤ 3/7: fix t>0, let d grow, then let t grow. The Lean theorem gives the finite inequalities. It requires neither componentwise decoding, squarefreeness, a covering pair of columns nor independence of the local projections. For example 128 Keccak channels through at most eight distinct factors need degree at least 283; a degree-128 residue with at most four factors can carry at most 58. At 64 channels a degree-114 residue would need at least 18 distinct factors. These are design constraints for modular multiplication backends, not bounds on an unreduced product of width 114.",
+  "novelty": "The new step is to remove all local-rank and coverage assumptions while controlling repeated factors. Two sparse pivot selections replace the fixed-column analysis and eliminate the coverage condition needed for #537's simplified numerical corollary. First seek a unit in the encoder image. Then avoid its local binary span modulo every half-power. The latter makes the second pivot and the pivot difference cancellable on encoded words even though they may be zero divisors. A deficient subsystem in either selection instead pays for an actual shorter packing. Counting the scarce binary linear and quadratic factors absorbs the rounding losses. This proves a global 3/7 ceiling for arbitrary sequences of binary polynomial quotients and settles the factor-count obstruction for unrestricted numbers of blocks. A shared Keccak chi packing can amortize the same multiplication primitive across all rounds, so this distinguishes which modular designs can approach a given channel density before constructing their tables.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving #455, #742, #743 and #204",
+      "relationship": "#455 and #742 establish the four-word chain bound giving degree >=148 for 64 shared linear channels in a single field. #743 establishes >=127 without assuming encoder linearity. #204 gives the earlier 2k+1 field bound for k>=6. The field-chain idea is prior work. This theorem addresses shared linear encoders over arbitrary polynomial quotients with joint decoding and nilpotents."
+    },
+    {
+      "reference": "keccak-proving #537",
+      "relationship": "The squarefree rank-sensitive bound charges deficient projections for a specified pair. It does not give this uniform factor-only 3/7 law."
+    },
+    {
+      "reference": "keccak-proving #530 and #227",
+      "relationship": "Prime-power results, including a 3/7 asymptotic ceiling at fixed residue degree. The present bound does not fix the residue degrees, multiplicities or number of factors."
+    },
+    {
+      "reference": "keccak-proving #701, #682, #647, #662 and #34",
+      "relationship": "The block-count argument in #701 treats up to two factors with explicit descent hypotheses. Here the bound is unconditional for every number of factors, covering silent places and arbitrary joint residue-only decoding without a silent-encoder requirement. It does not directly cover #34's center decoder when an additional top-product coefficient is supplied."
+    },
+    {
+      "reference": "keccak-proving #59, #357, #731 and #741",
+      "relationship": "Ordinary polynomial products have a different budget: width bounds there constrain inputs, not the modulus degree in this theorem. No ordinary packing construction or exact-width claim is reused."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/product.rs#L91-L94",
+      "relationship": "The pinned chi pass uses unreduced carry-less products. For a proposed replacement recovering the same 16 independent channel products from one degree-24 residue, the first inequality requires at least eight distinct factors. In particular a single degree-24 field multiplication with this interface is not a drop-in alternative."
+    },
+    {
+      "reference": "R. Rado, A theorem on independence relations, Quart. J. Math. Oxford 13 (1942), 83–89",
+      "relationship": "Classical independent-transversal principle. The proof develops an affine subspace avoidance form with sparse representatives directly in Lean."
+    }
+  ],
+  "research_direction": "Binary polynomial RMFE for parallel Keccak chi: uniform lower bounds for joint residue decoding",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/225",
+        "title": "Strip square factors from binary polynomial product packings",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Adapted the Apache-2.0 dual coordinate restriction proof and square reinsertion method to a supplied subspace and divisibility rather than equality of moduli.",
+        "priority_evidence": "Public PR head d6c2bd482c65d0571cc85760723c11f54c280b18."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/455",
+        "title": "Binary-field RMFE lower bound 7k <= 3m + 6",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "The four-word, three-difference injection over a field motivated the chain. Here only the first anchor must be a unit; half-jet cancellation handles the other two multipliers.",
+        "priority_evidence": "Public PR head 83331fec603387d110b8fcdb446791f705abdead."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/537",
+        "title": "A rank-sensitive width obstruction for jointly decoded squarefree CRT packings",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Motivated the coverage problem. Instead of charging the ranks left by two columns, select sparse combinations or recursively discard a deficient subsystem.",
+        "priority_evidence": "Public PR head 59e17db2c8277a9c3f9f35ad45631c389c8868c3."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/701",
+        "title": "Block-count cap for silent places",
+        "authors": [
+          "Ahtisham0"
+        ],
+        "relationship": "Poses the general block-count question and gives a unit-subset obstruction. The first pivot selection and the descent in deficient subsystems resolve the general linear residue case.",
+        "priority_evidence": "Public PR head 1a9106be54f3ef735100386374fc20bea4027a12."
+      }
+    ],
+    "discovery_basis": "Surveyed the public Keccak proving submissions, open and closed PRs, and the pinned leanVM Keccak product pass. The missing case was simultaneous rank deficiency across components: choosing two columns need not cover a CRT product. Derived the two-stage subspace selection by asking what shortening would cost if the projected Hall inequalities failed. The same degree induction yields both slopes. No external search or finite catalog is needed for the proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/binary-quotient-rate.json",
+    "reproduce": "pnp check research/submissions/binary-quotient-rate.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed and formalized the sparse pivot, half-jet and deficient-subsystem argument with AI assistance. Adapted proof material and prior chain ideas are identified above."
+  },
+  "limitations": "Lower bounds, not attainability of rate 3/7. The model uses the same linear encoder for both inputs and one linear decoder of a reduced polynomial product. It does not bound arbitrary XOR-AND circuits or the input width of leanVM's unreduced product, and makes no benchmark or implementation claim."
+}
