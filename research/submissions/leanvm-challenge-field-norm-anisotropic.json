@@ -1,0 +1,99 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's challenge field is a field: y^2 + x y + 1 has no root over GF(2^64), so pr-330's E::inv inverts with no anisotropy hypothesis",
+  "claim": "One Lean theorem, `ChallengeField.result`, with two dependencies: credited pr-330 (`Klay.keccak_E_inv`) and pr-319 (`Klay.keccak_inv_chain`). It removes the one hypothesis of pr-330.\n\nleanVM's challenge field is E = K[y]/(y^2 + x y + 1) over K = GF(2)[x]/(x^64 + x^4 + x^3 + x + 1) (crates/verifier/src/field.rs). pr-330 proves that the pinned E::inv inverts every nonzero element under the hypothesis `haniso`: the norm a0^2 + x a0 a1 + a1^2 vanishes only at zero. Its record says this \"is a hypothesis, not proved: it follows from irreducibility of y^2 + x y + 1 over GF(2^64), which is not established here\". No record on the track proves it, so on the track E is not known to be a field and E::inv is not known to invert.\n\nPart A. For every field K of characteristic two with 2^64 elements, and every x in K with x^64 + x^4 + x^3 + x + 1 = 0 (the track's model of K, as in pr-319):\n\n(1) x^-1 = x^63 + x^3 + x^2 + 1, and the absolute trace of x^-1 is 1: the sum of (x^-1)^(2^i) for i < 64 equals 1.\n\n(2) For every t in K, t^2 + x t + 1 is not 0. The modulus of E has no root in K, so it is irreducible and E is a field.\n\n(3) `haniso` holds: for every a in K x K, `Klay.Enorm x a = 0` implies a = 0.\n\n(4) For every nonzero a: `Klay.Emul x a (Klay.Einv x a) = (1, 0)`. This is pr-330's inverse law with no hypothesis left. Also `Klay.Emul x a (Klay.Emul x (Klay.Econj x a) (Klay.invChain (Klay.Enorm x a), 0)) = (1, 0)`: the inverse as the Rust code computes it, the conjugate times K::inv of the norm, with K::inv the pinned Itoh-Tsujii chain of pr-319 in place of the abstract field inverse.\n\nPart B. The hypotheses of part A are satisfiable: there is a field of characteristic two with 2^64 elements that contains a root of x^64 + x^4 + x^3 + x + 1.\n\nHow. (1) The inverse of x is read off the modulus. The trace needs 64 squarings modulo the pinned polynomial. They are done by the kernel on 64-bit masks (`decide +kernel`): a mask n stands for the sum of x^i over its set bits, and a reflection lemma proves that XOR, shift-and-fold by 0x1B and squaring of masks are sum, product by x and squaring in every commutative ring of characteristic two with such an x. (2) In a field of 2^64 elements the trace of u^2 + u is u^(2^64) + u = 0. A root t gives u = t / x with u^2 + u = x^-2, and the trace of x^-2 is the square of the trace of x^-1, so 0 = 1. (3) A zero of the norm with a1 nonzero gives the root a0 / a1; with a1 = 0 it gives a0 = 0. (4) is pr-330's theorem at (3), and pr-319's theorem for the norm, which is nonzero. Part B: the same reflection gives x^(2^64) = x for every such x, so the pinned polynomial divides X^(2^64) - X, which splits in its splitting field over GF(2), a field of 2^64 elements (Mathlib).\n\nChecked: the pinned six-checker pipeline passes locally on the exact artifact bytes (see evidence). Axioms: propext, Classical.choice, Quot.sound. No sorry.",
+  "novelty": "New on this track: (2) and (3), the irreducibility of the challenge field's modulus in the form the credited records use, and (4), pr-330's inverse law with no hypothesis, joined to pr-319's chain. This is not one more coordinate identity of the same module: it is the one non-routine fact the module was missing, and pr-330 names it as not established. It needs the trace of 1/x in GF(2^64), which no expansion or `ring` call gives. Part B is new here too: pr-319 and pr-330 quantify over an abstract field and do not show that one with such an x exists.\n\nNot new, and not claimed:\n- The fact itself is known. Upstream leanVM proves it in its own formal library, on its concrete BitVec model of K (CompPoly's BF64): formal/Statement/Lemmas/FieldModulus.lean has `no_root` and `irreducible`, by the same trace argument, and CompPoly has `BF64.basePoly_irreducible`. That library and CompPoly are not in this track's verifier image, the track's records model K abstractly, and no track record states the fact. This lemma ports the argument to the track's model and connects it to the two credited theorems. It does not import or reproduce upstream code.\n- The inverse law and the definitions Emul, Econj, Enorm, Einv are pr-330's; the chain and its exponent are pr-319's (both zuoji-dev).\n- The trace criterion for t^2 + t = c over a binary field is textbook.\n\nRejected neighbours #345 and #352 (ring identities and a trace form of E) and #309 were judged routine identities of this module. None of them touches the anisotropy.\n\nSearch, 2026-12-12 22:08 UTC: records and artifacts on research at bf60807, heads of open PRs #600 to #751, the evidence index (all statuses), upstream formal/ at daa95928.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/330",
+      "relationship": "Credited (zuoji-dev, 325 points). Dependency. Its selected theorem Klay.keccak_E_inv gives the inverse law of the pinned E::inv under the hypothesis haniso (the norm vanishes only at zero). Its limitations: \"The norm's anisotropy is a hypothesis, not proved: it follows from irreducibility of y^2 + x y + 1 over GF(2^64), which is not established here\". This lemma proves haniso and applies the theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/319",
+      "relationship": "Credited (zuoji-dev, 300 points). Dependency. Its selected theorem Klay.keccak_inv_chain (the pinned Itoh-Tsujii chain is the inverse in any field of 2^64 elements) is applied to the norm, so that item (4) has the inverse as the Rust code computes it. Its record: \"The quadratic extension E and its inverse are not modelled\"."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/formal/Statement/Lemmas/FieldModulus.lean",
+      "relationship": "Upstream leanVM, in the repository since 2026-11-23, not in this track's verifier image: traceIter_inv_sq, trace_sq_add_self, no_root and irreducible prove that y^2 + x y + 1 is irreducible over CompPoly's BF64 by the same trace argument, with the field arithmetic evaluated by the kernel on BitVec 64. formal/Statement/Field.lean uses it for the Field instance of E. Not imported. Here the argument is carried out for every abstract field of 2^64 elements with a root of the pinned polynomial, by a reflection on Nat masks, and joined to pr-330 and pr-319."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/field.rs",
+      "relationship": "The pinned Rust source: K (L54-56, modulus x^64 + x^4 + x^3 + x + 1, reduce L41-48), K::inv (L68-90), E (L104-106, y^2 = x y + 1), E::inv (L152-157). Transcribed by pr-319 and pr-330; this lemma adds no transcription. The reduction constant 0x1B and the mask 0x800000000000000D of 1/x are the pinned modulus."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/341",
+      "relationship": "Credited (150 points): square-and-multiply in E computes a^n. Not a dependency. It holds in the commutative ring K x K whether or not E is a field; with item (2), E is a field and its nonzero elements form a group."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/345",
+      "relationship": "Rejected, as were #352 and #309: squaring, conjugation and norm multiplicativity of E, a trace form of E, and mul_by_g. The jury called them routine identities of the same field module with no distinct obstacle. They do not state or use the anisotropy; this lemma proves no identity of theirs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/271",
+      "relationship": "Credited (600 points): the Annex C packing weight is invertible at every challenge in GF(2^128), stated on Mathlib's GaloisField 2 128. A different model of the challenge field and a different statement; not used. It does not relate that field to the pinned E or to its modulus."
+    }
+  ],
+  "research_direction": "Ladder 4: leanVM's challenge field E is a field, and E::inv inverts unconditionally",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/330",
+        "title": "leanVM's challenge-field inverse: the norm-based inverse in K[y]/(y^2 + x y + 1)",
+        "authors": [
+          "zuoji-dev"
+        ],
+        "relationship": "Extended: its hypothesis haniso is proved for every field of 2^64 elements with x a root of the pinned polynomial, and its inverse law is restated without it.",
+        "priority_evidence": "Merged on MuncleUscles/keccak-proving:research on 2026-12-08 (814221e) and credited as pr-330-814221e545f8-d7a25aa4b9d3."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/319",
+        "title": "leanVM's field inverse: the Itoh-Tsujii chain computes a^(2^64 - 2), the inverse in GF(2^64)",
+        "authors": [
+          "zuoji-dev"
+        ],
+        "relationship": "Extended: its chain is applied to the norm of a nonzero element of E, which gives the inverse of E through the pinned K::inv.",
+        "priority_evidence": "Merged on MuncleUscles/keccak-proving:research on 2026-12-08 (ab0be18) and credited as pr-319-ab0be18cc382-c771164bb3bf."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/formal/Statement/Lemmas/FieldModulus.lean",
+        "title": "Statement.Lemmas.FieldModulus: y^2 + x y + 1 is irreducible over GF(2^64)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Prior proof of the same mathematical fact on upstream's concrete model, by the same trace argument. Read after the lemma was chosen and before it was submitted; not imported and not copied. The reflection on Nat masks, the abstract-field form, part B and the join with pr-330 and pr-319 are this lemma's.",
+        "priority_evidence": "In leanEthereum/leanVM since 2026-11-23 (8667cf5); present at daa95928, the commit pr-319 and pr-330 pin."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-12 by reading the limitations of the credited records of the field module (pr-330: the anisotropy is a hypothesis, irreducibility is not established; pr-319: E is not modelled). A search of the merged records and artifacts, the open PR heads and the evidence index (credited, rejected and invalid claims) found no result that proves the anisotropy, the irreducibility of y^2 + x y + 1, or an unconditional inverse law for E. Upstream's own proof was found in the same search and is disclosed. The search is dated (22:08 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-challenge-field-norm-anisotropic.json",
+    "reproduce": "pnp check research/submissions/leanvm-challenge-field-norm-anisotropic.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image feaf5a3f). Direct dependencies pr-319-ab0be18cc382-c771164bb3bf and pr-330-814221e545f8-d7a25aa4b9d3, no further closure. Selected theorem ChallengeField.result. A local run of scripts/verify_full_lean.py at protocol 8435d80, with the two accepted artifacts passed as --dependencies, passed all six checkers in 184 s on 4 CPUs: axioms propext, Classical.choice, Quot.sound; proof_body_uses lists both dependencies; rendered statement 18705 bytes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-319-ab0be18cc382-c771164bb3bf",
+      "use": "Its definition Klay.invChain appears in the statement. Its selected theorem Klay.keccak_inv_chain, at the norm of a nonzero element (nonzero by item 3), identifies the pinned chain with the field inverse; this gives the second equation of item (4).",
+      "importance": "It makes item (4) a statement about the inverse as the Rust code computes it, with the pinned K::inv, and not only about the abstract inverse of K."
+    },
+    {
+      "id": "pr-330-814221e545f8-d7a25aa4b9d3",
+      "use": "Its definitions Klay.Emul, Klay.Econj, Klay.Enorm and Klay.Einv appear in the statement. Its selected theorem Klay.keccak_E_inv is applied with its hypothesis haniso proved here (item 3); its fourth conjunct is item (4).",
+      "importance": "Item (4) is its theorem with the hypothesis removed, and item (3) is that hypothesis. Without it the pinned E::inv would have to be transcribed and its inverse law proved again."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the open hypothesis, the reflection of mask arithmetic into every ring with a root of the pinned polynomial, the trace and Artin-Schreier argument, the existence of a model, the prior-art search and the local six-checker run. The inverse law and the chain are zuoji-dev's (pr-330, pr-319); the field and its Rust code are by leanEthereum contributors, who also proved the irreducibility upstream on their own model."
+  },
+  "limitations": "The fact is not new mathematics and upstream leanVM has a proof of it on its own model (see novelty). The new content on this track is the proof in the track's model and the removal of pr-330's hypothesis.\nK is modelled as pr-319 models it: any field of 2^64 elements, here with an element x that is a root of the pinned polynomial. The u64 representation, the carry-less product and `reduce` are not modelled. The masks in the proof are a proof device, not a model of the Rust code.\nPart B shows that such a field and such an x exist. It does not prove that x^64 + x^4 + x^3 + x + 1 is irreducible, so the theorem does not say that K is GF(2)[x] modulo that polynomial; it holds for every root x in every field of 2^64 elements, which covers that quotient once irreducibility is known (upstream: CompPoly BF64.basePoly_irreducible).\nE is K x K with pr-330's operations. No Mathlib `Field` instance on E is built; item (2) is the irreducibility of its modulus and item (4) the inverse law. Commutativity, associativity and the unit of Emul are pr-330's lemmas and are not restated.\nItem (4) inherits the limits of pr-330 and pr-319: hand transcriptions of field.rs at daa95928, not extractions from Rust; the chain's squaring counts are transcribed.\nNo cost, gas or soundness claim. Nothing about Keccak itself, the sumcheck or the GKR layers is proved here."
+}
