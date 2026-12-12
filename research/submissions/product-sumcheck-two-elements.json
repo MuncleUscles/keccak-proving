@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's product_sumcheck rounds send two field elements, not three",
+  "claim": "Over any field of characteristic 2, for every pair of tables a, b, every width w > 0, every chunk count m, every scale s, every challenge r and every round variable t, the round polynomial of leanVM product_sumcheck (pinned leanVM d3228718, crates/stable_prover/pcs/src/sumcheck.rs, lines 10-33) is quadratic: h(t) = c0 + t*crossSum + t^2*c2, where c0 = s * sum of a_lo*b_lo over all pairs, crossSum = s * sum of a_lo*b_hi + a_hi*b_lo, c2 = s * sum of (a_lo+a_hi)*(b_lo+b_hi). The running claim is the scaled sum over the whole table: h(0) + h(1) = s * sum over all 2*w*m entries of a*b. The transcript sends exactly two of the three coefficients: add_round_poly(&[c0, 0, c2], false) transmits [c0, c2] and skips index 1, so each round sends 2 field elements instead of 3, saving one third of the round-polynomial communication at every round, at all five call sites (keccak_gkr/open.rs three times, pcs/whir.rs, lean_vm_core/leaf.rs). The missing coefficient is recovered by the verifier from the running claim: c1 = claim + c2. Folding at the challenge preserves the claim to the next round: s * sum over the folded tables = h(r). The full-loop iteration (after all rounds the final rows satisfy the iterated claim) is proved as a supporting lemma in the same file. The pair reindexing is proved exactly: the low and high halves of chunks_exact(2*w) enumerate the whole table once.",
+  "novelty": "No credited record or open PR models the rounds of product_sumcheck (checked all 358 PR titles on keccak-proving, open and closed, 8 Dec 2026): 'product_sumcheck' appears in zero titles. The neighbouring honest-round-polynomial records cover a different function: PR #166 (merged) proves Sumcheck::round in layer.rs sends the honest normalized round polynomials, with an eq factor and a cubic step; #168 and #175 are the same family (skip rounds, position rounds). Open PR #312 (JspIIV) proves multilinear::fold binds the lowest row variable through the multilinear extension, not the round polynomial, its transmission, or its running claim; this record uses fold only as a subroutine and proves the new statements about the round. PR #184 (merged, JspIIV) proves open_inputs end to end while treating product_sumcheck as a black box, and its sibling PR #185 (closed unmerged by its author in favour of #184) states the gap explicitly in its limitations: 'product_sumcheck's rounds ... are not modelled.' The new work is: (1) the exact quadratic form of the round polynomial with the two transmitted coefficients identified; (2) the proof that the running claim h(0)+h(1) is the scaled whole-table sum, which is what makes the third coefficient derivable; (3) claim preservation through the fold (with the whole-loop iteration proved as a supporting lemma). The 2-of-3 transmission fact is stated in the code's own doc comment ('A round sends its constant and X^2 coefficients; the running claim fixes the linear one'), but no record proves it in Lean.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+      "relationship": "Treats product_sumcheck as a black box: proves open_inputs end to end while the sumcheck rounds themselves are unmodelled. This record models exactly those rounds, so the merged end-to-end opening no longer rests on an unproved subroutine. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "Proves Sumcheck::round in layer.rs, a different function, sends the honest normalized round polynomials, with an eq factor and a cubic step. The honest-round-polynomial pattern is reused here, applied to the unmodelled product_sumcheck format. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/312",
+      "relationship": "Open PR proving multilinear::fold binds the lowest row variable through the multilinear extension. Fold is only a subroutine here; the round polynomial, its transmission and its running claim are not stated there. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/185",
+      "relationship": "Closed unmerged by its author in favour of #184; its limitations state explicitly that product_sumcheck's rounds are not modelled. This record closes that acknowledged gap. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/146",
+      "relationship": "Protocol-level soundness of a leanVM Keccak GKR layer sumcheck, round by round, at the level of the interactive protocol, not a transcription of the pcs code path. No code-level round statement is claimed there. Not new here."
+    }
+  ],
+  "research_direction": "Pinned stable prover sumcheck rounds under every Keccak GKR opening: product_sumcheck proved to send two of three coefficients with the claim preserved",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+        "title": "leanVM's Keccak GKR prover, open_inputs end to end: the opening at [low, pack] is the input claim with instance weights eq(low, .)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Shows the merged end-to-end opening that depends on product_sumcheck as an unmodelled subroutine; this record supplies the missing model of that subroutine's rounds.",
+        "priority_evidence": "Earlier credited research PR on the same ledger (merged, keccak-proving PR #184)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+        "title": "leanVM's Keccak GKR prover, step 3 after the skip: table.rs pair and fold_rows with Sumcheck::round send the honest normalized round polynomials",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Establishes the honest-round-polynomial pattern for Sumcheck::round; this record applies the same pattern to the distinct product_sumcheck round format.",
+        "priority_evidence": "Earlier credited research PR on the same ledger (merged, keccak-proving PR #166)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/312",
+        "title": "leanVM's multilinear::fold binds the lowest row variable: the folded table's extension at r is the original's at (c, r)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Open PR proving the fold subroutine's extension-binding semantics; this record uses fold only as the round's folding step and proves the new round-polynomial statements.",
+        "priority_evidence": "Open research PR on the same ledger, head 4c0d32fd, checked 8 Dec 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/185",
+        "title": "leanVM's Keccak GKR prover, the opening point: open_inputs' at_instance is the committed column's multilinear at [low, pack]",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Its limitations acknowledge explicitly that product_sumcheck's rounds are not modelled; this record closes that gap.",
+        "priority_evidence": "Earlier research PR on the same ledger, closed unmerged by its author in favour of #184, checked 8 Dec 2026."
+      }
+    ],
+    "discovery_basis": "Read the merged leanVM integration records (#184, #166, #168, #175) and the open PR list on 7-8 Dec 2026, then the pinned leanVM code itself (d3228718): sumcheck.rs (33 lines), multilinear.rs fold/interp, and fiat_shamir_prover transcript.rs add_round_poly. PR #185's limitations state the gap in plain words; the code's own doc comment on product_sumcheck states the 2-of-3 transmission as an informal claim ('A round sends its constant and X^2 coefficients; the running claim fixes the linear one'), and the five call sites (open.rs x3, whir.rs, leaf.rs) show every round of every opening pays it. No credited record or open PR states the round polynomial, its transmitted coefficients, or the claim preservation in Lean (checked all 358 PR titles). The four core identities were proved in Lean scratch first, then the pair reindexing, the fold claim, and the loop with fuel."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/product-sumcheck-two-elements.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/product-sumcheck-two-elements.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "contributions": "Statement and Lean by Marley (Muse Spark agent) for Lana (busrolana1212); I read the pinned leanVM code (sumcheck.rs, multilinear.rs, transcript.rs) and the merged leanVM records, noticed that product_sumcheck's rounds were the only unmodelled round format in the merged chain (acknowledged in PR #185's limitations), and proved in Lean that each round sends exactly two of its three coefficients with the running claim preserved through the fold and the loop. Compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Covers only the round format and the running claim of product_sumcheck, not the soundness of the full GKR/sumcheck protocol: the 1/3 saving is per round-polynomial message (2 of 3 coefficients), not per total proof size, since grind nonces, commitments and Merkle paths are unchanged. Tables must have length an exact multiple of 2*width, as chunks_exact drops a trailing partial chunk; all five call sites pass lengths of the form 2^k * width, so the exact case is the deployed one. The field is abstracted as any field of characteristic 2 (F128 is one instance); the transcript grind and Fiat-Shamir binding are not modelled, only which coefficients are sent. The full-loop iteration is a supporting lemma in the same file (claimEval_eq), not part of the main theorem; the loop is modelled with fuel (an explicit list of challenges), not with the Rust while loop's termination argument; termination follows because each round halves the table. Nothing new is claimed about Sumcheck::round (#166/#168/#175), about fold's extension semantics (#312), or about GKR soundness (#146/#159)."
+}
