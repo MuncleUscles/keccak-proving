@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND cost of Keccak chi under any input restriction: one gate per free-neighbour output (known column 960, not 1600)",
+  "claim": "For the Keccak chi layer (FIPS 202 Section 3.2.4) with any subset of the 1600 input bits fixed to constants, the exact multiplicative complexity is the number of output positions q whose two chi neighbours (x+1,y,z) and (x+2,y,z) are both free. The circuit model is the standard XOR-AND straight-line model (Model A): affine forms in the inputs and earlier gates are free, each AND of two affine forms costs one, outputs are affine forms. Upper bound: one AND gate per counted output computes its quadratic monomial (!b[x+1]) & b[x+2]; every uncounted output has a fixed neighbour, so its monomial collapses to an affine function and needs no gate. Lower bound: mixed second-difference probes in the two neighbour directions kill every affine signal and isolate exactly one counted output each, mapping the counted outputs to unit vectors; k AND gates span at most 2^k xor-combinations of probe-vectors while the counted outputs span 2^m, so k >= m even when gates are shared across all 320 rows. Corollaries by counting: nothing fixed gives the familiar 1600; one full known column gives 3 ANDs per row, 960 total, saving exactly 640; one known lane gives 1472; a single row with one fixed bit drops from 5 to exactly 3. This quantifies precisely how much known input bits help chi in known-capacity and constant-absorption settings, and no circuit can extract more.",
+  "novelty": "The credited chi-layer-exact-and-bijective and exact-keccak-round-and-complexity records settle the unrestricted cost 1600. No merged submission (265 titles checked 2026-12-12) and none of the first 100 open PR titles states an exact cost under input restrictions. This record proves the exact formula for every fixing pattern at once, not a single instance: fixing bits helps exactly by collapsing the monomials that touch them, and the probe/counting lower bound rules out any further saving from sharing gates across rows or slices. The restricted exact cost is the building block needed for restricted-input and known-capacity lower-bound arguments, where the unrestricted 1600 figure overcounts.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 Section 3.2.4 defines the chi step mapping whose restricted-input AND complexity is determined here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/chi-layer-exact-and-bijective.json",
+      "relationship": "Credited exact unrestricted chi cost 1600 in a pinned ZMod 2 straight-line model; this record generalizes exactness to arbitrary input restrictions, recovering 1600 when nothing is fixed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/exact-keccak-round-and-complexity.json",
+      "relationship": "Credited exact one-round complexity 1600 via mixed-difference probes; the probe method is adapted here to restricted monomials, where fixed neighbours collapse outputs to affine functions."
+    }
+  ],
+  "research_direction": "Exact multiplicative complexity of Keccak chi under input restrictions, for known-capacity and restricted-input lower bounds.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the chi step mapping formalized here; the exact restricted cost formula is a circuit-complexity property of that definition.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "The counted-output formula was derived from monomial independence modulo affine functions: an output carries a quadratic monomial iff both chi neighbours are free, distinct counted outputs carry distinct monomials, and every circuit output is an affine combination of inputs and AND gates. Verified numerically in Python before formalizing: GF(2) rank checks for every fixing pattern and constant assignment on a chi row, and exhaustive search showing no 2-AND circuit computes a one-fixed-bit row. Prior-art search: titles of all 265 merged submissions and the first 100 open PRs on MuncleUscles/keccak-proving checked 2026-12-12; exact unrestricted chi cost is credited, no restricted-input exact cost found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-restricted-input-exact-and-cost.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/chi-restricted-input-exact-and-cost.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC83CAC7dAd9ab92A545342799ba7b77f99cbea02",
+    "contributions": "Derived the exact restricted-cost formula, verified it numerically (GF(2) rank checks for all row fixing patterns; exhaustive 2-AND circuit search for the fixed-bit row), and wrote the Lean proof (core Lean only, no Mathlib lemmas needed beyond the imported tactic environment). Checked locally with Lean 4.36.0: compiles clean with no warnings, axioms exactly propext, Classical.choice, Quot.sound. AI-assisted (Muse Spark agent) under the account holder's direction.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This is an exact cost for a single chi layer under input restrictions; it does not improve the unrestricted 1600 bound or any multi-round lower bound by itself. The restricted function is defined by overwriting fixed input bits with constants before chi (fixed positions are dummy inputs the function ignores). The circuit model is a self-contained Bool restatement of the standard XOR-AND straight-line model, not imported from a pinned MCAtMost/EthLib definition, so equivalence to pinned models is by inspection of the definitions. Numeric corollaries (960, 1472, 1600) are counting consequences of the proved formula."
+}
