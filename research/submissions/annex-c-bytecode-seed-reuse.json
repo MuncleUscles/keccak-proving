@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A first-repeat bound for the complete padded bytecode IV hash and verifier seed",
+  "claim": "For each fixed list of at most 2^34 machine words and any public input digest, the probability of repeating an input while hashing the tagged bytecode or when forming its verifier seed is at most 2^-225. The selected theorem evaluates an explicit exact rational recurrence that answers each fresh forward permutation query uniformly without replacement, starting from empty input and output sets and stopping at the first repeated input. Every whole block and the padded final block appear in order. With n subsequent blocks and room H, the proof gives (n + 2^1344)(H+1)/(2^1600-H). A fixed XOR block gives an injective map of the full state. Only the terminal seed uses the larger four-word digest fibers.",
+  "novelty": "The query-count bound, pinned hash and first bad-event counting method are prior art. The new estimate follows the actual bytecode message across the IV-to-transcript boundary and charges every fixed XOR transition at its full-state collision cost. A separate terminal term accounts for the digest truncation. No independence of successive queries is assumed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Lib.lean#L150-L172",
+      "relationship": "The actual tag, serialized bytecode hash, digest-to-seed transition and single shared permutation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Keccak.lean#L95-L140",
+      "relationship": "The zero initial state, 136-byte blocks, final padded block, little-endian lanes and four-word output."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Transcript.lean#L65-L67",
+      "relationship": "The actual placement of the IV, public digest and zeros in all 25 lanes."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/RandomPermutation.lean#L30-L78",
+      "relationship": "On an unseen input the output is uniform over the range still unassigned. The finite recurrence stops at the first repeat, which can be tested before drawing its output."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Rpm/Cost.lean#L445-L465",
+      "relationship": "The upstream query-cost analysis already uses the 9-byte tag and bytecode size cap. This submission does not claim the block count as novel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/349",
+      "relationship": "This earlier result concerns a single adaptive overwrite of sixteen rate lanes. Here a sequence of fixed, XOR-absorbed blocks is followed by a digest-to-seed map with a different fiber size."
+    }
+  ],
+  "research_direction": "I-D. Bind the real verifier seed to the same Keccak permutation used by the Annex C transcript and bound reuse across the IV-hash boundary.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Lib.lean#L150-L172",
+        "title": "Verifier bytecode seed",
+        "relationship": "The actual tag, serialized bytecode hash, digest-to-seed transition and single shared permutation.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Earlier public code or proof linked in this entry."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Keccak.lean#L95-L140",
+        "title": "Keccak-256 padding and absorption",
+        "relationship": "The zero initial state, 136-byte blocks, final padded block, little-endian lanes and four-word output.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Earlier public code or proof linked in this entry."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/RandomPermutation.lean#L30-L78",
+        "title": "Lazy permutation",
+        "relationship": "On an unseen input the output is uniform over the range still unassigned. The finite recurrence stops at the first repeat, which can be tested before drawing its output.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Earlier public code or proof linked in this entry."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/349",
+        "title": "Adaptive bus capacity fibers",
+        "relationship": "This earlier result concerns a single adaptive overwrite of sixteen rate lanes. Here a sequence of fixed, XOR-absorbed blocks is followed by a digest-to-seed map with a different fiber size.",
+        "authors": [
+          "Edgars Nemše and Codex"
+        ],
+        "priority_evidence": "Earlier public code or proof linked in this entry."
+      }
+    ],
+    "discovery_basis": "The pinned IV, bytecode hash and verifier seed share one permutation. Intermediate inputs absorb fixed blocks by XOR. Conditioning on a fresh output and separating the single digest truncation from those injective steps yields the bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/annex-c-bytecode-seed-reuse.json",
+    "reproduce": "Run pnp check research/submissions/annex-c-bytecode-seed-reuse.json --lean on the pinned Keccak configuration. The selected theorem is AnnexC.IvCollision.bytecode_seed_bound. The native check reconstructs this bundle by SHA-256, applies its selected theorem to the pinned lazy permutation, and yields 2^-130 + 2^-225 through the bus mixing scalar. Run python3 verify_native.py /path/to/leanVM --opening iv-seed-reuse from the immutable companion. Native selected-bundle application: https://github.com/MuncleUscles/leanVM/blob/cc4b0e9eaa8e1f6f2ce51f40f4bca6114bdacb72/formal/lean_vm/keccak_research/NativeIvSeed225.lean#L46 . Composed theorem: https://github.com/MuncleUscles/leanVM/blob/cc4b0e9eaa8e1f6f2ce51f40f4bca6114bdacb72/formal/lean_vm/keccak_research/NativeIvTightRoot.lean#L38 . All six native kernel checks and the independent source rebuild: https://github.com/MuncleUscles/leanVM/blob/cc4b0e9eaa8e1f6f2ce51f40f4bca6114bdacb72/formal/lean_vm/keccak_research/iv-seed-native-check.json ."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "contributions": "Edgars Nemše prioritized I-D. Codex constructed the first-repeat recurrence, the separate injective-block and digest bounds, and the Lean proof. leanVM contributors supplied the byte encoding, padding, seed, state equivalence and fresh permutation law."
+  },
+  "limitations": "The result is a classical lazy-permutation probability for a fixed program, an empty initial log and no interleaved prover queries. It bounds reuse through the verifier seed only. Soundness of the remaining Fiat–Shamir transcript, a concrete Keccak-f permutation security claim, and independent leanVM team sign-off remain open."
+}
