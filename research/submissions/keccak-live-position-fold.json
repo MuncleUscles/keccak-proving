@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact joint product count for the six live Keccak position folds",
+  "claim": "For a independent depth-d interpolation trees, materializing all intermediate field values requires exactly a*(2^d-1) mixed scalars, even when all challenges are available together, nonlinear preprocessing of either input block alone is free, and products may be shared across levels. One ordinary field multiplication per parent attains the bound. For the state and weights across 25 independent 64-entry lanes, the first six position rounds attain the exact count of 3,150. A sparse stable-prover implementation skips the seven padded lanes and reduces all eleven rounds to 1,606 pair scores and 3,274 scalar binds per layer.",
+  "novelty": "A pair of Boolean challenges and a marked leaf isolate each internal interpolation node. Mixed differences convert these tests into independent coordinate vectors, giving a joint lower bound across all rounds. The Rust patch improves the published 32-lane shared-neighbor baseline by omitting 441 cubic pair visits and 882 scalar binds. It uses the consumed state buffer for the lane-boundary views. The companion proves the complete adaptive transcript and benchmarks the two implementations on the same hardware.",
+  "limitations": "The bound requires all folded rows in a model with independent weights and state. It concerns scalar arithmetic and permits arbitrary sharing and separate preprocessing. Returning selected openings or using correlated input rows changes the computational model. The 29.9 percent timing reduction is for the position step on one machine. The complete proof corpus measures transcript equality.",
+  "research_direction": "Reduce the whole-batch work of the pinned Keccak prover and establish the minimum cost of materializing its live folded tables.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/554",
+      "relationship": "Published the neighbor-sharing schedule and its adaptive semantics first. Its benchmark patch retains 32 lanes. We compare directly with that exact control, omit seven padded lanes and prove the tight joint product count for all live intermediate tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/175",
+      "relationship": "Provides the formal cubic used as a direct dependency in the supplementary eleven-round transcript proof. The main interpolation-rank result is self-contained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/305",
+      "relationship": "Reduces products within a cubic pair. We retain the pinned cubic arithmetic and reduce the number of pairs visited and the number of table binds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/169",
+      "relationship": "Supplies arithmetic counts for a reference program, including local pair scores and binds. We give a joint lower bound allowing arbitrary sharing and preprocessing for materializing every live folded cell."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "Defines the 11 rounds and pads 1,600 inputs to 2,048 positions. This is the baseline for eight complete prover/verifier replays."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/primitives/src/multilinear.rs",
+      "relationship": "The scalar field product used for each parent is the primitive counted in the matching construction."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/554",
+        "title": "Share the neighbor tables in the Keccak GKR position sumcheck",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Published the neighbor-sharing schedule and its adaptive semantics first. Its benchmark patch retains 32 lanes. We compare directly with that exact control, omit seven padded lanes and prove the tight joint product count for all live intermediate tables.",
+        "priority_evidence": "The linked public source predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/175",
+        "title": "Position-round cubic of the stable Keccak prover",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Provides the formal cubic used as a direct dependency in the supplementary eleven-round transcript proof. The main interpolation-rank result is self-contained.",
+        "priority_evidence": "The linked public source predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/305",
+        "title": "Karatsuba reductions for the position cubic",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Reduces products within a cubic pair. We retain the pinned cubic arithmetic and reduce the number of pairs visited and the number of table binds.",
+        "priority_evidence": "The linked public source predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/169",
+        "title": "Exact multiplication counts for a packed Keccak layer",
+        "authors": [
+          "banse"
+        ],
+        "relationship": "Supplies arithmetic counts for a reference program, including local pair scores and binds. We give a joint lower bound allowing arbitrary sharing and preprocessing for materializing every live folded cell.",
+        "priority_evidence": "The linked public source predates this submission."
+      }
+    ],
+    "discovery_basis": "Inspected the pin, tested a sparse 25-lane layout and traced the six low-coordinate folds. Compared against the newly public shared-neighbor baseline, then isolated every internal output by routing Boolean probes to and away from its subtree."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-live-position-fold.json",
+    "reproduce": "Replay PositionTree.exact_fold_rank. The bundle also contains the explicit constructive evaluator and the 50-tree depth-six specialization. The companion has a Lean proof of the eleven-round transcript, the Rust patch, eight proof hashes, paired controls and raw benchmark samples. https://github.com/sofakingdom82/keccak-proving/tree/f4d7f168d8d5daf39323e9bdda9ff1d3b196bed0/reproduction/keccak-live-position-fold"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed this work using OpenAI Codex. Codex derived the mixed-difference lower bound, proved attainability and the padded-lane omission, implemented the sparse layout and replayed the stable prover. JspIIV published the shared-neighbor schedule and original cubic specification. The sources above identify the baseline and related cost models.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Offline Lean, six independent checkers and isolated Rust differential benchmarks"
+    }
+  }
+}
