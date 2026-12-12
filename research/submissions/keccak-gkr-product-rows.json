@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Tile the stable Keccak GKR product pass by row",
+  "claim": "For every witness block and every position weight, Keccak GKR step 1 can replace its 200-run transposed product table with a 40-run buffer reused for each Keccak row. The tile placement agrees with the pinned Rust lane addresses. Accumulating tile sums in byte planes and transposing once preserves the 32 by 48 weighted coefficient table, hence any deterministic continuation of the product pass. Each worker's product staging allocation falls from 307200 to 61440 bytes, and its single 24576-byte coefficient buffer changes representation without changing size.",
+  "novelty": "This changes the dataflow of the stable prover's first GKR step, before the skip, by consuming each Keccak row's transpose words as soon as they are produced. It reuses the existing mapping kernel and accumulates through the final transpose, so the solution performs one transpose per coefficient batch across all rows. The Lean proof ties the row groups to the exact pinned indexing and proves coefficient equality and transpose commutation. The companion Rust patch compares all 1536 coefficient entries with the pinned dense routine.",
+  "research_direction": "I-D. Reduce per-worker product staging in the stable 24-round Keccak GKR prover.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/product.rs#L26-L91",
+      "relationship": "Source of the dense 200-run buffer, transpose indexing and weighted coefficient accumulation. The companion replay retains this dense routine as its reference."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/170",
+      "relationship": "Proves the dense implementation's coefficient formula and source bit transposes. The new result changes the storage schedule and proves its equality to the dense coefficients."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/215",
+      "relationship": "Proves that the two carry-less products implement the unprojected chi on embedded packs. The tiled Rust routine retains those two operations unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/540",
+      "relationship": "Reduces storage in the terminal commitment opening after GKR. This contribution changes the product polynomial computation at the start of each layer."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/product.rs#L26-L91",
+        "relationship": "Pins the product table dimensions, zero-based Keccak row layout and original block_sums routine used in the replay.",
+        "title": "Stable leanVM Keccak GKR product pass",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Immutable upstream file at the pinned revision, cross-checked against the current upstream main file."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/170",
+        "relationship": "Establishes the dense implementation's weighted-bit coefficient formula. This submission proves and tests a different memory schedule using that interpretation.",
+        "title": "Step 1 of leanVM's Keccak GKR prover computes the product polynomial coefficients",
+        "authors": [
+          "Keccak proving PR 170 contributors"
+        ],
+        "priority_evidence": "Merged formal baseline proof with selected theorem Kb.polynomial."
+      }
+    ],
+    "discovery_basis": "The global index is 40 times the row plus the local run index, so a Keccak row fills a disjoint block of the dense table. Linearity of the byte maps and final byte-plane transpose makes the same 1536 weighted sums available with a single local tile."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-product-rows.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-product-rows.json --lean. Apply https://github.com/JspIIV/keccak-proving/blob/b2aeb72c5e437b77cb976cff93e0484978525b2e/research/reproduction/keccak-gkr-product-rows.patch to leanVM@d3228718029c792de015f75f469624ba2ac8f080. Run cargo test --release -p stable_keccak_gkr --lib and the ignored product::replay::profile_product_tile test separately."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6133087733DB7893829A3cc36636eDc55CD39159",
+    "contributions": "JspIIV contributes the row-tiled product schedule, the Lean equivalence proof, the Rust patch and the replay measurements. The existing field maps, carry-less products and dense reference are from the pinned leanVM code.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The proof models exact array coordinates, byte weighting, byte-plane selection and additive accumulation. The compiled Rust program is tested against the dense reference, rather than extracted from Lean. The reduction is in product staging allocation per worker, not whole-prover RSS. The timings are a single-host block microbenchmark. This change preserves the prover's output relation and makes no new soundness claim."
+}
