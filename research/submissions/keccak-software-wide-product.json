@@ -1,0 +1,91 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Verify a nine-multiply software carryless product for the stable Keccak prover",
+  "claim": "For all pairs of 64-bit words, the specified nine-product fixed-width software kernel returns the exact 128-bit carryless polynomial product. Its Rust transcription accelerates the original pinned Keccak prover on the tested software x86-64 build.",
+  "novelty": "Machine-check the complete fixed-width packed-integer schedule, including carry bounds, 128-bit truncation, two Karatsuba levels and restoration of four high bits. Provide a patch against the original prover with byte-identical verified proof transcripts and paired end-to-end measurements.",
+  "limitations": "Lean verifies a BitVec transcription. Rust correspondence is checked by differential tests and full proof replays. Measurements cover one CPU and eight fixtures with hardware carryless instructions disabled. Actual timing depends on target, compiler and workload.",
+  "research_direction": "Speed up binary-field arithmetic throughout the stable Keccak prover on x86-64 software builds while preserving the witness, proof format and verifier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/primitives/src/field/lanes/portable.rs",
+      "relationship": "The exact pin supplies the binary schoolbook reference, public API and whole-prover comparison."
+    },
+    {
+      "reference": "https://bearssl.org/constanttime.html#ghash-for-gcm",
+      "relationship": "Prior packed-integer carryless multiplication with holes between binary coefficients and analysis of digit capacity."
+    },
+    {
+      "reference": "https://members.loria.fr/PZimmermann/mca/mca-cup-0.5.5.pdf",
+      "relationship": "The classic three-product identity supplies the two levels of even/odd decomposition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/215",
+      "relationship": "The original calls compute ordinary binary polynomial products. We verify the replacement software primitive for every pair of 64-bit words."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/568",
+      "relationship": "Optimizes the number and shape of calls in one prover kernel. This experiment uses the original pin and changes the general software multiplier itself."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/primitives/src/field/lanes/portable.rs",
+        "title": "Pinned portable schoolbook multiplication",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The exact pin supplies the binary schoolbook reference, public API and whole-prover comparison.",
+        "priority_evidence": "The cited implementation, publication or public research submission predates this integration."
+      },
+      {
+        "reference": "https://bearssl.org/constanttime.html#ghash-for-gcm",
+        "title": "BearSSL software GHASH",
+        "authors": [
+          "Thomas Pornin"
+        ],
+        "relationship": "Prior packed-integer carryless multiplication with holes between binary coefficients and analysis of digit capacity.",
+        "priority_evidence": "The cited implementation, publication or public research submission predates this integration."
+      },
+      {
+        "reference": "https://members.loria.fr/PZimmermann/mca/mca-cup-0.5.5.pdf",
+        "title": "Modern Computer Arithmetic, Karatsuba multiplication",
+        "authors": [
+          "Richard P. Brent",
+          "Paul Zimmermann"
+        ],
+        "relationship": "The classic three-product identity supplies the two levels of even/odd decomposition.",
+        "priority_evidence": "The cited implementation, publication or public research submission predates this integration."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/215",
+        "title": "Formal semantics of the pinned product-pass carryless calls",
+        "authors": [
+          "zuoji-dev"
+        ],
+        "relationship": "The original calls compute ordinary binary polynomial products. We verify the replacement software primitive for every pair of 64-bit words.",
+        "priority_evidence": "The cited implementation, publication or public research submission predates this integration."
+      }
+    ],
+    "discovery_basis": "Combine known packed multiplication and Karatsuba. Compare a direct sixteen-product schedule, a nine-product saturation correction and a nine-product schedule with a bounded source. Machine-check the last construction and test it in the pinned prover."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-software-wide-product.json",
+    "reproduce": "Replay HoleProduct.machine_correct for all BitVec 64 inputs. The companion contains both Rust patches, the paired sample measurements and SHA-256 digests for all eight proof streams. https://github.com/sofakingdom82/keccak-proving/tree/a8959aff6c2a71428366f1f1a7a85764473784da/reproduction/keccak-software-wide-product"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed the work with OpenAI Codex. Codex implemented the candidate and alternatives, developed the fixed-width Lean proof, and tested and measured the integration against the pinned prover.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Offline Lean replay with six checkers and paired Rust prover runs"
+    }
+  }
+}
