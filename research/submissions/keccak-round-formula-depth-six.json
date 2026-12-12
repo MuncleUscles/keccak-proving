@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact fan-in-2 formula depth 6 for one Keccak-f[1600] round, with 24-round depth at most 144",
+  "claim": "For one FIPS 202 Keccak-f[1600] round (theta, rho, pi, chi, iota) with an arbitrary round constant, in the fan-in-2 XOR/AND formula model whose leaves are literals (a negated literal has depth 0), the output bit at (0,0,0) has formula depth exactly 6: an explicit depth-6 formula computes it and no formula of depth at most 5 does. The lower bound is exact dependence: that output bit depends on exactly 33 input bits (three pairwise disjoint 11-bit theta supports combined by chi), every one of the 33 is influential, and a depth-d formula has at most 2^d leaves, so 33 > 2^5 forces depth at least 6. Every output bit of the round, for every round constant, is computed by an explicit formula of depth at most 6 (balanced 11-leaf theta xor trees of depth 4, then the chi AND and XOR, with the chi NOT and iota constant absorbed into leaf polarities), so one round has formula depth exactly 6 in the sense that some named output bit needs 6 and all output bits achieve 6. Signed substitution composes rounds: n rounds have formula depth at most 6n for every output bit and every choice of round constants, in particular 24 rounds of Keccak-f[1600] have formula depth at most 144.",
+  "novelty": "Credited depth work on this track measures other quantities: #488 is depth-bounded XOR-SLP (circuit, with sharing) complexity of theta alone, and #646 is multiplicative (AND-layer) depth, exactly n for n<=7 rounds, where XOR layers are free. Neither determines fan-in-2 formula depth, where XOR and AND gates both count, sharing is disallowed, and a single round already costs 6 rather than the multiplicative depth 1. The new content is the exact dependence count 33 for a round output bit (three disjoint 11-bit theta supports), the resulting sharp depth-6 threshold via the leaf bound, the matching explicit depth-6 formula for every output bit and round constant, and the signed-substitution composition giving depth at most 6n, hence at most 144 for the full 24-round permutation. This differs from open #598 and #575 (theta-only XOR gate counts at depths four and five, no chi, no formula-depth threshold for a full round) and from open #654 (column-local layer depth and wiring budgets, a different restricted model).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/488",
+      "relationship": "Credited exact depth-bounded XOR-SLP complexity for theta; theta alone in a sharing circuit model, whereas here the full round including chi is measured in fan-in-2 formula depth without sharing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/646",
+      "relationship": "Credited exact algebraic degree 2^n and multiplicative depth n for 1<=n<=7 rounds; multiplicative depth counts only AND layers, while formula depth here counts XOR and AND gates, giving exactly 6 for one round and at most 144 for 24 rounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/598",
+      "relationship": "Open: theta paired-column XOR frontier of 4800 gates at depth four and 3200 at five; theta-only gate counts, distinguished from the full-round formula-depth threshold proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/575",
+      "relationship": "Open: exactly 320 third-layer XOR gates for depth-four theta; again theta-only, no chi combination or 33-bit dependence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/654",
+      "relationship": "Open: exact depth, gate volume and wiring budgets for 24 column-local layers; a column-restricted model, not unrestricted fan-in-2 formulas for the full round."
+    }
+  ],
+  "research_direction": "Exact fan-in-2 formula depth of Keccak-f[1600] rounds, complementing AND-gate and multiplicative-depth ladders.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/488",
+        "title": "Exact depth-bounded XOR-SLP complexity for theta",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Credited theta depth frontier that this full-round formula-depth result extends past chi.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/646",
+        "title": "Exact algebraic degree and multiplicative depth for n<=7 rounds",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Credited multiplicative-depth ladder; formula depth is the complementary all-gates-count measure.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Audited credited depth contributions (#488 theta XOR-SLP, #646 multiplicative depth) and open neighbours #598/#575 (theta depth-four/five gate counts) and #654 (column-local layers); none states a fan-in-2 formula-depth value for a full round. The 33-bit dependence was derived from the theta support structure (11 bits per theta output, three disjoint supports under chi at output (0,0,0)) and the depth threshold from the standard leaf bound for formulas; the round is transcribed self-containedly from FIPS 202 (theta/rho/pi/chi/iota, rho offset table) with the round constant as a parameter."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-formula-depth-six.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 and audit KeccakRoundFormulaDepth.round_formula_depth_eq_six (axioms: propext, Classical.choice, Quot.sound). Companion results in the same source: round_output_exact_dependence, every_output_formula_depth_le_six, twentyfour_rounds_depth_le_144."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized the exact-dependence and formula-depth results for halihalibt, transcribing the FIPS 202 round self-containedly (core only, no imports)."
+  },
+  "limitations": "Exact 33-bit dependence and the depth-6 lower bound are proved for the named output bit (0,0,0), for every round constant; they are not formalized separately for all 1600 output bits, although the depth-6 upper bound is proved for every output bit and the 24-round bound for every output bit and round constants. By round symmetry every output bit has the same dependence count, but the disjointness case analysis on rho offsets for arbitrary coordinates is omitted, so 'exactly 6' means: the named bit needs 6 and every bit is computable in 6. Depth convention: leaves are literals, so a negated input bit has depth 0 and NOT is free only at leaves (the chi NOT and iota constant are absorbed into leaf polarities, and negation of a round output is pushed down the left XOR spine in composition); a model charging for NOT gates or for constant leaves would shift values. This is formula depth (no sharing), not circuit/SLP depth or AND-gate count, and the 144 bound is an upper bound only: no matching lower bound for 2 or more rounds is proved, and the round is a self-contained FIPS 202 transcription rather than the pinned EthLib implementation."
+}
