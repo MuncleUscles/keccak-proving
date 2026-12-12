@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact deterministic communication complexity 256 bits for Keccak theta diffusion across a column partition",
+  "claim": "Split the Keccak-f[1600] state by columns: Alice holds columns 0 and 1, Bob holds columns 2, 3 and 4, and each party must learn its own theta output columns. The theorem ThetaComm.theta_communication_exact proves the exact deterministic communication complexity of this theta diffusion step is 256 bits, quantified over arbitrary interactive protocols in which the parties adaptively send one bit at a time in either direction (cost = worst-case number of bits sent, equivalently protocol-tree depth). The construction sends the four relevant column parities: Alice sends C0 and C1 (128 bits) and Bob sends C2 and C4 (128 bits), after which each party computes its theta columns locally. The lower bound is a fooling family of 2^256 input pairs indexed by those four column parities (C0, C1, C2, C4, with C3 = 0): for distinct indices, crossing the two inputs changes Alice's required theta columns or Bob's, so every leaf of a correct protocol tree separates distinct indices and the depth is at least 256. Interaction therefore does not help theta diffusion across this partition; in a layered distributed implementation of the 24 Keccak-f[1600] rounds with this column partition restored at each theta step, the theta steps alone cost 24 * 256 = 6144 communicated bits.",
+  "novelty": "Theta costs on this track are priced as shared-register bank width (#584), XOR-gate frontier at fixed depth (#598) and lookup/response words (#600). None of those determines the interactive communication complexity of theta diffusion between two parties holding a column partition, where adaptivity and two-way interaction could in principle beat any one-way message or shared-bank encoding. The new content is the exact threshold 256 against arbitrary adaptive two-way protocols with partitioned output, via a fooling family indexed by the four column parities that cross the partition, matching the parity-exchange construction. It is the communication-resource analogue of the track's exact cost thresholds for Keccak diffusion.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/584",
+      "relationship": "Credited exact 7,656-bit shared register bank for 24 Keccak diffusion layers. A one-way shared-bank encoding width; it does not bound adaptive two-way interactive protocols between column holders, nor give the per-step communication threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/598",
+      "relationship": "Credited exact paired-column XOR frontier for forward theta at depths four and five. Prices theta in XOR gates at fixed depth, not in communicated bits between parties."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/600",
+      "relationship": "Credited exact lookup and response-word frontier for 24 theta parity layers. Prices theta parity in lookup words, not interactive communication."
+    }
+  ],
+  "research_direction": "Exact communication-complexity thresholds for distributed Keccak-f[1600] round steps under state partitions.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/584",
+        "title": "Exact 7,656-bit shared register bank and sharp per-register fanout for 24 Keccak diffusion layers",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Establishes exact-width pricing of theta diffusion on this track; extended here from shared-bank width to interactive communication complexity.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/598",
+        "title": "Forward Keccak theta: exact paired-column XOR frontier of 4800 gates at depth four and 3200 at five",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Exact theta cost in a different resource (XOR gates at fixed depth); the present result prices the same diffusion step in communicated bits.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Searched the track's credited and open contributions for communication, interactive protocol, distributed and two-party results; none exist. Theta is priced as shared-bank width (#584), XOR-gate frontier (#598) and lookup words (#600). The fooling-set method is standard in communication complexity; the contribution is its exact formalization for Keccak theta diffusion across a column partition, with the parity-indexed fooling family matching the parity-exchange protocol."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-communication-complexity-256.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and audit ThetaComm.theta_communication_exact (axioms: propext, Classical.choice, Quot.sound). Core-only, no imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact 256-bit interactive communication threshold for theta diffusion across the {0,1}|{2,3,4} column partition, self-contained core-only Lean (no imports): fooling-family lower bound against arbitrary adaptive protocols and the parity-exchange construction."
+  },
+  "limitations": "The result prices the theta step only, for the stated column partition {0,1}|{2,3,4}, deterministic protocols, and partitioned output (each party learns only its own theta columns). The 6144-bit figure for 24 rounds counts theta steps alone in a layered distributed implementation that restores this partition at each theta step; redistribution for rho/pi/chi between steps is not priced. Randomized protocols, other partitions, and communication for the full round or digest are outside the statement."
+}
