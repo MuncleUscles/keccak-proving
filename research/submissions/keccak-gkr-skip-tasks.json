@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, the skip's pass: sums over held tasks are exact over every block and half, and N - W - 1 block passes cheaper",
+  "claim": "Composes the credited pr-176 (Ke.eq_tables: eq_table_serial fills eq(r, .), and eq_table's tensor split) with the skip's walk over the witness, in a leanVM Keccak GKR proof at the track's pinned leanVM daa95928. skip.rs sums (L66-104) does not walk every block: it walks Layer::task (layer.rs L108-112), per segment the W written blocks and one padding block standing for all later ones, and adds each block's value at a mixed point of {0, 1, infinity}^4, per half, times groups[half][task], the Layer::task_weights (L116-127) of eq_table(point[4..]) taken at every other entry from half. Over any field of characteristic two and for any per-block values Q, the selected theorem Kw.skip_tasks states: (1) whenever every block past the written ones is the padding block and the blocks fit the table (2 N M <= 2^(|point| - 4)), the code's sum is the sum over every block g of every segment m and both halves of eq(point[4..], 2 (N m + g) + half) Q, exactly the summand the skip's rounds are defined over; (2) that weight splits as eq(point[4], half) eq(point[5..], N m + g), the half apart from the block; (3) the cost: the code walks held = W + 1 tasks per segment instead of N blocks and pays 2 (N - W - 1) field additions per segment for the two halves' padding weights, so with pass the cost of one block_sums pass the code's cost plus M (N - W - 1) (pass - 2) is exactly the naive N M pass, a saving of M (N - W - 1) block passes less two additions each, with identical sums. The proof collapses the held tasks onto the blocks through task_weights per half, reads the table by pr-176 clause 1 and splits it by pr-176 clause 2 at L = 1.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum. pr-168 proves the skip's rounds from an extended table and pr-176 builds eq tables; neither models skip::sums' walk over Layer::task, the step_by(2) halves of task_weights or the padding block, nor counts what the shortcut saves in this pass. Our open #186 does the product pass, a different routine with one weight table.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/skip.rs",
+      "relationship": "sums' task walk; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "Layer::task and Layer::task_weights; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/168",
+      "relationship": "Credited. The skip's rounds from the extended table; no walk over the witness."
+    }
+  ],
+  "research_direction": "Ladder 4: cost of the pinned stable prover's Keccak GKR layer, the skip's pass over the witness with the padding shortcut",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/skip.rs",
+        "title": "leanVM stable_prover keccak_gkr skip.rs and layer.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read skip::sums' task walk and its two halves of task_weights after the credited pr-176, and composed them into the sum over every block with its exact pass count."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-skip-tasks.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-skip-tasks.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-176-7098d9fc14a9-fecb7499cdf2",
+      "use": "Definitions Ke.serial, Ke.eqv. Selected theorem Ke.eq_tables, clause 1 (eq_table(point[4..]) entries are eq) and clause 2 (the tensor split at L = 1, separating the half from the block).",
+      "importance": "Turns the code's table and its every-other-entry halves into eq at the claim point."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "The per-block values Q at the mixed points (block_sums' carry-less products) are arbitrary here; the binary points, the rounds and the table pass are not covered. Exact sums and an exact pass count; the cost model counts block_sums passes and field additions, not memory traffic."
+}
