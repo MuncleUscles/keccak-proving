@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR layer, grind_sample's rule for s: outside the 2^64 subfield, s has a power basis and determines the product polynomial",
+  "claim": "In a leanVM Keccak GKR proof at the track's pinned leanVM daa95928, layer.rs prove_layer draws the challenge s by grind_sample(bits, |s| s.to_limbs()[1] != 0) (L36-40): the prover grinds on until s leaves K, the subfield of 2^64 elements of E = GF(2^128) that holds every proper subfield, because there s has no power basis; the code puts the bad event at probability 2^-64, and the verifier (verifier/src/keccak.rs L155-156) accepts any passing nonce. Over any field E of 2^128 elements with its F2-algebra structure, with K = {x | x^(2^64) = x}, the selected theorem Kx.s_power_basis states: (1) K has at most 2^64 elements, so a uniform s lands in it with probability at most 2^-64, the code's figure; (2) for every s outside K, no nonzero polynomial over F2 of degree below 128 vanishes at s, that is 1, s, ..., s^127 is a power basis of E over F2, which is what the prover's rule buys; the artifact's lemma agree_eq derives that two binary polynomials of degree at most PRODUCT_BITS - 1 = 46, such as the product polynomials polynomial sends, that agree at such an s are equal. The proof: the Frobenius orbit s, s^2, s^4, ... of s has a minimal period dividing 128 (s^(2^128) = s in a field of 2^128 elements); a period dividing 64 would give s^(2^64) = s, so the period is 128 and the 128 conjugates s^(2^i) are distinct; a polynomial over F2 vanishing at s vanishes at each conjugate (aeval (x^2) p = (aeval x p)^2, by ZMod.expand_card), so a nonzero one has degree at least 128. K's size is bounded by the roots of X^(2^64) - X. The statement writes 2^64 and 2^128 as 2^(2^6) and 2^(2^7).",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum. Credited and open GKR soundness results (pr-138, pr-142, pr-155, pr-164, our #196) bound the bad challenges of the sumcheck and take s uniform over E; none states why the prover's grind_sample excludes K, that the exclusion costs at most 2^-64, or that s outside K has degree 128 over F2.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "prove_layer's grind_sample rule for s; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+      "relationship": "verify_layer's grind check and sample of s; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/142",
+      "relationship": "Credited. Soundness of the layer's challenges for uniform s; no statement on K."
+    }
+  ],
+  "research_direction": "Ladder 4: soundness and completeness of the pinned stable prover's Keccak GKR layer, the challenge s and its power basis",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+        "title": "leanVM stable_prover keccak_gkr layer.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read the comment on grind_sample's rule in prove_layer and proved the two facts it rests on: the size of K and the degree of every s outside it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-s-power-basis.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-s-power-basis.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "K is given as {x | x^(2^64) = x}, the unique subfield of 2^64 elements; that the code's test to_limbs()[1] != 0 is membership in it rests on F128's tower representation with F64 as the low limb, not modelled here. No dependency; the field is any field of 2^128 elements."
+}

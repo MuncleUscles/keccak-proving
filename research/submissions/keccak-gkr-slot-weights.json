@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR opening slot_weights: each segment's 1600-bit block lands at its slots, and the verifier's row contracts the slot kernel against it",
+  "claim": "leanVM's crates/stable_prover/keccak_gkr/src/open.rs at the track's pinned commit daa95928: slot_weights (L47-57), the weight a claim puts on each (slot, z) of the committed block. A state is 25 lanes of 64 slices, 1600 bits; segment m's state sits at slots 25*(first+m)+lane, each slot's 64 bits scaled by the segment's eq entry and the claim's position weight. The two loops are modelled as they run: an outer loop over the count committed segments, each writing segments[m] * weights[j] at 64*25*(first+m) + j for every bit j < 1600 of the segment, from the zeroed block. The selected theorem Ksw.slot_weights, over any commutative semiring (the code's F128 field included), states four things. First, the block spec: every written position carries the segment's eq entry times the claim's position weight. Second, every position outside the count written blocks is zero. Third, the word-level view word_weights, which steps by 64 over slot_weights, is bit 0 of every slot: its entry 25*(1+m)+z carries segments[m] * weights[64*z]. Fourth, the verifier's row loop (keccak.rs open L213-226) contracts the slot kernel against this array: the sum over m, l of slots[25*(first+m)+l] * slotWeights[64*(25*(first+m)+l)+z] equals the sum over m, l of segments[m] * slots[25*(first+m)+l] * weights[64*l+z]. The proofs are an induction over the segment loop with the block-disjointness invariant: the blocks of distinct segments cannot collide because a state is exactly 1600 bits, so no write overwrites another and the loop's result is the closed form.",
+  "novelty": "Checked on 2026-12-07 by grepping every artifact and submission in research/ for slot_weights, slot weights, open.rs and eq_table, and by listing the PR titles on keccak-proving and on leanVM. Credited keccak-gkr-open-slices models the prover's slices (open.rs L64-89), transpose64 and BitFold - the slot evaluation at a pack point - and does not model slot_weights or word_weights. The eq-table records (keccak-gkr-eq-tables) give eq_kernel's values, which slot_weights scales by; none proves the slot layout or the verifier's row contraction. Credited #191 is embed_run and row_positions - the pack embedding and the (row, slice, column) bijection - not the slot weights of the committed block. No record states where a committed segment's 1600 bits land, that the writes of distinct segments cannot collide, or that the verifier's row loop is the slot kernel contracted against this array.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/open.rs",
+      "relationship": "slot_weights (L47-57) transcribed and refined; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+      "relationship": "open's row loop (L213-226), the contraction the fourth result proves; upstream's, unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/191",
+      "relationship": "Credited. embed_run and row_positions (the pack embedding and position bijection); not slot_weights."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/226",
+      "relationship": "Open, this contributor's. The verifier's linear_transpose adjoint; no slot weights."
+    }
+  ],
+  "research_direction": "Ladder 4: the verifier's opening - the slot layout of the committed block",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/open.rs",
+        "title": "leanVM crates/stable_prover/keccak_gkr/src/open.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "slot_weights transcribed and refined; code and licence remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Read open.rs while checking what the opening leaves for the verifier's row loop; slot_weights is the one loop of the opening with no record, and the verifier's row is defined by contracting against it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-slot-weights.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-slot-weights.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Target, transcription, statement and Lean by the wallet's agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Hand transcription with line citations. The eq entries are modelled as an arbitrary function of the segment index (eq_table is covered by keccak-gkr-eq-tables); the array is modelled as a total function on the naturals rather than a fixed-size vector, so the size bound 64 << slot_log is not modelled; the sumcheck, the transcript and the field arithmetic are not modelled, and no cost is claimed: a structural identity between the pinned loops and the slot layout."
+}

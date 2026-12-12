@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, a layer from the product polynomial through the skip: U(s) is the skip table's claim and all four skip rounds pass",
+  "claim": "Composes the credited pr-170 (Kb.polynomial, the product polynomial's coefficients) and pr-168 (Ks.skip_rounds, the skip's table and rounds) into the first half of a leanVM Keccak GKR layer as prove_layer (crates/stable_prover/keccak_gkr/src/layer.rs L32-50, at the track's pinned leanVM daa95928) runs it: the prover sends polynomial's 47 coefficients, the claim becomes U(s) = poly_eval(product, s), skip::sums (skip.rs L101-105) fills the skip's binary points from the packs' parts, sums[ternary(q)] = (1 + half) poly_eval(per_pack[q], s) + half poly_eval(per_pack[16 + q], s), and skip::prove_rounds (skip.rs L151-172) runs four rounds. Over any field of characteristic two, the selected theorem Kh.layer_head states, for every product word family, task weights, position weights, four low pack coordinates p, fifth coordinate half, point s and challenges cs: (1) by pr-170 clause 3, U(s) is the sum over coefficients c, packs y, tasks t and positions j of eq(point[..5], y), the task's weight and weights[j] times s^c wherever bit c of the product is set, the true value of the claim; (2) U(s) equals the claim on the skip's table extend(binary) at p, the table pr-168 clause 1 identifies with the multilinear on {0,1,inf}^4, by splitting eq(point[..5], .) at its fifth variable and reading extend at the binary points; (3) from that claim all four skip rounds pass: in each the claim is (1 + r) h(0) + r h(1), the coefficients [at(0), at(0) + at(1) + at(2), at(2)] sent are the honest h, the claim moves to h(c) on the folded table, and the last claim is the folded table's entry 0, the value step 3 starts from (by induction with pr-168 clauses 2 to 4). So the honest prover's first half of a layer is accepted round by round from the claim it is handed.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum. pr-170 computes the product polynomial's coefficients and pr-168 the skip's table and one round at a time; neither states that U(s) is the claim the skip starts from, nor runs the four rounds, nor models skip::sums' binary points. The credited verifier-side records (pr-138, pr-142, pr-146, pr-155) take the prover's messages as given. Together with our open composition of the pack and position rounds (PR 181), this covers a layer's sumchecks end to end except fill.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/155",
+      "relationship": "Credited. Adaptive soundness of one layer, verifier side; no prover modelled."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "prove_layer steps 1 to 3 composed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/skip.rs",
+      "relationship": "sums (binary points) and prove_rounds composed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Credited. Completeness of the layer's equations; no prover routine."
+    }
+  ],
+  "research_direction": "Ladder 4: completeness of the pinned stable prover's Keccak GKR layer, its product step and skip rounds composed end to end",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+        "title": "leanVM stable_prover keccak_gkr layer.rs and skip.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read prove_layer's first half after the credited pr-170 and pr-168, and composed them through skip::sums' binary points."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-layer-head-composed.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-layer-head-composed.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-170-7bd063d850ee-9033cd43d7b6",
+      "use": "Definitions Kb.total and Kb.blockSum. Selected theorem Kb.polynomial, clause 3: each coefficient of the product polynomial is the bit-weighted sum over packs, tasks and positions, which gives the true value of U(s); the packs' parts are Kb.total at indicator pack weights.",
+      "importance": "Gives the meaning of the claim the skip starts from; without it the product's coefficients would be re-derived from the bit-sliced code."
+    },
+    {
+      "id": "pr-168-89358d1242e6-ef12f872969e",
+      "use": "Definitions Ks.extend, Ks.tv, Ks.claim, Ks.hr, Ks.atv, Ks.bfold, Ks.eqv, Ks.peval, Ks.ternary. Selected theorem Ks.skip_rounds, all four clauses: clause 1 reads extend at the binary points, clauses 2 and 3 in every round of the induction over the four skip rounds, clause 4 at its end.",
+      "importance": "The skip half of the composition; without it extend and each round would be re-proved."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Composition of pr-170 and pr-168 with skip::sums' binary points; the arithmetic of each piece is theirs. The mixed points of skip::sums are taken as extend computes them (pr-168), not from block_sums' bit-sliced products. grind_sample, instance_weights and the transcript are outside; s, half, p and the challenges are arbitrary. fill and step 3 onward are in PR 181. Completeness only."
+}

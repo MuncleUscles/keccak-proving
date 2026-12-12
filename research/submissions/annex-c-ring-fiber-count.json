@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact collision fibers of leanVM’s sixteen-challenge Keccak ring switch",
+  "claim": "For the two eight-coordinate challenges following 64 fixed slice claims, let K count the inner challenges for which all eight outer coefficients vanish. Over a finite field of characteristic two and order q, precisely q^15 + K(q^8−q^7) challenge pairs equate the claimed and honest targets. A nonzero Frobenius moment gives N+q^14 ≤ 2q^15. For uniform independent challenges this improves the upper bound from 2/q to 2/q−1/q².",
+  "novelty": "Gives an equality for arbitrary fixed slices, including degenerate inner draws, and a strictly tighter upper bound. Each remaining inner draw admits exactly q^7 outer draws by a pivot-coordinate bijection. The native follow-up instantiates the result with leanVM’s weights and accepts exactly when the ring claim holds of the given stack.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/ring_switch.rs#L13-L86",
+      "relationship": "The verifier reads 64 slice claims before sampling two vectors of eight challenges and computes the target by Horner evaluation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/RingMap.lean#L295-L309",
+      "relationship": "Identifies the actual Horner target with the expanded weighted sum used in this count."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/ToArkLib/FrobeniusMap.lean#L188-L232",
+      "relationship": "Proves the prior upper bound of two times q to the fifteenth power by splitting on a zero coefficient vector. The present theorem counts the two disjoint fibers exactly."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/RingFields.lean#L206-L240",
+      "relationship": "Shows that any unequal native slice vectors have a nonzero Frobenius moment at one of the 64 indices, discharging the generic theorem’s hypothesis at the pin."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/139",
+      "relationship": "Previously checked the ring-switch target expansion. Here the subject is the cardinality of its collision event for fixed unequal slice vectors."
+    }
+  ],
+  "research_direction": "I-D, the closing ring switch that binds the Keccak proof’s 64 claimed slices to the stacked opening.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/ring_switch.rs#L13-L86",
+        "relationship": "The verifier reads 64 slice claims before sampling two vectors of eight challenges and computes the target by Horner evaluation.",
+        "title": "Rust 64-slice ring-switch target",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Public source at the cited revision or pull request."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/RingMap.lean#L295-L309",
+        "relationship": "Identifies the actual Horner target with the expanded weighted sum used in this count.",
+        "title": "Native ring target identity",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Public source at the cited revision or pull request."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/ToArkLib/FrobeniusMap.lean#L188-L232",
+        "relationship": "Proves the prior upper bound of two times q to the fifteenth power by splitting on a zero coefficient vector. The present theorem counts the two disjoint fibers exactly.",
+        "title": "Frobenius two-stage cancellation bound",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Public source at the cited revision or pull request."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/RingFields.lean#L206-L240",
+        "relationship": "Shows that any unequal native slice vectors have a nonzero Frobenius moment at one of the 64 indices, discharging the generic theorem’s hypothesis at the pin.",
+        "title": "Native separation of the 64 slices",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Public source at the cited revision or pull request."
+      }
+    ],
+    "discovery_basis": "Specialized the classical finite-field hyperplane count to the two Frobenius stages of the cited verifier. Counted the intersection implicit in the upstream union bound and checked the identity on the complete challenge space."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/annex-c-ring-fiber-count.json",
+    "reproduce": "Run pnp check research/submissions/annex-c-ring-fiber-count.json --lean. At MuncleUscles/leanVM@6fb518c3cd3cfa47011891c2b854bfbe21882753, run python3 formal/lean_vm/keccak_research/verify_native.py . --opening ring-fibers. The driver checks the bundle digest, builds the native actual_stack theorem from the pinned leanEthereum/leanVM@d3228718029c792de015f75f469624ba2ac8f080 tree and replays six kernels."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "contributions": "Edgars Nemše selected the pinned Annex C soundness problem. Codex constructed the exact fiber count and its specialization to the native closing-stage ring claim."
+  },
+  "limitations": "This accounts for the Annex A ring switch used after the Annex C Keccak verifier, conditional on the fixed slices and fresh uniform challenges. The scored theorem takes the nonzero moment hypothesis explicitly. The improved upper bound sharpens a valid prior bound. It does not settle WHIR or Fiat–Shamir security, identify an unsound implementation, or establish the full 128-bit I-D milestone."
+}

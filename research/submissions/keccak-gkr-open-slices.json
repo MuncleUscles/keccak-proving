@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, opening: open.rs slices with transpose64 and BitFold evaluates every slot bit at a pack point",
+  "claim": "The prover's evaluation of the committed Keccak block at a pack point in a leanVM Keccak GKR opening, transcribed from crates/stable_prover at the track's pinned leanVM daa95928: slices (keccak_gkr/src/open.rs L64-89), transpose64 (keccak_gkr/src/witness.rs L93-117) and BitFold::new and fold_row (primitives/src/bit_fold.rs L32-59). Over any field of characteristic two, the selected theorem Ko.slices_spec states three things. First, transpose64, six levels of masked swaps between rows i and i + j of every 2j-row block (j = 32 down to 1), sends bit c of row r to bit r of row c for every 64 by 64 bit matrix. Second, BitFold::new's subset-sum table, built for v in 1..256 by sums[v] = sums[v ^ low] + w[low.trailing_zeros()] from the lowest set bit, holds at every byte v the sum of the weights of the set bits of v. Third, slices' entry for slot slot, instance i and bit z, which per chunk of 64 packs transposes the chunk's words and folds row z through BitFold of the chunk's eq weights, equals the sum over packs y of eq(point, y) times bit z of word 16 y + i of the slot, with words past the slot and eq entries past the table read as zero, as words.get and eq.get do. This is the doc comment's claim for slices: entry (i + 16 slot) 64 + z is the sum over packs y of eq(point, y) times bit z of slot slot of instance 16 y + i. The proof checks each swap level by an explicit source map whose composite is evaluated by the kernel on all 4096 bit positions, and proves the table by induction over the loop.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum. The credited records on the Keccak GKR layer (pr-138, pr-142, pr-146, pr-155) model the verifier and the annex, with no prover routine. No record models the stable prover's open.rs slices, witness.rs transpose64 or primitives BitFold. The open verified-ethereum PRs by nh0cksh0ck02 on open.rs and on a bit transpose are on the experimental_prover crate (prove_rounds, open_inputs, tensor_algebra), other functions. Our credited keccak-proving #166 and #168 and open #170 cover the layer's rounds, skip and product step, not the opening.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/open.rs",
+      "relationship": "slices transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/primitives/src/bit_fold.rs",
+      "relationship": "BitFold::new and fold_row transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "transpose64 transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Credited. Completeness of the layer's equations; no prover routine."
+    }
+  ],
+  "research_direction": "Ladder 4: the pinned stable prover's opening of a Keccak GKR claim, its bit-sliced slot evaluation refined against the MLE",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/open.rs",
+        "title": "leanVM stable_prover keccak_gkr open.rs, witness.rs and primitives bit_fold.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read the stable prover's opening after modelling the layer's product step, skip and rounds; proved its bit-sliced evaluation is the eq-weighted sum of the slot's bits."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-open-slices.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-open-slices.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Hand transcription with line citations. F128 is any field of characteristic two, its u128 XOR modelled as +. transpose64's in-place loop over disjoint row pairs is written as one update per level. parallel::map_collect and the chunked loops are modelled as the sums they compute. Only slices is covered: output_words, open_outputs, the fold after slices and the opening's sumcheck are not. Completeness only."
+}

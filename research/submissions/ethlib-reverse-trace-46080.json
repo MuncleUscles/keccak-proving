@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "EthLib: reconstruct all Keccak-f[1600] round boundaries from the final state with 46,080 ANDs",
+  "claim": "PROVED: an explicit straight-line XOR/AND circuit reconstructs all 25 states of the official EthLib Keccak-f[1600] round trace from its final 1600-bit state using 46,080 binary AND gates. The circuit implements six sequential 320-gate inverse-chi updates per round, followed by explicitly affine inverse-rho/pi/theta readouts, for 1,920 ANDs per inverse round and 24 rounds. The proof connects every reconstructed boundary to EthLib.Cryptography.Hash.Keccak.round and the input to EthLib.keccakF, for every input State. It proves injectivity of the bit encoding. The selected theorem also imports the credited 76,800-AND witness and proves the old and new circuits agree on every official boundary from the same final-state input. Thus the constructed reverse witness uses 30,720 fewer AND gates (40%) than that credited construction. This is a formal integration and explicit witness-construction result; the six-AND row algorithm is known.",
+  "novelty": "PR 457 supplies an explicit 76,800-AND reverse trace in its Boolean FIPS model; PRs 502/503 settle row count/depth and unrestricted parallel inverse-chi cost. This contribution does not repeat their lower bounds. It constructs the six-update inverse as actual charged circuit layers, composes the full reverse witness, and proves all 25 outputs are the pinned EthLib round boundaries. The bridge covers coordinate permutation, theta/rho/pi, chi/iota, the complete constant list, and round-by-round trace correspondence, using PR 322's verified positions-to-EthLib theorem. The selected result reuses PR 457's native selected theorem to compare identical interfaces, rather than attaching an unused citation. The contribution is the checked full-trace implementation and specification integration, not discovery of the six-gate identity or an optimal full-permutation bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/457",
+      "relationship": "Credited explicit 76,800-AND reverse trace, affine circuit framework, flattening theorem, and reverse walk correctness. Imported as a formal dependency; the selected old witness is compared with the new implementation on the same final-state input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/322",
+      "relationship": "Credited leanVM positions-to-EthLib conformance. Imported as a formal dependency for actual round and permutation equivalence; the new bridge transfers the optimized reverse circuit to every official trace boundary."
+    },
+    {
+      "reference": "https://github.com/KeccakTeam/KeccakTools/blob/master/Sources/Keccak-f.h",
+      "relationship": "Known six-update inverseChi recurrence for width five. The circuit uses the update order 0,3,1,4,2,0 and separately preserves the original row. No priority claim is made for this identity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/503",
+      "relationship": "Proves exact unrestricted inverse-chi cost 6n including cross-row sharing, attaining 1,920 at full state. Its stated scope separates composition through 24 rounds. Cited as prior art, not redeclared as a new result or unused proof dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/502",
+      "relationship": "Already settles the complete single-row AND count/depth tradeoff. The present construction makes no new row-optimality or minimum-depth claim."
+    }
+  ],
+  "research_direction": "Exact EthLib conformance and circuit cost of full 24-round reverse Keccak witness reconstruction",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/KeccakTeam/KeccakTools/blob/master/Sources/Keccak-f.h",
+        "title": "KeccakTools inverseChi",
+        "authors": [
+          "Keccak Team"
+        ],
+        "relationship": "The known six-update recurrence is re-expressed as six 320-gate affine/AND layers and verified against the inverse already formalized in the credited reverse trace.",
+        "priority_evidence": "Public KeccakTools implementation predates this contribution; the algorithm is explicitly treated as known prior art."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/457",
+        "title": "Explicit 76,800-AND reverse pass for the full Keccak round trace",
+        "authors": [
+          "Keccak Proving PR 457 contributors"
+        ],
+        "relationship": "Native credited dependency supplies the circuit semantics, AND-cost flattening, inverse affine frame, reverse trace theorem, and previous witness used in the final comparison.",
+        "priority_evidence": "Merged on 2026-12-11 before this contribution; exact native bundle hash is recorded in dependencies."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/322",
+        "title": "leanVM positions refines EthLib full Keccak-f[1600]",
+        "authors": [
+          "Keccak Proving PR 322 contributors"
+        ],
+        "relationship": "Native selected theorem provides round and complete permutation conformance to pinned EthLib. The new coordinate bridge and trace induction connect it to the optimized reverse circuit.",
+        "priority_evidence": "Merged on 2026-12-07, with exact native bundle hash checked against research artifact bytes and credited evidence."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "Pinned EthLib Keccak specification",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Canonical State, round, constants and keccakF are imported directly. The theorem quantifies over actual EthLib State values and all 25 round boundaries.",
+        "priority_evidence": "Exact EthLib pin required by the active Keccak Policy v7."
+      }
+    ],
+    "discovery_basis": "Reviewed current research and open PRs, the credited 457/322 implementations, and newly merged 498/502/503. Discarded duplicate row-optimality work. No full 46,080-AND final-state reverse witness with all-boundary EthLib conformance was found in that bounded search. Known inverse identities and native prerequisites are attributed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-reverse-trace-46080.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-reverse-trace-46080.json --lean with the trusted pinned Policy v7 verifier. Selected theorem: InverseTraceEthLib.result. Local replay wraps the two exact hash-checked native source bundles in B_<hash>, then compiles the candidate against EthLib@212d502f with Lean 4.36.0 and prints the selected theorem's axioms."
+  },
+  "dependencies": [
+    {
+      "id": "pr-457-c88e2814eba0-23e7a6c86600",
+      "use": "Uses the explicit affine/layered circuit model, cost flattening and reverse walk correctness. The final selected theorem consumes KeccakReverseTrace.result to recover the credited old witness and prove it agrees with the optimized witness on every official EthLib boundary.",
+      "importance": "Provides the verified reverse-pass interface and previous costed witness, so the result is an implementation refinement of accepted research rather than a disconnected replacement model."
+    },
+    {
+      "id": "pr-322-8c8d518098d7-97861c90058e",
+      "use": "Uses LeanVmPositionsKeccakF.result's round and full-permutation conformance clauses to prove the new coordinate bridge, every official round boundary, and the final-state input correspond to actual EthLib.",
+      "importance": "Connects the optimized Boolean circuit to the canonical pinned Ethereum Keccak implementation over all inputs, preventing a self-defined trace from serving as its own specification."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xC2a384BAcFb119344FE85E72b493FC7A0cBBFaEa",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.1-sol",
+      "harness": "Codex",
+      "effort": "ultra",
+      "workflow": "Parallel construction, specification bridge and independent prior-art review"
+    },
+    "contributions": "Implemented and proved the six-update full-state inverse circuit, exact AND accounting, full 24-round reverse composition, coordinate/specification bridge, official trace reconstruction, injective state encoding and native old/new witness comparison. Native prerequisite authors retain attribution through both proof dependencies. The underlying inverse-chi algorithm is attributed to KeccakTools."
+  },
+  "limitations": "Input is the complete final 1,600-bit permutation state, not a Keccak-256 digest. The theorem does not invert the sponge hash. It proves a constructive upper bound; it does not prove optimality of the complete 24-round inverse circuit. XOR, constants, routing and fanout are free in the stated binary-AND model. No wall-clock, EVM gas, compiled implementation, XOR-count, memory-capacity or zero-knowledge soundness improvement is established. Exposing the forward trace with unrestricted storage is a different interface and can already use the standard forward circuit. Single-row optimality and unrestricted parallel inverse-chi bounds are prior work, not claimed here."
+}

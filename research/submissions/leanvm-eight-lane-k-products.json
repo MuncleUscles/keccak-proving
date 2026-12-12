@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's eight-lane GF(2^64) products on x86: AVX2 and AVX-512 F64x8::product and clmul8_low equal the portable results",
+  "claim": "The Keccak GKR prover multiplies eight K = GF(2^64) elements at a time through two primitives with hand-written x86 bodies at the track's pinned leanVM d3228718 (stable_prover/primitives/src/field; lanes files identical at daa95928). The portable bodies (lanes/portable.rs L60-70, L134-157) define them per element: F64x8::product is K multiplication reduce(mul_wide(a[i], b[i])) (gf2_64.rs L93-99, L136-141), clmul8_low is mul_wide(a[i], b[i]) as u64. x86 (x86.rs L48-58, L104-111, L210-217, L380-392) works per 128-bit lane: product is reduce_pair([clmul::<0x00>, clmul::<0x11>]) with reduce_qwords on unpacklo / unpackhi and the G_SPILL pshufb lookup, clmul8_low is unpacklo of the two products. The selected theorem Lw.eight_exact states, for every input and every element i: x86 product gives reduce(mul_wide(a[i], b[i])); and x86 clmul8_low gives mul_wide(a[i], b[i]) mod 2^64.",
+  "novelty": "Checked on 2026-12-07 by listing every PR title on keccak-proving and verified-ethereum. pr-285 and pr-290 (ours, open) treat the F128 multiplies; pr-137 proves scalar GF(2^64) multiplication. No PR models the eight-lane K primitives: not the per-lane reduce_qwords with its G_SPILL lookup on even and odd products.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/x86.rs",
+      "relationship": "F64x8::product, clmul8_low and reduce_qwords, transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/portable.rs",
+      "relationship": "The portable bodies that define the three primitives (with gf2_64.rs Mul and reduce); MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html",
+      "relationship": "Intel SDM: VPCLMULQDQ, VPUNPCKL/HQDQ, VPSHUFB, VPERM2I128 and VPERMT2Q."
+    }
+  ],
+  "research_direction": "Pinned stable prover primitives under the Keccak GKR passes: the eight-lane GF(2^64) products, proved equal to the portable results for every input",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/x86.rs",
+        "title": "leanVM stable_prover primitives field lanes x86.rs, portable.rs and gf2_64.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and proved; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit d3228718029c792de015f75f469624ba2ac8f080 (the track README's leanVM pin; the lanes files are identical at daa95928) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Read the x86 bodies of the eight-lane K products and the register orders they assume, and proved each element against the portable definition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-eight-lane-k-products.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanvm-eight-lane-k-products.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "x86 only; the NEON bodies are not covered here. Intrinsics are taken as the Intel manuals define them, mul_wide's backends as one carry-less product (the portable loop). Registers are modelled by their qwords; regs / words are the little-endian transmutes they are. The cfg selection between backends is not modelled."
+}

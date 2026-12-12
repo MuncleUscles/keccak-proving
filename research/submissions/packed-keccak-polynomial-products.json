@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Join Cost Models A and B: a binary packing lifts every AND circuit gate for gate, so 32 Keccak-f[1600] permutations cost 38,400 products of width 53",
+  "claim": "The track has two cost models that no credited record connects. Model A (MCAtMost, MCLe; pr-10) counts AND gates of one Keccak instance. Model B (PolyRMFE k d) is a property of two linear maps and says nothing about Keccak. This record defines the straight-line model that sits between them and proves the bridge. Definitions. A batch is k inputs of an n-bit function; a signal maps a batch to a polynomial over F2. Free G i is the least set of signals containing the constants, the additive (equivalently F2-linear) functions of the batch, the additive images L(G j) of the products j < i, and closed under sums. PolyProg k d F c says: there are c products G i = a * b of signals a, b free before i whose values have degree below d, and every output bit o is read from a signal r free after all products by an additive decoder D with D(r X) t = F(X t) o for every batch X and instance t. PMCLe k d f c is PolyProg for a bit-level function that computes the state map f in the sense of pr-10's Computes. The selected theorem PackedKeccak.packed_keccak proves four clauses. (1) Lift: for all k, d, n, m, F and c, a packing BundledPolyRMFE k d (pr-7's bundled form of Model B) and MCAtMost F c give PolyProg k d F c. Each AND gate becomes one product of two embedded vectors; the linear layers between gates cost nothing; the gate count is unchanged while k instances are processed. (2) Keccak: for every k and d with BundledPolyRMFE k d, PMCLe k d (round rc) 1600 for every round constant and PMCLe k d keccakF 38400, with keccakF and round the pinned FIPS 202 definitions of pr-10. (3) Credited instance, from pr-7's packing of 32 channels in degree below 53: PMCLe 32 53 keccakF 38400. That is 1,200 products of degree below 53 per permutation at batch 32, against 38,400 AND gates per permutation in Model A. (4) Conservativity: for all n, m, F, c, PolyProg 1 1 F c holds if and only if MCAtMost F c. One instance with constant polynomials is exactly Model A, so the new predicate does not make any Model A lower bound false and adds no hidden free multiplication at the base point. Clause 2 is stated for every packing, so a narrower one (such as the width-52 packing of pr-34, once put in bundled form) gives the corresponding count through it. The proof term of the selected theorem applies the selected theorems of both dependencies, Bound24.result (pr-10) and Packing32.result (pr-7); pr-10 states its result for a table-driven round whose identification with the FIPS round is private there, so two small table checks (rotation offsets, round constants) are repeated by decide. This is an upper bound in a stated straight-line model. It is not a lower bound, not a prover, and not a soundness statement.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving, verified-ethereum, pq-evm-blueprints and post-quantum-signatures, and by searching all 29 artifacts on the keccak-proving research branch: none contains both a packing predicate (PolyRMFE, Packing) and a Model A or Keccak predicate (MCAtMost, keccakF) except as unrelated dependency links. The Model B records (pr-7, 14, 20, 23, 24, 34, 35, 37, 49, 59, 87, 93, 102, 122 and the open width PRs 63, 103, 118, 121) bound or construct packings and never apply one to a circuit. The Model A records (pr-10, 13, 16, 19, 26 and the two- and three-round bounds) count AND gates of one instance. Open PR 45 is a Model A lower bound for a shared circuit over a batch; it has no packing. Open PR 95 formalizes a GKR and sumcheck reduction over a large prime-field extension and lists pr-7 as a dependency link; its circuit multiplies field elements, not packed binary polynomials, and it states no product count for a packed batch. Open PRs 88, 94 and 96 (the contributor's own) are also sumcheck-side. The mathematics of the lift is the standard use of a reverse multiplication-friendly embedding and is short; what is new on the track is the formal cost predicate PolyProg, its conservativity over Model A, and the machine-checked statement that the pinned 24-round permutation, not a toy, is computed for 32 or 64 instances at a credited width. The packing-then-product pattern is the one leanVM's Keccak GKR annex describes informally for packs of 16; this record does not formalize that protocol.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "Credited. The pinned Keccak-f[1600], Model A (gateSpan, MCAtMost, Computes) and the 1,600 and 38,400 AND circuits. Imported and lifted, not reproved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/7",
+      "relationship": "Credited. Defines the bundled Model B predicate BundledPolyRMFE used as the hypothesis of clauses 1 and 2, and proves it equivalent to the base goal's PolyRMFE."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/34",
+      "relationship": "Credited. Packings of width 2k-12 for 30 <= k <= 64 (32 in 52, 64 in 116). Not imported here: its Mathlib imports change how pr-10's bitsZ elaborates, so the verifier rejects a closure holding both bundles. Clause 2 would give 38,400 products of width 52 from it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/45",
+      "relationship": "Open. Model A lower bound for one shared circuit on a batch of permutations. No packing; a different question (lower bound, unpacked)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/95",
+      "relationship": "Open. GKR and sumcheck reduction for Keccak over a prime-field extension, with pr-7 listed as a dependency. No packed polynomial-product program and no product count per packed batch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/96",
+      "relationship": "The contributor's open record on the sumcheck side. Shares no definitions or lemmas with this one."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex",
+      "relationship": "Informal description of packing 16 instances into binary polynomials inside a Keccak GKR prover. Motivates the model; its protocol and soundness are not formalized here."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2018/429",
+      "relationship": "Cascudo, Cramer, Xing, Yuan: reverse multiplication-friendly embeddings and their use to amortize binary multiplications. The lift is this standard idea, applied gate by gate."
+    }
+  ],
+  "research_direction": "Bridge between Cost Model A and Cost Model B: an explicit packed cost model for batches of full 24-round Keccak-f[1600]",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+        "title": "Full pinned Keccak circuit and upper bound",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Model A, the pinned permutation and the circuits that are lifted.",
+        "priority_evidence": "Credited before this submission; bundle 4977dc73."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/7",
+        "title": "Goal3_Rmfe32: 32 parallel binary products in degree below 53",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "The bundled Model B predicate.",
+        "priority_evidence": "Credited before this submission; bundle cbb34f0a."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2018/429",
+        "title": "Amortized Complexity of Information-Theoretically Secure MPC Revisited",
+        "authors": [
+          "Ignacio Cascudo",
+          "Ronald Cramer",
+          "Chaoping Xing",
+          "Chen Yuan"
+        ],
+        "relationship": "Source of the embedding technique the lift uses.",
+        "priority_evidence": "Published 2018 (CRYPTO 2018)."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-06: the track README and AGENTS.md; every PR title of the four pnp tracks; the sources of all artifacts on the research branch, searched for packing and Model A predicates; the artifacts and evidence reports of pr-7, pr-10 and pr-34; the bodies of PRs 45 and 95; leanVM's Keccak GKR annex. The predicate PolyProg, the statement and the proofs are new."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/packed-keccak-polynomial-products.json",
+    "reproduce": "Run the pinned pnp check research/submissions/packed-keccak-polynomial-products.json --lean, then the hosted preflight for the six-checker run of PackedKeccak.packed_keccak. Axioms: propext, Classical.choice, Quot.sound. The new source checks in a few seconds after the two credited dependency bundles."
+  },
+  "dependencies": [
+    {
+      "id": "pr-10-aa398be78c2d-f6c115ff234a",
+      "use": "Imports the pinned keccakF and round, Model A (gateSpan, MCAtMost, Computes), and applies its selected theorem result (the 1,600-AND round circuits and the 38,400-AND circuit), converted with its bound_iff.",
+      "importance": "Clauses 2 and 3 are the lift applied to these circuits; clause 4 states conservativity over this model."
+    },
+    {
+      "id": "pr-7-425532b3fd81-add4e98828bd",
+      "use": "Imports the definition BundledPolyRMFE, the bundled form of Model B, as the packing hypothesis, and applies its selected theorem result (PolyRMFE 32 53) through its bundled_iff for clause 3.",
+      "importance": "Makes the hypothesis of clauses 1 and 2 the track's own Model B predicate rather than a new one."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Chose the target after surveying the track's records and open PRs; designed the cost predicate and the statement; wrote the Lean. An AI agent session (Claude) performed the survey and the Lean development under the contributor's direction."
+  },
+  "limitations": "The lift is a short argument; the record's weight is the model and the checked Keccak instances, not a hard proof. PolyProg is a cost predicate of this record's own design, not one of the track's base goals; clause 4 pins it to Model A only at k = d = 1, and for larger d nothing here shows that the lift is optimal or that PolyProg admits no cheaper programs: a product of two polynomials of degree below d contains up to d^2 bit products, so the unit of cost is one polynomial multiplication of width d, not one bit operation. Counting coefficients instead of products, the lifted programs do not beat Model A: 38,400 products of width 53 for 32 permutations handle 63,600 input coefficients per operand per permutation, against 38,400 bits. The saving is in the number of multiplications, which is what a prover over a binary tower or a sumcheck over packed columns pays for; no prover, commitment, sumcheck, GKR layer or soundness error is formalized, and the cost of the free additive maps is zero by definition. The decoder and the free maps are arbitrary additive maps on F2[X], with no bound on their own size. No lower bound is claimed in the packed model. Clause 3 uses pr-7's width 53, not the best credited width: pr-34 packs 32 channels in width 52 and 64 in width 116, but its import set makes pr-10's bitsZ elaborate differently, so the verifier cannot hold pr-10 and pr-34 in one closure; the instances at 52 and 116 follow from clause 2 on paper and are not checked here. The exact minimal width is open on the track (51 <= d*(32) <= 52). The 38,400 count is inherited from pr-10 and is the baseline, not a sub-38,400 circuit. The record depends on two credited bundles, which the verifier re-checks; the whole closure takes under a minute locally. The rendered statement was estimated at about 14,000 bytes for the new definitions only. Nothing is claimed about any cryptographic security."
+}

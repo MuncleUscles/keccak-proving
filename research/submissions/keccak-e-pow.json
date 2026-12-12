@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's challenge-field exponentiation: square-and-multiply computes a^n in K[y]/(y^2 + x y + 1)",
+  "claim": "leanVM@daa95928's challenge-field exponentiation, transcribed from crates/verifier/src/field.rs: the degree-2 extension E = K[y]/(y^2 + x y + 1) with its product (L104-113, L179-188) and E::pow (L140-150). The pinned pow is square-and-multiply: starting from base = self and out = 1, while n is nonzero it multiplies out by base when the low bit of n is set, replaces base by base squared, and halves n. The selected theorem Klay.keccak_E_pow states three things, over any field of characteristic two. First, the loop returns the n-th power: EpowLoop a 1 a n, run for n steps, equals Epow a n, where Epow is the recursive power in the extension. Second, powers add in the exponent, Epow a (m + n) = Epow a m * Epow a n. Third, powers multiply in the base, Epow (Epow a m) n = Epow a (m * n). The proof is the loop invariant out * base^n = a^N, carried through induction on the fuel with the side condition n <= fuel and the even/odd case split n = 2*(n/2) or 2*(n/2) + 1, with the product's associativity and commutativity doing the rearrangement; the extension product is the pinned Karatsuba one, expanded in characteristic two.",
+  "novelty": "Checked on 2026-12-08 against all submissions and artifacts on research/: none mentions E::pow, Epow, or square-and-multiply. keccak-e-inverse (#330) models the same extension's norm-based inverse and its conjugate, not exponentiation; keccak-inv-chain (#319) models the base field's Itoh-Tsujii chain. No record states that the pinned pow loop computes the n-th power, or proves the power laws in this extension.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/field.rs",
+      "relationship": "The extension product and E::pow (L140-150) transcribed and refined; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/330",
+      "relationship": "Merged. The same extension's conjugate, norm and inverse; this record models the exponentiation loop instead."
+    }
+  ],
+  "research_direction": "Ladder 4: the challenge field's exponentiation loop",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/field.rs",
+        "title": "leanVM crates/verifier/src/field.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The extension product and the square-and-multiply loop transcribed and refined; code and licence remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-08."
+      }
+    ],
+    "discovery_basis": "Read field.rs while checking how challenge-field elements are raised to the 2^64 Frobenius exponent; E::pow is the square-and-multiply loop and no record models it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-e-pow.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-e-pow.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Target, transcription, statement and Lean by the wallet's agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "The exponent is modelled as a natural number rather than u64, and the halving and low-bit test as n / 2 and n % 2 rather than shifts. The loop carries an explicit fuel parameter, set to n because n halves at every step. The extension product is the pinned Karatsuba formula but the bit-level clmul, spread and reduce are not modelled, and the loop's iteration count is not related to a cost model. A structural identity between the pinned loop and the n-th power, not a bit-level refinement."
+}

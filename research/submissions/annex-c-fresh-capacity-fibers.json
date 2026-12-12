@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A capacity-fiber count for adaptive bus inputs at the Annex C opening",
+  "claim": "For the pinned Keccak state of 25 UInt64 lanes, let D be the number of distinct nine-lane capacities among permutation inputs already queried, including the current input. Let E be the number of already-assigned output states with one of those capacities. For an arbitrary function choosing all sixteen replacement rate words after seeing the fresh output, the number of available outputs that make the next input a cache hit is at most D * 2^1024 - E. The selected theorem proves the additive form hits + E <= D * 2^1024. Its proof gives the exact cardinality of the union of eligible capacity fibers.",
+  "novelty": "Refines the prior native per-input union bound for the opening-to-bus transition. Distinct input states with the same capacity contribute one fiber, and each previously assigned output in those fibers is removed exactly once. The fiber cardinality and sampling without replacement are standard. The result can strictly improve the cache term for a particular history; the worst-case 130-bit hybrid guarantee is unchanged.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Transcript.lean#L55-L68",
+      "relationship": "The transcript retains nine capacity lanes when overwriting the sixteen rate lanes."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Compile/Rom/Encoding.lean#L299-L370",
+      "relationship": "The representation and equivalence from 25 UInt64 lanes to rate and capacity are transcribed under MIT. This is the source of the fixed 1024-bit fiber size."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/RandomPermutation.lean#L53-L78",
+      "relationship": "A fresh forward query samples outside the set of recorded outputs. These excluded outputs appear explicitly in our count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/leanVM/blob/1c94c1ce15d8a1854bb1d4b667c3ef290c9ed590/formal/lean_vm/keccak_research/NativeBusCollision.lean#L40-L59",
+      "relationship": "Charges every logged input separately and upper-bounds fresh mass by a population correction. This result counts distinct capacities and subtracts the matching outputs already excluded from a fresh draw."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/common/Common/Sponge.lean#L103-L116",
+      "relationship": "Identifies event probability with a ratio of counts, making the new numerator bound applicable."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Bus.lean#L188-L205",
+      "relationship": "Locates the second grind and first bus weight in the pinned verifier."
+    }
+  ],
+  "research_direction": "I-D. Tighten the shared-permutation cache term at the out-of-domain opening to bus-grind transition in the pinned verifier.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Transcript.lean#L55-L68",
+        "relationship": "The transcript retains nine capacity lanes when overwriting the sixteen rate lanes.",
+        "title": "Pinned rate overwrite",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Earlier public source at the cited revision."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Compile/Rom/Encoding.lean#L299-L370",
+        "relationship": "The representation and equivalence from 25 UInt64 lanes to rate and capacity are transcribed under MIT. This is the source of the fixed 1024-bit fiber size.",
+        "title": "Pinned state equivalence",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Earlier public source at the cited revision."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/RandomPermutation.lean#L53-L78",
+        "relationship": "A fresh forward query samples outside the set of recorded outputs. These excluded outputs appear explicitly in our count.",
+        "title": "Lazy permutation without replacement",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Earlier public source at the cited revision."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/leanVM/blob/1c94c1ce15d8a1854bb1d4b667c3ef290c9ed590/formal/lean_vm/keccak_research/NativeBusCollision.lean#L40-L59",
+        "relationship": "Charges every logged input separately and upper-bounds fresh mass by a population correction. This result counts distinct capacities and subtracts the matching outputs already excluded from a fresh draw.",
+        "title": "Earlier native shared-capacity bound",
+        "authors": [
+          "Edgars Nemše and Codex"
+        ],
+        "priority_evidence": "Earlier public source at the cited revision."
+      }
+    ],
+    "discovery_basis": "The previous native bound summed one capacity-hit charge per input. The fresh output is sampled without replacement. Grouping by distinct capacities and intersecting their union with the available outputs gives a sharper numerator for the same cache event."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/annex-c-fresh-capacity-fibers.json",
+    "reproduce": "Run pnp check research/submissions/annex-c-fresh-capacity-fibers.json --lean on the pinned Keccak configuration. The selected theorem is AnnexC.BusCache.adaptive_fresh_count. The earlier six-kernel native proof identifies the cache term in https://github.com/MuncleUscles/leanVM/blob/1c94c1ce15d8a1854bb1d4b667c3ef290c9ed590/formal/lean_vm/keccak_research/NativeBusCollision.lean#L40-L59."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "contributions": "Edgars Nemše prioritized I-D. Codex constructed the finite-fiber refinement and its pinned-verifier application. leanVM contributors supplied the state encoding, transcript and lazy-permutation law."
+  },
+  "limitations": "The result controls a single fresh forward permutation query and one subsequent rate overwrite, allowing all 1024 rate bits to depend on that output. It does not bound the number of nonce trials, replace the remaining interactive challenges, or establish production Fiat–Shamir soundness. Equality applies to the eligible capacity fibers; a particular rate selector can hit fewer states. Upstream sign-off remains outstanding."
+}

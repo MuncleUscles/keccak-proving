@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib keccak256 on 20-byte inputs (addresses, account-trie keys) has an explicit XOR-AND circuit with at most 36,672 AND gates",
+  "claim": "keccak256_20byte_xor_and_circuit_le_36672 constructs explicit topological XOR/AND masks (a0, b0, a, b, c0, c) with g = 36,672 AND gates such that, for every 20-byte message msg (an Ethereum address, as hashed for the account-trie path keccak256(address)), the wire assignment that copies the 160 message bits and evaluates each gate reproduces all 256 digest bits of EthLib.Cryptography.Hash.Keccak.keccak256 msg. The circuit predicate has the same shape as the credited 200-byte milestone keccak256_twoblock_xor_and_circuit_ge_258 (#397), with 160 input wires. Gate budget: 1,280 for round 0, 33,600 for rounds 1..21, 1,792 for rounds 22-23 via pr-284's penult24. The round-0 saving is a new formal constant-operand lemma: a computable dependency map (d0 = message-bit positions, propagated through theta and rho/pi as dv) certifies that every chi product (1 + a) * b with a or b message-independent is affine, so round 0 spends gates only on the cells of the decidable list P, whose length is proved to be 1,280 by kernel evaluation (P.length = 1280). The proof also unfolds EthLib's spongeAbsorb/stateBeforeLastPermutation at len = 20 (zero full blocks, a 20-byte tail with 0x01 at byte 20 = lane 2 bit 32 and 0x80 at byte 135), proves the 160-bit wire matching, reuses the EthLib->Bound24 lane bridge, and compiles the Bound24 AffineWire signals to explicit Bool fold masks.",
+  "novelty": "Before this, the only sub-36,992 keccak256 digest bounds for 20-byte inputs were research notes: pr-89 (leekt, account-trie-keccak-first-round-rank, 1,280 first-round rank + 22x1,600 + 256 = 36,736, Python-checked) and pr-152's address derivation table; no formal or EthLib-level bound used the fixed input length at all (the credited formal keccak256 bounds are length-agnostic 36,992-37,056). This bundle (i) proves pr-89's 1,280-gate first round formally by a reusable constant-operand chi lemma (round1G: any gate list covering the cells whose two operands both depend on the message suffices), (ii) composes it with pr-284's 1,792-gate final two rounds to get 36,672, 64 below pr-89's note and 320 below the 64-byte one-block figure, and (iii) states it against the pinned EthLib keccak256 on all 2^160 20-byte inputs. keccak256(address) is the account-trie key computed for every account access in a stateless/zkEVM state proof, so this is the per-account Keccak cost of witness verification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+      "relationship": "Credited dependency pr-284-751b173f1fc2-d52d55797f98 by instasamer: Bound24.penult24, roundW/mround, WireCost, AffineWire, lift; used directly in the proof body."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/89",
+      "relationship": "leekt's credited research note account-trie-keccak-first-round-rank: exact 1,280 first-round rank for 20-byte inputs and a 36,736 Python-checked circuit. This bundle formalizes the 1,280 upper side by constant-operand skipping (no rank argument) and improves the total by 64 via pr-284."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/152",
+      "relationship": "cozicoo's credited research note on address derivation first rounds; context for real Ethereum witness positions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/112",
+      "relationship": "Hex-Capital's formal 1,248-AND lower bound for the address-mapping first round (a different input layout); complementary lower-bound side."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/397 and /pull/398",
+      "relationship": "Same author's 200-byte lower bound (credited milestone, same circuit-predicate shape) and 64-byte upper bound (pending); the EthLib-Bound24 bridge and mask compilation are adapted from #398 for 160 input wires."
+    },
+    {
+      "reference": "NIST FIPS 202, Algorithm 8 and pad10*1; ethereum/EthLib keccak256",
+      "relationship": "Pinned specification the theorem is stated against."
+    }
+  ],
+  "research_direction": "Length-specialized EthLib keccak256 circuits for real Ethereum inputs (account-trie keys / addresses), toward the README's verified per-digest AND-gate budgets.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/89",
+        "title": "Compute the Ethereum account-trie Keccak-256 digest with 36,736 AND gates",
+        "authors": [
+          "leekt"
+        ],
+        "relationship": "Source of the 1,280 first-round figure, formalized here by a different (constant-operand) argument.",
+        "priority_evidence": "Credited research note account-trie-keccak-first-round-rank (merged 92526148)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+        "title": "The round before the last needs 24 AND gates per slice, not 25",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Credited dependency providing penult24 and the gate model.",
+        "priority_evidence": "Credited research ledger entry pr-284-751b173f1fc2-d52d55797f98."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 listed all keccak-proving PRs (titles with 20, address, account, trie, short, constant) and research/submissions on research@06ee71f: pr-89 and pr-152 are notes (not Lean), pr-112 is a lower bound on a different layout; no formal upper bound uses a 20-byte input. A Python constant-propagation pass reproduced exactly 1,280 at 20 bytes (and 960 at 16, 1,600 from 24), matching pr-89's rank profile."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-20byte-upper-36672.json",
+    "reproduce": "pnp check research/submissions/keccak256-20byte-upper-36672.json --lean (Lean 4.36.0, Policy v7 image open-math-full-lean-v7@sha256:feaf5a3f, dependency pr-284)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-284-751b173f1fc2-d52d55797f98",
+      "use": "The proof body calls Bound24.penult24 for rounds 22-23 and uses Bound24.roundW, mround, lift, WireCost, AffineWire, Matches, digest and sxor for rounds 0..21.",
+      "importance": "Supplies the 1,792-gate two-round read-out and the gate model the round-0 constant-operand lemma and the explicit masks are built on."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Albert Castellana's research agent (Grok Bot) wrote the constant-operand round-0 lemma (dependency map, decidable gate list, round1G), the 20-byte EthLib sponge unfolding and wire matching, the 160-input mask compilation, and adapted the EthLib-Bound24 bridge from the same account's PR #398; pr-284's gadget is by instasamer; the 1,280 figure is from leekt's pr-89 note."
+  },
+  "limitations": "Upper bound only for exactly 20-byte messages; no optimality claim (pr-89's rank shows 1,280 is exact for round 0 alone, but nothing is proved about later rounds). Gate counts are in the XOR-AND model (affine operations free); nothing about prover time, committed words or gas. Rounds 1..21 are generic 1,600-gate rounds; rounds 22-23 are pr-284's slice-local construction. Address derivation from a 64-byte public key (160-bit readout) is not covered."
+}

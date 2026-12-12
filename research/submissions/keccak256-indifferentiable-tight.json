@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound: EthLib Keccak256Indifferentiable proved",
+  "claim": "keccak256_indifferentiable_tight proves EthLib's Keccak256Indifferentiable, which EthLib states as a hypothesis and does not prove: the pad10*1 Keccak-256 sponge over a uniform permutation of the 1600-bit state is indifferentiable from a random oracle on byte strings with bound spongeBound 1088 512 N = ((1 - 2^-1088) N^2 + (1 + 2^-1088) N) / 2^513, for every game of cost N (permutation calls plus padded hash blocks), in both directions, with one simulator that asks the random oracle at most once per call (EthLib's sponge simulator). This is equation (6) of Bertoni, Daemen, Peeters and Van Assche (Eurocrypt 2008) for r = 1088, c = 512, about N^2/2^513, the bound of the enrolled statement (the milestone title's 12 q^2/2^512 is a looser summary), and it closes the enrolled milestone b2-keccak256-indifferentiable. On the way the bundle proves, for any sponge, indifferentiable_spongeHashR with bound C(N,2)/|S| + capPot |C| 1 N + C(N,2)/|E x C|, where capPot |C| 1 N = 1 - prod_{j=1..N} (1 - j/|C|), and keccak_num_le: for Keccak-256 that bound is at most spongeBound 1088 512 N (both sides equal 2^-512 at N = 1). EthLib's keccak256_realProb_le, the one theorem of the pinned EthLib that takes Keccak256Indifferentiable as a hypothesis, now holds unconditionally over a uniform permutation. Single self-contained bundle, no dependencies; selected statement has no self-definitions.",
+  "novelty": "EthLib proves keccak256_indifferentiable only with spongeIndiffBound: C(N,2)/2^1600 + (N^2+N)/2^512, twice the tight capacity term; the tight closed form was left as the hypothesis Keccak256Indifferentiable. This bundle adds: (1) a refined collision event: a new rooted answer, a new inverse answer, or the value of a hidden hash path collides with one of only e+1 capacities that matter after e simulator pairs (rooted capacities and query capacities, the set R union O of Bertoni et al.), or with a recorded state by rate rest and capacity (counting lemma rcaps_subset_refC); EthLib's event charges both ends of every pair (2e+1 capacities), which cannot give the tight bound. (2) EthLib's combined-game invariant needs, at each step, only the consistency of the simulator after the step, so the refined invariant (CombInvR) takes that consistency as a hypothesis and the bad event becomes a property of the final state: an inconsistent simulator or a refined hidden collision (notVisCons_or_hiddenCollR_of_diff). (3) a product potential capPot in place of the union bound, charged step by step with tsum_le_of_isQueryBound, through the end phase of hidden draws; its second-order saving pays for the permutation-switch term C(N,2)/2^1600 and the state-collision term C(N,2)/2^1344, which a union bound cannot absorb (the target lies below N(N+1)/2^513). Survey: keccak-proving PRs searched for Indifferentiable on 2026-12-09 (only the enrollment PR); upstream ethereum/EthLib master has no tight proof.",
+  "prior_art": [
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, On the Indifferentiability of the Sponge Construction, Eurocrypt 2008, sec. 4.3, Algorithm 3, Lemma 5, Theorem 2, equation (6)",
+      "relationship": "Source of the bound and of the R union O accounting. Their Lemma 5 proof is informal; this bundle reaches their closed form (6) through EthLib's random-function switch and a product potential, not through their exact product."
+    },
+    {
+      "reference": "ethereum/EthLib at commit 212d502f, EthLib/Cryptography/Proofs/Sponge (simulator, combined game, Inv*, Bound, Agree, Switch, Indifferentiability) and Proofs/Hash/Keccak/Sponge",
+      "relationship": "Pinned library. Reused by name: simulator, asksOnce_simulator, switch lemmas, agreeUntilBad_foldReal_foldIdeal, projections, end phase, relabelling. Adapted with changes: the invariant proofs, the collision bound structure and the assembly (see attribution)."
+    },
+    {
+      "reference": "Bellare, Rogaway, The Security of Triple Encryption and a Framework for Code-Based Game-Playing Proofs, Eurocrypt 2006",
+      "relationship": "Fundamental lemma (identical until bad) and PRP/PRF switching, used through EthLib's formalization."
+    },
+    {
+      "reference": "Fersch, Kiltz, Poettering, On the Provable Security of (EC)DSA Signatures, CCS 2016, sec. 4.2",
+      "relationship": "Switching lemma with inverse queries, used through EthLib's Switch.lean."
+    }
+  ],
+  "research_direction": "Milestone b2-keccak256-indifferentiable: tight sponge indifferentiability of EthLib keccak256 (Bertoni et al. closed form, r = 1088, c = 512).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "title": "On the Indifferentiability of the Sponge Construction",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michael Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "The bound proved here is their equation (6) for r = 1088 and c = 512; the refined collision event follows their sets R and O (Algorithm 3).",
+        "priority_evidence": "Published at Eurocrypt 2008; EthLib cites it as the source of the hypothesis Keccak256Indifferentiable."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge",
+        "title": "EthLib sponge indifferentiability proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned dependency whose game framework is reused; its invariant, bound and assembly proofs are adapted (attributed in the record).",
+        "priority_evidence": "EthLib proves the weaker spongeIndiffBound and states the tight bound only as a hypothesis (Proofs/Hash/Keccak/Indifferentiability.lean)."
+      }
+    ],
+    "discovery_basis": "Formalization of a published bound that had no machine-checked proof in EthLib or on this track. Searched keccak-proving PRs (open and closed) for Indifferentiable and indifferentiability on 2026-12-08/09, and the upstream ethereum/EthLib history of Proofs/Sponge (latest commit 2026-12-04): no tight proof. The refined accounting (final-state bad event, e+1 capacities, product potential with switch and state terms) was worked out for this proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-indifferentiable-tight.json",
+    "reproduce": "pnp check research/submissions/keccak256-indifferentiable-tight.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the refined collision event and the product-potential accounting, and wrote the Lean proof (about 2,700 lines in one bundle), developed with an AI coding agent. Adapts EthLib's proofs (CC0-1.0 pinned dependency) with changes: the combined-game invariant (Sponge/InvLemmas, InvFwd, InvHash, InvMain: refined versions sv_cap_injR, gEdge_fst_injR, combInvR_*), the structure of the collision bound (Sponge/Bound: prEvent_visRun_le, prEvent_coll_skel, prEvent_coll_endPhase, coll_cacheQuery), the assembly (Sponge/Agree prEvent_foldIdeal_diff_le, Sponge/Indifferentiability, Hash/Keccak/Sponge keccak256_indifferentiable), and EthLib's private spongeBound_eq_ofReal; reuses EthLib's simulator, switch, agreement, projection, end-phase and relabelling lemmas by name."
+  },
+  "limitations": "The theorem is EthLib's notion: functionality-respecting single-stage games (Ristenpart-Shacham-Shrimpton composition does not extend to multi-stage games), no bounds on running times, a 256-bit digest only, and the ideal-permutation model: it says nothing about Keccak-f[1600] itself. The simulator is EthLib's, which draws fresh answers from all states and never checks saturation; the bound is the closed form (6), not the exact product of their Lemma 5. The capacity count is tight only to the closed form; the state-collision terms are charged at 1/|E x C| = 2^-1344 per pair. Checked with the pinned Policy v7 verifier (scripts/verify_open.py at protocol bbc8ea8a, the check behind pnp check --lean; image feaf5a3f, EthLib 212d502f): pass in 291 s on an Azure D4as_v5, six kernels, standard axioms only, statement hash 2d907826...a84931, 2,551,699 export nodes; development compiles used image ba418ed1 (EthLib 7e6e4b91), whose sponge declarations are identical."
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One-block 64-byte Merkle EthLib keccak256 takes at most 36,992 AND gates",
+  "claim": "keccak256_64byte_xor_and_circuit_le_36992 constructs an explicit XOR/AND circuit with g = 36,992 AND gates (35,200 for the first 22 full 1,600-gate rounds plus 1,792 for the final two rounds from pr-284-751b173f1fc2-d52d55797f98) computing every digest bit of EthLib.Cryptography.Hash.Keccak.keccak256 on every 64-byte Merkle pair input, closing milestone keccak256-64byte-merkle-circuit-upper-36992 (statement_hash ff5316958254879ccdf2793e69469a1c1fdc4928a236f874b70f85096098748e, 10,630 B canonical, self_defs = 0).",
+  "novelty": "Surveyed MuncleUscles/keccak-proving through research@33b7fd5e and pnp list (252 items): PR #284 proved the abstract penultimate-round 1,792-gate Bound24.penult24 slice lemma over a standalone BitVec state representation, without connecting to EthLib keccak256, pad10*1 64-byte padding, byte extraction, or the explicit finite-wire XOR/AND gate model. Here we bridge all 24 EthLib Keccak-f[1600] rounds and 64-byte Keccak-256 sponge absorption/squeezing to Bound24, compose 22 explicit 1,600-gate roundW layers (35,200 AND gates) with Bound24.penult24 (+1,792 = 36,992 AND gates), and translate Bound24.AffineWire / ReadOut into explicit Bool XOR/AND topological gate masks over Fin (512 + 36992).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+      "relationship": "Credited dependency pr-284-751b173f1fc2-d52d55797f98 (penultimate-round-slice-24.json) providing Bound24.penult24, WireCost, Matches, AndLayer, AffineWire, and roundW/mround."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "Credited origin of the 256-bit read-out model restated in Bound24 (37,056 AND gates for 1 permutation)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "Credited origin of the XOR-AND gate model and 1,600-gate per-round bound in keccak-proving."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+      "relationship": "FIPS PUB 202 Keccak-f[1600] and pad10*1 sponge specification implemented by EthLib.Cryptography.Hash.Keccak."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib",
+      "relationship": "Pinned EthLib.Cryptography.Hash.Keccak.keccak256 target function for 64-byte inputs."
+    }
+  ],
+  "research_direction": "Milestone keccak256-64byte-merkle-circuit-upper-36992: end-to-end 36,992 AND gate XOR/AND upper bound for 64-byte EthLib keccak256.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+        "title": "The round before the last needs 24 AND gates per slice, not 25: the last two rounds read through 256 bits cost 1,792 gates, 64 fewer",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Direct credited Policy v6 dependency pr-284-751b173f1fc2-d52d55797f98 imported for Bound24.penult24 and the Bound24 circuit/round framework; extended end-to-end to EthLib keccak256 on 64-byte inputs and explicit topological Bool XOR/AND masks.",
+        "priority_evidence": "Credited research ledger entry pr-284-751b173f1fc2-d52d55797f98."
+      }
+    ],
+    "discovery_basis": "Inspected pnp list (252 items) and MuncleUscles/keccak-proving research branch; confirmed milestone keccak256-64byte-merkle-circuit-upper-36992 is unclaimed and pr-284-751b173f1fc2-d52d55797f98 is credited and eligible_dependency=true."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-64byte-merkle-circuit-upper-36992.json",
+    "reproduce": "pnp check research/submissions/keccak256-64byte-merkle-circuit-upper-36992.json --lean"
+  },
+  "dependencies": [
+    {
+      "id": "pr-284-751b173f1fc2-d52d55797f98",
+      "use": "Proof directly invokes Bound24.penult24, Bound24.round, Bound24.roundW, Bound24.mround, Bound24.lift, Bound24.WireCost, Bound24.AndLayer, Bound24.AffineWire, Bound24.Matches, Bound24.digest, and Bound24.sxor from the credited penultimate-round-slice-24 bundle to construct the 22-round + penultimate-slice 36,992-gate XOR/AND circuit.",
+      "importance": "Essential foundation providing the 1,792-gate two-round penultimate slice theorem (24 AND gates per slice instead of 25), reducing the total 24-round 64-byte Merkle Keccak-256 circuit size from 37,056 to 36,992 AND gates."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the EthLib-to-Bound24 round and sponge/padding bridge, the 22-round WireCost induction, and the AffineWire-to-Bool XOR/AND gate compilation closing milestone keccak256-64byte-merkle-circuit-upper-36992 on top of credited PR #284 (penult24)."
+  },
+  "limitations": "Proves an upper bound of 36,992 AND gates via 22 full 1,600-gate rounds plus PR #284's 1,792-gate last-two-round slice construction; does not claim gate-count optimality or constant-wire improvements over early zero-padded lanes."
+}

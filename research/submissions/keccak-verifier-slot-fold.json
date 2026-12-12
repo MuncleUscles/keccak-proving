@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Factor lane weights in the Keccak GKR verifier slot opening",
+  "claim": "For every admissible Keccak slot window, factor the sum of segment and slot weights by lane before applying the common bit-position weight. The factored formula preserves all 64 input weights and the single output weight used by the pinned verifier, hence both opening guards for every word, slice vector and challenge. At commitment depth one, the two weight loops use 2800 field multiplications in place of 76375, counting the 24-segment input opening and the 23-segment committed-output opening.",
+  "novelty": "The contribution is a verifier implementation optimization at the terminal slots after the Keccak GKR reductions. The pinned loop multiplies 64 bit weights for every lane of every segment. The new loop forms each of the 25 lane scales once per opening and reuses it for all requested bit positions. A const-width output call computes only coordinate zero. It preserves the shifted output window at first=1, including when the final segment count is not a power of two. The Rust replay tests all eight supported depths against the dense reference and measures both weight loops together.",
+  "research_direction": "I-D. Reduce the pinned Keccak GKR verifier's input and committed-output slot contraction cost.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L203-L226",
+      "relationship": "Pinned dense runtime slot contraction, with slot index 25*(first+m)+lane and a shared bit-weight vector across the segments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/241",
+      "relationship": "Credited reference proof of the slot layout and the dense contraction. The new proof factors its weighted sum and the implementation avoids computing output coordinates beyond zero."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/540",
+      "relationship": "Prior reduction in the prover's input-opening buffer. The new contribution changes the runtime verifier's slot weights."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/460",
+      "relationship": "Prior interactive soundness bounds for the two committed-column openings. The new code uses the equivalent guard expressions without altering the challenge schedule."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L203-L302",
+        "relationship": "Provides the exact segment indexing, the slot-opening weight loop and the two verifier call sites modeled and replayed here.",
+        "title": "Pinned leanVM Keccak verifier slot openings",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Immutable upstream source at d3228718. Both guard expressions and their slot windows are present in the cited lines."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/241",
+        "relationship": "Establishes the original contraction formula. The contribution starts from that formula and supplies an independently checked implementation change and exact operation count.",
+        "title": "leanVM Keccak opening slot_weights and the verifier row contraction",
+        "authors": [
+          "Keccak proving PR 241 contributors"
+        ],
+        "priority_evidence": "Merged, credited brick Ksw.slot_weights in pr-241-627b137748c8-928d42cc82bb."
+      }
+    ],
+    "discovery_basis": "Factor the bit weight out of the segment sum and use a lane-indexed contraction. The verifier output guard directly consumes coordinate zero. Reordering the sum and selecting this coordinate yield both the proof equality and the multiplication-count reduction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-verifier-slot-fold.json",
+    "reproduce": "Run pnp check research/submissions/keccak-verifier-slot-fold.json --lean. Apply https://github.com/JspIIV/keccak-proving/blob/02a82cec7397fb8d70c627de683c8f0d21469509/research/reproduction/keccak-verifier-slot-fold.patch to leanVM@d3228718029c792de015f75f469624ba2ac8f080. Run cargo test --release -p verifier --lib, then the ignored keccak::opening_replay::profile_opening_weights test alone."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6133087733DB7893829A3cc36636eDc55CD39159",
+    "contributions": "JspIIV contributes the lane contraction, coordinate-zero specialization, Lean guard-equivalence proof and Rust replay. The pinned leanVM implementation and credited prior work provide the original slot-indexing and contraction semantics.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The Lean certificate concerns the factored slot contraction and two guard expressions, with field and challenge values as inputs. The Rust implementation is tested against the dense loop and the existing verifier integration suite. Multiplication counts exclude the slot sumcheck and equality-kernel construction. The timing data measures the weight loops on one host."
+}

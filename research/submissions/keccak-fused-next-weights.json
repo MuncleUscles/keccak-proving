@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Fused Keccak next-layer weights attain the exact mixed-product count",
+  "claim": "The complete next-layer Keccak GKR weight vector takes exactly 1,575 mixed scalars when the six slice challenges and the five lane challenges with beta may be preprocessed separately. This holds after the pinned transposed theta/rho/pi map. The matching implementation uses 63 mixed field products per lane, reconstructs the omitted product by normalization and writes directly into the rotated layout. The stable prover update drops from 5,247 to 1,719 nonsquaring scalar products per layer.",
+  "novelty": "Prove the lower bound at actual Boolean verifier challenges by varying 25 live lanes against a padded lane and 63 slices against slice zero. Six doublings yield injectivity of the transposed theta column operator over the challenge field. Use equality-weight normalization to reach the bound with one shared fused prover/verifier routine, and compare against both original implementations.",
+  "limitations": "The rank bound treats arbitrary preprocessing within each of the two input blocks and fixed linear operations as free. It requires the complete next-layer weight vector. Whole-protocol testing covers eight complete proofs. The measured microsecond timings cover the weight update on one host.",
+  "research_direction": "Reduce repeated work in the stable Keccak prover and verifier by optimizing the full next-layer weight vector and proving the remaining mixed-product cost.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+      "relationship": "The verifier already factors lane and slice equality weights and batches the three lane shifts by Horner. We reuse this factorization and establish the sharp mixed cost after transposition."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/protocol.rs",
+      "relationship": "The stable prover builds the full 2,048-entry equality table and scatters two beta-scaled terms per live bit. The patch replaces this routine and reproduces the original proofs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/226",
+      "relationship": "Identifies the exact rho/pi source and two theta column corrections over ZMod 2. We use these coordinates over every characteristic-two field and prove injectivity for the mixed-rank argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/189",
+      "relationship": "Connects the dense prover update and the terminal three openings to the correct next claim. We preserve that update for all challenges."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/436",
+      "relationship": "Public prior work gives the Frobenius-doubling method for forward theta in characteristic two. Our column argument uses the transposed shifts over the general prover field."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/550",
+      "relationship": "Factors scales in the later committed-input/output slot opening; the present patch targets the layer-to-layer claim, which both prover and verifier materialize."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/558",
+      "relationship": "Our earlier contribution studies all intermediate cells of arbitrary independent weight and state tables. The present lower bound uses the specific correlated equality weights and the full invertible Keccak transpose."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+        "title": "Pinned verifier factored lane weights and linear transpose",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The verifier already factors lane and slice equality weights and batches the three lane shifts by Horner. We reuse this factorization and establish the sharp mixed cost after transposition.",
+        "priority_evidence": "The referenced public implementation or research PR predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/226",
+        "title": "The three pinned transpose loops are an adjoint",
+        "authors": [
+          "zuoji-dev"
+        ],
+        "relationship": "Identifies the exact rho/pi source and two theta column corrections over ZMod 2. We use these coordinates over every characteristic-two field and prove injectivity for the mixed-rank argument.",
+        "priority_evidence": "The referenced public implementation or research PR predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/189",
+        "title": "The next layer claim and the beta batching loop",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Connects the dense prover update and the terminal three openings to the correct next claim. We preserve that update for all challenges.",
+        "priority_evidence": "The referenced public implementation or research PR predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/436",
+        "title": "Period-192 argument for the forward theta layer",
+        "authors": [
+          "canoalberto"
+        ],
+        "relationship": "Public prior work gives the Frobenius-doubling method for forward theta in characteristic two. Our column argument uses the transposed shifts over the general prover field.",
+        "priority_evidence": "The referenced public implementation or research PR predates this submission."
+      }
+    ],
+    "discovery_basis": "Compared the existing prover scatter and verifier factorization, noticed the normalized equality-table coordinate that can be recovered linearly, and obtained the matching rank from Boolean challenge pairs and the injective transpose."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-fused-next-weights.json",
+    "reproduce": "Replay TransitionWeights.normalized_rank. The companion also checks the exact pinned challenge specialization and equality with both original update loops. Reproduction instructions, the Rust patch, raw timings, eight proof hashes and the full transition proof are at https://github.com/sofakingdom82/keccak-proving/tree/2e5664418468246844cdb174701b5198b15c65c2/reproduction/keccak-fused-next-weights"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed the work with OpenAI Codex. Codex proved the optimal mixed-product count and full map equivalence, implemented the normalization and fused transpose, and compared both backends with their pinned controls. The sources credit the prior lane factorization, theta argument and next-claim semantics.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Offline Lean and six checkers, stable and portable Rust differential tests"
+    }
+  }
+}

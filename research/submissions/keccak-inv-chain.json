@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's field inverse: the Itoh-Tsujii chain computes a^(2^64 - 2), the inverse in GF(2^64)",
+  "claim": "leanVM@daa95928's field inverse, transcribed from crates/verifier/src/field.rs: the base field K = GF(2)[x]/(x^64 + x^4 + x^3 + x + 1), the local sq(v, n) helper (L67-73) and K::inv (L75-90), the Itoh-Tsujii chain. A nonzero a has inverse a^(2^64 - 2); the pinned code builds the partial products t_k = a^(2^k - 1) for k = 1, 2, 3, 6, 12, 24, 48, 60, 63 by squaring a previous partial product 1, 1, 3, 6, 12, 24, 12, 3 times and multiplying by another partial product, then squares t63 once. The selected theorem Klay.keccak_inv_chain states, over an arbitrary field F of 2^64 elements: first, the chain computes a^(2^64 - 2); second, for a nonzero a the chain's value times a is 1, so it is the multiplicative inverse; third, zero maps to zero. The proof identifies each partial product with a^(2^k - 1) by the exponent identity (2^k - 1) * 2^j + (2^j - 1) = 2^(k+j) - 1, which is why each squaring count and multiplier pair was chosen, and finishes with the final exponent (2^63 - 1) * 2 = 2^64 - 2 and a^(|F| - 1) = 1 for nonzero a.",
+  "novelty": "Checked on 2026-12-07 against all submissions and artifacts on research/: none mentions Itoh, field.rs, or the exponent 2^64 - 2. leanvm-neon-eight-lane-k (#303) models GF(2^64) carry-less products and the NEON eight-lane clmul, not the inversion chain; the F128-citing submissions (keccak-gkr-slot-weights, eq-tables, open-slices, product-coefficients, tail-rounds-prover) use the field as coefficients without modelling its inverse. No record states the Itoh-Tsujii exponent identities or proves the chain returns the inverse.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/field.rs",
+      "relationship": "The base field, the sq helper (L67-73) and K::inv (L75-90) transcribed and refined; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/303",
+      "relationship": "Merged. NEON eight-lane GF(2^64) carry-less products; not the inverse chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/238",
+      "relationship": "Merged. Shape's slot and stack sizes; no field arithmetic."
+    }
+  ],
+  "research_direction": "Ladder 4: leanVM's GF(2^64) inversion chain",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/field.rs",
+        "title": "leanVM crates/verifier/src/field.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The inversion chain and its squaring helper transcribed and refined; code and licence remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Read field.rs while checking how the verifier's field elements are inverted before the constraint forms are evaluated; K::inv is the Itoh-Tsujii chain, and no record models it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-inv-chain.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-inv-chain.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Target, transcription, statement and Lean by the wallet's agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "The field is modelled abstractly as any field of 2^64 elements, so the bit-level representation, the carry-less product and the reduction modulo x^64 + x^4 + x^3 + x + 1 are not modelled, and the chain's squaring counts are transcribed rather than derived. The quadratic extension E and its inverse are not modelled, and no cost is claimed. A structural identity between the pinned chain and the inverse, not a bit-level refinement."
+}

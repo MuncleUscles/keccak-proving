@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, AtS::new: the Gauss-Jordan on the powers of s fails exactly on dependent inputs and returns the unique polynomial of each element",
+  "claim": "leanVM's stable Keccak GKR prover turns field elements into binary polynomials at the challenge s with AtS::new (crates/stable_prover/keccak_gkr/src/skip.rs L184-207 at d3228718): a Gauss-Jordan elimination over GF(2) on 128 rows (value, tag), row i starting as (s^i as a 128-bit coordinate vector, 1 << i). For k = 0..127 it takes the first row r >= k whose value has bit k (and panics if there is none), swaps it into place k and XORs it, value and tag, into every other row whose value has bit k. AtS::poly(w) (L209-211) then XORs the final tags of the set bits of w. The bundle transcribes this loop for any width n (rows as functions on Fin n, None for the panic) and proves, for every family v of n vectors of n bits (declared theorem AtS.new_spec; AtS.new_spec_128 is the instance n = 128): (1) the loop finishes without panic if and only if the v_i are linearly independent over GF(2); (2) when it finishes, row k is exactly (e_k, tag_k), and the inputs selected by tag_k XOR to e_k; (3) for every w, a tag t selects inputs that XOR to w if and only if t is the XOR of the tag_k over the set bits k of w. With v_i the coordinates of s^i, (3) says that poly(w) is the unique binary polynomial of degree below 128 whose value at s is w, and (1) says that the expect in the loop fires exactly when 1, s, ..., s^127 are dependent, that is, when s lies in a proper subfield.",
+  "novelty": "No record on the research branch and no pull request title names AtS or this elimination (searched 2026-12-07). The credited records on the skip (PR 168 on extend and the four skip rounds, PR 182 on the task weighting) and on the packs (PR 191) model the sums the skip sends and take the conversion between field elements and polynomials at s as given; the open PR 209 proves that s outside the 2^64 subfield has a power basis, which is the hypothesis under which this loop succeeds, but does not treat the loop. The credited PR 246 covers the experimental prover's PowerBasis arithmetic and states the correctness of to_poly given the column inversion; the elimination that computes that inversion, the same algorithm as here, is not treated there. The theorem is the correctness and exact failure condition of the loop as written, including the first-pivot rule, the swap and the simultaneous update of all other rows, for every input; it is generic in the width, so the same statement applies to the 128-row instance in skip.rs and to other instances of the routine. Gauss-Jordan elimination itself is textbook; what is new here is the machine-checked transcription of this routine with its panic condition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs#L174-L219",
+      "relationship": "The transcribed source: struct AtS, AtS::new (the elimination), poly and eval, at the pinned commit d3228718."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/168",
+      "relationship": "Credited: the skip's extend and its four rounds send honest polynomials. It works with the summand values at s and does not model AtS; this bundle supplies the correctness of the polynomial representation those sums are computed through."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/209",
+      "relationship": "Open: outside the 2^64 subfield, s has a power basis. That is the independence hypothesis of part (1) here for v_i = s^i; the two results compose but neither contains the other."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/246",
+      "relationship": "Credited: PowerBasis and carry-less accumulation in the experimental prover. Its record states the correctness of to_poly given the column inversion. The inversion is computed by the same kind of elimination; the generic-width theorem here addresses that loop shape, though the experimental file is not transcribed in this bundle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/174",
+      "relationship": "Credited: BitFold evaluates by XOR-folding table rows selected by bits. AtS::poly is BitFold::fold_row over the final tags; this bundle models it directly as that XOR and does not re-prove BitFold."
+    }
+  ],
+  "research_direction": "Conformance of leanVM's Keccak GKR prover: the polynomial-at-s representation used by the skip rounds.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs#L174-L219",
+        "title": "leanVM stable prover, keccak_gkr/src/skip.rs, struct AtS",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The Rust routine that is transcribed and proved correct. The Lean definitions pivot, swp, elim, step, go and new follow the loop line by line.",
+        "priority_evidence": "Pinned upstream commit d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/168",
+        "title": "leanVM's Keccak GKR prover, the skip: extend fills {0,1,inf}^4 with the packs' values, and the four skip rounds send honest polynomials",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Credited treatment of the rest of skip.rs; this bundle covers the part of the same file it leaves out.",
+        "priority_evidence": "Merged research PR on this track, credited before this submission."
+      }
+    ],
+    "discovery_basis": "On 2026-12-07 listed all pull requests of MuncleUscles/keccak-proving and MuncleUscles/verified-ethereum (all states), searched their titles for the Rust item names of the Keccak GKR crates, and searched every file under research/submissions on the research branch for AtS, Gauss and elimination; found no treatment of AtS::new. The coverage map was built from titles and full-text search, not by reading every other bundle's Lean source, so a bundle could contain an unadvertised lemma on the same loop."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-skip-ats-gauss-jordan.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-skip-ats-gauss-jordan.json --lean with the pinned toolchain. The selected theorem is AtS.new_spec (any width n); AtS.new_spec_128 is the instance for the 128 rows of skip.rs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x10Ed833630413e6cC0000D3C5573C9a9C57B5b7e",
+    "contributions": "Located the uncovered routine by diffing the pinned leanVM Keccak GKR sources against the track's records, transcribed the loop, chose the invariants (tag tracking, cleared columns, preserved span) and the linear functional that witnesses dependence when no pivot exists, and wrote and compiled the Lean proof. Work done by AI coding agents (Claude) operated by the account holder."
+  },
+  "limitations": "The theorem is about a Lean transcription; nothing links it mechanically to the Rust. Rows are modelled as a function on indices and the panic of expect as None. The elimination reads every row from the state after the swap, while the Rust mutates in place; the two agree because row k is not modified during its own pass. The inputs v are arbitrary: that v_i is the coordinate vector of s^i (powers and u128::from) is not modelled, and the equivalence between independence of the powers and s lying in no proper subfield is field theory that is not proved here (PR 209, open, treats one direction for the 2^64 subfield). AtS::poly is taken to be the XOR of the tags over the set bits of w, which is what BitFold::fold_row computes according to the credited PR 174; BitFold is not re-modelled. AtS::eval and block_sums (the lazy evaluation of the partial products) are not covered. No statement is made about prover time or proof size."
+}

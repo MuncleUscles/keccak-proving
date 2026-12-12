@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Every XOR-AND circuit for the 64-byte Merkle-node EthLib keccak256 needs multiplicative depth 5",
+  "claim": "KeccakMerkleDepth.result : KeccakMerkleDepth.Statement, over EthLib's own keccak256 (EthLib.Cryptography.Hash.Keccak.keccak256 at 212d502f) on 64-byte messages, the Merkle-node input: one pad10*1 block, 512 message bits, 256 digest bits. Take any XOR-AND circuit in the form of the track's keccak256 records: g AND gates in order, each operand an affine form (XOR and constants free) of the 512 message bits and the earlier gates, each digest bit an affine form of all wires, correct on every 64-byte message. Take any level map on the gates in which a gate that reads gate j has a higher level than j. Then some gate has level at least 4. Levels count from 0, so the circuit has at least five multiplicative layers: multiplicative depth at least 5.\n\nProof, all kernel-checked. (1) Degree. On the 17-dimensional cube of messages whose bits 0..16 vary and whose other bits are zero, a message wire is a coordinate or a constant, and by induction a gate of level l is a polynomial of degree at most 2^(l+1) in the 17 cube variables (the span of the monomials on at most that many coordinates; products add degrees). With every level at most 3, every digest bit has degree at most 16, and a function of degree below 17 sums to zero over the cube (an involution flipping a coordinate outside each monomial). (2) Certificate. Digest bit 5 sums to 1 over that cube. The 2^17 messages are cut into 32 tiles of 4,096. On a tile each of the 25 lanes of all 4,096 absorbed states is one number of 262,144 bits (bit 4096 z + p is bit z of the lane at point p), and theta, rho, pi, chi and iota of EthLib's 24 rounds run on these numbers with XOR, AND and shifts; a relation lemma for each step proves the result holds EthLib's keccakF of every state. The parity of digest bit 5 on a tile is one decide +kernel check; 13 of the 32 tiles have parity 1. (3) The bridge from keccak256 on 64 bytes to keccakF of the absorbed state (eight message lanes, the two padding bits) and from digest byte 0 to lane 0 is proved over EthLib's definitions.",
+  "novelty": "A multiplicative-depth lower bound for a keccak256 digest function; the evidence index (10 Dec) has none. Credited #448 (misaka-eth) proves depth 5 for the 24-round permutation on all 1,600 output bits and for runs of rounds, by the same degree method with a 17-variable cube. That does not give this bound: the digest fixes 1,088 of the permutation's input bits and keeps 256 of its outputs, so a circuit for the digest computes less than the permutation, and a lower bound for the permutation says nothing about it. A cube certificate for the digest must lie inside the 512 message bits and survive the padding; this one is bits 0..16 of the message and digest bit 5. What is new: the statement for the Merkle-node digest in the circuit form of the track's keccak256 records, the bridge from EthLib's keccak256 to its permutation on 64-byte messages, and a wide-lane evaluator (4,096 states per machine number, proved against EthLib's round) that checks all 2^17 messages in the kernel in seconds. The degree method itself is standard and is #448's on this track; the bound 5 is the same number as #448's.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/448",
+      "relationship": "Credited (misaka-eth): 24-round Keccak-f[1600] and runs of rounds need multiplicative depth 5, by a 17-variable cube. The degree method used here. Its statement is about the permutation on 1,600 free input bits and does not imply a bound for the digest, which is a restriction of it. No code of it is used; the degree argument here is proved from scratch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/404",
+      "relationship": "Ours, credited: the 64-byte Merkle-node keccak256 has an XOR-AND circuit of at most 36,992 AND gates, at multiplicative depth 24. The upper side of this function. The circuit predicate here is that record's, with a level map added."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/397",
+      "relationship": "Ours, credited: two-block keccak256 needs at least 258 AND gates. A gate count on another input length, not a depth; its circuit predicate is the form used here."
+    },
+    {
+      "reference": "ethereum/EthLib@212d502f, EthLib/Cryptography/Hash/Keccak.lean and Keccak/{State,Steps}.lean",
+      "relationship": "The hash the theorem is about: keccak256, keccakF, round, theta, rho, pi, chi, iota, laneAt and the sponge. Definitions only; no gate-count or depth statement there."
+    }
+  ],
+  "research_direction": "Circuit bounds for the 64-byte Merkle-node keccak256: its multiplicative depth, a lower bound.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "New proof. The statement, the degree argument, the bridge from EthLib's keccak256 on 64 bytes to its permutation, the wide-lane evaluator and its correctness proof are ours and written for this record. The cube (message bits 0..16) and the digest bit (5) were found by a bitsliced search outside Lean and are checked in the kernel. The degree method is the one credited #448 used for the permutation (credited in prior art); none of its code is used."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-64byte-merkle-depth-lower-5.json",
+    "reproduce": "pnp check research/submissions/keccak256-64byte-merkle-depth-lower-5.json --lean (Lean 4.36.0, Policy v7 image open-math-full-lean-v7@sha256:feaf5a3f (EthLib 212d502f), no dependencies; six-kernel check of KeccakMerkleDepth.result, about 106 s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Fable 5.2. Claude Fable 5.2 wrote the statement, the proofs and the certificate search; Claude Opus 5.5 restated the round lemma for the kernel check. Credits: the degree method with a 17-variable cube is the one of #448 (misaka-eth) for the permutation; the hash and its definitions are EthLib's (212d502f). Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "Depth 5 is far below the 24 multiplicative layers of the round-by-round circuit (#404 gives 36,992 ANDs for this function); the gap stays open. It is the degree method of #448 applied to a restricted function, with the same number, and a reader may weigh it as a re-application. The bound comes from degree at least 17 on one cube; the certificate does not show a higher degree, though the digest's degree is believed far higher, and a cube of 33 variables (depth 6) is out of reach of this evaluator. It bounds depth only, not the number of AND gates, and only 64-byte messages."
+}

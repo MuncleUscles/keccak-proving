@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Actual leanVM Keccak initialization writes preserve append locality",
+  "claim": "For each live lane, bit and instance, the sequential lane/word/row initialization writes produce the corresponding transposed bit independently of the previous scratch contents. Appending an input within the block changes only its instance bit.",
+  "novelty": "Connects the actual write loop to destination coverage, arbitrary initial scratch words and noninterference of unaffected bits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/6",
+      "relationship": "Proves the 64-way transpose bit identity assumed by this theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/197",
+      "relationship": "Relates a fixed input batch to its committed trace. This theorem relates the initial states of two successive input batches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/243",
+      "relationship": "Uses padded inputs for reconstruction. This result gives an exact update rule for the initial slices when one padding slot becomes occupied."
+    }
+  ],
+  "research_direction": "Wave 2 Keccak GKR witness initialization and incremental batch assembly.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs#L126-L139",
+        "title": "Pinned run_block initialization loops",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Source for the input get, transpose and initial-state store.",
+        "priority_evidence": "Pinned leanVM commit daa959283d51d0c63bb85b475db02f271df5ba84."
+      }
+    ],
+    "discovery_basis": "Compared the pinned run_block loop with the existing fixed-batch transpose, trace and reconstruction results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sliced-input-append-locality.json",
+    "reproduce": "Compile with Lean 4.36.0 --trust=0 and audit KeccakWitnessAppendRefinement.writes_append_locality."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex formalized the initialization frame condition for halihalibt."
+  },
+  "limitations": "Transcribes pinned initialization loops as sequential writes. Assumes the transpose contract from PR #6 and valid destination indices. Excludes subsequent rounds and runtime."
+}

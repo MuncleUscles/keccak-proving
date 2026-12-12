@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's x86 transposes: the AVX2 and AVX-512 unpack network and the GFNI bit transpose are the portable transposes for every input",
+  "claim": "leanVM's Keccak GKR passes transpose through two hand-written x86 routines at the track's pinned leanVM d3228718 (primitives/src/field/lanes/x86.rs; identical at daa95928): transpose_bytes (L342-367), sixteen rows of 64 bytes, which kernels.rs map_sums and table.rs rows call, and the GFNI transpose_bits (L318-340), the 8 by 64 bit matrix product.rs block_sums uses. The portable bodies (portable.rs L203-256) define both: byte b of output n is byte n of rows[b], and bit k of byte n is bit n of rows[k]. transpose_bytes feeds the rows in bit-reversed order (u8::reverse_bits() >> 4) to four rounds of 128-bit-lane unpacks on 8-, 16-, 32- and 64-bit elements, strides 8, 4, 2, 1, and reads output n from lane n / 16 % W of register n % 16 of part n / 16 / W. transpose_bits gathers each word's bytes with permute2x128 (0x31, 0x20), shuffle_epi8 by PAIRS, unpacklo/hi_epi16 and permutevar8x32 by (0, 4, 1, 5, 2, 6, 3, 7), then uses each word as the matrix of gf2p8affine on UNITS. With every intrinsic transcribed as the byte move or bit rule the Intel SDM defines, the selected theorem Lt.transposes_exact states, for every input: (1) AVX2 transpose_bytes (W = 2) puts byte n of rows[b] at byte b of output n; (2) so does AVX-512 (W = 4); (3) bit i of byte j of GFNI transpose_bits' output word c, the parity of the gathered word's byte 7 - i AND byte j of UNITS, is bit 8 c + j of rows[i].",
+  "novelty": "Checked on 2026-12-07 by listing every PR title on keccak-proving and verified-ethereum. pr-170 proves the portable transpose_bits (masked swaps); no PR models any x86 body: not the unpack network of transpose_bytes with its bit-reversed feed and lane-major output order, nor the GFNI transpose_bits' gathering shuffles and its affine product with UNITS. leanVM's lanes.rs test checks both on 200 random inputs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/x86.rs",
+      "relationship": "transpose_bytes and the GFNI transpose_bits, transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/portable.rs",
+      "relationship": "The portable transpose_bits and transpose_bytes that define both operations; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html",
+      "relationship": "Intel SDM: PUNPCKL/H (per 128-bit lane), VPERM2I128, PSHUFB, VPERMD and GF2P8AFFINEQB, whose byte moves and bit rule are transcribed."
+    }
+  ],
+  "research_direction": "Pinned stable prover primitives under the Keccak GKR passes: the hand-written x86 transposes, proved against the portable definitions for every input",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/x86.rs",
+        "title": "leanVM stable_prover primitives field lanes x86.rs and portable.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and proved; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit d3228718029c792de015f75f469624ba2ac8f080 (the track README's leanVM pin; the lanes files are identical at daa95928) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Read the x86 bodies that replace the portable transposes on AVX2, AVX-512 and GFNI targets, and proved where every byte and bit lands instead of sampling it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-x86-transposes.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanvm-x86-transposes.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Each intrinsic is taken as the Intel SDM defines it (permute2x128 with its zeroing bits clear, shuffle_epi8 with control bytes below 128, as PAIRS is), not from silicon. Registers are modelled as bytes; the transmutes are taken as the little-endian byte orders they are. transpose_bytes is modelled for the AVX2 and AVX-512 lane counts; the cfg selection between backends is not."
+}

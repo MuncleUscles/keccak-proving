@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's commit_states write side: div_ceil chunks, one reused padding block, and the exact slots*n column-major layout",
+  "claim": "PROVED IN THIS SUBMISSION (Lean 4.36.0, core Lean, no imports; axioms propext, Classical.choice, Quot.sound): a write-side execution bridge for `commit_states` in leanVM@daa95928 `crates/stable_prover/keccak_gkr/src/witness.rs` L190-L211. The Rust computes `lanes = parallel::map_collect(inputs.len().div_ceil(BLOCK), |g| block_lanes(&inputs[g*BLOCK .. min((g+1)*BLOCK, inputs.len())]))`, runs `padding = block_lanes(&[])` once when `lanes.len() < n_blocks`, and writes through `chunks_mut(states, n, |slot, column| ...)`: for each block chunk `g < n_blocks` it takes `lanes.get(g).or(padding).expect(...)` and copies its window `lanes[slot*BLOCK .. slot*BLOCK+BLOCK]` into `column[g*BLOCK .. (g+1)*BLOCK]`. The theorem proves, for arbitrary `run_block` `rb` and batch `input`: (1) the map's output has `div_ceil(inputs.len(), BLOCK)` entries and entry `g` is `rb` of the real slice `inputs[g*BLOCK .. min((g+1)*BLOCK, input.len())]`; (2) the code's batch bound `inputs.len() <= n_blocks*BLOCK` yields `written <= n_blocks`, and then `lanes.get(g).or(padding).expect(...)` is `some` for every `g < n_blocks` — no panic — equal to `rb` of the real slice for `g < written` and to the one padding block `rb []` otherwise; (3) the chunk is exactly the prefix of the zero-padded 512-window: `realSlice ++ zeros = paddedSlice`, the zero extension `run_block` performs with `map_or(0, ...)` (L131-L140); (4) hence, under zero-extension invariance of `rb` (its input dependence being only the padded instance sequence, which is what `map_or(0, ...)` gives), the padding block equals the block the direct zero-padded batch computes, and the whole block list the write loop reads equals `(List.range n_blocks).map (fun g => rb (paddedSlice g))`; (5) the write is exact: the committed array has `slots*n` words, `n = n_blocks*BLOCK`; index `slot*n + g*BLOCK + j` holds block `g`'s word `slot*BLOCK + j`; every index below `slots*n` is filled (the `zip` over a full 512-word chunk writes all of it); and slot `s = 25*m + lane` splits as `25*(s/25) + s%25` with `s/25 < segments`. This is the write side of the located `or(padding)` optimization: running the padding block once is proved equal to running every zero-padded block, which is why the shortcut is sound.",
+  "novelty": "Checked on 2026-12-07 by listing every merged and open PR title on keccak-proving and grepping every artifact and submission in `research/` for `commit_states`, `div_ceil`, `map_collect`, `chunks_mut` and `padding block`. The two records that name `parallel::map_collect` list it as not modelled: `keccak-gkr-eq-tables` writes the level loop as one update per level and the map as the tensor step it repeats, and `keccak-gkr-open-slices` says `parallel::map_collect` and `the chunked loops` are `modelled as the sums they compute`. Merged #238 (this wallet) gives `commit_states`' word count; merged #243 (this wallet) models the read side (`Witness::from_committed`), and its `written <= n_blocks` threshold is re-proved here as step (2)'s batch bound. Neither models `commit_states`' chunk map, its `or(padding)` block reuse, or its column-major write. No record proves the padding shortcut equal to the zero-padded batch, or the exact `slot*n + g*BLOCK + j` layout that the `chunks_mut`/`zip` loop produces.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "L190-L211 (`commit_states`: the `div_ceil` chunk map, the one `block_lanes(&[])` padding block, `chunks_mut` with `lanes.get(g).or(padding)`) and L131-L140 (`run_block`'s `inputs.get(64*w+i).map_or(0, ...)` zero padding). Transcribed; code and Apache-2.0/MIT license remain upstream's."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/243",
+      "relationship": "Merged formal record (this wallet) on the read side, `Witness::from_committed`, which rebuilds blocks from the committed words and states the padding block's existence threshold. It does not model `commit_states`' chunk map, the `or(padding)` reuse as an equality, or the write layout proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/238",
+      "relationship": "Merged formal record (this wallet) giving `commit_states`' `S(D)*N` word count and the spare slots. This record proves what the write loop puts into those words and that the padding block implements the zero-padded batch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/197",
+      "relationship": "Open formal record on the witness state trace (`keep = false` values and the committed lanes' bit contents). The lane words are its object; this record abstracts them as `rb : List Instance -> List Nat` and fixes the chunking, padding reuse and layout instead."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-gkr-open-slices.json",
+      "relationship": "States in its limitations that `parallel::map_collect` and the chunked loops are `modelled as the sums they compute`; this record is about `commit_states`' chunked write and proves that map's output rather than abstracting it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-gkr-eq-tables.json",
+      "relationship": "States in its limitations that `parallel::map_collect` is `written as the one tensor step they repeat`; that abstraction is why the chunk map's output and its padding branch are unproved there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/README.md",
+      "relationship": "The track asks to prove the same 24 rounds with fewer operations or less memory; running the padding block once instead of once per padded block is exactly such a memory/time shortcut, and this record proves its equivalence to the direct computation."
+    }
+  ],
+  "research_direction": "commit_states' write side: the div_ceil chunk map, the single padding block reused past the input, and the exact slots*n column-major layout.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "leanVM stable_prover keccak_gkr witness.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "`commit_states` L190-L211 and `run_block`'s padding L131-L140; transcribed as list models, not copied as a proof.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 is the track README's leanVM pin; read on 2026-12-07."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-gkr-open-slices.json",
+        "title": "Opening slices record (states map_collect and chunked loops as not modelled)",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Its limitation names the chunked loops as abstracted, which is the gap this record fills for commit_states.",
+        "priority_evidence": "Read on 2026-12-07 as the scoping evidence for this target."
+      }
+    ],
+    "discovery_basis": "Read the pinned `commit_states` and `run_block` padding, then the two records whose limitations state that `parallel::map_collect` and the chunked loops are abstracted. Modelled the map, the single padding block and the column-major write as lists, defined the direct zero-padded batch independently, and proved the two equal plus the exact layout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-commit-states-bridge.json",
+    "reproduce": "Load the artifact with the track-pinned tools: `pnp check research/submissions/keccak-gkr-commit-states-bridge.json --lean` (Lean 4.36.0, no imports). Locally `#print axioms CommitChunkBridge.result` reports only propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "Transcribed `commit_states`' chunk map, padding branch and chunked write, and `run_block`'s `map_or(0, ...)` padding, from the pinned Rust; chose the statements and wrote the Lean definitions and proofs in this session. No upstream proof is reused; the Lean development is original. The Rust implementation is leanEthereum's under Apache-2.0/MIT."
+  },
+  "limitations": "Hand transcription into Nat; one instance is an abstract 25-lane list and `run_block` is an abstract `rb : List Instance -> List Nat`, so the lane words and the state computation are not modelled (PR 197's and PR 243's objects). The zero-extension invariance of `rb` is a hypothesis, not derived from `run_block`'s body; it is exactly the code's `inputs.get(64*w+i).map_or(0, ...)` padding (L131-L140). `parallel::map_collect` and `chunks_mut` are modelled as the lists they produce, with order preserved; no scheduling or parallelism claim. The batch invariant is the code's `assert!(inputs.len() <= n)`, with `n = 2^n_log` a power of two; the size table is #238's. `F64` wrapping and the `expect` are modelled as an Option proved `some`. No byte-memory, runtime, soundness or gas claim. No dependency is declared."
+}

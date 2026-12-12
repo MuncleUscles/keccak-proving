@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "research-note",
+  "title": "The full-state two-block sponge needs at least 1,612 AND gates",
+  "claim": "PROVED IN THIS SUBMISSION (research note with a reproducible computational certificate): every straight-line XOR-AND program over GF(2) that computes the complete 1,600-bit final state of the two-block Keccak sponge S(m1,m2) = P(P(emb(m1)) XOR emb(m2)), with m1,m2 in F2^1088, P the FIPS 202 24-round Keccak-f[1600] permutation, emb the injection of a 1,088-bit block into the rate (capacity zero) and the 24 standard round constants, uses at least 1,612 two-input AND gates. Affine combinations of inputs and earlier gates are free and each AND multiplies two such combinations. Plain English: the 48-round full-state two-block sponge cannot be computed with 1,611 or fewer ANDs. This clears the track README section 3 rung '> 1,602 ANDs for the full-state two-block sponge' by 10 gates; the previous bound is 1,601 (open PR 117, rank certificate), and the rank certificate is capped at one gate per output coordinate. Method: a program for S computes S(m1,0), so fix m2 = 0; this gives a 1,088-input program for Y(m1) = P(P(emb(m1))), viewed as a 1,600-bit-input function Y'. The credited formal lemma FullCube.lowerByRank of pr-44 (the 1,606 bound for 24 rounds) applies to Y' on an explicit affine slice: gate i lies in polynomial grade i+2, masks of cardinality at least h+2 kill the first h gates, and the remaining gates span the 1,600-dimensional ANF observation space. The only function-dependent hypothesis is invertibility of the 1,600 x 1,600 observation matrix, which is certified with rank 1,600 on an 18-variable slice (and also at pr-44's own 13-variable slice, where the bound is 1,606). Scope: full-state output only, general two-block model with arbitrary blocks, standard round constants; the certificate is computational and not Lean-checked; the bound is not tight (composition gives 76,800).",
+  "novelty": "This is the first lower bound above 1,602 for the full-state two-block sponge. Open PR 117 transfers pr-19's rank certificate to this function and states explicitly that it is capped at 1,601 and that a different technique is needed. The gap is closed here by transferring pr-44's credited prefix/degree certificate instead: it charges h extra gates beyond the 1,600 output dimensions, and the only new mathematical work is the invertibility certificate for the 48-round function, which holds at pr-44's own 13-variable slice (1,606) and at 18 variables (1,612). It is distinct from open PR 135, which applies the same prefix method to the 256-bit digest readout (m+n-5, i.e. 267), a count that cannot reach 1,602. It is not the invalid inner/outer partition of withdrawn PR 77: the h prefix gates and the 1,600 remaining gates are counted in one circuit. It also records that the forced-zero prefix is h = w-2 and w is limited only by the number of available masks, so the six-gate maximum observed in open PR 66 is the n = 13 value and not the method's ceiling.",
+  "prior_art": [
+    {
+      "reference": "pr-44 full-keccak-degree-eight-bound (MuncleUscles/keccak-proving #44, credited)",
+      "relationship": "Source of the prefix/degree technique and of the formal lemma FullCube.lowerByRank that this note instantiates. pr-44 states and proves 1,606 for the 24-round permutation on a 13-variable slice; the note reuses its degree lemma unchanged and replaces the function and the slice."
+    },
+    {
+      "reference": "pr-19 full-keccak-rank-certificate (MuncleUscles/keccak-proving #19, credited)",
+      "relationship": "Source of the rank certificate (1,600 output dimensions plus one) that open PR 117 transfers to the two-block sponge and obtains 1,601. This note compares against that cap and explains why the prefix/degree argument adds gates beyond it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/117",
+      "relationship": "Open PR that states the full-state two-block sponge model S(m1,m2), proves 1,601 by the rank method, and says the track's >1,602 rung needs a genuinely new technique. This note supplies that technique and the bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/135",
+      "relationship": "Open PR that applies the prefix/degree method to the padded two-block digest readout: m + n - 5 output coordinates, i.e. 267 at m = 256. The present note targets the full-state output (m = 1,600) that the 1,602 rung is about."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/66",
+      "relationship": "Open audit recording that pr-44's forced-zero step is maximal at six gates for its 13-variable slice. The present note agrees for that slice and shows the maximum grows with the mask weight available at larger slices, so 1,606 is not the method's ceiling."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/77 and https://github.com/MuncleUscles/keccak-proving/pull/81",
+      "relationship": "PR 77 claimed 1,864 for the two-block digest by summing a 1,606 inner bound and a 258 outer bound over disjoint gate sets; PR 81 shows the partition invalid. The present note avoids that error and counts all gates of one circuit."
+    },
+    {
+      "reference": "pr-10 keccak-f1600-and-circuit (MuncleUscles/keccak-proving #10, credited)",
+      "relationship": "Defines the XOR-AND cost model in which the bound is stated (affine combinations free; each gate multiplies two affine forms) and supplies the 38,400-AND composition baseline. pr-44 already imports it."
+    }
+  ],
+  "research_direction": "Multi-block sponge lower bounds: transfer the prefix/degree certificate from the 24-round permutation to the full-state 48-round two-block sponge.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/artifacts/full-keccak-degree-eight-bound.json",
+        "title": "pr-44 formal artifact: FullCube.lowerByRank and Lane24.result",
+        "authors": [
+          "pr-44 contributor (MuncleUscles/keccak-proving)"
+        ],
+        "relationship": "The checked Lean source of the prefix/degree lemma instantiated here, including the degree lemma (gate i is in grade i+2) and the lowerByRank assembly. The artifact is public on the research branch.",
+        "priority_evidence": "Credited record pr-44-f000c7401e14-26adf572ef74 with bundle hash df3ef1859574399a1fd2c2b45f13157bd183efe2ed981c508392dd979d045ed1 on the research ledger."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/README.md",
+        "title": "Keccak track README, section 3 (multi-block pad10*1 keccak256)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "States the open rung: an explicit super-single-permutation MCGe lower bound above 1,602 ANDs for the two-block sponge across two rate-1088 absorptions. The present note addresses exactly this rung.",
+        "priority_evidence": "The README is the track's canonical statement of the open goal and of the model (48 rounds, two absorptions)."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Keccak.lean",
+        "title": "Pinned FIPS 202 Keccak specification (leanVM formal statement)",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "The round function, round constants and lane layout implemented in the validation script. Keccak-256 is checked against the empty-string and 'abc' test vectors before the certificate is computed.",
+        "priority_evidence": "The track's pinned upstream permutation specification; the same FIPS 202 round function and constants are used by the credited artifacts."
+      }
+    ],
+    "discovery_basis": "Read the track README section 3 and listed the open and merged PRs of keccak-proving, and checked the other three ethpq tracks for overlapping claims (Dec 6, 2026) to place the result. Read pr-44's formal artifact source, pr-117's note, pr-135's artifact and pr-66's audit. The observation that pr-44's degree lemma is function-independent except for invertibility of the observation matrix came from reading FullCube.lowerByRank; the certificate was then searched and checked at n = 13..18 for the two-block sponge function. No prior work applies that lemma to a multi-block sponge."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/two-block-sponge-1612.md",
+    "reproduce": "Save the Python block of the note as sponge_1612.py and run python3 sponge_1612.py (CPython 3.10+, no packages, about 7 minutes). It validates Keccak-256 on the empty-string and abc vectors, then prints for n = 13..18: masks = 1600, rank_ok = True, and bounds 1,606, 1,607, 1,609, 1,610, 1,611, 1,612. The n = 18 mask list has the SHA-256 printed in the note."
+  },
+  "dependencies": [
+    {
+      "id": "pr-44-f000c7401e14-26adf572ef74",
+      "use": "The formal lemma FullCube.lowerByRank is the lower-bound engine: on an affine slice, arbitrary-program gate i lies in polynomial grade i+2, masks of cardinality at least h+2 have zero coefficients on the first h gates, and the remaining gates span the 1,600-dimensional output observation space, so k >= 1,600 + h. The note instantiates this lemma with the two-block sponge function and a certified invertible observation matrix.",
+      "importance": "Without pr-44 there is no prefix/degree bound; the note's mathematical content is exactly the transfer of this credited theorem from the 24-round permutation to the 48-round two-block sponge, plus the invertibility certificate that makes the transfer valid."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "I performed the reduction from the two-block sponge to a 48-round one-block function, wrote and validated the Keccak-f[1600] implementation, computed the 2^n truth tables and Mobius transforms, selected the deterministic greedy mask bases, verified the 1,600 x 1,600 invertibility at n = 13..18, and wrote the note and its reproduction script. The prefix/degree lemma and its formal statement are pr-44's (credited); the sponge model and the 1,601 comparison are open PR 117's; the digest version of the prefix count is open PR 135's. No other assistance."
+  },
+  "limitations": "Full-state output only: for the 256-bit digest the same method gives m + h (267 in open PR 135), far below 1,602, and the section 3 rung is about the full state. The theorem is for the general two-block model with arbitrary 1,088-bit blocks, as in PR 117; it does not bound circuits specialized to one fixed pad block and says nothing about pad10*1 sub-families. The certificate is computational, not a Lean-checked theorem: it instantiates the formal lemma FullCube.lowerByRank from the credited pr-44 artifact (bundle hash df3ef1859574399a1fd2c2b45f13157bd183efe2ed981c508392dd979d045ed1) and checks its only non-syntactic hypothesis, invertibility of the observation matrix. The bound is not tight; the round-by-round composition gives 76,800, and nothing here approaches the 3,200 rung. All statements use the standard FIPS 202 round constants; no timing, hardware, prover-runtime or gas claim is made."
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM keccak_gkr bit-position permutation (positions.rs) refines EthLib full 24-round Keccak-f[1600] on all 2^1600 states",
+  "claim": "Transcribes leanVM's bit-position Keccak-f[1600] round used by keccak_gkr (crates/keccak256/src/positions.rs L18-41, crates/keccak256/src/lib.rs PI/RHO/RC, and crates/verifier/src/keccak.rs L84-87 along) directly against pinned ethereum/EthLib@212d502f (EthLib.Cryptography.Proofs.Hash.Keccak.Basic) and proves LeanVmPositionsKeccakF.result: (1) the scatter index map (lane, z) -> 64*PI[lane] + (z + RHO[lane]) % 64 is a bijection Fin 25 x Fin 64 <-> Fin 1600 so positions::linear writes every output bit position exactly once; (2) positions::linear is GF(2)-linear (xor homomorphism over Fin 1600 -> Bool); (3) positions::linear refines EthLib pi (rho (theta A)) bit-for-bit on every State; (4) positionsRound (linear + chi + iota_bit) refines EthLib.Cryptography.Hash.Keccak.round for every round 0..23; and (5) full 24-round positionsKeccakF refines EthLib.Cryptography.Hash.Keccak.keccakF across all 2^1600 states and all 1,600 bit positions, universally replacing the single-seed unit test positions.rs::tests::a_round_matches_the_permutation.",
+  "novelty": "Checked on 2026-12-08 across merged upstream/research and all open PRs on MuncleUscles/keccak-proving: PR #226 proves verifier linear_transpose is the weight adjoint over ZMod 2, PR #221 / f549021b proves embed_run and row_positions bijection, PR #146 (on verified-ethereum) proves lanes.rs permute against leanVM's Statement.keccakF1600, and PR #10/#57 prove XOR-AND circuit bounds. No merged or open PR proves that keccak_gkr's bit-position round (positions::linear + chi + iota_bit over Fin 1600 -> Bool) refines pinned EthLib.Cryptography.Hash.Keccak.keccakF across all 24 rounds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/keccak256/src/positions.rs",
+      "relationship": "Primary Rust implementation of positions::linear, iota_bit, and the 24-round bit-position test a_round_matches_the_permutation transcribed and proved here."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/verifier/src/keccak.rs",
+      "relationship": "Defines along(j, k) (L84-87) used in the bit-position chi step."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean",
+      "relationship": "Imported directly for EthLib's canonical FIPS 202 Keccak-f[1600] State, theta_eq, rho_eq, pi_eq, chi_eq, iota_eq, and keccakF."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/226",
+      "relationship": "Complementary credited proof for verifier linear_transpose weight adjoint; does not prove forward bit-position refinement against EthLib.keccakF."
+    }
+  ],
+  "research_direction": "Bridge leanVM keccak_gkr bit-position Keccak-f[1600] (positions.rs) to canonical EthLib.keccakF.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/keccak256/src/positions.rs",
+        "title": "leanVM crates/keccak256/src/positions.rs (Rust)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Transcribed and formally verified against EthLib.Cryptography.Hash.Keccak.keccakF.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Hash.Keccak (FIPS 202 Keccak-f[1600])",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Imported canonical Lean specification target.",
+        "priority_evidence": "Pinned EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416 in Policy v7."
+      }
+    ],
+    "discovery_basis": "Inspected crates/keccak256/src/positions.rs in leanVM@b813e679 and EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean in EthLib@212d502f, and verified via git log upstream/research and open PR listing that no existing submission proves positions.rs bit-position 24-round refinement to EthLib.keccakF."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-positions-ethlib-keccakf.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-positions-ethlib-keccakf.json --lean with the pinned Policy v7 toolchain. Selected theorem: LeanVmPositionsKeccakF.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a529400832AB51aBed9d03477Ff3f5E25abDfb9",
+    "contributions": "Formalized the bit-position scatter bijection, GF(2)-linearity, per-step and full 24-round refinement of leanVM positions.rs against EthLib.Cryptography.Hash.Keccak.keccakF in Lean 4.36."
+  },
+  "limitations": "Refines the 24-round bit-position Keccak-f[1600] permutation (positions::linear, chi, iota_bit, and along) over Fin 1600 -> Bool against EthLib.keccakF. Sponge padding, GKR sumcheck soundness, and SIMD lane implementations are handled by separate modules."
+}

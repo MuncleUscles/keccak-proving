@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM verifier WHIR fold_row: the iterated lane fold is the weighted sum of the lanes",
+  "claim": "Over any field F, for every list of 2^k lane values and every list of k fold rounds with affine combiners c_j, the verifier fold_row of pinned leanVM d3228718 (crates/verifier/src/whir.rs, FoldRound { alpha, beta } and fold_row) equals the weighted sum of the lanes: lane i enters with coefficient the product over rounds j of c_j when bit j of i is 0, and 1 when bit j of i is 1. In the Rust code c_j is the affine combiner alpha_j + beta_j * x of [CWYZ26] Theorem 5.2, with x the domain point. The code's fold computes that sum in 2^k - 1 multiply-adds (one per pair per round) instead of evaluating 2^k terms, each a product of up to k round factors. The integration value: verify_whir calls fold_row for every query at every level (final and non-final), and the folded value must be the prover's folded polynomial evaluated at x; the proof pins the exact bit-selected coefficient pattern the terminal check depends on. The proof is by induction on the round list, with the even/odd split of the range and the one-round entry lemma for the halved list.",
+  "novelty": "No credited record or open PR proves the WHIR fold_row identity (checked all 376 PR titles on keccak-proving, open and closed, 8 Dec 2026): 'FoldRound' appears in 0 titles, and the 2 'fold_row' hits are both about the Keccak GKR prover's fold_rows (the experimental prover's table.rs pair/fold_rows and the PowerField 'deferred fold_row'), a different function in a different subsystem. 'whir' appears in 2 titles: PR #260 (open) is an adaptive error bound for the WHIR opening, a soundness bound, not the fold identity; the other is a Wave-2 anchor note about WHIR cost models. 'subspace', 'novel basis', 'What_' and 'vanishing' appear in 0 titles for the WHIR subspace machinery. The closest neighbours are different theorems: PR #312 (merged, JspIIV) proves the prover's multilinear::fold binds the lowest row variable, an MLE table fold in stable_prover/primitives, not the verifier's WHIR lane fold; PR #176 (merged) proves the eq tables; PRs #363, #371, #377 and #378 (ours) use the same leanVM-slice method on different functions. None states the fold_row identity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/312",
+      "relationship": "Proves the prover's multilinear::fold binds the lowest row variable (an MLE table fold in stable_prover/primitives). Different file, different function, different mathematics: a table fold binding a variable, not the verifier's WHIR lane fold with affine combiners. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/260",
+      "relationship": "Adaptive error of the deployed WHIR opening after leanVM's Keccak ring switch: a soundness bound for the WHIR opening. It bounds the error, it does not prove the fold_row identity. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+      "relationship": "Proves the eq tables (eq_table_serial, eq_table's tensor split, shrink_eq_high) that the verifier's multilinear machinery is built from. The WHIR fold operates on lanes in eq_kernel order, but this record proves the fold identity, not eq itself. Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/363",
+      "relationship": "Open PR (ours) proving product_sumcheck rounds send two field elements, not three. Same leanVM-slice method (one pinned code path transcribed exactly and proved equal to the reference), applied to a different function (pcs/src/sumcheck.rs, not whir.rs). Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/371",
+      "relationship": "Open PR (ours) proving the verifier ring switch's Phi coefficients, target and weight. Same leanVM-slice method, applied to a different verifier function (ring_switch.rs, not whir.rs). Not new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/377",
+      "relationship": "Open PR (ours) proving the verifier padding_weight is the sum of eq over the suffix [n, 2^m). Same leanVM-slice method, applied to a different verifier function (multilinear.rs, not whir.rs). Not new here."
+    }
+  ],
+  "research_direction": "Pinned leanVM verifier WHIR fold_row: the iterated lane fold is the weighted sum of the lanes",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/312",
+        "title": "leanVM: multilinear::fold binds the lowest row variable",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Proves the prover's multilinear fold; the closest fold neighbour. This record proves the verifier's WHIR lane fold, a different function in a different file with a different coefficient pattern (affine combiners selected by lane bits, not variable binding).",
+        "priority_evidence": "Earlier credited research PR on the same ledger (merged, keccak-proving PR #312)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/260",
+        "title": "Adaptive error of the deployed WHIR opening after leanVM’s Keccak ring switch",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The WHIR opening's error bound: the context this fold lives in. It bounds the opening error; this record proves the fold identity the opening's per-query check computes.",
+        "priority_evidence": "Open research PR on the same ledger, checked 8 Dec 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/363",
+        "title": "leanVM: product_sumcheck rounds send two field elements, not three",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Our earlier leanVM-slice record, same method (one pinned code path transcribed exactly and proved equal to the reference), applied to product_sumcheck; this record applies the method to the verifier's WHIR fold_row.",
+        "priority_evidence": "Open research PR on the same ledger, checked 8 Dec 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/378",
+        "title": "leanVM: verifier Scaled's window-table multiplication by a fixed scalar equals the field product",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Our most recent leanVM-slice record, same method, applied to the verifier's Scaled table in field.rs; this record applies the method to the verifier's WHIR fold in whir.rs.",
+        "priority_evidence": "Open research PR on the same ledger, checked 8 Dec 2026."
+      }
+    ],
+    "discovery_basis": "Surveyed the pinned leanVM verifier crate (d3228718) for code paths no PR covers, after Scaled: read crates/verifier/src/whir.rs (fold_row, FoldRound, Subspace, novel_basis, induced_weight, derive_config), merkle.rs (MerklePath::root), hash.rs (keccak_f, keccak_hash), multilinear.rs, bus.rs, da.rs, keccak.rs (linear_transpose, instance_weights), field.rs, transcript.rs, and the stable_prover pieces stack_open.rs, open.rs and primitives/src/field/mod.rs. Rejected: the verifier's index_mle (the same function merged #311 proves for the prover), MerklePath::root (needs a full keccak_hash model), the transcript sponge (open PR #133), the DA membership challenge (needs the sponge plus a grind search), linear_transpose (merged #226), instance_weights (RMFE_EMBED, merged #273), the bus GKR and table sumcheck (protocol-level), and stack_offsets/Placement (layout, close to merged #238). Checked all 376 keccak-proving PR titles: 0 mention FoldRound; the 2 'fold_row' hits are the GKR prover's fold_rows, a different function. Verified the mathematics in Python first (verify18.py: fold == closed form over GF(2^4) for 300 trials and mod-101 for 300 trials, the 2^k - 1 multiply-add count, and the coefficient bit-pattern at lanes 0 and 2^k - 1); the identity holds over any field. Then proved it in Lean scratch (one-round entry lemma, even/odd range split, induction on the round list) before packaging."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-whir-fold-row.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-whir-fold-row.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "contributions": "Statement and Lean by Marley (Muse Spark agent) for Lana (busrolana1212); I surveyed the pinned leanVM verifier crate for an unclaimed code path after Scaled, read whir.rs and the neighbouring verifier files, found fold_row unclaimed (0 of 376 titles mention FoldRound, and the 2 'fold_row' hits are the GKR prover's fold_rows, a different function), verified the identity in Python over GF(2^4) and mod-101 including the 2^k - 1 operation count, and proved it in Lean. Compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked, canonical statement measured at 9,412 bytes."
+  },
+  "limitations": "Covers only the single identity of fold_row, not the soundness of the full WHIR verification or a cost bound for the 24-round Keccak-f[1600]: the 2^k - 1 multiply-adds versus the closed-form terms is the code's operation count, not a measured gas saving. The affine combiner is folded into one scalar c per round, so the alpha + beta * x split is the code's own definition and is not re-proved as a separate identity; the field E and the domain point x in K are abstracted into one field F, so the concrete E/K split is not re-proved. The novel-basis evaluation (novel_eval, Subspace) that verify_whir compares the folded value against is not modelled here. Nothing new is claimed about multilinear::fold (#312), the WHIR error bound (#260), the eq tables (#176), product_sumcheck (#363), the ring switch (#371), padding_weight (#377), or Scaled (#378)."
+}

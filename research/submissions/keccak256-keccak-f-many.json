@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's keccak_f_many: the gather/permute/scatter round trip permutes every state once, and the W-wide grouping is invisible",
+  "claim": "leanVM's crates/keccak256/src/lanes.rs at the track's pinned commit daa95928: keccak_f_many (L363-368) and keccak_f_many_with (L370-390), the batched permutation. A state is 25 lanes; a register holds lane i of every state of a group of W. gather reads register i as those lanes and scatter writes them back, packed is the SIMD permutation lane-wise, and one group is gather, permute, scatter. The selected theorem Kmany.keccak_f_many states the two facts that make the batching sound. First, a chunk (a full group of W states) is permuted pointwise: the group's list is the chunk mapped, so the transpose applies the permutation to exactly its states, once each. Second, the walk: for every permutation, every width W > 0 and every list of states, walking full groups of W and then permuting the remainder one at a time (the model of chunks_exact_mut and the remainder loop) returns exactly the list mapped by the permutation; the proof is an induction on the walk's fuel with the take/drop invariant, so the W-wide grouping decides only the order the permutation is applied in, never which states are permuted or how often. The file also proves the two transpose round trips - gather then scatter is the group, scatter then gather is the registers - and uses them as lemmas.",
+  "novelty": "Checked on 2026-12-07 by listing every PR title on keccak-proving (all 73 open; the 100 most recent merged) and on leanVM (the 200 most recent), and grepping the research records for keccak_f_many, hash_many, gather, scatter and chunks_exact: no title or record names the batched permutation. The nearest are counted or scheduled, not this loop: credited PR 31 proves sponge equivalence and the exact permutation count, merged PR 163 schedules prefix-cached hashing as a cost statement, open PR 197 traces run_block and commit_states as committed states, and open PR 79 bounds the committed words of a padded batch (its own scope: the committed-word cost and the cheapest partition, not the loop over an array). Our #191 (credited) is the pack bijection embed_run/row_positions; #215 and #217 (open) are the products and the nonce search in other files. None proves that the gather/permute/scatter transpose is a round trip or that the chunked walk is the pointwise map.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/keccak256/src/lanes.rs",
+      "relationship": "keccak_f_many and keccak_f_many_with transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/31",
+      "relationship": "Credited. Sponge equivalence and the exact permutation count; counts permutations, does not model the batching loop."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+      "relationship": "Merged. Prefix-cache scheduling of hashing many messages; a cost statement over schedules."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/197",
+      "relationship": "Open. run_block and commit_states commit the state trace; the witness, not the batched permutation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/191",
+      "relationship": "Credited (the contributor's). embed_run and row_positions, the same crate's pack layout."
+    }
+  ],
+  "research_direction": "Ladder 4: the pinned keccak256 crate's batched permutation, the loop that applies Keccak-f to an array of states",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/keccak256/src/lanes.rs",
+        "title": "leanVM crates/keccak256/src/lanes.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "keccak_f_many and keccak_f_many_with transcribed and refined; code and licence remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Read crates/keccak256/src/lanes.rs while modelling first_nonce; keccak_f_many's gather/permute/scatter loop is the array-level entry point and no record modelled its grouping."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-keccak-f-many.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak256-keccak-f-many.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Target, transcription, statement and Lean by the wallet's agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Hand transcription with line citations, over the naturals and over an arbitrary permutation: the SIMD width, register layout and u64 lane arithmetic are abstracted (a lane is a natural, the packed permutation is the permutation applied lane-wise), and the permutation itself is any function, not Keccak-f. The sponge, padding and hashing entry points are not modelled, and no cost is claimed: a structural refinement of the batching loop."
+}

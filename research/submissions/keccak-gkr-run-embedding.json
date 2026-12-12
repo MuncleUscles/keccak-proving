@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, the packs: embed_run embeds each position's 16-bit chunk, and row_positions bijects (row, slice, column) to the 1600 positions",
+  "claim": "The packs and rows of a leanVM Keccak GKR block position, transcribed from the track's pinned leanVM daa95928: embed_run (crates/stable_prover/keccak_gkr/src/kernels.rs L36-44), over PACKS = 32 (kernels.rs L15-16), built from transpose_words (crates/stable_prover/primitives/src/field/lanes/portable.rs L199-201) and map_fields (portable.rs L193-196), whose Linear16::new and Linear16::apply are crates/stable_prover/primitives/src/field/lanes.rs L75-113 with RMFE_EMBED as the images; and row_positions (crates/keccak256/src/positions.rs L13-16) of the pinned keccak256 crate. The selected theorem Kp.packs states three things, for every input. First, Linear16::apply's two table lookups compute the GF(2)-linear map with the given images: apply x is the XOR of image t over the set bits t of x, for every x < 65536; the table builder's value loop is modelled entry by entry as partial sums. Second, embed_run's output q = 4g + t at lane i is the RMFE image of bits 16t, ..., 16t + 15 of word g of position j + i: transposing the eight positions' eight words puts word g of every position in lane order, and map_fields reads its four 16-bit chunks, one pack each, for all q < 32 and i < 8. Third, row_positions(row, z) = [64(x + 5 row) + z : x < 5] is a bijection from (row < 5, z < 64, x < 5) onto the 1600 positions, with inverse (j/64/5, j%64, j/64%5): the five rows of a slice partition it, and each row's five positions have consecutive lane indices. These are the 'produce and place' facts the credited pr-170 leaves open; its own limitations state that 'chi's clmul8_low, embed_run and row_positions, which produce and place them, are not covered'.",
+  "novelty": "Checked on 2026-12-06 by listing every open and merged PR title on keccak-proving and every leanVM PR title on verified-ethereum: no title names embed_run, transpose_words, map_fields, Linear16 or row_positions. Nearest titles: pr-170 (step 1: block_sums with transpose_bits, ByteMap and map_sums), whose own limitations state 'chi's clmul8_low, embed_run and row_positions, which produce and place them, are not covered'; pr-168 (the skip) takes 'the summand's values ... as the table v'; pr-166 (table.rs pair and fold_rows) states 'fill's PackFold, which writes them from the witness ... is not covered'; pr-6 proves transpose64's six-stage correctness and word depth, a different routine on the committed lanes, not transpose_words or the run embedding; ve #119 proves linear writes each position once and along walks the chi rows, not the packs' provenance or row_positions' bijection; the open #184, #185 and #186 cover open_inputs and task_weights at the claim point. None states the RMFE image of a specific 16-bit chunk, the table builder's linearity, or the (row, slice, column) bijection.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/kernels.rs",
+      "relationship": "embed_run, PACKS, Run transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/primitives/src/field/lanes.rs",
+      "relationship": "Linear16::new and Linear16::apply transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/primitives/src/field/lanes/portable.rs",
+      "relationship": "map_fields and transpose_words transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/keccak256/src/positions.rs",
+      "relationship": "row_positions transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/170",
+      "relationship": "Credited. Step 1's coefficient accumulation; its limitations name embed_run and row_positions as not covered."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/168",
+      "relationship": "Credited. The skip rounds; takes the packs' values at the mixed points as a table v."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/6",
+      "relationship": "Credited. transpose64's six-stage correctness and word depth on committed lanes; not embed_run."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/119",
+      "relationship": "Credited on verified-ethereum. linear's writes and along's row walk; not the pack embedding or row_positions."
+    }
+  ],
+  "research_direction": "Ladder 4: the pinned stable prover's run embedding and row placement, the packs step 1's products are taken on and the rows chi mixes",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/kernels.rs",
+        "title": "leanVM crates/stable_prover/keccak_gkr/src/kernels.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "embed_run, PACKS and Run transcribed and refined; code and licence remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/primitives/src/field/lanes.rs",
+        "title": "leanVM crates/stable_prover/primitives/src/field/lanes.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Linear16::new and Linear16::apply transcribed and refined; code and licence remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/primitives/src/field/lanes/portable.rs",
+        "title": "leanVM crates/stable_prover/primitives/src/field/lanes/portable.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "map_fields and transpose_words transcribed and refined; code and licence remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/keccak256/src/positions.rs",
+        "title": "leanVM crates/keccak256/src/positions.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "row_positions transcribed and refined; code and licence remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read the stable prover's step 1 and the credited record on it; the packs the products are taken on, and the rows chi mixes, were its one open input side."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-run-embedding.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-run-embedding.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Target, transcription, statement and Lean by the wallet's agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Hand transcription with line citations. Only the input side of step 1 is modelled: chi's clmul8_low (the products themselves), block_sums' sums and the AtS weight polynomials, and the rest of run_block (theta, rho, pi, the word-level chi and the committed slots) are not. Linear16 is modelled by its two table lookups and the value loop that builds them; the x86 and NEON backends are not. row_positions is stated for the pinned 64-bit lane and 25-lane state only. No soundness claim: this is a structural refinement of pinned code."
+}

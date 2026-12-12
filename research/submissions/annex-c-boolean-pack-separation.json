@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One native Annex C challenge separates every Boolean pack before and after normalization",
+  "claim": "For the sixteen weight evaluations in the pinned Annex C verifier over GF(2^128), any challenge s with s^(2^16) different from s separates all 65,536 Boolean packs under both the raw dot product and the value divided by the sum of the weights. At most 65,536 challenges admit any colliding pair in either calculation. Thus a uniform challenge costs at most 2^-112 for this event, even when both inputs may be chosen after observing it.",
+  "novelty": "The prior normalization excludes zeros of the sum of the sixteen weights. This theorem characterizes a common region on which every pair of distinct Boolean inputs is separated by the 16 weights simultaneously. A concrete binary left inverse recovers the input from the 24 coefficients. All Frobenius iterates of a discrepancy root are roots of the same degree-at-most-23 polynomial. The orbit length is at most 23 and divides 128, so it divides 16. Counting the common exceptional subfield avoids a union over the 65,535 nonzero differences. The selected theorem also uses the credited nonvanishing of the native weight sum to cancel normalization, proving the same joint bound for the raw and normalized calculations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Keccak.lean#L33-L37",
+      "relationship": "Supplies the sixteen masks. Lines 90–95 form the actual verifier weights using 24 powers. Lines 116–119 sample the packing challenge and compute those weights."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Rmfe.lean#L216-L229",
+      "relationship": "The native encoding places a 16-bit input in a binary polynomial of degree at most 23. Lines 345–353 identify the weights with polynomial evaluation. This does not classify evaluations that separate all Boolean packs at once."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/271",
+      "relationship": "Supplies the identical power-table evaluator and masks used here. That theorem normalizes one aggregate weight. This theorem checks injectivity on every Boolean input at the same challenge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "Checks recovery of Boolean products by applying projection masks to the polynomial coefficients. Here a single sampled field evaluation is observed instead of the coefficient vector."
+    },
+    {
+      "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Dynamics/PeriodicPts/Defs.lean",
+      "relationship": "Provides the classical minimal-period divisibility and distinct orbit representatives. The proof maps every representative to a root of the same binary discrepancy polynomial and specializes the cardinal bound to the deployed packing."
+    }
+  ],
+  "research_direction": "I-D frontier, soundness of the pinned Annex C 16-input Boolean packing step.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "title": "Annex C verifier embedding and sample",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Keccak.lean#L33-L37",
+        "relationship": "Supplies the sixteen masks. Lines 90–95 form the actual verifier weights using 24 powers. Lines 116–119 sample the packing challenge and compute those weights.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Public pinned source or dated track pull request."
+      },
+      {
+        "title": "Polynomial interpretation of the native embedding",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Rmfe.lean#L216-L229",
+        "relationship": "The native encoding places a 16-bit input in a binary polynomial of degree at most 23. Lines 345–353 identify the weights with polynomial evaluation. This does not classify evaluations that separate all Boolean packs at once.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Public pinned source or dated track pull request."
+      },
+      {
+        "title": "Nonvanishing of the native packing weight",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/271",
+        "relationship": "Supplies the identical power-table evaluator and masks used here. That theorem normalizes one aggregate weight. This theorem checks injectivity on every Boolean input at the same challenge.",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "priority_evidence": "Public pinned source or dated track pull request."
+      },
+      {
+        "title": "Minimal period and distinct orbit representatives",
+        "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Dynamics/PeriodicPts/Defs.lean",
+        "relationship": "Provides the classical minimal-period divisibility and distinct orbit representatives. The proof maps every representative to a root of the same binary discrepancy polynomial and specializes the cardinal bound to the deployed packing.",
+        "authors": [
+          "Mathlib contributors"
+        ],
+        "priority_evidence": "Public pinned source or dated track pull request."
+      }
+    ],
+    "discovery_basis": "Searched the Keccak track for packing, RMFE, subfield, collision and injectivity results. The cited verifier and packing proofs give the masks and their polynomial interpretation. The finite-field orbit argument is classical. The simultaneous verifier-specific exceptional-set bound and its Lean integration are the contribution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/annex-c-boolean-pack-separation.json",
+    "reproduce": "Run pnp check research/submissions/annex-c-boolean-pack-separation.json --lean on the pinned keccak-proving toolchain. Check that the proof body reuses the credited theorem from PR #271. The full native specialization is reproduced by verify_native.py with --opening pack-separation."
+  },
+  "dependencies": [
+    {
+      "id": "pr-271-ac672c0d1ce2-8a337febe9c3",
+      "use": "Uses the credited main theorem AnnexC.PackingWeight.deployed to obtain the nonzero layer denominator on every challenge. Its exact masks, power-table code and code_eq lemma identify the raw dot product with binary polynomial evaluation.",
+      "importance": "Nonvanishing of the aggregate weight is necessary to recover distinct raw values after division. The normalized separation and joint exceptional-set count depend directly on the credited theorem."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "contributions": "Edgars Nemše selected I-D. Codex constructed the decoder certificate, the finite-field reduction and the Lean proof. leanVM and Mathlib contributors supplied the original verifier and classical algebraic results."
+  },
+  "limitations": "This counts one sampled packing evaluation on Boolean inputs. Arbitrary field-valued messages in a GKR sumcheck are outside this bound. The count 65,536 is an upper bound and may include injective evaluations. It does not improve the 46-root charge for a general product polynomial, prove 128-bit end-to-end soundness, change prover cost, or establish leanVM maintainer sign-off."
+}

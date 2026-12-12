@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "research-note",
+  "title": "Ethereum address derivation: a 160-AND readout, exact first rounds for EOA/CREATE/CREATE2, and a 32-byte CREATE2 salt costing 1,536",
+  "claim": "In the track's XOR-AND straight-line model, Ethereum addresses (the last 20 bytes of Keccak-256) need only 160 final-round chi products: the address bits are 160 distinct products of the chi inputs in row y=0, so the last round alone costs exactly 160, replacing pr-57's 256. Exact first-round multiplicative complexities over the witnessed bytes, each computed by a generalized pr-89 compiler and independently by word-level second differences, give composed upper bounds (rank + 22*1600 + 160): EOA keccak(pubkey)[12:] 36,960; CREATE with sender witnessed 1,305 -> 36,665 (sender+nonce 36,726); CREATE2 with deployer witnessed 1,298 -> 36,658; CREATE2 with the 32-byte salt witnessed 1,536 -> 36,896; CREATE2 initcode-hash 36,960, against the credited 37,056 one-block bound. Every circuit is replayed against a word-level Keccak and PyCryptodome. The salt result exposes a general fact: a 32-byte witness inside a one-block preimage costs 1,534..1,600 depending on its start offset (45 of 104 offsets below 1,600), and saturating 1,600 can require up to 55 bytes (start offset 9); windows starting at byte 89 or later never saturate. pr-106's '29 bytes saturate' holds only inside 32-byte preimages.",
+  "novelty": "pr-57 bounds the 256-bit digest readout, pr-89 whole-preimage first rounds by length, pr-106 contiguous windows inside a 32-byte preimage (plus leading/trailing samples of a 135-byte one). New here: the 160-bit address readout (exact for the last round), exact first rounds at the actual EOA, CREATE (RLP) and CREATE2 witness positions with composed address bounds, and the full one-block offset profile for 32-byte witnesses and the per-offset saturation width, which shows the CREATE2 salt position does not saturate and corrects the reading that 29+ byte windows always saturate.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "Credited 256-product final readout and 22x1,600 composition (37,056); we replace the readout by the 160 address bits with the same isolated-round argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/89",
+      "relationship": "Credited first-round rank method and compiler for whole fixed-length preimages; our replay generalizes its compiler to arbitrary witness byte sets and reproduces its 1,280 for 20 bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/106",
+      "relationship": "Credited exact first-round ranks for contiguous windows in a 32-byte preimage; we reproduce its 1,305/1,238/1,566 and 135-byte trailing 1,517/1,224 values and extend to all one-block offsets, where its 29-byte saturation fails."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/80",
+      "relationship": "Readout audit noting digest restrictions do not reduce earlier rounds; consistent with our observation that only the last round shrinks."
+    },
+    {
+      "reference": "https://keccak.team/keccak_specs_summary.html",
+      "relationship": "Keccak-f[1600] round function, rotation offsets and round constants used by both rank routines and the circuit replay."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-1014",
+      "relationship": "Specifies CREATE2 address = keccak256(0xff ++ address ++ salt ++ keccak256(init_code))[12:], giving the 85-byte preimage and witness offsets used here."
+    },
+    {
+      "reference": "https://ethereum.github.io/yellowpaper/paper.pdf",
+      "relationship": "Yellow Paper: CREATE address = last 20 bytes of KEC(RLP((sender, nonce))) and EOA address = last 20 bytes of KEC(public key); source of the RLP layouts and offsets."
+    }
+  ],
+  "research_direction": "Keccak-256 cost of Ethereum address derivation: partial readout plus witness-position first rounds",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/89",
+        "title": "Account-trie Keccak first-round rank",
+        "authors": [
+          "leekt"
+        ],
+        "relationship": "Compiler and rank method generalized here to arbitrary witness byte sets.",
+        "priority_evidence": "Credited PR 89 predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/106",
+        "title": "Exact first-round AND cost for partially witnessed preimages",
+        "authors": [
+          "vi468"
+        ],
+        "relationship": "Window ranks inside 32-byte preimages, reproduced and extended to all one-block offsets.",
+        "priority_evidence": "Credited PR 106 predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+        "title": "Reading only 256 bits of one keccak permutation",
+        "authors": [
+          "dhozil"
+        ],
+        "relationship": "Readout composition replaced by the 160-bit address readout.",
+        "priority_evidence": "Credited PR 57 predates this submission."
+      }
+    ],
+    "discovery_basis": "Read the research branch records for pr-57, pr-80, pr-89, pr-101, pr-106 and searched open/closed PRs for readout, address, CREATE, ecrecover, truncation and final-round work; none covers address readouts or CREATE/CREATE2 witness positions. Computed ranks with two independent routines and replayed full circuits against PyCryptodome."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/keccak-address-derivation.md",
+    "reproduce": "Run pnp check research/submissions/keccak-address-derivation.json. Extract the Python block from the note to replay.py and run python3 replay.py (both rank methods plus circuit replay for every table row); add --oracle with PyCryptodome installed, and --profile for the one-block offset profile (~15 s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x261b88E127F94bD94056C74ECb929740C8608F2A",
+    "contributions": "Derived the 160-bit address readout bound, generalized the pr-89 compiler to witness byte sets, computed and cross-checked all ranks and the one-block offset profile, built the circuit replay with oracle checks, and wrote the note. Work performed by an AI research agent (Grok Bot) for the wallet owner; the compiler structure is adapted from credited pr-89 with attribution."
+  },
+  "limitations": "Exact claims are the first-round ranks and the isolated last-round readout; totals compose the credited 22x1,600 schedule and are upper bounds, not whole-digest minima. Single-block preimages only; no lookup/R1CS/EVM-gas claims; Goal10 untouched. Computational mathematics in Python with two rank routines and an oracle replay, not Lean-checked. Public constants in the replay are placeholders; ranks do not depend on them, circuits are recompiled per constant."
+}

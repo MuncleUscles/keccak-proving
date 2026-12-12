@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The round before the last needs 24 AND gates per slice, not 25: the last two rounds read through 256 bits cost 1,792 gates, 64 fewer",
+  "claim": "In the XOR-AND gate model of pr-10 as restated by the credited read-out lemma of PR 57 (only AND gates count; affine combinations of earlier wires are free), the last two rounds of Keccak-f[1600] read through the 256 digest bits cost 1,792 = 64 * 24 + 256 AND gates on top of any program for the state entering them, instead of 1,600 + 256. Declared theorem (Bound24.penult24): for every wire program w with a k-gate AND layer (WireCost w k) and any two round constants c, d there is Fout with ReadOut Fout (k + 1792) such that, for every input x and every state s that w computes on x, Fout x o = digest (round d (round c s)) o for all 256 output bits o. Two facts give it. (1) The digest of a round depends on the previous round's output A only through the five diagonal lanes A[x][x] and the five column-parity lanes, so the penultimate chi layer is needed only through ten bits per slice. (2) Those ten functions are affine combinations of 24 products of affine forms of the 25 slice bits (theorem sliceCost24), one fewer than chi's 25: the 16 products of rows 0..3 off the diagonal cells are replaced by 15 gates, listed in the source and checked by Lean. Consequence, not formalized in this bundle: applied to pr-10's 1,600-gate rounds for the first 22 rounds, the lemma gives 22 * 1600 + 1792 = 36,992 gates for the 256-bit digest of one permutation, against the credited 37,056.",
+  "novelty": "The credited counts specialise only the last round: PR 57 reads the last chi through 4 lanes for 37,056, and the address read-out results (PR 152, PR 156) do the same for 160 bits; all charge the 23 earlier rounds 1,600 gates each. No record on the research branch uses the fact that the last round reads the round before it only through diagonal lanes and column parities, and none computes a chi layer followed by a linear read-out with fewer gates than it has products. The 24-gate slice program was found by a flip-graph random walk on decompositions of the ten quadratic forms and is not taken from a published circuit. The saving is small (64 gates) but it is the first count for the digest below 37,056 in this model.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "Credited read-out lemma: chi on the four digest lanes costs 256 gates, giving 37,056. This bundle restates its definitions and improves its count by treating the round before the last as well. No proof-use dependency is declared; the model is carried in the source."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "Credited origin of the XOR-AND gate model and of the 1,600-gate round to which the lemma is applied to obtain 36,992."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/156",
+      "relationship": "Exact 160-gate cost of the address read-out of one chi layer: the same idea applied to the last layer only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/302",
+      "relationship": "Open, same account: a lower bound of 20 products for the five column parities of a slice, so the optimum of the slice problem solved here with 24 lies in [20, 24]."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+      "relationship": "FIPS PUB 202: theta, rho, pi, chi, iota, from which the dependence of the digest on diagonal lanes and column parities is read off."
+    }
+  ],
+  "research_direction": "Fewer AND gates for the same 24 rounds: charge the round before the last only for what the digest reads from it.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+        "title": "Reading only 256 bits of one keccak permutation costs 37,056 AND gates, 1,344 below 38,400",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "The gate model, the Keccak definitions and the pattern for lifting a slice program to the whole state come from this credited bundle. New here: the two-round read-out and the 24-gate slice program.",
+        "priority_evidence": "Earlier credited contribution on the same ledger."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+        "title": "FIPS PUB 202, SHA-3 Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Specification of the round function whose last two rounds are analysed.",
+        "priority_evidence": "Final standard published August 2015."
+      }
+    ],
+    "discovery_basis": "On 2026-12-07 searched the submissions and notes of the research branch for column parity, diagonal, penultimate, second-to-last and counts of the form 36,xxx, and read the titles of all pull requests mentioning read-out, digest, two-block or sponge; found the last-round read-out results cited and nothing on the round before. The cryptanalysis literature on Keccak, where the dependence of a truncated output on few bits of the previous round is routinely used, was not searched systematically."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/penultimate-round-slice-24.json",
+    "reproduce": "Run pnp check research/submissions/penultimate-round-slice-24.json --lean with the pinned toolchain. The selected theorem is Bound24.penult24; Bound24.sliceCost24 is the 24-gate slice program."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x10Ed833630413e6cC0000D3C5573C9a9C57B5b7e",
+    "contributions": "Observed that the digest reads the round before the last only through diagonal lanes and column parities, set up the ten-form slice problem, found the 24-gate program by computer search, verified it exactly over GF(2), and wrote and compiled the Lean proof. Work done by AI coding agents (Claude) operated by the account holder. The gate model and Keccak definitions are restated from the credited bundles of PR 10 and PR 57."
+  },
+  "limitations": "Counts binary AND gates in pr-10's XOR-AND model only; nothing about leanVM prover cost, committed words or gas. The declared theorem is the two-round extension lemma. The 36,992 figure for the 24 FIPS rounds is its composition with pr-10's rounds and is not formalized in this revision: an earlier revision of this pull request proved it in the same source, and it was removed because the signed evidence exceeded the contract's size limit. Sponge, padding and byte order are not formalised. No optimality is claimed: 24 gates per slice is an upper bound (PR 302 gives at least 20), and the last round reads 320 bits that mix adjacent slices, so a scheme that is not slice-local might do better. The definitions restated from PR 57 are unchanged except that AndLayer is generalised from 1,600 inputs to n inputs with the same body."
+}

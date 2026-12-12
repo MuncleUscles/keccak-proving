@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, the eq tables: eq_table_serial, eq_table's tensor split and shrink_eq_high build and marginalize eq(r, .)",
+  "claim": "The eq tables the leanVM Keccak GKR prover weighs every pass by (product.rs, skip.rs, table.rs, open.rs and layer.rs all call eq_table), transcribed from crates/stable_prover/primitives/src/multilinear.rs at the track's pinned leanVM daa95928: eq_table_serial (L55-67), eq_table's tensor split (L44-50) and shrink_eq_high (L71-78). A table is indexed little-endian, variable k being bit k of the index, and eq(r, x) at a Boolean x is the product over k of r_k where bit k of x is set and 1 + r_k where it is not (eq_eval's 1 + r_k + x_k). Over any field of characteristic two, the selected theorem Ke.eq_tables states three things. First, eq_table_serial, which starts from eq[0] = 1 and at level i writes h = l r_i at l + 2^i and adds h to l for every l < 2^i (the characteristic-two step that costs one product per pair), leaves eq(r, x) at every x < 2^|r|. Second, the tensor split eq_table uses for 16 or more variables, entry x as high[x >> L] low[x mod 2^L] with low the table of r[..L] and high that of r[L..], is eq(r, x) for every L <= |r|. Third, shrink_eq_high's sum of the two halves, entry l plus entry l + 2^n of a table over n + 1 variables, is the table of r without its last variable, because eq(r_n, 0) + eq(r_n, 1) = 1. So every eq weight the prover's passes use is the equality polynomial they are specified with.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum; no title names eq_table, eq_table_serial or shrink_eq_high. The credited records on the Keccak GKR layer (pr-138, pr-142, pr-146, pr-155) state eq through its product formula on the verifier side, and our credited #166 and #168 model eq_table by that formula. This proves that the prover's table builders, the in-place characteristic-two serial build, the parallel tensor split and the in-place marginalization, compute that formula.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/primitives/src/multilinear.rs",
+      "relationship": "eq_table, eq_table_serial and shrink_eq_high transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Credited. Completeness of the layer's equations; no prover routine."
+    }
+  ],
+  "research_direction": "Ladder 4: the pinned stable prover's eq tables that weigh every Keccak GKR pass, refined against the equality polynomial",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/primitives/src/multilinear.rs",
+        "title": "leanVM stable_prover primitives multilinear.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Modelled eq_table by its product formula in our step 3 records, then proved the prover's table builders compute that formula."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-eq-tables.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-eq-tables.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Hand transcription with line citations. F128 is any field of characteristic two. The in-place level loop is written as one update per level, and parallel::map_collect and eq_table's recursion as the one tensor step they repeat. eq_eval at non-Boolean points and mle_eval are not covered. Completeness only."
+}

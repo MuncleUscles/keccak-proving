@@ -1,0 +1,105 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A fixed middle lane detects a wrong padded replay on a consumed row",
+  "claim": "For the 25-lane Keccak-256 sponge with domain byte 1 and a permutation factored into two segments, every incorrect complete padded replay has a consumed row and a fixed middle lane where its candidate differs. For q distinct field elements and an injective lane-word encoding, that same lane’s multilinear difference is nonzero at no fewer than (q−1)^h ordered challenges. Arbitrary lengths and repeated row identities are allowed.",
+  "novelty": "Identifies a witness in the replayed trace and proves finite-grid detection for its middle lane. It allows arbitrary numbers of blocks or repeated rows and chooses one lane before challenges are drawn. A pinned companion invokes this exact theorem on the native stack and reconstructs its inputs directly from the byte sponge, including the 135-byte padding boundary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/31",
+      "relationship": "Supplies the 136-byte Keccak-256 padding, byte-sponge operations and its selected equivalence with the FIPS 202 block sponge. The proof invokes this equivalence for the factored permutation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Candidate.lean#L51-L100",
+      "relationship": "Pins the slot address, 12 rounds per segment, and the multilinear middle-lane comparison."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/KeccakBridge.lean#L266-L287",
+      "relationship": "Identifies each actual candidate output cell with the lane after the last twelve rounds on the committed middle state."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Keccak.lean#L107-L142",
+      "relationship": "Specifies the 136-byte absorption, padded last block and digest extraction at the bounty revision."
+    },
+    {
+      "reference": "https://arxiv.org/abs/1508.06020",
+      "relationship": "The product-distance estimate for individual degree one is classical. Our finite counting proof specializes it to the pinned middle-lane discrepancy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+      "relationship": "Studies a different set of challenge coordinates. The present theorem chooses a discrepant middle lane before sampling the table instance point and relates it to arbitrary padded replays."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/237",
+      "relationship": "Addresses a complementary stage and the truthful terminal opening. Its guard, bound and submission are outside the evidence selected here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/leanVM/blob/34405e3e281d6d63b49f10f45b3f54d9a10fc7e6/formal/lean_vm/keccak_research/TraceBinding.lean#L108-L134",
+      "relationship": "Earlier native companion already localizes a wrong padded digest to a bad used row or segment. Here that row supplies a fixed middle-lane witness for the joint quantitative product-distance count. No separate novelty is claimed for deterministic localization."
+    }
+  ],
+  "research_direction": "I-D, binding the actual two-segment candidate to Keccak-256 and quantifying the middle-state comparison.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/31",
+        "relationship": "Supplies the 136-byte Keccak-256 padding, byte-sponge operations and its selected equivalence with the FIPS 202 block sponge. The proof invokes this equivalence for the factored permutation.",
+        "title": "Multi-block Keccak-256 sponge and padding",
+        "authors": [
+          "acastellana"
+        ],
+        "priority_evidence": "Public source at the cited revision or publication."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Candidate.lean#L51-L100",
+        "relationship": "Pins the slot address, 12 rounds per segment, and the multilinear middle-lane comparison.",
+        "title": "Native segment and middle-state equations",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Public source at the cited revision or publication."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/KeccakBridge.lean#L266-L287",
+        "relationship": "Identifies each actual candidate output cell with the lane after the last twelve rounds on the committed middle state.",
+        "title": "Derived candidate output lanes",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Public source at the cited revision or publication."
+      },
+      {
+        "reference": "https://arxiv.org/abs/1508.06020",
+        "relationship": "The product-distance estimate for individual degree one is classical. Our finite counting proof specializes it to the pinned middle-lane discrepancy.",
+        "title": "On zeros of a polynomial in a finite grid",
+        "authors": [
+          "Anurag Bishnoi",
+          "Pete L. Clark",
+          "Aditya Potukuchi",
+          "John R. Schmitt"
+        ],
+        "priority_evidence": "Public source at the cited revision or publication."
+      }
+    ],
+    "discovery_basis": "Derived the cell layout from the pinned candidate and the upstream derived-column equation. Adapted the classical finite-grid distance induction to an explicit low-bit-first fold and transported the resulting discrepancy through the credited padding theorem. The proof uses the field laws in Lean core and counts over the actual list of distinct sampling elements."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/annex-c-padded-lane-distance.json",
+    "reproduce": "Run `pnp check research/submissions/annex-c-padded-lane-distance.json --lean` in the track checkout. In MuncleUscles/leanVM@d9aec22fae51f7c73634c95bf8317f29c6ffbae7, run `python3 formal/lean_vm/keccak_research/verify_native.py . --opening consumed`. The driver reads leanEthereum/leanVM@d3228718029c792de015f75f469624ba2ac8f080, checks this bundle by SHA-256, and audits the exact stack-row theorem and native sponge and middle-state operations. See formal/lean_vm/keccak_research/native-consumed-stack-check.json."
+  },
+  "dependencies": [
+    {
+      "id": "pr-31-cee380325adb-e2341f1cebae",
+      "use": "Invoke the credited 136-byte domain-1 sponge equivalence for each supplied message and its complete trace of padded blocks.",
+      "importance": "A wrong digest relative to the specification must differ from the digest of the VM block sequence. This permits the per-row soundness argument to apply to every message length."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "contributions": "Edgars Nemše selected the pinned Annex C problem and its dependency approach. Codex constructed the row replay, native correspondence and finite-grid argument."
+  },
+  "limitations": "The selected theorem takes both permutation segments, the row accessors and the injective word encoding as parameters. The companion instantiates those parameters on leanVM’s actual 12+12 rounds and native columns at d3228718. The count is a lower bound on detecting tuples. Commitment binding, assigning guest hash calls to paths, Fiat–Shamir security and the other GKR phases remain separate obligations."
+}

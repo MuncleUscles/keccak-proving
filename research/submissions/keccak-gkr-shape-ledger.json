@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's stable Keccak GKR prover, the committed stack: Shape's slots, stack_log and usize batch limit with tight per-permutation bounds",
+  "claim": "PROVED IN THIS SUBMISSION (Lean 4.36.0, core Lean, no imports; axioms propext, Classical.choice, Quot.sound): the committed-memory ledger of leanVM@daa95928's stable Keccak GKR prover, transcribed from `crates/stable_prover/keccak_gkr/src/witness.rs` L14-L81 (`Shape::new`, `n`, `segments`, `slots`, `slot_log`, `stack_log`) and `crates/stable_prover/keccak_gkr/src/lib.rs` L66-L73 (the committed block is `1 << stack_log` words). Let n_log = ceil(log2 max(512,n)) and, for each depth D dividing 24, S(D) = 25*(24/D) and L(D) = ceil(log2 S(D)). The theorem proves in one statement: (1) the committed block is exactly 2^(n_log+L(D)) = N*2^L(D) words, N = 2^n_log; (2) the exact table for D = 1,2,3,4,6,8,12,24 of (segments, slots, slot_log, 2^slot_log) is (24,600,10,1024), (12,300,9,512), (8,200,8,256), (6,150,8,256), (4,100,7,128), (3,75,7,128), (2,50,6,64), (1,25,5,32); (3) S(D) <= 2^L(D) < 2*S(D); (4) `commit_states` writes S(D)*N words and the spare slots number (2^L(D)-S(D))*N, the caller-owned lanes of lib.rs; (5) for n >= 512 the committed words per real permutation lie in [2^L(D), 2*2^L(D)) and equal 2^L(D) at powers of two, while for 1 <= n <= 512 they lie in [2^L(D), 512*2^L(D)], attained at n = 512; (6) the `usize::BITS = 64` assertion `stack_log < 64` accepts exactly the batches n <= 2^(63-L(D)) when n >= 512, so one more instance is refused; (7) every depth is dominated in (stack, segments) by one of 1,2,4,8,12,24, with D = 6 dominated by D = 8 and D = 3 by D = 4 at equal committed memory. The slot padding wastes a fixed 7/32 of the stack when 24/D is a power of two and 53/128 otherwise.",
+  "novelty": "Checked on 2026-12-07 by listing every merged and open PR title on keccak-proving: no title names Shape, slots, slot_log, stack_log or the committed stack, and no record or open PR formalizes these sizes. Open PR 197 (the witness state trace) proves `run_block` and `commit_states` compute the FIPS 202 trace but explicitly states that Shape's sizes are not covered. Open PR 82 proves `transpose64` an involution and a held-block heap bound, not the committed block's slots, slot_log, stack_log, spare lanes or the usize assertion. Open PR 198 is a research note on an abstract padded-batch model with assumed 32-bit state words and free auxiliary words; it does not read the pinned `Shape` and is not a Lean theorem. The present record is the 6-checker formal counterpart: it gives the exact F64-word committed block, the exact slot table, the tight per-real-permutation bounds including partial batches, the exact spare lanes, the sharp machine-size boundary and the depth frontier, as one kernel-checked statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "The transcribed `Shape` implementation (L14-L81) and `commit_states` (L186-L210); code and Apache-2.0/MIT license remain upstream's."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/lib.rs",
+      "relationship": "L66-L73 asserts that the committed block handed to `Witness::prove` has exactly `1 << stack_log` words and says the spare slots are caller-owned; this is the size statement formalized here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/197",
+      "relationship": "Open formal record on `run_block`/`commit_states` and the state trace. Its limitations say Shape's sizes, `Witness::from_committed` and the rounds vector are not covered; the present record fills the size part without reusing its proof (dependencies empty)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/82",
+      "relationship": "Open research note proving the transpose involution and a held-block heap bound `held(n)*512 <= pad(n)`. That object is the number of witness blocks held, not the committed stack's slot padding or its machine-size assertion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/198",
+      "relationship": "Open research note deriving generic padded-batch bounds from an assumed parameter `W(d) = 50(1+24/d)`. It does not read `Shape`, uses 32-bit state words and free auxiliary words, and is not Lean-checked; the present formalization uses the pinned code's slot count and F64 committed block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/README.md",
+      "relationship": "Research question 1 asks for tight upper and lower bounds on committed words per real permutation from Shape::stack_log, including partial batches and the machine-size precondition; this record answers it for the pinned implementation."
+    }
+  ],
+  "research_direction": "Formal committed-memory ledger for leanVM's stable Keccak GKR prover: Shape sizes, slot padding bounds and the usize batch limit.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "leanVM stable_prover keccak_gkr witness.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "`Shape` fields and accessors L14-L81, `commit_states` L186-L210. Transcribed, not copied as a proof.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 is the track README's leanVM pin; read on 2026-12-07."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/lib.rs",
+        "title": "leanVM stable_prover keccak_gkr lib.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "L66-L73's committed-block length assertion and spare-slot ownership comment.",
+        "priority_evidence": "Same pinned commit; the assertion is the machine-size precondition formalized here."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/README.md",
+        "title": "Keccak track README, research question 1",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "States the open question on committed words per real permutation from Shape::stack_log, partial batches and the machine-size precondition.",
+        "priority_evidence": "Canonical track statement of the question."
+      }
+    ],
+    "discovery_basis": "Read the pinned `Shape` and `lib.rs`, then open PR 197's stated limitations, which exclude Shape's sizes. Formalized `n_log`, `slots`, `slot_log`, `stack_log`, the committed block and the usize assertion over Nat, proving the table, tight bounds, spare lanes, batch limit and depth frontier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-shape-ledger.json",
+    "reproduce": "Load the artifact with the track-pinned tools: `pnp check research/submissions/keccak-gkr-shape-ledger.json --lean` (Lean 4.36.0, no imports). Locally the source compiles with Lean 4.36.0 and `#print axioms ShapeLedger.result` reports only propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "Transcribed `Shape` and the committed-block assertion from the pinned Rust, chose the statements, and wrote the Lean definitions and proofs in this session. No upstream proof is reused; the Lean development is original. The Rust implementation is leanEthereum's under Apache-2.0/MIT."
+  },
+  "limitations": "Hand transcription into Nat; `ceilLog2 n = n.nextPowerOfTwo.log2` is Rust's `next_power_of_two().ilog2()`. The model is 64-bit usize and covers inputs whose `next_power_of_two` is representable (n <= 2^63); the constructor's earlier overflow for larger n is outside the model. depth is restricted to the eight divisors of 24 passing `ROUNDS.is_multiple_of`. The theorem concerns committed words and batch sizes only: no claim about field operations, proof size, soundness, runtime, other tables' memory, or gas. `stack` is the committed block, `written` its first slots*N words; spare slots are caller-owned as lib.rs states. No dependency is declared."
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three rounds of EthLib Keccak-f[1600] need at least 2,400 AND gates at multiplicative depth three",
+  "claim": "KeccakDepthThree.result : KeccakDepthThree.Statement, over EthLib's own Keccak-f[1600] round (EthLib.Cryptography.Hash.Keccak.round at 212d502f, any three round indices r1, r2, r3, so any round constants): every XOR-AND circuit of multiplicative depth three with k AND gates (m1 stage-1 gates whose operands are affine in the 1,600 input bits, m2 stage-2 gates whose operands are affine in the inputs and the stage-1 gates, the rest stage 3 reading all earlier gates; the 1,600 outputs affine in everything; XOR and constants free), m1 + m2 <= k, whose outputs equal the bits of round r3 (round r2 (round r1 A)) on every state A, has 800 <= m1, m1 + 1600 <= k and 2400 <= k. Stage-1 operands may mix all 1,600 input bits.\n\nProof, all kernel-checked. (1) In the coordinates u = lambda(x) after round 1's linear layer (a linear bijection, from EthLib's toNat_bit_lambda and theta/rho/pi injectivity), three rounds equal M_{o+1} M_{o+2} up to degree 7 for any round constants, where L_f sums the row-adjacent pair products u_{t+1} u_{t+2} over t in lambdaSupport f and M_f sums L_{w+1} L_{w+2} over w in lambdaSupport f. So the degree-8 ANF coefficient of output o on an 8-set S is kappa_o(S), the number mod 2 of support-tree tuples (w1, w2, t1..t4) whose four pairs cover S. (2) If a translation h fixes every stage-1 operand, every output derivative has degree at most 6. For each u-bit i0 a certificate (o, three pairs R) has kappa_o = 1 on R plus the pair {i0, i0+1} and 0 on R plus {i0+1, i0+2}; every other 8-set through R and u_{i0+1} has a bit with no row neighbour, so coefficient 0. The degree-7 coefficient of the derivative at R and u_{i0+1} is then exactly (lambda h)_{i0}, so h = 0, and the 2 m1 stage-1 operand forms separate the inputs: 800 <= m1. (3) For each output o four pairs Q with kappa_o(Q) = 1 and kappa_{o'}(Q) = 0 for every o' != o (only outputs that read all four pairs through the support tree can be nonzero; they are found through inverse supports whose completeness is proved). No nonzero combination of the outputs has degree 2, while stage-1 gates do, so the gates after stage 1 number at least 1,600. The 50 certificates (25 lanes at z = 0, each kind) are checked by one decide +kernel each; their z-shift covariance is proved, not enumerated.",
+  "novelty": "The first three-round bound in a depth-restricted model and the first result of three or more rounds at the 2,400 rung of the policy's ladder. Credited three-round bounds are unrestricted (#42 1,606, #84 1,697, #413 1,907); #125 is two rounds at depth two (2,400) and #123 two rounds at depth two with a row-local first stage (3,200). #125's operand argument does not reach depth three (open note #208: a third-stage derivative need not be quadratic), so the first-stage count here rests on a new three-round Essential lemma, a nonzero degree-7 derivative coefficient for every nonzero translation, from an exact degree-8 coefficient formula for three rounds; the last stage needs its own diagonal rank-1,600 certificate. Stated over EthLib's round with no dependency; no proof or definition is taken from another record (PR searches for depth three, multiplicative depth, 2,400 and three-round lower bounds, 9 Dec).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/125",
+      "relationship": "Credited (Hex-Capital): two rounds at depth two need 2,400 ANDs, the same circuit class one round shorter. Its operand-counting idea (a translation fixing the first-stage operands) is reused as mathematics; the depth-three Essential lemma, the coefficient formula and both certificates are new here, and nothing is imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/413",
+      "relationship": "Credited (using-system): three rounds need 1,907 ANDs with no depth limit, by an eighth-difference rank certificate. This record is depth-restricted and does not improve it; its certificates are checked one per lane, as #413 does."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/208",
+      "relationship": "Open note (Badutitem): pr-125's annihilation step does not lift to depth three. This proof does not use it: it needs output derivatives of degree at most 6, not quadratic ones."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/123",
+      "relationship": "Credited (Hex-Capital): two rounds at depth two with a row-local first stage need 3,200 ANDs. A different class and round count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/42",
+      "relationship": "Credited (MuncleUscles), with #84 (Fadril19): unrestricted three-round bounds of 1,606 and 1,697 ANDs."
+    },
+    {
+      "reference": "ethereum/EthLib@212d502f, EthLib/Cryptography/Proofs/Hash/Keccak/{Linear,Permutation,Rounds,State}.lean",
+      "relationship": "The permutation the theorem is about and the upstream lemmas used as a library: lambdaSupport, toNat_bit_lambda, bit_chi, bit_iotaWith, round_eq_iotaWith, theta/rho/pi_injective, RHO, State.ext_bit, State.bit_xor. No gate-count statement there."
+    }
+  ],
+  "research_direction": "Multi-round AND-gate lower-bound ladder (>= 3 rounds): the 2,400 rung, depth-three class.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "New proof. The three-round degree-8 coefficient formula, the depth-three Essential lemma and the two rank-1,600 certificates are ours; the certificates were found by a seeded search over the 25 lanes at z = 0 and are checked in the kernel. The depth-two counting idea is #125's (credited in prior art)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-round-depth-three-2400.json",
+    "reproduce": "pnp check research/submissions/keccak-three-round-depth-three-2400.json --lean (Lean 4.36.0, Policy v7 image open-math-full-lean-v7@sha256:feaf5a3f (EthLib 212d502f), no dependencies; six-kernel check of KeccakDepthThree.result, about 330 s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. Claude Opus 5.5 wrote the proofs: the coefficient calculus, the three-round coefficient formula, the Essential and Independent lemmas and the certificate checks; the statement, the certificate route and the certificate search were drafted earlier with Claude Fable 5.2. Credits: the depth-two operand-counting idea is from #125 (Hex-Capital); per-lane certificate checking follows #413 (using-system); #208 (Badutitem) located where #125's argument stops; the permutation and its bit-level round lemmas are EthLib's (212d502f). Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "Depth-restricted: multiplicative depth three, the least depth at which three rounds (degree 8) are computable. It says nothing about unrestricted circuits, where #413's 1,907 stands, nor about deeper circuits. The standard circuit uses 4,800 ANDs at depth three; the gap from 2,400 to 4,800 stays open. Stage 2 and stage 3 are counted together (m1 + 1,600 <= k), not separately. The certificates were found by a seeded random search (explore.py); the kernel checks them, so nothing depends on the search."
+}

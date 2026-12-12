@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Soundness of one whole layer of leanVM's Keccak GKR against an adaptive prover: at most (2D + 3(m+n) + 2) |E|^(m+n+1) accepting challenge tuples",
+  "claim": "A layer of leanVM's Keccak GKR annex (c-keccak-gkr.tex) reduces a claim on the bits after a Keccak round to a claim on the bits before it: the prover sends G, the verifier checks its projection and draws tau, a sumcheck of m+n rounds is run on the claim G(tau), and three opened values are folded with beta. The credited pr-142 and pr-146 bound the bad values of each challenge separately (2D for tau, 3 per sumcheck round, 2 for beta), each for fixed earlier messages; pr-146's limitations say that no statement quantifies over a whole transcript and that the total is not a proved bound for an adaptive prover. This record proves that bound. Setting, as in pr-146: E is a finite commutative domain of characteristic two (a finite field); y is the batch before the pinned round rnd rc; (emb, proj) is a packing in pr-138's sense with a table projection and deg emb <= D; the cube has m pack bits and n position bits read through arbitrary maps pk, pp; a, b are weight tables, and the incoming claim (c, w, e, om) has e = push a, om = push b, with sum_p e_p = 1. The prover is a strategy: a polynomial G over E of degree at most 2D (sent before tau), a round polynomial s(tau, pre) for every list pre of sumcheck challenges already seen, and openings v(tau, rs) chosen after all sumcheck challenges rs; s and v are arbitrary functions. The verifier's checks on a challenge tuple (tau, r_1 .. r_{m+n}, beta) are: G passes the projection check against c (pr-142's Passes); in every round the polynomial has degree at most 3 and its values at 0 and 1 add up to the current claim, which starts at G(tau) and becomes the polynomial's value at the challenge (the new definitions ok and fin); the last claim equals A~(rs) (W v_0 + (W + v_1) v_2), W = emb(1)(tau), A~ the fully folded weight table. The outgoing claim is pr-142's folded claim on y: value v_0 + beta v_1 + beta^2 v_2, pack weights push (eqw (first m of rs)), position weights Lin^T of the beta-fold of push (eqw (last n of rs)). The selected theorem Whole.layer_sound proves: if the incoming claim is false, then every set S of challenge tuples on each of which all checks pass and the outgoing claim is true has |S| <= (2D + 3(m+n) + 2) |E|^(m+n+1). The space of tuples has |E|^(m+n+2) elements, so for uniform independent challenges the probability that the verifier accepts and is handed a true claim is at most (2D + 3(m+n) + 2)/|E|; D = 23 gives (48 + 3(m+n))/|E|. Equivalently: outside that fraction of challenges, a false claim on the output of the round is either rejected or reduced to a false claim on its input. Use of the dependencies: pr-142's theorem gives the set of bad tau; pr-146's theorem gives the start of the sumcheck, the bad set of each round and the bad set of beta.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving, verified-ethereum, pq-evm-blueprints and post-quantum-signatures and reading the related records and PR bodies (keccak-proving up to PR 154). pr-142 and pr-146 (credited, the contributor's) are per-challenge statements; pr-146 says in its limitations: 'Three links, not one composed theorem ... the total 2D + 3(m+n) + 2 is a sum of per-challenge counts, not a proved probability for an adaptive prover'. New here: the prover as a strategy (round polynomials depending on tau and on the earlier challenges, openings on all of them), the verifier's run as definitions, and the count of accepting tuples, proved by induction on the rounds with the bad set of each round chosen as a function of the transcript so far. pr-96 (credited, the contributor's) sums assumed per-challenge degrees for the annex and has no prover, tables or transcript. PR 151 (another contributor's, closed unmerged on 2026-12-06 after a failed preflight) announced a 3N/|E| union bound for N generic degree-3 sumcheck rounds over GF(2^128), with the openings and beta only as a conditional lemma; the counting step here is the same standard union bound and is not claimed as new mathematics. Open PR 88 is the single-round root count. Neither has the layer: the projection check, the tau step, the terminal check against openings, or the outgoing claim on the pinned round. Open PR 94 is a note; open PR 95 is a different prime-field circuit; open PR 144 counts transcript calls. The argument is the annex's 'Soundness' paragraph, given there in prose as a sum of charges.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex",
+      "relationship": "The protocol and the argument: 'A layer' and 'Soundness' (46 for tau, 3 per sumcheck round, 2 for beta). Prose there; Apache-2.0 / MIT, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/146",
+      "relationship": "Credited (560 points), the contributor's. The start of the sumcheck, one round and the end, each for fixed earlier messages; its limitations name the gap closed here. Declared dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/142",
+      "relationship": "Credited (467 points), the contributor's. The tau and beta steps. Declared dependency (its tau clause is used directly)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Credited (480 points), the contributor's. Completeness of the layer and the claim format; used through the closure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/96",
+      "relationship": "Credited, the contributor's. Adds assumed per-challenge degrees into the annex's total; no prover or transcript. This record proves the per-layer part of that sum for a strategy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/151",
+      "relationship": "Closed unmerged, another contributor's. A 3N/|E| union bound for N generic degree-3 sumcheck rounds; same standard counting, no layer checks, openings or outgoing claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Open, another contributor's. Single-round sumcheck soundness by the root count."
+    },
+    {
+      "reference": "https://doi.org/10.1145/146585.146605",
+      "relationship": "Lund, Fortnow, Karloff, Nisan: the sumcheck protocol and its soundness by a union bound over rounds."
+    }
+  ],
+  "research_direction": "Ladder 4: soundness-backed GKR and sumcheck reduction for 24-round Keccak-f[1600]; one whole layer of the pinned leanVM annex against an adaptive prover",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex",
+        "title": "leanVM documentation, Annex C: Proving Keccak by GKR",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The layer and its soundness argument; the mathematics is the annex's.",
+        "priority_evidence": "Pinned commit d3228718029c792de015f75f469624ba2ac8f080 predates this submission; read on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/146",
+        "title": "The sumcheck of a leanVM Keccak GKR layer, round by round",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "The three per-challenge links composed here.",
+        "priority_evidence": "Merged and credited on 2026-12-06; bundle 0e609620."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-06: the track README and AGENTS.md; every PR title of the four pnp tracks; the bodies of PRs 88, 94, 95, 144, 151; the records of pr-96, pr-138, pr-142 and pr-146; leanVM's Keccak GKR annex in full. The Lean statement, the two definitions and the proofs are new; the mathematics is the annex's and the union bound over rounds is standard."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-layer-adaptive-soundness.json",
+    "reproduce": "Run the pinned pnp check research/submissions/keccak-gkr-layer-adaptive-soundness.json --lean, then the hosted preflight for the six-checker run of Whole.layer_sound. Axioms: propext, Classical.choice, Quot.sound. The new source checks in a few seconds after the credited pr-10, pr-138, pr-142 and pr-146 bundles."
+  },
+  "dependencies": [
+    {
+      "id": "pr-146-b97df8b7ef9c-385e5250fb46",
+      "use": "Definitions: hsum, fold, fd, eqw, term, push, tabA, tabU. Selected theorem Lay.layer_rbr, applied once, all three clauses used: clause 1 (pr-142's sum equals the cube sum of the layer tables) turns a tau outside the bad set into a false claim entering the sumcheck; clause 2 (one round: at most 3 challenges make the folded claim true) supplies the bad set of each round in the induction over the rounds, at the tables folded by the earlier challenges; clause 3 (a false last claim with a passing terminal check leaves at most 2 values of beta) supplies the bad set of beta for each (tau, rs).",
+      "importance": "The theorem is the composition of these three clauses over a transcript; without them each would be re-proved."
+    },
+    {
+      "id": "pr-142-06dad4831ab2-d06efdbd1c63",
+      "use": "Definitions: Tau.Passes, Tau.ev, Tau.projR, and through its closure pr-138's Claim, Packing, rnd, dot, linT, unit, along. Selected theorem Tau.tau_step, applied once, and only its clause 2 is used: for a false incoming claim and a G of degree at most 2D passing the projection check, a set of at most 2D points contains every tau at which G(tau) equals the sum the sumcheck is run on. Its clause 3 is used only inside pr-146's proof, not directly here; its clause 1 is not used.",
+      "importance": "Supplies the 2D of the bound and ties the theorem to the projection check on the pinned round."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Chose the target after surveying the track's records and open PRs; designed the statement and wrote the Lean. An AI agent session (Claude) performed the survey and the Lean development under the contributor's direction."
+  },
+  "limitations": "One layer, one direction. The theorem bounds the tuples on which the verifier accepts and the outgoing claim is true; it does not compose layers, so no error for 24 rounds, for the annex's 12 paired layers, or for the final opening is derived, and the claim format handed on (weights Lin^T of a fold) is not shown here to be again of the incoming form (push of tables) that the theorem assumes for the next layer. Interactive setting with uniform independent challenges; Fiat-Shamir, grinding and the commitment scheme are outside, and the prover is a deterministic strategy (a randomized one is a mixture, not stated). G must have degree at most 2D: the theorem does not model a verifier that enforces this by reading 2D+1 coefficients, it assumes it, as pr-142 does. Every sumcheck round is a plain degree-3 round on the full product; the annex's normalized pack rounds with a quadratic cofactor are not modelled, so the bound matches the annex's charges but the messages do not match its wire format. The terminal check uses the folded weight table as a value the verifier can compute; a, b are arbitrary tables and pk, pp arbitrary maps. The bound is trivial unless |E| > 2D + 3(m+n) + 2. E is a finite domain of characteristic two, as in the annex; the README's Ladder 4 names a KoalaBear extension, not covered. The packing is a hypothesis (D = 23 is the annex's case); none is constructed. The counting is the standard union bound over rounds (cf. the closed PR 151 and open PR 88); the content is its statement on this layer's checks and claims. Completeness of the same transcript model (an honest strategy passing ok) is not proved here; pr-138 and pr-142 prove completeness of the projection and fold steps only. No cost count and no cryptographic security claim are made."
+}

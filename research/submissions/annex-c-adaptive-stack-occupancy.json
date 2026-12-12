@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Adaptive OOD stack multiplicity for the pinned leanVM verifier",
+  "claim": "For each sampled opening point and any response chosen after seeing it, count all committed candidate tables whose actual little-endian multilinear extension equals that response. Across the whole challenge space the count is at most Q^m + choose(L,2) m Q^(m-1), for any L distinct tables at positive height m over a finite field of order Q. This bound includes ties. The selected theorem proves the field-independent count from the table entries. Applied to the actual signed verifier in the linked companion, this replaces the additive candidate-separation loss with a multiplier on the remaining Keccak error. Its full interactive bound improves from 7,888,917 to 7,648,888 over 2^128.",
+  "novelty": "The pinned separator proof charges a whole bad point when any two candidate tables collide. Counting the compatible witnesses on that point preserves the remaining interactive checks. The contribution combines a fiber-size bound with pairwise Schwartz–Zippel and uses it inside the signed verifier at d3228718. The constituent combinatorics, interpolation, and polynomial identity test are classical.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/OodBind.lean#L63-L97",
+      "relationship": "Defines the grind, sample vector, scalar read, little-endian stack table and multilinear extension used by the verifier."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/ToArkLib/Whir/Ood.lean#L55-L119",
+      "relationship": "Supplies the prior multilinear polynomial construction and the classical one-pair root bound. The source rederives it in the pinned Mathlib environment."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/OodBind.lean#L140-L179",
+      "relationship": "Bounds the number of points with any colliding pair. Counting compatible candidates after the adaptive scalar read retains the remaining verifier error on such points."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/159",
+      "relationship": "Credited prior work on adaptive round soundness; the new bound concerns which stack witnesses can survive the preceding opening."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/leanVM/blob/e5bfdb3cccd29a34bef84572f45cb47ff829d3f5/formal/lean_vm/keccak_research/NativeRowCommitment.lean#L71",
+      "relationship": "The earlier native bound adds the full OOD separation term to a single suffix error. The new native proof charges the suffix per candidate consistent with the scalar."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Multilinear/Unique.lean#L53-L84",
+      "relationship": "Prior Boolean-vertex interpolation and little-endian bit-extensionality proof. The proof of index equality adapts that argument under Apache-2.0."
+    }
+  ],
+  "research_direction": "I-D. Tighten post-commitment stack selection in the signed 24-round Annex C reduction.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/EndToEnd/Front/OodBind.lean#L63-L97",
+        "relationship": "Defines the grind, sample vector, scalar read, little-endian stack table and multilinear extension used by the verifier.",
+        "title": "Native commitment opening",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Earlier public source or proof at the cited revision."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/ToArkLib/Whir/Ood.lean#L55-L119",
+        "relationship": "Supplies the prior multilinear polynomial construction and the classical one-pair root bound. The source rederives it in the pinned Mathlib environment.",
+        "title": "Pairwise Schwartz–Zippel",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Earlier public source or proof at the cited revision."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/leanVM/blob/e5bfdb3cccd29a34bef84572f45cb47ff829d3f5/formal/lean_vm/keccak_research/NativeRowCommitment.lean#L71",
+        "relationship": "The earlier native bound adds the full OOD separation term to a single suffix error. The new native proof charges the suffix per candidate consistent with the scalar.",
+        "title": "Earlier native commitment bound",
+        "authors": [
+          "Edgars Nemše and Codex"
+        ],
+        "priority_evidence": "Earlier public source or proof at the cited revision."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Multilinear/Unique.lean#L53-L84",
+        "relationship": "Prior Boolean-vertex interpolation and little-endian bit-extensionality proof. The proof of index equality adapts that argument under Apache-2.0.",
+        "title": "CompPoly Boolean-vertex uniqueness",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "priority_evidence": "Source at the CompPoly commit specified in the pinned leanVM manifest."
+      }
+    ],
+    "discovery_basis": "Compared the original separator event with the actual stack claim returned by the verifier. Each candidate meeting that claim must also survive the remaining checks. Counting the full reply fiber gives a uniform result for adaptive scalar replies. Earlier packing and round-level soundness proofs study a different event."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/annex-c-adaptive-stack-occupancy.json",
+    "reproduce": "Run pnp check research/submissions/annex-c-adaptive-stack-occupancy.json --lean on the pinned Policy v7 Keccak configuration. The selected theorem is AnnexC.OodOccupancy.adaptive_opening. Replay the native signed theorem with python3 verify_native.py /path/to/leanVM --opening adaptive-occupancy from https://github.com/MuncleUscles/leanVM/blob/aa13a1ee1b748dcb3226c90f585927f9e663272f/formal/lean_vm/keccak_research/README.md. Exact native use: https://github.com/MuncleUscles/leanVM/blob/aa13a1ee1b748dcb3226c90f585927f9e663272f/formal/lean_vm/keccak_research/NativeOodOccupancy.lean#L89."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "contributions": "Edgars Nemše selected I-D. Codex constructed the multiplicity proof and the native signed-verifier integration. The cited leanVM authors supplied the verifier, field representation and original separation analysis."
+  },
+  "limitations": "The portable theorem bounds OOD-compatible table multiplicity. Applying it to a probability requires fresh uniform challenge coordinates and a uniform continuation bound for each fixed candidate. The companion establishes those links for the native interactive execution. Neither a production Fiat–Shamir security proof nor 128 bits of security or leanVM maintainer sign-off follows from this result."
+}

@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "algorithm",
+  "title": "An explicit 76,800-AND reverse pass for the full Keccak-f[1600] round trace",
+  "claim": "KeccakReverseTrace.result reconstructs every one of the 25 round-boundary states of FIPS 202 Keccak-f[1600], in reverse order from the final 1,600-bit state, for every input state. It constructs a layered XOR/AND circuit with 76,800 two-input AND gates for reverse replay and a circuit with 115,200 AND gates including the forward pass from the input. For every boundary index and bit, these circuit outputs equal the corresponding bit of the reversed forward trace. The accompanying emission lemma proves that emitting each reconstructed state gives the same accumulated value as folding over the explicit reversed forward trace, for every consumer and initial accumulator. Each inverse round uses 3,200 AND gates. It removes iota, computes inverse chi in two layers of 1,600 products, undoes rho/pi by routing, then recovers theta's original column parities through seven affine maps. The forward pass uses 24 layers of 1,600 AND gates. Only the current 1,600-bit round boundary is passed to the next inverse round, plus the consumer's accumulator.",
+  "novelty": "The existing forward-only checkpointing theorem prices every replay as a forward round. Its one-checkpoint entry needs 300 forward steps. Starting at the full final state permits a different primitive. PR 143 established an explicit inverse with a 171-term theta parity mask and chi cubed, which costs three chi layers in the ordinary round schedule. PR 450 studies fixed points and three-cycles of theta to the 64th power. The contribution here is a two-layer inverse chi circuit, a theta inverse factored into seven affine parity passes, and a complete pointwise trace and gate-budget proof for the backward witness schedule. The 3,200-AND inverse step gives a 76,800-AND reverse pass, compared with 115,200 for directly repeating the forward chi three times in each inverse round. The construction uses the internal state trace needed to form the pinned Keccak GKR witness values.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "Defines the bit layout and all five round steps in Sections 3.1 and 3.2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "Establishes the forward circuit baseline at 1,600 AND gates per round and 38,400 for the permutation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L82-L135",
+      "relationship": "Specifies the reverse order in which Keccak GKR consumes the round boundaries and the paired 12-round middle-state optimization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/6059b2b540cf0df9a334a8a43d5bfa5849902b68/research/submissions/keccak-gkr-binomial-checkpointing.json",
+      "relationship": "Establishes a replay frontier with only forward round evaluation and a bounded stack of stored checkpoints."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/143",
+      "relationship": "Proves full invertibility with a theta parity mask and three forward chi evaluations, and leaves gate count and efficient replay open."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/450",
+      "relationship": "Classifies fixed points and three-cycles of theta to the 64th power. The present proof uses the related parity-map identity as part of the inverse circuit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/295",
+      "relationship": "Studies AND lower bounds for chosen checkpoint readout interfaces with unrestricted or segment-boundary gate sharing."
+    }
+  ],
+  "research_direction": "24-round Keccak-f[1600] XOR/AND circuits for reverse trace generation in Keccak GKR",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202, SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "The Boolean forward round transcribes the FIPS 202 steps, with the standard 24 round constants and rotation offsets.",
+        "priority_evidence": "NIST published FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L82-L135",
+        "title": "Annex C, Keccak GKR",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The proof supplies the round-boundary values consumed in reverse order by the pinned Keccak GKR protocol.",
+        "priority_evidence": "The track README identifies the cited leanVM commit as the pinned protocol source."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/6059b2b540cf0df9a334a8a43d5bfa5849902b68/research/submissions/keccak-gkr-binomial-checkpointing.json",
+        "title": "Exact memory-time optimality and binomial checkpointing frontier for reverse-pass Keccak witness generation",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Its forward-only replay model gives the concrete comparison for the reversible state reconstruction algorithm.",
+        "priority_evidence": "The linked record is present on the pinned research branch of keccak-proving."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/143",
+        "title": "Explicit two-sided inverse for Keccak-f[1600]",
+        "authors": [
+          "Keccak Proving PR 143 contributors"
+        ],
+        "relationship": "This prior formal work uses three chi applications and a direct parity mask. The present factorization proves a different circuit cost and trace theorem.",
+        "priority_evidence": "PR 143 was already open when this contribution was drafted."
+      }
+    ],
+    "discovery_basis": "Searched 183 submission records on research at 6059b2b540cf0df9a334a8a43d5bfa5849902b68 and the 100 recent open PR titles in the track snapshot. Read the relevant merged checkpointing and circuit records and inspected PRs 143, 295 and 450. No combined circuit-cost and reverse trace theorem was found in that search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-reversible-round-trace.json",
+    "reproduce": "Use pnp check research/submissions/keccak-reversible-round-trace.json --lean with the pinned Policy v7 verifier. Selected theorem KeccakReverseTrace.result. For local core elaboration, extract the source string and use Lean 4.36.0 with --trust=0 -DwarningAsError=true."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe3ec0Db260B72355b05dC9a05f2743fFEb87135f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex developed the factorized inverse round, explicit XOR/AND layer model, and proofs of reverse trace equivalence and full 24-round circuit costs. Round definitions and constants follow the cited public specification.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Primary-source comparison and Lean kernel verification"
+    }
+  },
+  "limitations": "The bounds are costs of the exhibited circuits with free affine wiring. The starting point for the 76,800-AND reverse pass is the full internal state, as produced by the prover. Peak storage depends on the per-round implementation and consumer. The trace can be consumed with one carried boundary, while the circuit can expose all 25 outputs. The theorem is about a direct bit-level formalization of the permutation, and its claims are restricted to state equality, streaming emission and AND counts. Prover runtime, compiled code refinement, and protocol soundness require separate evidence."
+}

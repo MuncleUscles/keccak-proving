@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's mixed F128 by F64 dot products reduce once: multilinear::dot and the constraint dot are the sums of the scalar mul_base products",
+  "claim": "leanVM's prover takes inner products of E = GF(2^128) weights with F64 = GF(2^64) values without reducing each product, at the track's pinned leanVM d3228718. primitives/src/multilinear.rs dot(w, k) (L126-132) folds acc ^ w.mul_base_unreduced(k) from zero and reduces once; lean_vm_core/src/constraints.rs dot(terms, v) (L282-288) folds acc + w.mul_base_unreduced(v(c)) over an Acc8, whose Add is a lane-wise XOR, and the caller reduces once. F128::mul_base_unreduced (gf2_64x2.rs L88-94) is mul_wide(c, k) per coefficient, and F128Unreduced::reduce (L205-207) reduces each coefficient. With mul_wide as the carry-less product, the selected theorem Lk.mixed_dots states, for every length and every input: (1) multilinear::dot(w, k) equals the XOR over i of the scalar product w[i] * (k[i], 0), that is of the scalar mul_base; (2) per lane j, the reduction of the constraint dot accumulator equals the XOR over the terms of the scalar products w[j] * (v(c)[j], 0).",
+  "novelty": "Checked on 2026-12-07 by listing every PR title on keccak-proving and verified-ethereum. pr-290 (ours, open) proves NEON's eight-lane Acc8::sum of full unreduced products and the reduced sum of two; pr-298 (ours, open) the x86 lazy reduction. No PR proves the mixed F128 by F64 dot products of multilinear.rs and constraints.rs, which accumulate any number of unreduced mul_base products and reduce once.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/multilinear.rs",
+      "relationship": "dot(w, k): the unreduced XOR fold and single reduce, transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/lean_vm_core/src/constraints.rs",
+      "relationship": "dot(terms, v) over Acc8 with mul_base_unreduced, transcribed lane by lane; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/gf2_64x2.rs",
+      "relationship": "mul_base_unreduced, F128Unreduced::reduce and the scalar mul (with gf2_64.rs reduce and portable.rs mul_wide); MIT OR Apache-2.0, leanEthereum contributors."
+    }
+  ],
+  "research_direction": "Pinned stable prover dot products under the Keccak GKR constraints: unreduced F128 by F64 sums, proved to reduce once exactly",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/multilinear.rs",
+        "title": "leanVM stable_prover primitives multilinear.rs, field gf2_64x2.rs, gf2_64.rs and lean_vm_core constraints.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and proved; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit d3228718029c792de015f75f469624ba2ac8f080 (the track README's leanVM pin) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Followed mul_base_unreduced to its callers, the multilinear and constraint dot products that defer reduction past any number of XORs, and proved the deferral exact."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-mixed-dot-reduce.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanvm-mixed-dot-reduce.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Acc8 lanes are modelled as their portable per-lane meaning (each lane's mul_base_unreduced is the scalar one, Add is XOR); the NEON and x86 register layouts of Acc8 are not transcribed. mul_wide's backends are taken as one carry-less product (the portable loop). Qwords are natural numbers; the slices are modelled as functions of the index, and constraints.rs's term list as a list of (column, weight) pairs."
+}

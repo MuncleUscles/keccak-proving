@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, the product polynomial at the claim point: exact, and N - W - 1 block passes per segment cheaper than the naive walk",
+  "claim": "Composes the credited pr-170 (Kb.polynomial, the product polynomial's coefficients as a bit sum over packs, tasks and positions) and pr-176 (Ke.eq_tables: eq_table_serial fills eq(r, .), and eq_table's tensor split) with the layer's task walk, in a leanVM Keccak GKR proof at the track's pinned leanVM daa95928. product.rs polynomial (L33-66) does not walk every block: Layer::task (layer.rs L108-112) holds per segment the W written blocks and one padding block standing for all later ones, and Layer::task_weights (L116-127) weighs a written block by eq_table(point[5..])[N m + g] and the padding task by the sum of those entries over g in W..N; the packs are weighed by eq_table(point[..5]). Over any field of characteristic two, the selected theorem Ku.product_at_point states that, whenever every block past the written ones is the padding block and the N blocks of the M segments fit the table (N M <= 2^(|point| - 5)), every coefficient c < 47 polynomial computes this way is the sum over every block g of every segment m, pack y and position j of eq(point, 32 (N m + g) + y) weights[j] wherever bit c of the block's product is set: the coefficient of the claim's product polynomial U at the claim's own point, though the padding is walked once. It also states the cost: the code walks held = W + 1 tasks per segment (W if no block is padding) instead of N blocks and pays N - W - 1 field additions per segment to sum the padding task's weight, so with pass the cost of one block_sums pass, the code's cost plus M (N - W - 1) (pass - 1) is exactly the naive cost N M pass: the padding shortcut saves M (N - W - 1) block passes, less one addition each, at no loss in the coefficients. The proof reads the coefficients by pr-170 clause 3, collapses the held tasks onto the blocks through task_weights, reads both eq tables by pr-176 clause 1 and joins them into eq(point, .) by pr-176 clause 2 at L = 5.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum. pr-170 takes the task weights as arbitrary and pr-176 builds eq tables; neither models Layer::task, task_weights or the padding block, nor ties the coefficients to the claim point, nor counts what the padding shortcut saves. pr-138 and pr-155 work at the level of the claim, not the prover's task walk.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/product.rs",
+      "relationship": "polynomial's task walk; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "Layer::task and Layer::task_weights; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Credited. Completeness of the layer's equations; no prover routine."
+    }
+  ],
+  "research_direction": "Ladder 4: completeness and cost of the pinned stable prover's Keccak GKR layer, the product polynomial against the claim point",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/product.rs",
+        "title": "leanVM stable_prover keccak_gkr product.rs and layer.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read polynomial's task walk and task_weights after the credited pr-170 and pr-176, and composed them into the coefficients at the claim point."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-product-at-point.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-product-at-point.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-170-7bd063d850ee-9033cd43d7b6",
+      "use": "Definitions Kb.total, Kb.blockSum. Selected theorem Kb.polynomial, clause 3: each coefficient c < 47 is the bit sum over packs, tasks and positions of the pack weight, the task weight and weights[j].",
+      "importance": "The coefficients themselves; without it transpose_bits, ByteMap and map_sums would be re-proved."
+    },
+    {
+      "id": "pr-176-7098d9fc14a9-fecb7499cdf2",
+      "use": "Definitions Ke.serial, Ke.eqv. Selected theorem Ke.eq_tables, clause 1 (eq_table(point[..5]) and eq_table(point[5..]) entries are eq) and clause 2 (the tensor split at L = 5, joining them into eq(point, 32 (N m + g) + y)).",
+      "importance": "Turns the two tables of the code into the single eq at the claim point."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Composition of pr-170 and pr-176 with the task walk; the skip, the table rounds and the openings are not covered here. Block products are arbitrary 64-bit words per pack and position, the field any of characteristic two. Completeness and an exact pass count; the cost model counts block_sums passes and field additions, not memory traffic."
+}

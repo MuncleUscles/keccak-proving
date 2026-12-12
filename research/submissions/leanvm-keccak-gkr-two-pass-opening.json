@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Stream the leanVM Keccak GKR input opening in two passes",
+  "claim": "For leanVM's stable Keccak GKR open_inputs, a parallel reduction of active slot contributions followed by recomputation after the low challenge preserves the inputs to both product sumchecks, the opening point and the ensuing transcript state. This holds for every committed word, pack weight, segment weight, bit weight and incoming transcript state, including arbitrary contents of spare commitment slots. The Rust implementation removes the materialized 16 by 64 field elements per slot and streams one 64-element row per active worker while constructing the retained opening table.",
+  "novelty": "The contribution changes the dataflow of the pinned input opening rather than deriving its existing correctness or skipping additional multiplications. The first pass aggregates sixteen instance totals without retaining slot rows. The second pass recomputes the rows with the same pack fold and writes the post-challenge projection directly. The supplied Rust replay compares both implementations on all eight supported depths, includes a case with multiple pack chunks and fills the spare slots with random data. The Lean theorem proves deterministic transcript equivalence and identifies the recomputed row with the low-first projection of the committed words.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/open.rs#L47-L155",
+      "relationship": "Pinned Rust implementation of the dense pack slice table, slot weights and two product sumchecks. The replay retains its original dense functions as the comparison baseline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+      "relationship": "Proves the existing prover's input opening at the low and pack point. This submission preserves that opening while removing the intermediate dense table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/323",
+      "relationship": "Optimizes sparse contractions in this same input opening. The first pass here also omits zero-weight spare slots. The new contribution is the streamed storage and replay schedule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/529",
+      "relationship": "Reduces memory in the earlier post-skip layer folding table. This proof targets the later input commitment opening and leaves the layer folding table alone."
+    }
+  ],
+  "research_direction": "I-D. Reduce working memory in the pinned Keccak GKR input commitment opening while preserving its transcript.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/open.rs#L47-L155",
+        "relationship": "Defines the exact array indexing, pack fold, slot support, sumcheck boundaries and retained rows reproduced by the Lean model and Rust replay.",
+        "title": "leanVM stable Keccak GKR commitment opening",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "The linked file is the immutable source at the track's pinned leanVM revision."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/323",
+        "relationship": "Prior sparse contraction for the same opening, cited for the first pass's omission of zero-weight spare slots.",
+        "title": "Eliminate zero-weight slot products in the stable Keccak GKR input opening",
+        "authors": [
+          "Keccak proving PR 323 contributors"
+        ],
+        "priority_evidence": "Public research PR describing the prior sparse contraction and its formal proof."
+      }
+    ],
+    "discovery_basis": "Moved the linear slot contraction ahead of the low challenge, then synthesized the retained PCS row by replaying each pack fold. Disjoint finite sums justify parallel reduction, and commuting the low-instance and high-pack sums identifies the projection of every committed slot."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-keccak-gkr-two-pass-opening.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-keccak-gkr-two-pass-opening.json --lean. Apply the immutable companion patch at https://github.com/JspIIV/keccak-proving/blob/8fdad87f8ae6953fd3370d4201d3b24de5491344/research/reproduction/leanvm-keccak-gkr-two-pass-opening.patch to leanVM@d3228718029c792de015f75f469624ba2ac8f080, then run cargo test --release -p stable_keccak_gkr --lib. Run the ignored open::replay::profile_opening test alone for the allocation and timing comparison."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6133087733DB7893829A3cc36636eDc55CD39159",
+    "contributions": "JspIIV contributes the streaming schedule, Lean equivalence proof, Rust implementation and replay measurements. The pinned leanVM project supplies the prover and the reference opening implementation.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Lean proves the word and finite-sum model, with both unchanged sumchecks and transcript operations passed as deterministic functions. Rust replay tests bind this result to the pinned implementation and do not certify Rust compilation. The measured heap peak is incremental requested allocation during input opening, not process RSS or full prover memory. Timing is host-dependent and the second pass can reread occupied slots. This result does not change the Keccak relation or the verifier's soundness parameters."
+}
