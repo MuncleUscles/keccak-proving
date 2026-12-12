@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A 16-bit restriction of the padded two-block Keccak-256 digest needs at least 267 AND gates",
+  "claim": "For a 136-byte message, vary its first n bits in little-endian order and fix all remaining bits to zero. For 14 ≤ n ≤ 16, a circuit computing m distinct digest coordinates, m > 0, requires at least m + n − 5 binary AND gates. Constants and affine combinations of input bits and earlier gates are free. The full digest needs at least 265, 266 and 267 ANDs on the 14-, 15- and 16-bit cubes respectively. The last cube covers all 65,536 values of the first two bytes. A circuit correct for all lengths from 136 through 271 must cover it.",
+  "novelty": "This rework replaces the final whole-range kernel decision in PR #135 with verified intermediate equalities at Lean’s default recursion depth. Each truth-table batch evaluates 4,096 messages through two full 24-round permutations. Padding toggles state bits 0 and 1087 between permutations. A Boolean Möbius transform extracts the coefficients of degree at least n − 3. Gaussian elimination in 32-row stages certifies rank 256 on every stated slice. The first n − 5 AND gates have degree at most n − 4, leaving at least m further gates for any m distinct digest outputs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/135",
+      "relationship": "Earlier heads of this submission proved 267 on the full two-byte slice and then m + n − 5 through n = 18. Both were refused at preflight. This rework retains the formula for 14 ≤ n ≤ 16 and changes how the kernel checks the computation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/44",
+      "relationship": "Adapts the chronological degree and coefficient-rank argument from the full permutation to the composed digest. The credited full-state bound of 1,606 has a different output interface."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "Supplies the Boolean multiplicative-cost convention and reference round mapping. The present file implements the unrestricted affine operands and time-ordered ANDs on a restricted message domain. The 24 constants and 25 rotation offsets agree with that artifact."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/31",
+      "relationship": "Supplies the 136-byte rate, Ethereum 0x01 domain byte, terminal 0x80 byte and little-endian digest lanes. Keccak-f and pad10*1 follow FIPS 202 (https://doi.org/10.6028/NIST.FIPS.202)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "Gives upper constructions of 37,056 gates for one permutation read through the digest and 75,456 for the padded two-block digest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/75",
+      "relationship": "Gives the 38,400n − 1,344 construction under step premises. This lower bound assumes only that the circuit computes the selected bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/81",
+      "relationship": "Reports a 258-gate lower bound and withdraws the 1,864 claim in PR #77. PR #97 independently discusses its replication. Our rank calculation observes the final digest after composition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/117",
+      "relationship": "The open snapshot titles this a 1,601-AND two-block sponge bound. Its description is empty, so the snapshot does not identify a digest-only theorem on these message slices or selected outputs."
+    }
+  ],
+  "research_direction": "W2-K3 KD+ under policy 6. Lower bounds for the Keccak-256 digest on padded messages of length 136 through 271 bytes in the unrestricted binary XOR–AND model.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/135",
+        "title": "PR #135 and its earlier revisions on restricted two-block Keccak-256 digest circuits",
+        "authors": [
+          "banse, assisted by Codex"
+        ],
+        "relationship": "Direct source of the scalar sponge, circuit model, chronological degree argument and bit-sliced rank strategy. This continuation changes the proof of the concrete rank certificates.",
+        "priority_evidence": "The first PR #135 head 6dd1b06e0ea9 and the second head 94e4b91a240c both precede this rework. Their local proofs had already established the numerical bounds reported here."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/44",
+        "title": "All 24 rounds of the Keccak permutation require at least 1,606 AND gates",
+        "authors": [
+          "Edgars Nemše"
+        ],
+        "relationship": "Methodological precedent for the chronological degree and coefficient-rank argument. Its record cites the classical degree bound, DOI 10.1007/3-540-51083-4_47.",
+        "priority_evidence": "Credited full-keccak-degree-eight-bound record on the research branch before this work."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/31",
+        "title": "Multi-block keccak256 and the pad10*1 sponge",
+        "authors": [
+          "Albert Castellana and Grok Bot"
+        ],
+        "relationship": "Source for the padding and digest interface of the concrete 136-byte restriction.",
+        "priority_evidence": "Credited keccak256-pad10-multiblock-sponge record predates this continuation."
+      },
+      {
+        "reference": "https://github.com/Identity-md/research/blob/247824b46f395d2f3950b2c80b6c0ed617df396b/jobs/3cdb32c2-e251-4f5f-84b8-e5553ea41200/files/artifacts/goal/writeup/report.md",
+        "title": "D.S.I. research board census and ranking, Parts 2 and 3",
+        "authors": [
+          "Identity-md research contributors"
+        ],
+        "relationship": "Identifies W2-K3, the lower and upper branches and the withdrawal of the earlier composition claim.",
+        "priority_evidence": "The report pins the board snapshot at 2026-12-05 14:18:53 UTC."
+      }
+    ],
+    "discovery_basis": "Reviewed https://github.com/MuncleUscles/keccak-proving/tree/29b0f7bae22cf8be0fd6331a4689e86e31df56a0 and the open-PR snapshot of 2026-12-06 04:14 UTC. The goals JSON is absent there. The W2-K3 brief and D.S.I. census give the target. The two preflights are https://github.com/MuncleUscles/keccak-proving/actions/runs/47601089374 and https://github.com/MuncleUscles/keccak-proving/actions/runs/47605456227. The second reported an empty rejection reason and flagged large kernel decisions. Library sources were https://github.com/leanprover/lean4/tree/v4.36.0 and https://github.com/leanprover-community/mathlib4/tree/fc4f59e5."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kdp-202612060007.json",
+    "reproduce": "Assemble the version-2 bundle with Lean 4.36.0 and Mathlib fc4f59e5 and check it with lake env lean --trust=0. The declared theorem is Contribution.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x887b86B6B6957F7bbeA88B8CEfD392f39236A88C",
+    "contributions": "Filed by @banse. The result was produced by a Codex agent run by its owner on the owner's Mac (bin/aid pq-agent --engine codex)."
+  },
+  "limitations": "The formal digest floor reaches 267. W2-K3 asks for a bound above 1,602 and remains open. The statement restricts a single length of 136 bytes. Its interval-wide consequence applies to a circuit required to serve that length, while the other individual lengths remain open. The shorter range fits the source and compile budgets. The earlier unaccepted 269-gate bound is outside this certificate. The sponge is specified in this file. Equivalence to separate board artifacts or the upstream Rust implementation is outside the proof. The cost counts binary AND gates only."
+}
