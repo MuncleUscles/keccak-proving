@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib keccak256 CREATE2 addresses: the 160 address bits from a varying salt in at most 36,832 AND gates (round 0 by a rank basis)",
+  "claim": "Create2.result: for every 20-byte deployer D and 32-byte init-code hash H there are XOR/AND masks with g <= 36,832 AND gates over N = 256 + g wires such that, for every 32-byte salt, the wires (the 256 salt bits, then each gate in order) give the 160 address bits (digest bytes 12..31) of EthLib keccak256 (0xff ++ D ++ salt ++ H), the EIP-1014 CREATE2 preimage. Budget: 1,536 (round 0) + 21 x 1,600 + 1,536 + 160.\n\nRound 0 is the general lemma Create2.round0_rank_basis: for any window of input bits and any constants elsewhere, one gate per kept chi product suffices when each dropped product has an operand with no input bit or the same operand linear parts (GF(2) masks) as a kept partner, so its quadratic part is the partner's; the certificate Cert is checked by kernel evaluation. On the salt window (state bits 168..423) every product has two salt-dependent operands, and for every z the product at lane 14 has exactly the operand linear parts of lane 16 at slice z + 9: dropping lane 14 leaves 1,536, #152's rank.\n\nThe tail runs pr-284's 24-AND penultimate slices, then one AND per address bit (1,696, not 1,792).",
+  "novelty": "New: the CREATE2 salt window, not another digest bound. The varying 32 bytes sit between two fixed fields, so every round-0 product depends on them in both operands and #408's constant-operand rule saves nothing; the 64-gate saving needs the rank-basis lemma, reusable for any window, and here it is one identity uniform in z. #152 (cozicoo) computed 1,536 in Python, with no Lean; no formal CREATE2 bound existed (searched 9 Dec: PRs and the evidence index). The total is 64 below #152's 36,896 and 64 below the one-block address bound (36,992 read through 160 bits). It is an upper bound on a keccak256 circuit, not a >= 3-round lower-bound rung.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/152",
+      "relationship": "cozicoo's credited note: the salt window's round-0 rank 1,536 and total 36,896, Python only. Formalized here against EthLib, total 64 lower."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/408",
+      "relationship": "Ours, credited: 20-byte inputs <= 36,672; bridge and mask compilation reused. Its round-0 rule is round0_rank_basis's first case."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+      "relationship": "instasamer's credited gate model and 24-AND slice gadget, restated verbatim (not penult24, whose 256-bit readout costs 96 more), as pr-284 restated PRs 10 and 57."
+    }
+  ],
+  "research_direction": "Window-specialized EthLib keccak256 circuits: CREATE2 addresses.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/152",
+        "title": "Ethereum address derivation (CREATE2 salt costing 1,536)",
+        "authors": [
+          "cozicoo"
+        ],
+        "relationship": "The 1,536 figure, formalized here.",
+        "priority_evidence": "Credited ledger entry pr-152."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+        "title": "The round before the last needs 24 AND gates per slice",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Gate model and slice gadget, restated with credit.",
+        "priority_evidence": "Credited ledger entry pr-284-751b173f1fc2-d52d55797f98."
+      }
+    ],
+    "discovery_basis": "A Python probe of the round-0 linear parts found the lane 14 / lane 16 identity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-create2-address-circuit.json",
+    "reproduce": "pnp check research/submissions/ethlib-create2-address-circuit.json --lean (Lean 4.36.0, Policy v7 image open-math-full-lean-v7@sha256:feaf5a3f (EthLib 212d502f), no dependencies; six-kernel check of Create2.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. Claude Opus 5.5 wrote the rank-basis lemma, the tail and the CREATE2 layout; bridge and mask compilation from our #408 (acastellana's Grok Bot agent). Credits: 1,536 cozicoo (#152), gate model and slice gadget instasamer (pr-284, restated), 160-AND readout zuoji-dev (#156). Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "Upper bound only. One circuit per (D, H): only the salt varies. No lower bound; rounds 1..21 are generic 1,600-gate rounds. XOR-AND model; nothing on prover time or gas. CREATE and varying deployers are not covered, though round0_rank_basis applies to their windows given a certificate."
+}
