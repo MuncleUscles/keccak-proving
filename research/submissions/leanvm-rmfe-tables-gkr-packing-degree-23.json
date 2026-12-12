@@ -1,0 +1,103 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's pinned RMFE tables are a packing of exact degree 23 for the Keccak GKR theorems: pr-364's 24-round soundness with no packing hypothesis",
+  "claim": "One Lean theorem, `RmfePacking.result`, with two dependencies: credited pr-273 (`LeanVmRmfe.result`) and pr-364 (`ML.keccak24_gkr`). No hypothesis on the packing is left.\n\nThe track's Keccak GKR results (pr-138, pr-142, pr-146, pr-155, pr-196, pr-364, pr-481) are proved for an abstract packing: a map `emb` from sixteen bits to binary polynomials and a table `tab`, under `hP : Gkr.Packing emb (Tau.projR tab)` and `hD : forall u, (emb u).natDegree <= D`. Their records say that no packing is constructed. pr-273 proves that leanVM's pinned RMFE_EMBED and RMFE_PROJECT (crates/verifier/src/keccak.rs) satisfy the product law, in its own form. Nothing on the track joins the two, so each GKR bound is conditional on a packing in the GKR results' form, and D = 23 is a parameter.\n\nWith `tab n j` = bit n of entry j of the pinned RMFE_PROJECT (pr-273's `projectTable`), the theorem states that there is `emb` with:\n\n(1) Specification. For all u and k, coefficient k of `emb u` is the sum of u i over the i whose entry of the pinned RMFE_EMBED (pr-273's `embedTable`) has bit k set. This fixes `emb` completely: it is the linear map the table encodes.\n\n(2) hP holds: `Gkr.Packing emb (Tau.projR tab)`. That is, emb is additive, the table projection is additive, and proj (emb u * emb v) i = u i * v i.\n\n(3) hD holds exactly: `(forall u, (emb u).natDegree <= D) <-> 23 <= D`. The GKR results apply to the pinned tables with D = 23 and with no smaller D.\n\n(4) pr-364 with no packing hypothesis. For every finite domain E of characteristic two, every finite batch index type K, states x, m, pk, a with sum_p Lay.push m pk a p = 1, and every claim (c, w, om) on the output of the 24 rounds of Keccak-f[1600] with the FIPS 202 round constants: if the claim is true, some prover messages are accepted for all challenges; if it is false, then for every prover the set S of accepted challenge tuples has |S| |E| <= 24 (3 m + 81) |E|^(24 (m + 13)), a fraction of at most 24 (3 m + 81) / |E|. This is `ML.keccak24_gkr` at the pinned packing and D = 23, where 2 D + 3 (m + 11) + 2 = 3 m + 81.\n\nHow. pr-142's `Tau.projR tab P` reads the coefficients of P through `tab` with no length bound; pr-273's projection reads the first 47 through its masks. They agree because every RMFE_PROJECT entry is below 2^47, which is part of pr-273's selected theorem. pr-273's embedding is the table's linear map, by unfolding. The product law is then pr-273's `LeanVmRmfe.recover`. For exactness: coefficient 23 of emb u is u 15, because only entry 15 (0x818a16) has bit 23.\n\nChecked: the pinned six-checker pipeline passes locally on the exact artifact bytes (see evidence). Axioms: propext, Classical.choice, Quot.sound. No sorry.",
+  "novelty": "New: (2) and (3), the first instance of the track's `Gkr.Packing` hypothesis, at leanVM's pinned tables, with its exact degree; and (4), pr-364 freed of its packing hypothesis. The credited GKR records name the gap. pr-138: \"the annex's width-24 packing for sixteen channels is not constructed\". pr-142: \"The packing is a hypothesis ... so 46 is this theorem at D = 23, not an unconditional number\". pr-146: \"no packing is constructed\". pr-481: \"The packing is a hypothesis, none is constructed\". pr-364: \"Assumes ... packing deg<=D.\" pr-273 on its side: \"No soundness, gas or prover-cost claim follows from this lemma alone.\" No artifact on research or in an open PR applies a GKR theorem to a concrete packing; open PR #632 depends on pr-364 and pr-481 and keeps the packing as a hypothesis.\n\nNot new, and not claimed:\n- The product law of the pinned tables is pr-273's (instasamer); its non-selected lemmas `recover` and `degree_bound` are used. That width 24 is optimal for sixteen channels is pr-24's.\n- The GKR theorem and its bound are pr-364's (acastellana), built on pr-138, pr-142 and pr-146 (PowerVANO) and pr-10.\n- The figure 72 m + 1944 = 24 (3 m + 81) at D = 23 is in credited pr-172 as arithmetic, with the per-layer error as a hypothesis.\n- Upstream leanVM proves the RMFE facts in its own lean_vm library, which is not in the Policy v7 image (Protocol/Keccak/Rmfe.lean: rmfeOk_lit, embP_natDegree, projE_embP_mul), and has its own soundness development for its verifier. This lemma does not reproduce it; it connects the track's credited theorems to the pinned constants.\n- pr-191 and pr-215 transcribe how the prover applies RMFE_EMBED and multiplies; they are not used.\n\nSearch, 2026-12-12 19:50 UTC: records and artifacts on research at 4ca67cc, heads of open PRs #600 to #730, the evidence index, upstream formal/ at d3228718.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "Credited (instasamer, 300 points). Dependency. Its tables embedTable and projectTable are used unchanged. Its selected theorem gives the bounds 2^24 and 2^47 on the entries; its non-selected lemmas LeanVmRmfe.recover (the product law on polynomials) and LeanVmRmfe.degree_bound are applied. It states the law for its own maps embed and project, not for Gkr.Packing or Tau.projR."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/364",
+      "relationship": "Credited (acastellana, 382 points). Dependency. Its theorem ML.keccak24_gkr (completeness and adaptive soundness of the 24-round Keccak-f[1600] GKR for an abstract packing of degree at most D) is applied at the pinned packing and D = 23. Its record lists the packing and the degree bound as assumptions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/142",
+      "relationship": "Credited (PowerVANO, 467 points). In the dependency closure. It defines the table projection Tau.projR; pr-138 (PowerVANO, 560 points) defines Gkr.Packing. Both, and pr-146, pr-155, pr-196 and pr-481, keep the packing as a hypothesis; items (2) and (3) discharge it for all of them, but only pr-364 is instantiated in Lean here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/481",
+      "relationship": "Credited (PowerVANO, 564 points): the exact error of one GKR layer, with the same hypotheses hP and hD. Not a dependency. At the pinned packing its count is that of D = 23; this follows from items (2) and (3) but is not stated in Lean here. Open PR #632 (at the time of the search) depends on pr-364 and pr-481 and keeps the packing as a hypothesis; no overlap with items (1) to (3)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/172",
+      "relationship": "Credited (300 points): a generic multi-layer composition with the per-layer error as a hypothesis; it has the figure 72 m + 1944 for D = 23 and n = 11 as arithmetic. Item (4) derives the same figure from pr-364 with the packing proved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/24",
+      "relationship": "Credited (780 points): no 16-in-23 packing exists, so leanVM's width 24 is optimal. Item (3) is a different statement: the pinned tables use degree exactly 23 (width 24), in the form the GKR results take."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L30-L51",
+      "relationship": "The pinned constants RMFE_EMBED and RMFE_PROJECT, as transcribed by pr-273. These lines are byte-identical at leanVM d3228718, daa95928 and b813e679 (checked by diff)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Rmfe.lean",
+      "relationship": "Upstream, not built in the Policy v7 image: rmfeOk_lit (the tables satisfy the product law, by kernel evaluation), embP_natDegree (degree at most 23), projE_embP_mul and projE_bilin; Layer.lean, Gkr.lean and Complete.lean hold upstream's own soundness development. Not imported; the facts used here come from pr-273."
+    }
+  ],
+  "research_direction": "Instantiating the track's Keccak GKR soundness theorems at leanVM's pinned RMFE constants",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+        "title": "leanVM's pinned RMFE_EMBED and RMFE_PROJECT: a 16-in-24 packing for every input, and the sixteen masks are forced",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Extended: its tables are shown to be an instance of the packing hypothesis of the track's GKR theorems (Gkr.Packing with pr-142's table projection), and the degree of its embedding is shown to be exactly 23.",
+        "priority_evidence": "Merged on MuncleUscles/keccak-proving:research on 2026-12-07 (c45483b) and credited as pr-273-c45483b3c4b4-d7b87b5e047d."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/364",
+        "title": "24-round Keccak-f[1600] Annex C GKR completeness and adaptive soundness",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Extended: its theorem is applied at the pinned packing, which removes its packing and degree assumptions and fixes D = 23.",
+        "priority_evidence": "Merged on MuncleUscles/keccak-proving:research on 2026-12-08 (2eb36f1) and credited as pr-364-2eb36f1d197f-3d1899742721."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/142",
+        "title": "Soundness of the two verifier challenges of a leanVM Keccak GKR layer outside the sumcheck: 2D points for tau, 2 for beta, on the pinned round",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Used through the closure of pr-364: its definition Tau.projR is the projection in item (2). pr-138 (PowerVANO) supplies Gkr.Packing and pr-146 (PowerVANO) Lay.push.",
+        "priority_evidence": "Merged on MuncleUscles/keccak-proving:research on 2026-12-06 (06dad48) and credited as pr-142-06dad4831ab2-d06efdbd1c63."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-12 by reading the limitations of the credited GKR records (pr-138, pr-142, pr-146, pr-155, pr-364, pr-481: the packing is a hypothesis, none is constructed) next to pr-273 (the pinned tables, with no soundness consequence). A search of the merged records and artifacts, the open PR heads and the evidence index found no result that applies a GKR theorem to a concrete packing. The search is dated (19:50 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-rmfe-tables-gkr-packing-degree-23.json",
+    "reproduce": "pnp check research/submissions/leanvm-rmfe-tables-gkr-packing-degree-23.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image feaf5a3f). Direct dependencies pr-273-c45483b3c4b4-d7b87b5e047d and pr-364-2eb36f1d197f-3d1899742721; closure pr-10, pr-138, pr-142, pr-146. Selected theorem RmfePacking.result. A local run of scripts/verify_full_lean.py at protocol 8435d80, with the six accepted artifacts passed as --dependencies, passed all six checkers in 391 s on 4 CPUs: axioms propext, Classical.choice, Quot.sound; proof_body_uses lists both dependencies; rendered statement 18698 bytes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-273-c45483b3c4b4-d7b87b5e047d",
+      "use": "Its tables embedTable and projectTable appear in the statement. Its selected theorem LeanVmRmfe.result gives that every RMFE_EMBED entry is below 2^24 and every RMFE_PROJECT entry below 2^47; these make the unbounded table reading of pr-142 equal to pr-273's 47-coefficient projection and give the coefficient specification (1). Its lemmas recover and degree_bound give the product law and the degree bound.",
+      "importance": "It is the source of the pinned constants and of their product law. Without it the 256 basis products would have to be re-verified."
+    },
+    {
+      "id": "pr-364-2eb36f1d197f-3d1899742721",
+      "use": "Its selected theorem ML.keccak24_gkr is applied at emb, tab and D = 23 with both hypotheses proved here; this is item (4). Through its closure, Gkr.Packing and Gkr.Claim (pr-138), Tau.projR (pr-142), Lay.push (pr-146) and Bound24.keccakF (pr-10) appear in the statement.",
+      "importance": "Item (4) is its theorem with the packing hypothesis removed; items (2) and (3) are stated in the definitions its closure provides."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the open hypothesis, the bridge between the two forms of the projection, the exact degree, the prior-art search and the local six-checker run. The tables and their product law are instasamer's (pr-273); the GKR theorem is acastellana's (pr-364) on PowerVANO's layer results; the constants are by leanEthereum contributors."
+  },
+  "limitations": "A bridge between two credited results, not a new soundness argument: the GKR bound is pr-364's and the product law is pr-273's. The new content is that the pinned tables are an instance of the GKR results' packing hypothesis, with exact degree 23.\n`emb` is given by existence with a complete coefficient specification, not by a named definition: pr-273's own `embed` is outside its selected statement, so the canonical rendering cannot name it. Item (1) determines emb uniquely.\nThe tables are pr-273's hand transcription of keccak.rs L30-51, not an extraction from Rust. That the Rust verifier's projection is `Tau.projR tab` rests on the transcriptions of pr-142 and pr-273.\nItem (4) inherits every limit of pr-364: an interactive bound, not Fiat-Shamir, in its acceptance predicate `ML.multiAcc`, over finite domains of characteristic two. Nothing is proved about KoalaBear^5, commitments, openings, grinding or padding.\nOnly pr-364 is instantiated in Lean. pr-142, pr-146, pr-155, pr-196 and pr-481 at this packing follow from items (2) and (3) in the same way, but are not stated. A bundle with pr-273, pr-364 and pr-481 together was tried and is rejected by the verifier's stage audit (Untrusted declaration outside bundle namespace: Finsupp.smul_sum): the shared ancestors of pr-364 and pr-481 force one joint compile of all dependency sources, in which a proof term of a dependency differs from its accepted one.\nItem (3) is about the pinned tables only. It does not say that no other 16-channel packing has lower degree; that is pr-24.\nUpstream already proves the RMFE facts and a soundness theorem for its verifier in its own library (see novelty)."
+}
