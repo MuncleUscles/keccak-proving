@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Data.Int.Basic",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "source": "namespace PartitionEnvelope\n\n/-- Capacity of one unpartitioned Keccak batch with block log `L`. -/\ndef single (L : Nat) : Int := (2 : Int) ^ (63 - L)\n\n/-- Capacity of the minimal 512-block partition, with one block reserved below the\n64-bit committed-stack limit. -/\ndef partition (L : Nat) : Int := (2 : Int) ^ (64 - L) - 512\n\n/-- The partition capacity is exactly twice the single-batch capacity minus 512. -/\ntheorem result (L : Nat) (hL : L ≤ 54) :\n    partition L = 2 * single L - 512 := by\n  unfold partition single\n  have hL63 : L ≤ 63 := Nat.le_trans hL (by decide)\n  have h : 64 - L = (63 - L) + 1 := by\n    rw [← Nat.sub_add_comm hL63]\n  have hx : (2 : Int) ^ (64 - L) = 2 * (2 : Int) ^ (63 - L) := by\n    rw [h, Int.pow_succ]\n    ring\n  rw [hx]\n\nend PartitionEnvelope",
+  "theorem": "PartitionEnvelope.result",
+  "dependencies": []
+}
