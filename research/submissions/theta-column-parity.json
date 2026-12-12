@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact column-parity evolution under Keccak theta: the five column parities form an autonomous subsystem",
+  "claim": "For every Keccak-f[1600] state A and column x, with C[x] the XOR of the five lanes in column x (FIPS 202 theta), the column parity after theta is exactly C'[x] = C[x] xor C[x-1] xor ROT(C[x+1],1). Hence the five-lane column-parity vector evolves autonomously under theta: its next value depends only on the current column parities, not on the individual lanes. The artifact proves this in Lean 4.36.0/Mathlib as KkThetaColumnParity.theta_col with no sorry and only the standard axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "This is the forward, column-by-column evolution law for theta's parity vector. It is strictly finer than the total 25-lane XOR law of PR #380 (summing this identity over all columns recovers that law, but the total law cannot recover individual column parities), and it is distinct from theta GF(2)-linearity (PR #338), theta column/row shift-equivariance (PRs #327/#329), and inversion of theta's column-parity map (PR #143), none of which states this autonomous parity evolution. Duplicate searches on 9 Dec 2026 through PR #421 for theta_col, column-parity evolution, autonomous subsystem theta, and column parity theta found no matching PR.",
+  "prior_art": [
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 section 3.2.1 defines theta and column parity; this submission formalizes the resulting parity evolution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/380",
+      "relationship": "Total 25-lane XOR law under theta; summing the present column identity over all columns recovers it, but it does not recover individual column parities."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/338",
+      "relationship": "Theta GF(2)-linearity on the full state; related linear structure, but does not state the autonomous column-parity evolution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/327",
+      "relationship": "Theta commutes with cyclic column shift; symmetry of theta, distinct from the forward parity evolution proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/143",
+      "relationship": "Theta inverse including inversion of the column-parity map; inverse direction, not the forward evolution law."
+    }
+  ],
+  "research_direction": "Exact linear subsystems of Keccak-f[1600] theta for later circuit-cost and multi-round arguments.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "NIST FIPS 202: SHA-3 Standard, section 3.2.1",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the Keccak-f[1600] theta step and column parity C[x] formalized here.",
+        "priority_evidence": "Published 2015, long before this track; cited as known specification, not new discovery."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/380",
+        "title": "Total 25-lane XOR law under theta (PR #380)",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Closest prior formal work: the total XOR law obtained by summing this column-by-column identity over all columns.",
+        "priority_evidence": "PR #380 predates this submission and was checked live on 9 Dec 2026."
+      }
+    ],
+    "discovery_basis": "The identity is elementary Keccak structure derived from the FIPS 202 theta definition: the two correction terms are constant down a column and occur five times in the output column XOR, and five copies equal one copy over GF(2). It was sanity-checked on 3,000 random 64-bit-lane states in Python, then formalized from scratch in Lean. Prior-art search covered open and merged keccak-proving PRs through #421 with the queries listed in novelty; no statement of this forward column-parity evolution was found. This is a formalization/integration contribution, not a claim that the underlying identity is new mathematics."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/theta-column-parity.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/theta-column-parity.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4539203E99f1555620C91E1BEcC47718fd24aB7D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean formalization prepared with AI assistance (Muse) for contributor adhy22: statement selection after duplicate check, Python sanity check on 3,000 random states, Lean proof, and submission packaging. No third-party code is included; the theta definition follows NIST FIPS 202 section 3.2.1."
+  },
+  "limitations": "This proves only the one-step theta column-parity evolution; it does not by itself prove a circuit lower/upper bound, a multi-round bound, or any keccak256 security statement. Its value is as a reusable exact structural lemma for later Keccak-f[1600] arguments. The jury may judge it elementary or close to PR #380; it is submitted as a formalization step, with that risk disclosed."
+}
