@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The stable Keccak GKR verifier's first claim is rank one: layer 0 and the output opening need 143 field multiplications, not 4,850",
+  "research_direction": "Challenge I-D: exact, transcript-preserving cost refinement of the pinned stable leanVM Keccak GKR verifier (the first claim)",
+  "claim": "In stable leanVM at d3228718, verify_keccak stores the first claim's weights lanes[j/64] * K(1 << j%64), 1600 products of a lane weight and x^z (keccak.rs:258). They are read three times: by layer 0's position check at_local = sum over lanes of eq_lane[l] * dot(eq_z, W[l]) (keccak.rs:171-177), by layer 0's round-constant sums over lane 0 (keccak.rs:141-146), and by open for the committed outputs (keccak.rs:203-226, 279-283), which accumulates all 64 rows row[z] += scale * w over the segments and lanes although the check reads only row[0] (keccak.rs:282). Because the weights are a product, at_local = (sum over l of eq_lane[l] lanes[l]) * (sum over z of eq_z[z] x^z), each round-constant sum is lanes[0] times the constant element of K whose bits are the round constant (K adds by XOR, field.rs:89-94), and every row is (sum over segments and lanes of scale * lanes[l]) * x^z. Lean proves the three identities for every commutative ring and all inputs, any number of segments and any scales, so every require decides identically and the transcript is untouched. Writing each algorithm once over a field interface and counting stored entries once, the pinned work over c = segments - 1 opened segments is 3,225 + 1,625c multiplications and 1,625 + 1,600c additions, the rank-one work 91 + 50c and 89 + 25c; each round-constant sum goes from 0 multiplications and |B| additions to 1 and 0. At the deployed KECCAK_DEPTH = 12 (two segments, c = 1, round constants 11 and 23 with 3 and 5 set bits) this is 4,850 to 143 multiplications and 3,233 to 114 additions per verify_keccak.",
+  "novelty": "Our pending PRs 673 and 676 change verify_layer's projection check and the hand-off between layers; neither touches the first claim, which is built in verify_keccak and is the only claim with product weights. Open PRs 177 and 214 describe the prover's first claim and committed-output scalar as lanes times x^z but make no verifier cost statement; the merged input-opening work (PRs 323, 540) is on the prover and on the inputs.",
+  "limitations": "The verifier loops are transcribed into Lean with file and line citations; the Rust patch is not compiled or benchmarked. Counts are generic field operations under E::sum and dot's fold from zero, with E times K products (the weights and the sum over eq_z[z] x^z) counted as multiplications like E times E. The eq tables, the segment and slot eq tables of open and the segment weights of the round-constant check are shared and not counted. The round-constant element is taken as a precomputed constant equal to the sum of x^z over its set bits (a hypothesis of the identity); the per-segment counts are proved for any bit set, and the deployed totals use the pinned popcounts, computed outside Lean. The input opening, whose weights are the last layer's transposed table, is unchanged.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L245-L262",
+      "relationship": "Pinned first claim, transcribed as wF."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L140-L182",
+      "relationship": "Pinned layer round-constant sums and at_local check, transcribed as iotaOrig and atLocal."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L203-L226",
+      "relationship": "Pinned open, transcribed as row, with the outputs' call and check at L277-L285."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/field.rs#L89-L94",
+      "relationship": "K addition is XOR, so the sum of x^z over a round constant's bits is the element with those bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/177",
+      "relationship": "Open: the prover's first claim weighs bits as words, lanes times x^z; no cost statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/214",
+      "relationship": "Open: the committed outputs' scalar and the first claim's split, prover side."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/673",
+      "relationship": "Our pending verifier projection-check saving; a different step, and the savings add."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+      "relationship": "Our pending fused weight transport between layers; it starts after layer 0, and the savings add."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read every use of the first claim's weights in the pinned verifier, factored each through the product structure, and counted both schedules with one generic implementation; searched keccak-proving PRs for first claim, output opening and verify_keccak work."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "PowerVANO, with Claude Code, found the rank-one schedule, proved the identities for arbitrary inputs and the exact operation counts in Lean.",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-5"
+    }
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-verifier-rank-one-first-claim.json",
+    "reproduce": "pnp check research/submissions/keccak-gkr-verifier-rank-one-first-claim.json --lean"
+  }
+}
