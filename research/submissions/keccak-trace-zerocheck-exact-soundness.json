@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Committed-trace zerocheck over EthLib's full Keccak permutation: exact adaptive soundness, (q - 1)^16 (q - 3)^16 rejecting tapes of q^32, attained",
+  "claim": "KeccakTraceZerocheck.result, over EthLib's Keccak-f[1600] (212d502f) and Mathlib; the verifier is written out in the theorem, with no definition of ours. Arrange the 24 rounds of EthLib's keccakF as a committed trace: 25 states S_0..S_24, and the 38,400 chi equations S_(k+1)[x,y,z] = a + (1 + b) c + rc, where a, b, c are the bits [x,y,z], [x+1,y,z], [x+2,y,z] of EthLib's lambda(S_k) = pi(rho(theta(S_k))) and rc is the bit of round constant k (24 x 1,600 equations, zero-padded to 2^16 rows). One zerocheck checks them over a finite field E of characteristic 2 with q >= 4 elements: the verifier draws tau in E^16; the prover claims that the sum over the rows x of eq(tau, x) P(x) is 0, where P = out~ + a~ + (1 + b~) c~ + rc~ is built from the multilinear extensions of the columns; a 16-round sumcheck follows, each round message being the four coefficients of a polynomial of degree at most 3; the last check opens the columns at the challenge point. The prover is adaptive: each message is any function of tau and of the earlier challenges. A tape is (tau, r), q^32 in all. A trace is honest when S_(k+1) = round k (S_k) for all k.\n\nProved for every such E:\n(1) P is zero at the row of equation (k,x,y,z) exactly when bit [x,y,z] of S_(k+1) is that bit of EthLib's round k of S_k; and an honest trace ends at keccakF(S_0).\n(2) Soundness: on every trace that is not honest, every prover is rejected on at least (q - 1)^16 (q - 3)^16 tapes.\n(3) Attained: some trace that is not honest (one violated equation) and some prover are rejected on exactly (q - 1)^16 (q - 3)^16 tapes.\n(4) Completeness: on an honest trace some prover is rejected on no tape.\n(5) So the soundness error is exactly 1 - (1 - 1/q)^16 (1 - 3/q)^16. With q = 2^128 it is at most 2^-122 and above 2^-122.006 (122.0 bits); it is at most 2^-128 with q = 2^134 and not with 2^133. These four inequalities are part of the theorem.\n\nFor comparison, from the count credited #487 states for its 24-round unpacked GKR over the same keccakF, ((q - 2)^11 (q - 1))^24 rejecting tapes of q^288: 118.89 bits at q = 2^128 and 128 bits from q = 2^138. The trace arrangement has 3.1 bits more at the same field and reaches 128 bits four field bits earlier, at the price of committing 38,400 trace bits.\n\nMethod. Sumcheck: a round polynomial that differs from the true one agrees with it on at most 3 points, so a false claim stays false on at least q - 3 challenges per round; a cubic with exactly three roots 0, u, v (u, v outside {0, 1}) scaled to the round's sum constraint attains 3 in every round, which needs q >= 4. The tau step: a nonzero multilinear polynomial in 16 variables is nonzero on at least (q - 1)^16 points, by induction on the variables, with equality for eq(v, .). The equations: EthLib's own bit_chi and bit_iotaWith. The source proves more than the selected theorem: for every trace the least rejecting count over provers is Z (q - 3)^16, Z the number of tau at which the claimed sum is not 0.",
+  "novelty": "Credited #487 gives the exact, attained count for the layered arrangement: an unpacked Keccak-GKR verifier over the same EthLib keccakF, ((q - 2)^11 (q - 1))^R rejecting tapes of q^(12R), 118.89 bits at R = 24 over GF(2^128). This record gives the exact, attained count for the other arrangement of the same function, a committed trace with one zerocheck. The exact difference to #487: (a) another verifier, 32 challenges instead of 288 and error below 64/q instead of 552/q, so neither count follows from the other; (b) a step #487's protocol does not have, the random tau of the zerocheck, whose loss is counted exactly here (a false trace stays false on at least (q - 1)^16 of the q^16 tau, with equality at one violated equation); (c) the two counts side by side at one field: 122.0 against 118.89 bits at 2^128, 128 bits from 2^134 against 2^138. Credited #490 writes the same 24 rounds as a quadratic equation system (its 192,000-check floor) with no verifier and no soundness error. Credited #88 and #94 are the generic one-round and multi-round sumcheck errors; they hold for any polynomial, do not have the tau step, and state no Keccak verifier. Credited #481 is one packed layer of leanVM's GKR. Our #364 is a union bound for 24 packed layers, not exact. On 12 December (721 PRs, 546 index rows) no credited or open record states the soundness of a zerocheck or committed-trace arrangement of Keccak-f[1600]: credited #656 counts the auxiliary columns of a selector-gated Keccak zerocheck and states no soundness error; open #723 and #632 price retries and passes of the layered GKR. The zerocheck and the sumcheck are textbook protocols; what is new is the exact count, with the prover that attains it, for this verifier over EthLib's rounds, and the comparison.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/487",
+      "relationship": "Credited: exact R-round adaptive soundness, attained, of an unpacked Keccak-GKR verifier over EthLib keccakF: ((q - 2)^11 (q - 1))^R rejecting tapes of q^(12R), 118.89 bits at R = 24 over GF(2^128). The layered arrangement; this record is the committed-trace arrangement of the same function. Only its stated count is used, for the comparison; none of its code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/490",
+      "relationship": "Credited: the quadratic 24-round trace of EthLib keccakF, its residual bijection and a sharp 192,000-check floor. The same function as an equation system, another layout, with no interactive verifier and no soundness error."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Credited: the exact Schwartz-Zippel error d/|S| of one sumcheck round, generic in the polynomial. The per-round fact used here (at most 3 agreements of two cubics), proved again from Mathlib's root count; no code of it is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/94",
+      "relationship": "Credited research note: exact weighted multi-round sumcheck soundness, generic, not formal. It has no zerocheck step and no Keccak verifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/481",
+      "relationship": "Credited: exact soundness error of one layer of leanVM's packed Keccak GKR over a characteristic-2 field, attained. One packed layer of the layered design, another verifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/364",
+      "relationship": "Ours, credited: 24-layer Annex C GKR completeness and an adaptive union bound. An upper bound for the packed layered protocol, not exact and not this arrangement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/656",
+      "relationship": "Credited 12 December: a selector-gated Keccak zerocheck needs exactly 38,400 auxiliary multilinear columns at weighted degree three and none at four. A column count for a layout; it has no verifier and no soundness error, and says so in its limitations."
+    },
+    {
+      "reference": "ethereum/EthLib@212d502f, EthLib/Cryptography/Hash/Keccak.lean and Proofs/Hash/Keccak/{State,Steps,Rounds,Linear}.lean",
+      "relationship": "The permutation the theorem is about (State, State.bit, bitIndex, lambda, iota, round, keccakF) and the lemmas the binding uses (bit_chi, bit_iotaWith, State.ext_bit, keccakF_eq_rounds). No sumcheck, zerocheck or soundness statement there."
+    }
+  ],
+  "research_direction": "Exact soundness of sumcheck arrangements of Keccak-f[1600]: the committed-trace zerocheck.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "New proof. The statement, the verifier written into it, the sumcheck induction in both directions, the attaining prover, the multilinear nonzero count and the binding to EthLib's rounds are ours and written for this record. The count was first checked outside Lean by an exhaustive search over all adaptive provers on small fields. Zerocheck and sumcheck are textbook protocols (Lund, Fortnow, Karloff, Nisan; the zerocheck of HyperPlonk and Spartan); the exact-count form with an attaining prover is the one credited #487 used for the layered arrangement (credited in prior art); none of its code is used."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-trace-zerocheck-exact-soundness.json",
+    "reproduce": "pnp check research/submissions/keccak-trace-zerocheck-exact-soundness.json --lean (Lean 4.36.0, Policy v7 image open-math-full-lean-v7@sha256:feaf5a3f (EthLib 212d502f), no dependencies; six-kernel check of KeccakTraceZerocheck.result, about 235 s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Fable 5.2. Fable wrote the statement, the proofs and the exhaustive check of the count. Credits: the exact-count form of a soundness statement with an attaining prover is the one of #487 for the layered arrangement; the permutation, its definitions and the bit lemmas of chi and iota are EthLib's (212d502f). Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "The zerocheck and the sumcheck are standard, and the proof is the textbook argument made exact in both directions. Keccak enters through the 38,400 equations (proved to be EthLib's rounds bit by bit), the 2^16 padding and the comparison with #487; the same count holds for any table of quadratic equations on 2^16 rows. The verifier is written by us inside the theorem (no pinned library defines one): an idealized interactive protocol in which the last check reads the column extensions exactly and a round message is four coefficients, so the degree bound is built in. There is no commitment scheme, no opening proof and no Fiat-Shamir. The columns a, b, c are computed from the trace by the statement (EthLib's lambda), so the linear step theta-rho-pi is given to the verifier, not checked by it. It is not leanVM's deployed design, which is layered and packed, and not a layer reduction in the GKR sense. Characteristic 2 and q >= 4 only. The figures 118.89 and 2^138 for #487 are computed from the count it states; that count is not re-proved here, and the two arrangements commit different things, so the 3.1 bits are a comparison of soundness only, not of prover cost. One permutation: a batch of 2^m permutations has 16 + m variables and loses 4/q more per variable. The selected theorem states the worst case over false traces; the count for each trace is in the source's lemmas only, to keep the canonical statement under the verifier's 32,768-byte limit."
+}
