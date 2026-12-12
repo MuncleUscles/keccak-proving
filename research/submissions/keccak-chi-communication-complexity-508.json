@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact deterministic communication complexity 508 bits for a Keccak chi layer across a column partition",
+  "claim": "Split the Keccak-f[1600] state by columns: Alice holds columns 0 and 1, Bob holds columns 2, 3 and 4, and Alice must learn her two chi output columns. The theorem ChiCC.chi_cc_exact proves the exact deterministic communication complexity of this chi step is 508 bits, quantified over arbitrary interactive protocols in which the parties adaptively send one bit at a time in either direction (cost = worst-case number of bits sent, equivalently protocol-tree depth). Per row (y,z), Alice's chi output depends on Bob's input only through the ternary statistic (x2, (not x2) && x3), which takes exactly three values; the 320 rows give 3^320 statistic patterns and 3^320 <= 2^508, so Bob packs the pattern into one 508-bit message and Alice decodes her columns. Conversely, with Alice's input fixed at zero her output columns recover the full statistic pattern, so distinct patterns reach distinct protocol leaves; since 2^507 < 3^320 every correct protocol has depth at least 508. Interaction therefore does not help, and sending columns 2 and 3 verbatim (640 bits) is not optimal. In a layered distributed implementation of the 24 Keccak-f[1600] rounds with this column partition restored at each chi step, the chi steps alone cost 24 * 508 = 12192 communicated bits.",
+  "novelty": "Chi costs on this track are priced as AND-gate counts under input restrictions and masked readouts (#667, #708, #730), row multiplicative complexity (#687), and ternary repair limbs for omitted chi digits (#637). None of those determines the interactive communication complexity of a chi layer between two parties holding a column partition, where adaptivity and two-way interaction could in principle beat any one-way message. The new content is the exact threshold 508 against arbitrary adaptive two-way protocols: the lower bound is a counting bound on the 3^320 ternary statistic patterns (2^507 < 3^320), not a fooling family of input pairs, and the matching protocol packs the ternary pattern across all 320 rows into 508 bits, strictly beating the 640-bit verbatim message. It is the communication-resource analogue of the track's exact cost thresholds for the nonlinear Keccak step, and the chi counterpart of the theta communication threshold in #712, with a different mechanism (nonlinear ternary statistic and cross-row packing, rather than column parities).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/712",
+      "relationship": "Credited exact 256-bit interactive communication complexity for theta diffusion across the same {0,1}|{2,3,4} column partition. Prices the linear theta step via column parities; it does not bound communication for the nonlinear chi step or Alice's chi output columns."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/667",
+      "relationship": "Exact AND cost of Keccak chi under input restrictions (one gate per free-neighbour output). Prices chi in AND gates, not in communicated bits between column holders."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/637",
+      "relationship": "Credited exact ternary/quaternary repair-limb budget for two omitted chi digits per row over 24 layers. A shared auxiliary-register repair encoding; it does not bound adaptive two-way interactive protocols or give the per-step communication threshold for Alice's chi columns."
+    }
+  ],
+  "research_direction": "Exact communication-complexity thresholds for distributed Keccak-f[1600] round steps under state partitions.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/712",
+        "title": "Exact deterministic communication complexity 256 bits for Keccak theta diffusion across a column partition",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Establishes exact interactive communication pricing of a Keccak round step on this track; extended here from the linear theta step to the nonlinear chi step, where the sufficient statistic is ternary rather than parity-valued.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/637",
+        "title": "Two missing chi digits per row: exactly 243 ternary or 240 quaternary repair limbs for 24 Keccak layers",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Shows ternary encodings of chi row data are priced on this track in a repair-register model; the present result prices the ternary statistic in interactive communication instead.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Searched the track's credited and open contributions for communication, interactive protocol, chi column partition, ternary chi statistic and 508-bit results; the only communication-complexity result is the theta threshold #712, and no chi communication threshold exists. The counting/leaf-separation method is standard in communication complexity; the contribution is identifying the exact ternary sufficient statistic for Alice's chi columns, the tight 508-bit packing across 320 rows, and its formalization against arbitrary adaptive protocols."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-communication-complexity-508.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and audit ChiCC.chi_cc_exact (axioms: propext, Classical.choice, Quot.sound). Core-only, no imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact 508-bit interactive communication threshold for a Keccak chi layer across the {0,1}|{2,3,4} column partition with Alice learning her chi columns, self-contained core-only Lean (no imports): ternary-statistic counting lower bound against arbitrary adaptive protocols and the 508-bit packing construction."
+  },
+  "limitations": "The result prices one chi step only, for the stated column partition {0,1}|{2,3,4}, deterministic protocols, and Alice learning her two chi output columns (Bob's required output is his own input columns, which he already holds). The 12192-bit figure for 24 rounds counts chi steps alone in a layered distributed implementation that restores this partition at each chi step; redistribution for theta/rho/pi/iota between steps is not priced. Randomized protocols, other partitions or output assignments, and communication for the full round or digest are outside the statement."
+}
