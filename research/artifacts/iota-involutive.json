@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic"
+  ],
+  "source": "/-!\n# Keccak iota is an involution\n\nThe iota step of Keccak-f[1600] (FIPS 202, Section 3.2.1) XORs a round\nconstant into lane (0,0) of the 5x5 state and leaves every other lane fixed.\nXORing the same constant twice is the identity, so iota is an involution.\nThis is a necessary structural lemma for any complete XOR/AND cost model of\nthe 24-round permutation: the round constants are free XOR gates whose\ndouble application cancels, which is what makes each round's linear layer\ninvertible without extra AND gates.\n-/\n\nnamespace Kk\n\n/-- Iota on a 5x5 Boolean lane state: XOR c into lane (0,0). -/\ndef iota (c : Bool) (x : Fin 5 → Fin 5 → Bool) : Fin 5 → Fin 5 → Bool :=\n  fun i j => if i = 0 ∧ j = 0 then xor (x i j) c else x i j\n\n/-- XOR of a constant is its own inverse, so iota is an involution. -/\ntheorem iota_involutive (c : Bool) (x : Fin 5 → Fin 5 → Bool) :\n    iota c (iota c x) = x := by\n  funext i j\n  by_cases h : i = 0 ∧ j = 0\n  · simp [iota, h]\n  · simp [iota, h]\n\n#print axioms Kk.iota_involutive\n\nend Kk\n",
+  "theorem": "Kk.iota_involutive",
+  "dependencies": []
+}
