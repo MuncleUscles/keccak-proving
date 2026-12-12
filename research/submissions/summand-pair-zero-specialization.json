@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM Keccak GKR table.rs: constant hoisting and diagonal zero-coordinate specialization for Summand::pair save 3,200 muls and up to 8,000 adds per pair",
+  "claim": "We prove exact algebraic equivalence, degree-2 univariate sumcheck polynomial preservation, and operation-count savings for two drop-in optimizations to leanEthereum/leanVM crates/stable_prover/keccak_gkr/src/table.rs (HEAD 0304da3deb87d513b1ae460cd1114e7f3e30d245, L41-64 and L168-176): (1) Constant hoisting in Summand::new: precomputing precompBase[j] = kappa * (weights[j] + weights[along(j,2)]) once per layer (1,600 additions) eliminates the per-bit kappa + lb addition inside every Summand::pair call, saving 1,600 * (numPairs - 1) F128 additions on non-zero coordinate rounds for all numPairs >= 2 while preserving pointwise equivalence (optZeroTerm = origZeroTerm). (2) Diagonal specialization at point[i] == 0 (table.rs:174), where the prover calls summand.pair(&rows[BITS..], &rows[BITS..]).0: we prove that over any characteristic-2 commutative ring, summandInf w x x = 0 identically, so replacing that call with a dedicated zero-only kernel saves 3,200 F128 multiplications (1,600 reduced + 1,600 unreduced, 50% of branch muls) and 8,000 * numPairs - 1,600 additions per zero-coordinate round without altering the GF(2^128) quadratic round polynomial c0 + c1*t + c2*t^2 or its 2^-127 Schwartz-Zippel soundness error.",
+  "novelty": "Checked MuncleUscles/keccak-proving open PRs (#649-#684) and existing submissions on 2026-12-12. Prior keccak_gkr verifier/prover PRs optimize first-claim rank-1 structure (#679), weight-table skipping (#676), eq-table marginalization (#674), projection checks (#673), and PackFold completeness (pr-166, pr-170, pr-176, pr-627). None formalizes Summand::new precompBase hoisting or the redundant infinity computation in table.rs:174 when claim.point[i].is_zero().",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/0304da3deb87d513b1ae460cd1114e7f3e30d245/crates/stable_prover/keccak_gkr/src/table.rs",
+      "relationship": "Target prover code: Summand::new (L41-47), Summand::pair (L51-64), and the point[i].is_zero() one-claim branch (L168-176). MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-gkr-fill-table.json",
+      "relationship": "Models PackFold and layer completeness; does not formalize Summand::new hoisting, table.rs:174 zero-coordinate diagonal specialization, or per-pair operation savings."
+    }
+  ],
+  "research_direction": "Soundness-backed algebraic and arithmetic optimization of leanVM stable_prover keccak_gkr prover tables (table.rs)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/0304da3deb87d513b1ae460cd1114e7f3e30d245/crates/stable_prover/keccak_gkr/src/table.rs",
+        "title": "leanVM crates/stable_prover/keccak_gkr/src/table.rs",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Upstream prover code audited and formalized cleanly over CharTwoCommRing and concrete keccakAlong indices.",
+        "priority_evidence": "Upstream commit 0304da3deb87d513b1ae460cd1114e7f3e30d245 in leanEthereum/leanVM predates this submission; read on 2026-12-12."
+      }
+    ],
+    "discovery_basis": "Audited leanEthereum/leanVM crates/stable_prover/keccak_gkr/src/table.rs against open keccak-proving PRs #649-#684 and archive submissions on 2026-12-12, finding no prior formalization of Summand constant hoisting or table.rs:174 diagonal specialization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/summand-pair-zero-specialization.json",
+    "reproduce": "lean.exe --trust=0 -DwarningAsError=true and pnp check research/submissions/summand-pair-zero-specialization.json. Standalone core Lean (imports: []); axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1D998575bCa5164216AD670574B5322B9c14DEf6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Audited table.rs, identified both algebraic hoist and zero-coordinate diagonal waste, wrote standalone Lean 4.36 formalization and verified proof."
+  },
+  "limitations": "Operation counts model exact bit/SIMD arithmetic iterations (25 lanes x 8 chunks x 8 bits = 1,600 bits) in Summand::new and Summand::pair from table.rs:41-64 and L168-176; wall-clock throughput depends on target CPU microarchitecture and F128x8 carryless-multiply pipeline latency."
+}
