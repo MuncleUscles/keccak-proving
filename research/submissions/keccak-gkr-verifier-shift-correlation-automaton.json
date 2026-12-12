@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The stable Keccak GKR verifier's shifted eq correlations by a carry automaton: 2,560 field multiplications per layer transition become 984",
+  "research_direction": "Challenge I-D: exact, transcript-preserving cost refinement of the pinned stable leanVM Keccak GKR verifier (the inter-layer hand-off after credited PR 676)",
+  "claim": "Credited PR 676 replaces the stable leanVM verifier's 1,600-entry weight table between layers (keccak.rs:189-199 at d3228718) by R(r) = sum over z < 64 of eq_z[(z + r) mod 64] * eq_z'[z] at the 40 shifts in RHO and RHO + 1, each a 64-term dot product of two eq tables: 2,560 of its 2,635 multiplications per transition. Both tables are eq_kernel outputs (multilinear.rs:7-19), products over the six bits of a factor a_k (bit set) or 1 + a_k (clear), and adding r moves bits only through a carry. So R(r) is a two-state automaton over the bits, low first: with the 24 products q_k(u, v) = e(a_k, u) e(b_k, v) stored once, each bit maps the pair of carry sums through four products, and R(r) is the sum of the last pair. Lean proves, for every commutative ring, every number of bits, every r and any per-bit factors, that the automaton computes the sums of the products over z split by carry out, and instantiates it: for all eq points and every r the automaton equals the six-bit eq-table dot product, so every require decides identically and the transcript is untouched. Writing both schedules once over a field interface and counting stored entries once, a shift costs 64 multiplications and 64 additions by dot product and 24 and 25 by the automaton, after shared tables of 24 multiplications and 12 additions. Over the 40 shifts a transition's correlations fall from 2,560 to 984 multiplications and from 2,560 to 1,012 additions (676's whole transition: 2,635 to 1,059 multiplications); at the deployed KECCAK_DEPTH = 12 (11 transitions) that is 17,336 fewer multiplications per verify_keccak.",
+  "novelty": "PR 676 (credited) introduced the 40 correlations and computes each as a dense dot product of the two stored eq tables. No keccak-proving PR exploits the tensor structure of a cyclically shifted eq table; the automaton is new here, and its correctness is proved for any number of bits and any per-bit factors, not only six.",
+  "limitations": "The verifier loop is transcribed into Lean with file and line citations; the Rust patch is not compiled or benchmarked. eq_kernel's output is modelled by its product formula (the doubling loop's v += h gives the factor 1 + a_k); the eq tables themselves are still built for the round-constant sums and are shared and not counted. The automaton is counted uniformly (four products per bit, including the first bit's products by one and zero); skipping those would save 4 more per shift. The 40-shift total multiplies the per-shift count by PR 676's proved 40 shifts.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+      "relationship": "Credited fused weight transport; its 40 correlations R(r) are what this computes, by the same transcription (rT)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/multilinear.rs#L7-L19",
+      "relationship": "Pinned eq_kernel: low bit first, v += h, so the clear-bit factor is 1 + a_k; modelled as ef and eqT."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L165-L199",
+      "relationship": "Pinned verify_layer steps 4 and 5, where eq_z and the stored weights come from."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/673",
+      "relationship": "Credited verifier projection-check saving; a different step, and the savings add."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Looked at the 40 dense correlations left by PR 676, used the product form of both eq tables and the carry of the cyclic shift, proved the automaton for any number of bits, and counted both schedules with one generic implementation; searched keccak-proving PRs for eq-table, shift and correlation work."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "PowerVANO, with Claude Code, found the carry automaton, proved it for any number of bits and any per-bit factors, and proved the exact operation counts in Lean.",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-5"
+    }
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-verifier-shift-correlation-automaton.json",
+    "reproduce": "pnp check research/submissions/keccak-gkr-verifier-shift-correlation-automaton.json --lean"
+  }
+}
