@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Factor the stable Keccak GKR next-claim weights before the linear transpose",
+  "claim": "The stable Keccak GKR next-claim weight construction can compute the three chi weights on 25 lanes before multiplying by their 64 slice weights. The resulting 1600 entries are identical before the unchanged linear transpose. Counting base equality-table construction and weight multiplication removes 3503 extension-field multiplications each time this next claim is formed.",
+  "novelty": "The pinned baseline builds a length-2048 equality table and scatters the two beta-weighted terms at each of 1600 positions. The new schedule builds equality tables of lengths 64 and 32, mixes each active lane once, and fills the original 1600 entries. The Lean proof verifies the two inverse neighbor permutations and the equality under every downstream linear transpose or other continuation. Checked Keccak PR and source-function history on 2026-12-12.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/protocol.rs#L45-L56",
+      "relationship": "Defines the original equality-table expansion, beta-weighted neighbor scatter and linear transpose."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L82-L108",
+      "relationship": "The chi neighbor moves within a row and preserves the slice coordinate."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/multilinear.rs#L35-L65",
+      "relationship": "The equality table is a coordinate tensor. The serial construction performs one field multiplication per parent of the binary expansion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/189",
+      "relationship": "Verifies the input-claim meaning of the baseline next_weights computation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/554",
+      "relationship": "Shares neighbor tables while folding the preceding adaptive position sumcheck. The present optimization applies to the separate inter-layer claim construction."
+    }
+  ],
+  "research_direction": "I-D. Reduce work in the stable Keccak GKR inter-layer claim rather than changing the proof wire or challenge order.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/protocol.rs#L45-L56",
+        "title": "Pinned stable next-claim scatter",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the original equality-table expansion, beta-weighted neighbor scatter and linear transpose.",
+        "priority_evidence": "Pinned upstream source predates this model."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L82-L108",
+        "title": "Pinned position indexing and transpose",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The chi neighbor moves within a row and preserves the slice coordinate.",
+        "priority_evidence": "Pinned upstream source predates this model."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/multilinear.rs#L35-L65",
+        "title": "Pinned little-endian equality table",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The equality table is a coordinate tensor. The serial construction performs one field multiplication per parent of the binary expansion.",
+        "priority_evidence": "Pinned upstream source predates this model."
+      }
+    ],
+    "discovery_basis": "I-D. Reduce work in the stable Keccak GKR inter-layer claim rather than changing the proof wire or challenge order."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-next-weights-factor.json",
+    "reproduce": "pnp check research/submissions/keccak-next-weights-factor.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6133087733DB7893829A3cc36636eDc55CD39159",
+    "contributions": "Formal model and Lean proof for JspIIV, checked locally with Lean 4.36.0.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The operation count excludes the shared beta square, the unchanged transpose and memory traffic. It is a count for a 64-slice, 25-active-lane claim with 11 position coordinates."
+}
