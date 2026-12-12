@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Stable Keccak GKR word_weights multiplies 1,600 weights per segment to keep 25, twice: 73,662 products become 606 at depth 1",
+  "research_direction": "Challenge I-D: exact, transcript-preserving cost refinement of the pinned stable leanVM Keccak GKR prover (the committed-output opening)",
+  "claim": "In stable leanVM at d3228718, open::word_weights builds slot_weights(shape, claim, 1, segments - 1), which multiplies the segment eq weight into all 1,600 position weights of every committed segment, then keeps only every 64th entry with step_by(64); the prover calls it twice, in output_words and again in open_outputs. Modeling slot_weights' output as the function the loop writes (segments[s] * weights[j] at 1600 (first + s) + j, zero elsewhere), Lean proves that every entry word_weights returns equals the direct form, which for entry m reads seg(m / 25 - 1) * w(64 (m mod 25)) on committed segments and zero elsewhere, for every commutative ring, eq table and weights. Computing that form once, 25 products per committed segment, and keeping it for both calls leaves every scalar the prover sends unchanged. With eqCost the exact product count of eq_table, the products fall from 2 (eqCost(seg_log) + 1600 count) to eqCost(seg_log) + 25 count: by 2^seg_log - 1 + 3175 count for every seg_log < 16 and count >= 1; from 73,662 to 606 at depth 1 (24 segments), 35,230 to 290 at depth 2 and 22,414 to 182 at depth 3, per proof.",
+  "novelty": "Credited PR 241 proves slot_weights places each segment's block at its slots, and open PR 214 that output_words' scalar is the committed part of the first claim; neither counts what word_weights discards. PR 540 streams open_inputs and PR 550 factors the verifier's lane weights; no keccak-proving PR touches the prover's word_weights. Our PR 674 is a different cost (the layers' eq tables).",
+  "limitations": "slot_weights' loop is modeled by the function it writes, with the call sites cited; the Rust patch is not compiled here. The meter counts field multiplications in word_weights only (its eq table and the 1600 products per committed segment); the product sumcheck, the dot product in output_words and the input opening are unchanged. The direct form is held from output_words to open_outputs, 25 field elements per slot row, smaller than the 64-fold vector built now.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/open.rs#L44-L57",
+      "relationship": "Pinned slot_weights: the loop modeled by slotW."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/open.rs#L93-L100",
+      "relationship": "Pinned word_weights: slot_weights then step_by(64)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/open.rs#L106-L127",
+      "relationship": "Pinned output_words and open_outputs, each calling word_weights."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/lib.rs#L78-L96",
+      "relationship": "Pinned prover flow: output_words always, open_outputs when segments > 1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/241",
+      "relationship": "Credited slot placement of slot_weights; this keeps the entries word_weights reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/214",
+      "relationship": "Open correctness of output_words' scalar; unchanged here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/674",
+      "relationship": "Our claimed eq-table reuse in the layers: a different cost, compatible."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/241",
+        "title": "leanVM's Keccak GKR opening slot_weights: each segment's 1600-bit block lands at its slots",
+        "authors": [
+          "zuoji-dev"
+        ],
+        "relationship": "Prior placement result for the loop whose output is modeled here. No declaration is imported; this counts the products word_weights discards.",
+        "priority_evidence": "Merged and credited on the research branch before this submission."
+      }
+    ],
+    "discovery_basis": "Read the pinned committed-output opening and matched word_weights' step_by(64) against the 1600 products per segment slot_weights computes, and its two call sites."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "PowerVANO, with Claude Code, found the discarded products, proved the direct form equal entry by entry and the exact product counts in Lean.",
+    "agent": {
+      "harness": "claude-code"
+    }
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-word-weights.json",
+    "reproduce": "pnp check research/submissions/keccak-gkr-word-weights.json --lean"
+  }
+}
