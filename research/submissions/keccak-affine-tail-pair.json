@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Stable Keccak GKR tail scores in 16 field products per five columns, with a sharp three-product row bound",
+  "claim": "For Summand::pair, write Q(x)=w0 bc+w1 cd+w2 de+w3 ea+w4 ab for x=(a,b,c,d,e). In the pinned cyclic sum, reindexing by the second factor gives Q(low)+p·low at zero with p_i=kappa(w_i+w_{i-2}), and Q(low+high) at infinity. Tail.result verifies a counted evaluator in characteristic two for arbitrary p. Infinity costs eight products. Zero costs eight when w1,w3 are nonzero and ten unconditionally with the direct evaluator. This gives 16 or 18 hot scalar products instead of 20 per group, across 320 groups per pair. With full support over a field larger than F2, even an arbitrary decoder of four field-linear measurements plus a linear bypass cannot compute Q. Thus two products of affine forms with affine postprocessing cannot suffice for one score. Three suffice when weighting is free.",
+  "novelty": "Starting from the known homogeneous grouping A=w0 b+w1 d, B=w2 d+w3 a, C=w4 a, translate c and e by s=(p3+t w2)/w1 and t=p0/w3. The missing linear terms appear in (A+p2)(c+s)+(B+p4)(e+t)+(C+p1+s w0)b+s p2+t p4. One batch inversion prepares all 640 pivots. The matching single-output lower bound uses the nonzero value of Q on the polar radical. Scaling a kernel vector forces the linear bypass to vanish on it, yet Q has no nonzero period. The patch also covers vanishing pivots and short tails. It matched 960 pair cases per path and eight verified proof transcripts byte for byte.",
+  "limitations": "Lean proves the scalar identities, hot product counts and four-measurement obstruction. The Rust indexing, setup and SIMD reductions are tested separately. Setup costs 1,600 products for the pin or direct path and 5,440 plus one inversion for translations. At 64 and 255 dense calls per setup the translated microbenchmark used 14.73% and 8.57% less median paired time on one CPU. A single call cost 59.27% more, hence the direct path. No full-prover speed claim. The lower bound concerns one score with free field-linear weighting. It does not prove 16 is optimal jointly or apply to binary-linear measurements.",
+  "research_direction": "Reduce extension-field multiplication in the stable Keccak GKR prover after the skip while preserving both round scores.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+      "relationship": "Defines the two scores and uses ten products per score per five columns. Our patch changes the score computation and setup, preserving the tables and transcript."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/742",
+      "relationship": "Provides the shared-factor grouping for the homogeneous quadratic. We need an affine zero score in the stable tail and give a separate necessity argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "Establishes the reference semantics of the post-skip rounds. We leave the sumcheck and fold in place and change how the pair values are computed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/685",
+      "relationship": "Moves the public constants and removes a redundant score when the inputs coincide. Here the general pair, including unequal rows at ordinary coordinates, uses fewer products."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/258",
+      "relationship": "Formalizes the experimental homogeneous skip grouping and limb arithmetic. The three-product grouping itself is prior work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/570",
+      "relationship": "Studies binary masks across independent cuts. Here the measurements are linear over the extension field, and evaluating the quadratic on a scalar multiple outside the binary subfield is essential."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/568",
+      "relationship": "Our earlier packed product pass computes five polynomial outputs. This work concerns scalar weighted sums after the skip. The implementation reuses its deterministic full-proof fixture."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+        "title": "Stable Keccak GKR tail scores",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the two scores and uses ten products per score per five columns. Our patch changes the score computation and setup, preserving the tables and transcript.",
+        "priority_evidence": "The linked publicly dated source precedes this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/pull/742",
+        "title": "Pairing products in experimental Skip",
+        "authors": [
+          "nconsigny"
+        ],
+        "relationship": "Provides the shared-factor grouping for the homogeneous quadratic. We need an affine zero score in the stable tail and give a separate necessity argument.",
+        "priority_evidence": "The linked publicly dated source precedes this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+        "title": "Honest tail rounds after the skip",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Establishes the reference semantics of the post-skip rounds. We leave the sumcheck and fold in place and change how the pair values are computed.",
+        "priority_evidence": "The linked publicly dated source precedes this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/685",
+        "title": "Constant hoisting and diagonal specialization",
+        "authors": [
+          "wicktg"
+        ],
+        "relationship": "Moves the public constants and removes a redundant score when the inputs coincide. Here the general pair, including unequal rows at ordinary coordinates, uses fewer products.",
+        "priority_evidence": "The linked publicly dated source precedes this submission."
+      }
+    ],
+    "discovery_basis": "Compared the stable table scores with the experimental homogeneous grouping and solved for translations to absorb the two leftover terms. Tested the radical argument in small fields before proving the generic bound. Searched the public track and leanVM for overlapping row, skip and tail optimizations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-affine-tail-pair.json",
+    "reproduce": "Replay Tail.result in the v7 verifier. For a derivation, the pinned Rust patch, deterministic transcript hashes, checks and raw timings see https://github.com/sofakingdom82/keccak-proving/tree/37b4bf11252854d097e122a47de5b5bc1b011eb5/reproduction/keccak-affine-tail-pair"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed the research. An earlier DeepSeek V4.1 Flash session supplied the radical value and polar-null lemmas. OpenAI Codex completed the lower bound, derived and formalized the affine schedule, implemented the Rust patch and ran the tests and benchmarks.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Offline Lean and six checkers, stable Rust differential and transcript tests"
+    }
+  }
+}
