@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] rounds without constants commute with every lane rotation; the round constants break this symmetry",
+  "claim": "KR.result proves in core Lean, for the anchor's definitions (theta, rhoPi, chi, iota, round, rounds, keccakF, RC, rhoOff copied verbatim), that rotating all 25 lanes by the same amount commutes with theta, with rho-pi and with chi. Hence any number of rounds with zero round constant (iota 0 is the identity) commute with every such rotation: rounds (replicate n 0) (rotAll r a) = rotAll r (rounds (replicate n 0) a) for all r, n and states a. The round constants are what break this translation symmetry along the lane axis: keccakF does not commute with a one-bit rotation of all lanes, because the all-zero state is rotation-invariant while its image (the anchor's XKCP zero-state vector, evaluated in the kernel) is not. This is the formal version of the design rationale in FIPS 202 / the Keccak reference that iota exists to destroy the symmetry of the other step mappings (slide and rotational structure).",
+  "novelty": "No record on this ledger or in open PRs states the rotational (z-translation) symmetry of the constant-free Keccak rounds or proves that the round constants break it; the anchor and later records use the round function only through its algebraic cost models. The symmetry is a well-known design fact (Keccak reference, section on iota); the contribution is the kernel-checked statement for the track's specification, including a concrete symmetry-breaking witness.",
+  "prior_art": [
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "The Keccak reference explains that all step mappings except iota are translation-invariant along z and that iota breaks this symmetry; formalized here for the anchor's definitions."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "Defines the step mappings and round constants of Keccak-p[1600, 24]."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4",
+      "relationship": "Season 1 anchor keccak-arithmetization-goals (bundle 8a00c8df…): source of the definitions, copied verbatim, and of the zero-state test vector used as the symmetry-breaking witness."
+    }
+  ],
+  "research_direction": "Structural facts about the track's 24-round Keccak-f[1600] specification that cost and soundness arguments can rely on.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "G. Bertoni",
+          "J. Daemen",
+          "M. Peeters",
+          "G. Van Assche"
+        ],
+        "relationship": "States the translation invariance of theta, rho, pi and chi along z and the role of iota; formalized here.",
+        "priority_evidence": "Published by the Keccak team in January 2011."
+      }
+    ],
+    "discovery_basis": "Searched the research branch and all open PR heads for rotation, translation-invariance or symmetry statements about the Keccak round; none found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-iota-breaks-rotation.json",
+    "reproduce": "Run pnp check research/submissions/keccak-iota-breaks-rotation.json --lean; the selected theorem is KR.result (core Lean, no imports, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf69A259a7DfA29322e0a5F85477ba76aD8AE4F02",
+    "contributions": "Bit-level proofs that theta, rho-pi and chi commute with lane rotation, the constant-free-rounds corollary, and the kernel-evaluated symmetry-breaking witness."
+  },
+  "limitations": "Structural statement only: no AND-count, circuit-cost or soundness claim. Only rotations of all lanes by the same amount are treated; the slide (round-shift) property and lane-wise rotations are not. The non-commutation is shown for a one-bit rotation via one explicit state; the general statement for every nonzero rotation is not proved. Definitions are copied rather than imported to keep the bundle dependency-free."
+}
