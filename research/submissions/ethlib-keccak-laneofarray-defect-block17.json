@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak lane-reader defect: laneOfArray drops p%8 offset and trailing zero lane, block defect 1 iff lanes%17=16, 0 hypotheses",
+  "claim": "Contribution.result proves, over pinned EthLib Internal.laneOfArray, Internal.blockLane, keccak256LanesWith, Internal.keccak256Read, Internal.spongeAbsorb, Internal.squeezeLanes256, blockCount and RATE_256 (EthLib.Cryptography.Hash.Keccak), with zero custom definitions and 0 hypotheses on the lane array, byte offset or permutation: Internal.laneOfArray lanes p = lanes.getD (p / 8) 0, so the reader drops the byte offset p % 8 entirely, laneOfArray lanes p = laneOfArray lanes (8 * (p / 8)), the dropped offset is 0 exactly when 8 divides p, and an unaligned read still returns the aligned lane (laneOfArray #[1] 1 = 1 with 1 % 8 != 0); at rate RATE_256 blockLane over this reader reads entry (start + 8 * i) / 8 exactly when 8 * i + 8 <= RATE_256. Appending a trailing zero lane is invisible to the reader: for every r, laneOfArray (lanes ++ #[0]) r = laneOfArray lanes r, yet keccak256LanesWith over lanes ++ #[0] feeds Internal.keccak256Read and Internal.spongeAbsorb at RATE_256 a length of exactly 8 * lanes.size + 8 bytes with the unchanged reader, so the length encoding is the only separator between the two messages. That length defect is priced exactly: blockCount RATE_256 (8 * (lanes.size + 1)) = blockCount RATE_256 (8 * lanes.size) + (if lanes.size % 17 = 16 then 1 else 0), i.e. one extra lane adds one whole 136-byte rate block if and only if lanes.size % 17 = 16 (17 lanes per block), and the block defect is 0 if and only if lanes.size % 17 != 16.",
+  "novelty": "The exact lane-reader defect of the pinned EthLib lanes API -- byte offset p % 8 dropped by Internal.laneOfArray with the aligned iff, trailing zero lane invisible to the reader while the sponge length grows by exactly 8 bytes, and the resulting block defect 1 iff lanes.size % 17 = 16 at RATE_256, all with 0 hypotheses -- is not in the credited sponge records: credited #31 proves multi-block sponge conformance, no cross-length block collisions and the (len + 136) / 136 permutation count, #411 sponge indifferentiability, and #397 a two-block AND-gate floor; none states what the lanes reader itself drops or when a trailing zero lane crosses a block boundary. Checked 2026-12-11 against the local keccak-proving evidence and investigation snapshots (open, closed and credited records): laneOfArray and keccak256LanesWith occur only inside proofs of other statements, never as the stated object, and there is no trailing-zero-lane or lane-reader defect record; distinct from the absorbBlock fiber of #510, the Hasher256 digest defect of #514, the pad10*1 dropped-bit defect of #516 and the sub-lane rate defect, which concern absorption, the incremental hasher, padding injection and sub-lane rates rather than the lanes reader and its length encoding.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited PR #31: Multi-block keccak256 = FIPS 202 sponge on M pad10*1: no cross-length block collisions, (len + 136) / 136 permutations (500 pts)",
+      "relationship": "Message-level sponge conformance, cross-length separation and permutation count at rate 136. This result isolates the lanes-API input path of that sponge and proves exactly where its cross-length separation lives: the reader cannot see a trailing zero lane at all, so separation rests entirely on the 8-byte length defect, which crosses a block boundary iff lanes.size % 17 = 16."
+    },
+    {
+      "reference": "keccak-proving credited PR #411: Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound: EthLib Keccak256Indifferentiable proved (4200 pts)",
+      "relationship": "Sponge-level indifferentiability over pinned EthLib keccak256, where length encoding is part of the sponge input. This result certifies the exact reader-versus-length split inside Internal.spongeAbsorb for lane-array messages: identical reader, length differing by exactly 8 bytes."
+    },
+    {
+      "reference": "keccak-proving credited PR #397: Two-block pad10*1 EthLib keccak256 (200 B, 48 rounds) requires at least 258 AND gates (2225 pts)",
+      "relationship": "AND-gate floor for the two-block digest at rate 136. This result prices the input-side boundary that creates the second block for lane-array messages: 17 lanes fill one rate block, so the 17th, 34th, ... lane is exactly the one whose addition raises blockCount RATE_256 by 1."
+    }
+  ],
+  "research_direction": "EthLib Keccak laneOfArray offset and trailing zero lane defect, exact block law",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash",
+        "title": "EthLib Cryptography Hash Keccak (pinned 212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions of Internal.laneOfArray, Internal.blockLane, keccak256LanesWith, Internal.keccak256Read, Internal.spongeAbsorb, Internal.squeezeLanes256, blockCount and RATE_256 that the theorem is stated over; imported, not transcribed.",
+        "priority_evidence": "Policy v7 pin EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 per FULL-LEAN.md."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the sponge construction and pad10*1 whose absorbing phase and length encoding the pinned EthLib Internal.spongeAbsorb implements.",
+        "priority_evidence": "FIPS 202, published August 2015."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Hash/Keccak.lean at 212d502f: Internal.laneOfArray lanes p = lanes.getD (p / 8) 0 is documented for offsets that are multiples of 8, and keccak256LanesWith feeds Internal.keccak256Read the length 8 * lanes.size with that reader. Derived the dropped-offset identity and aligned iff, the pointwise invisibility of a trailing zero lane to the reader, the exact 8-byte length defect inside Internal.spongeAbsorb at RATE_256, and the block defect 1 iff lanes.size % 17 = 16 from blockCount, all with 0 hypotheses and zero custom definitions. Compiled locally with Lean 4.36.0 --trust=0 -DwarningAsError=true against the pinned EthLib.Cryptography.Hash.Keccak module only, axioms propext, Classical.choice, Quot.sound, no sorry or native_decide, canonical statement 12,905 bytes. Duplication checked against the local keccak-proving evidence/investigation snapshots; distinct from #510 fiber, #514 Hasher256, #516 pad10*1 and sub-lane rate defect statements."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-laneofarray-defect-block17.json",
+    "reproduce": "pnp check research/submissions/ethlib-keccak-laneofarray-defect-trailing-zero-lane-block17-zero-hypotheses.json --lean under Policy v7; locally compiled with Lean 4.36.0 --trust=0 -DwarningAsError=true against pinned EthLib.Cryptography.Hash.Keccak (EthLib@212d502f), axioms propext, Classical.choice, Quot.sound, canonical statement 12,905 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication check against keccak-proving records, derivation of the exact lane-reader and trailing zero-lane length defect over pinned EthLib laneOfArray/keccak256LanesWith/spongeAbsorb/blockCount, Lean proof, canonical-size measurement and submission record drafting."
+  },
+  "limitations": "Scope is the pinned lanes input path at the Keccak-256 rate: the dropped byte offset and trailing zero-lane invisibility of Internal.laneOfArray, the exact 8-byte length defect it leaves inside Internal.spongeAbsorb, and the resulting blockCount defect with its lanes.size % 17 = 16 boundary, all with 0 hypotheses and an arbitrary permutation function. It does not reprove sponge conformance, indifferentiability or any AND-gate bound, and it prices the block boundary rather than a digest value, so two messages separated only by this length defect are shown to enter the sponge with different lengths, not assigned different digests."
+}
