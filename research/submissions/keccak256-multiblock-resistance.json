@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Multi-block Keccak-256 over a random permutation: collision, fixed-message second-preimage and fixed-digest preimage bounds",
+  "claim": "For EthLib's pad10*1 Keccak-256 over a uniform 1600-bit permutation, keccak256_multiblock_resistance bounds three games on arbitrary byte strings. An adaptive classical adversary has access to the hash and to both directions of that same permutation. On every run let q bound hash plus direct permutation calls, and N bound padded hash blocks plus direct permutation calls. A hash of L bytes costs floor(L/136)+1 blocks. Both budgets include the challenge and verification calls; private coins are free. Write B(k) = k/2^256 + spongeBound 1088 512 N, with spongeBound = ((1 - 2^-1088) N^2 + (1 + 2^-1088) N)/2^513. (1) Returning distinct messages with equal hashes succeeds with probability at most B(choose(q,2)). (2) For every fixed message m, given H(m), returning x different from m with H(x) = H(m) succeeds with probability at most B(q-1), with natural subtraction. (3) For every fixed 256-bit digest y, given y, returning x with H(x) = y succeeds with probability at most B(q). For N <= 2^128 the sponge loss is at most 2^-256. In this range collision success is at most 1/2 for q <= 2^128 and at most 2^-128 for q <= 2^64. Second-preimage success is at most 2^-128 for q <= 2^128, and preimage success is at most 2^-128 for q < 2^128.",
+  "novelty": "PR #411 proves the tight indifferentiability loss, not the success bounds for these games. The new reduction keeps the number of calls separate from the number of padded blocks: a long hash input spends blocks in the sponge loss but contributes only one call to the random-oracle term. For collisions, with b calls left, the proof reserves choose(q,2) - choose(q-b,2) pairs. A fresh sample costs at most q-b pairs and a cache hit cannot create a collision. This gives the birthday coefficient instead of the q^2 numerator in the pinned Merkle random-oracle bound, which would not give the stated 1/2 threshold. Verification queries put even previously unqueried outputs in the final cache. For second preimages, conditioning on the first hash leaves one cached key that is explicitly ineligible and at most q-1 calls, including verification. This gives a linear rather than birthday bound even when the adversary uses the revealed digest. The three games use the same simulator query accounting and the credited tight loss without assuming indifferentiability.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+      "relationship": "Matthieu Vlad (using-system) proved keccak256_indifferentiable_tight. This is the sole credited proof dependency, not a new proof of the sponge bound. See also upstream https://github.com/ethereum/EthLib/pull/5840, merged after the library revision used here."
+    },
+    {
+      "reference": "ethereum/EthLib@212d502f, Cryptography/Proofs/Hash/Keccak/OneBlock.lean and Indifferentiability.lean",
+      "relationship": "OneBlock proves collision and preimage bounds for messages below 136 bytes using direct permutation access. Here messages may span any number of blocks, and the game also exposes the hash. This does not claim a uniformly better numerical bound on short messages. The conditional lifting theorem keccak256_realProb_le is used directly."
+    },
+    {
+      "reference": "ethereum/EthLib@212d502f, Cryptography/Proofs/Merkle/RandomOracle/Collision.lean, RandomOracleFromCache.lean and Indifferentiability.lean",
+      "relationship": "Uses Collision, prEvent_collision_cacheQuery_le, the fresh-answer bound from an initial cache and isQueryBoundP_romGame. The birthday potential and game-to-cache implications are proved here."
+    },
+    {
+      "reference": "Bertoni, Daemen, Peeters and Van Assche, On the Indifferentiability of the Sponge Construction, EUROCRYPT 2008, sections 3.5 and 4.3",
+      "relationship": "Source of the block-cost convention and closed-form loss in equation (6), specialized to rate 1088 and capacity 512 via the credited theorem."
+    }
+  ],
+  "research_direction": "Apply tight pad10*1 sponge indifferentiability to quantitative multi-block Keccak-256 security games with separate call and block budgets.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+        "title": "Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound",
+        "authors": [
+          "Matthieu Vlad (using-system)"
+        ],
+        "relationship": "Supplies Keccak256Indifferentiable to discharge the premise of the real-to-ideal probability bound in each game.",
+        "priority_evidence": "Credited track contribution pr-411-5033a9749615-e3aced3fa208, merged at 3bd3229e6799b7f71c6bd7ce9ace0777569cf9d7."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs",
+        "title": "EthLib Keccak, indifferentiability and random-oracle proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Provides the sponge and game definitions, lifting and simulator lemmas, random-oracle cache bounds and one-block comparison results.",
+        "priority_evidence": "The pinned sources already contain keccak256_collisionAdvantage_le and keccak256_preimageAdvantage_le on ShortMessage, and a conditional multi-block lifting theorem."
+      },
+      {
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "title": "On the Indifferentiability of the Sponge Construction",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "The real-world bounds retain the paper's closed-form sponge term in addition to each ideal-game bound.",
+        "priority_evidence": "EUROCRYPT 2008, Theorem 2 and equation (6)."
+      }
+    ],
+    "discovery_basis": "Compared open and merged track PR titles and descriptions, local submissions, the pinned Keccak and random-oracle proofs, and upstream EthLib's OneBlock and SpongeTight results. The contribution is the Lean reduction and the explicit simultaneous budget thresholds, not a claim of priority for birthday bounds, fixed-target guessing or sponge indifferentiability. This was not an exhaustive literature search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-multiblock-resistance.json",
+    "reproduce": "pnp check research/submissions/keccak256-multiblock-resistance.json --lean"
+  },
+  "dependencies": [
+    {
+      "id": "pr-411-5033a9749615-e3aced3fa208",
+      "use": "Resistance.lift_bound applies keccak256_realProb_le to keccak256_indifferentiable_tight, then transfers the unit-cost call budget via isQueryBoundP_romGame.",
+      "importance": "Discharges the tight indifferentiability premise for all three games. The random-oracle cache estimates alone do not bound an adversary that also sees the underlying permutation and its inverse."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the game statements, cache potential, fixed-target reduction, two-budget lifting argument and numerical specializations in Lean with AI assistance. Reused the cited EthLib and VCVio results and the credited proof from PR #411."
+  },
+  "limitations": "These are classical single-stage games in the ideal-permutation model, not a security proof for the concrete Keccak-f[1600] permutation or for quantum queries. The second-preimage message and the preimage digest are fixed before sampling the permutation. The theorem does not cover choosing a target after oracle access, preprocessing against the sampled permutation, or a general multi-stage target-collision game. The estimates are upper bounds, not matching attacks or exact probabilities, and can be vacuous for large budgets. No circuit cost or implementation speedup is asserted."
+}
