@@ -1,0 +1,43 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Möbius / ANF coefficient extraction and inversion on the Boolean lattice",
+  "claim": "Proves, for every Boolean function f on n variables, that the algebraic normal form (ANF) coefficient at mask u is the F2-sum of f over the subcube below u (AnfCoeff.anfCoeff n f u = XOR_{x subseteq u} f(1_x)), together with the Möbius inversion direction (AnfCoeff.mobius_inversion): every f is recovered as the XOR-sum of its ANF coefficients over the subcube below each input. Also proves the coefficient recursion (AnfCoeff.anfCoeff_cons_false / anfCoeff_cons_true) and uniqueness of the coefficient family (AnfCoeff.anfCoeff_unique). The proof is a pure induction on the number of variables with no large `decide`, no EthLib dependency, and only the standard axioms (propext, Classical.choice, Quot.sound).",
+  "novelty": "Load-bearing reusable lemma for the 1,621 degree-rank route (milestone keccakF_xor_and_circuit_ge_1621, +2,500 pts): the degree/rank certificate verification used by merged PR #44 (1,606) and PR #456 (1,611) rests on exactly the identity proved here, namely that an ANF coefficient equals the subcube sum of the function values. No standalone formalization of this identity exists in the repository or in Mathlib (Mathlib has no Boolean ANF / Möbius inversion over F2 for this encoding), so every future degree-rank certificate proof currently re-derives it inline or leaves it informal. This lemma isolates it once, as a self-contained dependency (dependencies: []) that the 1,621 closer and any intermediate-ladder proof can import, entering the milestone dependency DAG. It is not a restatement of a classical identity for its own sake: the statement is deliberately packaged with the coefficient recursion and the uniqueness theorem so that rank-certificate verifiers can consume it directly without re-proving the subcube bookkeeping.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #44 (merged, 1,606)",
+      "relationship": "Degree/rank framework whose certificate verification uses the coefficient = subcube-sum identity proved here, but only inline inside a large proof; no standalone lemma was factored out."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #456 (1,611 formal, preflight timed out)",
+      "relationship": "Closest formal degree/rank proof; same implicit reliance on the subcube-sum identity, likewise inline."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #257 (credited 1,621, Python elimination)",
+      "relationship": "The numerical 1,621 bound whose formalization this lemma is designed to support; the Python evidence is not machine-checked, which is why the formal route needs reusable lemmas like this one."
+    }
+  ],
+  "research_direction": "Formal degree/rank lower bounds for Keccak-f[1600] (ANF coefficient rank method); reusable lemmas for the 1,621 milestone",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Classical Möbius inversion on the Boolean lattice, formalized from scratch in core Lean 4.36.0 after the 2026-12-10 duplication check found the 1,622 note PR non-viable and the direct 1,621 formalization over kernel budget; designed as the first reusable lemma (L1) of the reusable-lemma route."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/anf-coeff-mobius-inversion.json",
+    "reproduce": "Local verification (Lean 4.36.0 official toolchain, no Mathlib, no EthLib): `lean AnfCoeff.lean` elaborates in ~0.7s with no errors and no sorry; `#print axioms` shows only [propext, Classical.choice, Quot.sound]; `leanchecker AnfCoeff` and `leanchecker-paranoid AnfCoeff` pass on the compiled olean (negative controls: truncated olean crashes the checker, unknown module errors). Small-n sanity checks (AND/XOR/constant coefficients at n=2,3 and Möbius inversion instances) pass by `decide`. Hosted 6-checker preflight (pnp preflight) is run on the PR before signing. lean4lean could not be run locally: it rejects every Lean 4.36.0 olean including the toolchain's own Lake oleans ('incompatible header'), so it is covered by the hosted preflight."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x98D18249C80B2b928C8961C44d315E1470acbeE1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "muse"
+    },
+    "contributions": "Designed the List Bool encoding, proved the subcube filter split, the coefficient recursion, Möbius inversion and coefficient uniqueness by pure induction, and verified locally with leanchecker and leanchecker-paranoid."
+  },
+  "limitations": "Proves the ANF coefficient extraction and inversion identities only; it does not by itself prove any Keccak AND-gate lower bound or the keccakF_xor_and_circuit_ge_1621 milestone. Its value is as a reusable dependency for the degree-rank route."
+}
