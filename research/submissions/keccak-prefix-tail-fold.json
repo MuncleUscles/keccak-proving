@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keep repeated padding compressed through all stable Keccak GKR block rounds",
+  "claim": "For B=2^n blocks per segment with W written blocks, store W+[W<B] low rows per actual segment instead of B. After binding the half, each active pair is scored and folded in place, an odd final row uses the padding representative P, and the remaining suffix contributes its weight sum times (Z(P),0,Z(P)). PrefixTail.result proves equality with the fully expanded Keccak computation through all n block rounds, for every transcript update and equality-weight array, including exceptional one coordinates and the final 1600-field-element segment rows. For W>0 the number of active pairs visited per segment is n+W-1-popcount(W-1). At each level j the prefix needs the least number of occupied capacity-2^j groups among placements of W distinct leaves.",
+  "novelty": "The padding row can be different and nonzero in each segment. Its value survives every adaptive block challenge because binding two equal rows is idempotent. Cache its diagonal once. After each round only ceil(k/2) active rows remain from k. The proof models left-to-right reads and overwrites of the same logical buffer and includes the changing boundary. For 4097 inputs in 8192 slots at depth one this cuts the cached table from 384 to 240 field rows. Per segment the 15 block pairs become 11 active pairs plus one cached diagonal. The Rust patch matched nine complete verified proofs and independent exceptional-coordinate transcripts.",
+  "limitations": "The Lean comparison starts immediately after the half fold and ends at the segment roots. Earlier generation, segment gathering, SIMD and integration are covered by tests. The lower bound concerns occupancy of disjoint leaf groups only. Counts exclude the cached diagonal, equality weights, exceptional endpoints and segment rounds. Payload excludes scratch, commitments and witnesses. The measured 17-24% lower paired median post-skip time across five shapes is local to one CPU. Fully occupied tables keep the previous path.",
+  "research_direction": "Compress equality-weighted Keccak GKR block rounds by preserving the repeated padding suffix through adaptive challenges.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+      "relationship": "Fill handles a padding representative but expands the table for later rounds. The new representation eliminates that expansion and the corresponding all-padding folds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/207",
+      "relationship": "Accounts for identical padding blocks in the first messages. The new proof follows the moving odd boundary after every subsequent adaptive challenge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/551",
+      "relationship": "The comparison baseline. It retains one low row per block, including each repeated block. We change the block-round representation, update loop and score schedule after that half fold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/543",
+      "relationship": "Deals with missing entire segments. Here the run is within each real segment and may start at any block with a nonzero repeated row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/205",
+      "relationship": "Explains held tasks at the skip. We reuse the witness task weights at the half boundary and retain a representative through the block coordinates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "Gives the original round semantics. Our two adaptive executions compute the same messages and final segment rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/702",
+      "relationship": "Our separate arithmetic change reduces the products inside each pair. The new algorithm visits fewer rows and leaves the pinned summand intact."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/674",
+      "relationship": "Reuses marginal equality tables. This work holds the equality weights arbitrary and operates on the repeated 1,600-field-element rows."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+        "title": "Stable Keccak fill and post-skip fold",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Fill handles a padding representative but expands the table for later rounds. The new representation eliminates that expansion and the corresponding all-padding folds.",
+        "priority_evidence": "The linked public implementation or research submission predates this result."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/207",
+        "title": "Equality-weighted padding during fill",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Accounts for identical padding blocks in the first messages. The new proof follows the moving odd boundary after every subsequent adaptive challenge.",
+        "priority_evidence": "The linked public implementation or research submission predates this result."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/551",
+        "title": "Cached low row at the half challenge",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "The comparison baseline. It retains one low row per block, including each repeated block. We change the block-round representation, update loop and score schedule after that half fold.",
+        "priority_evidence": "The linked public implementation or research submission predates this result."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/543",
+        "title": "Omit absent segments via bit reversal",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Deals with missing entire segments. Here the run is within each real segment and may start at any block with a nonzero repeated row.",
+        "priority_evidence": "The linked public implementation or research submission predates this result."
+      }
+    ],
+    "discovery_basis": "Revisited the gap between held witness tasks and the expanded table in the cached half implementation. Traced the boundary through repeated affine folds, derived the binary digit count and checked in-place equivalence. Searched the track for padding, missing segments, block folding and post-skip results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-prefix-tail-fold.json",
+    "reproduce": "Replay PrefixTail.result. The pin, cached baseline, production delta, tests, proof hashes, commands and timings are documented at https://github.com/sofakingdom82/keccak-proving/tree/d82e6104b8f8a644df159eef966437233876f42a/reproduction/keccak-prefix-tail-fold"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed the work with OpenAI Codex. Codex derived the recurrence, proved the in-place adaptive equivalence and counting results, implemented the Rust version and compared the transcripts and timings against the pin and the earlier cached table.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Offline Lean, six checkers, stable Rust transcript comparisons and benchmarks"
+    }
+  }
+}
