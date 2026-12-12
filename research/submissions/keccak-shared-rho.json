@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "All 40 Keccak GKR verifier correlations together in 94 field multiplications",
+  "claim": "For every pair of six-coordinate equality points over a characteristic-two field and every r in KECCAK_RHO or its unit shift, SharedRho.result proves the shared schedule equals sum_z eq(a,(z+r) mod 64) eq(b,z). It certifies both sparse masks and the 94-product count. The schedule uses 0, 3, 7, 15, 28 and 41 products at the six levels. In the weight fusion of #676 this gives 169 products per position transition, plus 11 per segment for the round constant. Instrumenting the pinned Rust field operator independently confirmed 94, 169 and 11 and the original 3225-product transition.",
+  "novelty": "Compute all requested shifts together. If X is the higher-bit table, prepend a low bit with d=a+b, t=b(1+a), h_i=d X_i. An even node returns X_i+h_i. An odd node returns h_i+t(X_i+X_j) for cyclic successor j, or h_j+(d+t)(X_i+X_j) if only its right even neighbor is retained. Recover the last pair in each full level using the even and odd totals 1+d and d. Backward propagation of all 40 shifts leaves 27 positions one level up. Every required odd node has an available even neighbor. No division or assumption on the points is needed. Direct dots cost 2560 products, #706 counts 984, and our tightened carry baseline costs 726.",
+  "limitations": "The theorem covers the correlation kernel and its schedule. Each retained shared node is counted once. The independent carry comparison, surrounding #676 fusion, integration with transcript checks and measured timings are tested in Rust. Counts exclude common work such as building equality tables and applying segment weights. The first and terminal dense weights remain. No global optimality or end-to-end proving speed claim.",
+  "research_direction": "Reduce the stable Keccak GKR verifier's intermediate-layer weight check by sharing work across the exact rho and theta rotations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/706",
+      "relationship": "Computes the shifts separately, sharing coefficient tables. We instead refine one table for all shifts, recover the missing pair by mass and prune two layers by the Keccak demand masks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+      "relationship": "Identifies the forty correlations and gives the contraction with lane and round-constant weights. The Rust integration uses this fusion. The new theorem and schedule replace only the correlations."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+      "relationship": "The dense verifier materializes all weights and later takes lane dot products. Differential tests compare both uses of those weights against this actual implementation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/multilinear.rs",
+      "relationship": "Defines the two equality tables. The proof writes the factors from high to low so each refinement prepends a fresh low bit."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/hash.rs",
+      "relationship": "Provides the Keccak rho rotations transcribed into the theorem and used by the Rust tests."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/706",
+        "title": "Verifier correlations via a two-state carry automaton",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Computes the shifts separately, sharing coefficient tables. We instead refine one table for all shifts, recover the missing pair by mass and prune two layers by the Keccak demand masks.",
+        "priority_evidence": "The linked public implementation or research submission precedes this work."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+        "title": "Fuse the verifier weight transition",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Identifies the forty correlations and gives the contraction with lane and round-constant weights. The Rust integration uses this fusion. The new theorem and schedule replace only the correlations.",
+        "priority_evidence": "The linked public implementation or research submission precedes this work."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+        "title": "Pinned Keccak layer and linear transpose",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The dense verifier materializes all weights and later takes lane dot products. Differential tests compare both uses of those weights against this actual implementation.",
+        "priority_evidence": "The linked public implementation or research submission precedes this work."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/multilinear.rs",
+        "title": "Little-endian equality kernel",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the two equality tables. The proof writes the factors from high to low so each refinement prepends a fresh low bit.",
+        "priority_evidence": "The linked public implementation or research submission precedes this work."
+      }
+    ],
+    "discovery_basis": "After reading the carry update, reversed the direction of the computation to reuse partial correlation tables across all rotations. Derived both masks from the pinned rho array. Checked the public verifier and correlation submissions and independently counted multiplications in the compiled Rust test."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-shared-rho.json",
+    "reproduce": "Replay SharedRho.result. See the pinned verifier integration, comparison and counter patches, mask derivation, proof hashes and raw timings at https://github.com/sofakingdom82/keccak-proving/tree/9b3230c1f40026aa0e98d24204f880afae2b4781/reproduction/keccak-shared-rho"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed the work with OpenAI Codex. Codex derived the shared recurrence and masks, proved the cyclic identity and schedule, integrated the earlier fusion, and tested the verifier. Credit for the original fusion and per-shift carry approach belongs to the authors of #676 and #706.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Offline Lean and six checkers, Rust field counters and verified transcripts"
+    }
+  }
+}
