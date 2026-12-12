@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The stable Keccak GKR verifier's input opening can sum its segments first: 1,625 x segments field multiplications become 25 x segments + 1,600",
+  "research_direction": "Challenge I-D: exact, transcript-preserving cost refinement of the pinned stable leanVM Keccak GKR verifier (the input opening)",
+  "claim": "In stable leanVM at d3228718, the input opening calls open with first = 0 and count = segments (keccak.rs:288) on the last layer's 1,600 transposed weights. open accumulates row[z] += scale * weights[64 l + z] over every segment s, lane l and slice z, with scale = segments[s] * slots[25 (first + s) + l] (keccak.rs:203-226), so it makes count passes over the weights. The weight does not depend on the segment, so row[z] = sum over l of (sum over s of scale(s, l)) * weights[64 l + z]: 25 coefficient sums, then one pass. Lean proves the folded row equals the pinned row for every commutative ring, every number of segments and all scales and weights, so the check multilinear_eval(mu, low) * dot(weights, slices) == value (keccak.rs:290-295) decides identically and the transcript is untouched. Writing both schedules once over a field interface and counting stored entries once, over c segments the pinned opening costs exactly 1,625c multiplications and 1,600c additions and the folded one 25c + 1,600 of each. At the deployed KECCAK_DEPTH = 12 (c = 2) this is 3,250 to 1,650 multiplications and 3,200 to 1,650 additions per verify_keccak; at depth 1 (c = 24) it is 39,000 to 2,200 multiplications.",
+  "novelty": "Our pending PR 679 removes the output opening's table by the first claim's product structure; the input opening's weights are the last layer's transposed table, not a product, and keep their full pass here. Our pending PR 676 removes the stored tables between layers but keeps the last one, which this opening reads. The open input-opening work (PRs 323, 540) changes the prover's contractions and slot sumcheck, not the verifier's rows; a search for verifier open, segment and slot-row work found nothing else.",
+  "limitations": "The verifier loop is transcribed into Lean with file and line citations; the Rust patch is not compiled or benchmarked. Counts are generic field operations, with the rows starting at zero as in the pinned code; the segment and slot eq tables and the final dot product are shared and not counted. With one segment (depth 24) the fold saves no multiplications and costs 25 extra additions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L203-L226",
+      "relationship": "Pinned open, transcribed as scale and row."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L286-L296",
+      "relationship": "Pinned input opening: the call with count = segments and its check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/323",
+      "relationship": "Open prover-side input-opening contraction work; a different loop."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/540",
+      "relationship": "Merged prover-side streaming of the input opening; a different loop."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/676",
+      "relationship": "Our pending fused weight transport; it keeps the last layer's table, which this opening reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/679",
+      "relationship": "Our pending rank-one first claim, which removes the output opening's pass; the savings add."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the pinned open loop at its input-opening call, moved the segment sum inside the lane weights, and counted both schedules with one generic implementation; searched keccak-proving PRs for verifier opening, segment and slot-row work."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "PowerVANO, with Claude Code, found the segment fold, proved the row identity for arbitrary inputs and the exact operation counts in Lean.",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-5"
+    }
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-verifier-input-opening-segment-fold.json",
+    "reproduce": "pnp check research/submissions/keccak-gkr-verifier-input-opening-segment-fold.json --lean"
+  }
+}
