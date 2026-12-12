@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact permutation-query complexity two for two-block pad10*1 Keccak-256 absorption",
+  "claim": "A 136-byte message fills the Keccak-256 rate (1088 bits) exactly, so pad10*1 forces a second absorption block with rate bits 0 and 1087 set. In the ideal-permutation model, where the state is a rate part plus an abstract capacity part and an algorithm may query the permutation or its inverse, the theorem SpongeQuery.sponge_query_exact proves the exact query complexity of this two-block absorption is two: no one-query algorithm computes the digest for all permutations (the direction, query point and decoder may all depend on the message, and the inverse direction is included), and an explicit adaptive two-query algorithm does (query the first absorption, then the padding absorption). The lower bound exhibits two permutations that agree on the single query answer, in either direction, yet whose digests differ in rate bit 0: one swaps the zero state with a state of capacity tag N, the other additionally swaps the post-padding state with a state of a different capacity tag, chosen to avoid the query point. Hence each absorption block needs its own permutation query and one query cannot serve both blocks.",
+  "novelty": "Sponge results on this track give indifferentiability bounds (#411, tight) and security consequences for multi-block messages (open #689), padding gate counts (#70) and two-block circuit lower bounds (#153), but do not determine the exact number of permutation queries needed to evaluate a two-block absorption. The new content is the exact threshold two, quantified over arbitrary one-query algorithms in both query directions and over all permutations of the abstract rate/capacity state space, with the padding block (bits 0 and 1087) and the 1088-bit rate boundary explicit. It is the query-resource analogue of the track's exact cost thresholds for pad10*1 keccak256.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+      "relationship": "Credited tight sponge indifferentiability bound for Keccak-256. Bounds distinguishing advantage as a function of query count; it does not determine the exact query count needed to evaluate a fixed two-block absorption."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/689",
+      "relationship": "Open: multi-block collision, second-preimage and preimage resistance from tight indifferentiability. Security games with bidirectional permutation access; no exact evaluation query complexity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/70",
+      "relationship": "Padding is AND-free: pad10*1 block layers cost zero gates. Prices padding in gates, not permutation queries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/153",
+      "relationship": "Full-state two-block sponge needs at least 1,612 AND gates. Circuit lower bound for two-block absorption; the present result is the exact oracle-query threshold for the same two-block structure."
+    }
+  ],
+  "research_direction": "Exact permutation-query thresholds for pad10*1 Keccak-256 sponge absorption.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+        "title": "Keccak-256 sponge indifferentiability with the tight bound",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Establishes the ideal-permutation sponge model on this track; extended here to exact evaluation query complexity.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/153",
+        "title": "Full-state two-block sponge needs at least 1,612 AND gates",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Two-block absorption cost frontier that this query threshold complements.",
+        "priority_evidence": "Merged contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Searched the track for oracle query, permutation oracle, query complexity and two-block results; only indifferentiability/security bounds and circuit counts exist. The adversary argument (two permutations agreeing on the query answer with different digests) is standard in query complexity; the contribution is its exact formalization for the Keccak-256 rate-boundary padding block in both query directions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/two-block-keccak256-sponge-query-complexity-two.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and audit SpongeQuery.sponge_query_exact (axioms: propext, Classical.choice, Quot.sound). Core-only, no imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact two-query threshold for two-block pad10*1 Keccak-256 absorption, self-contained core-only Lean (no imports): two-permutation adversary lower bound in both query directions and the adaptive two-query construction."
+  },
+  "limitations": "The state space is abstracted as rate bits plus a capacity tag, and the lower bound is proved for every bijection of that space, hence in particular for Keccak-f[1600]; the concrete 512-bit capacity bound and the internal round structure are not used. The message is the rate-boundary case (one full 1088-bit block plus padding block); the same argument gives one query per absorption block in general, but only the two-block exact threshold is formalized. Randomized algorithms and distinguishing (rather than exact evaluation) are outside the statement."
+}
