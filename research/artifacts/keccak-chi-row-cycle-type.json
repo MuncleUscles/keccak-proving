@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "imports": [],
+  "source": "namespace ChiRowDynamics\n\n/-- Five-bit left rotation of a Keccak row, as used by the χ step mapping\n(FIPS 202): bit `i` of `rotl5 x k` is bit `i - k` of `x`, indices mod 5. -/\ndef rotl5 (x k : Nat) : Nat :=\n  ((x <<< k) ||| (x >>> (5 - k))) &&& 31\n\n/-- The Keccak χ step mapping on one 5-bit row (FIPS 202 §3.2.5):\n`χ(x)[i] = x[i] ⊕ ((¬x[i+1]) ∧ x[i+2])`, indices mod 5.\nIn word form: `χ(x) = x ⊕ ((¬rotl(x,4)) ∧ rotl(x,3))` masked to 5 bits,\nsince bit `i` of `rotl5 x k` is bit `i - k` of `x`. -/\ndef chiRow (x : Nat) : Nat :=\n  (x ^^^ (((rotl5 x 4) ^^^ 31) &&& (rotl5 x 3))) &&& 31\n\n/-- Exact dynamics of the Keccak χ row permutation:\n1. `χ` has order dividing 4 on every 5-bit row (`χ⁴ = id`), so iterating\n   χ alone can never diffuse a row beyond a 4-cycle;\n2. the order is exactly 4 (some row is not fixed by `χ²`);\n3. the only fixed rows are `00000` and `11111`;\n4. exactly 12 of the 32 rows have period dividing 2 (the 2 fixed rows and\n   five 2-cycles); the remaining 20 rows form five 4-cycles.\nTogether these pin the complete cycle type of χ: `1² 2⁵ 4⁵`. -/\ntheorem result :\n    (∀ x : Fin 32, chiRow (chiRow (chiRow (chiRow x.val))) = x.val) ∧\n    (∃ x : Fin 32, chiRow (chiRow x.val) ≠ x.val) ∧\n    (∀ x : Fin 32, chiRow x.val = x.val ↔ x.val = 0 ∨ x.val = 31) ∧\n    ((List.finRange 32).filter (fun x => chiRow (chiRow x.val) = x.val)).length = 12 := by\n  decide\n\nend ChiRowDynamics\n",
+  "theorem": "ChiRowDynamics.result",
+  "dependencies": []
+}
