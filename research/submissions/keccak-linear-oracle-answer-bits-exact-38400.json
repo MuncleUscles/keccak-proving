@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact linear-oracle answer-bit budget for deterministic checking of all 24 Keccak chi layers: 38,400 bits iff",
+  "claim": "Consider a Keccak witness trace of 38,400 bits (24 layers x 25 lanes x 64 bits; position i = layer*1600 + lane*64 + bit, lane = x + 5y). A linear oracle scheme with s answer bits answers s arbitrary GF(2)-linear functionals of the trace, each answer bit being the parity of a subset of trace bits; this includes the bit representations of field multilinear-extension evaluations on a Boolean trace, since extension-field addition is XOR and scalar multiplication by a fixed field element is GF(2)-linear. A decoder given only the s answer bits must output every chi output bit of all 24 layers, chi(a,b,c) = a xor ((not b) and c) on the row neighbours at columns x+1 and x+2, deterministically and exactly for every trace. The theorem main proves such a scheme exists if and only if s >= 38,400. For the construction, 38,400 coordinate queries read the whole trace and the decoder recomputes every chi output. For the lower bound, if s < 38,400 the answer map on 38,400-bit traces is not injective (core pigeonhole: Bool-vector encoding plus injective Fin a -> Fin b implies a <= b), so it has a nonzero kernel vector v; pick a position where v is 1, which is the b-input of one chi output, and take the base trace zero except at that output's c-input, set to the negation of v at the a-input. Flipping the trace by v leaves every linear answer unchanged, but the b-input becomes 1, killing the product term, so that chi output flips and no decoder can be correct on both traces. Hence no linear compression of the witness trace, with arbitrary global mixing across layers, can deterministically check all 24 chi layers below the full 38,400 answer bits.",
+  "novelty": "Exact 38,400 figures on this track price other resources: the round-trace AND-gate count (#109), rank-1 GF(2) constraints reading at most two consecutive states (#110), and additive compression of quadratic trace checks over finite fields, whose floor is 192,000 checks (#490) with an optimal address dimension under fixed additive compression (#803). Chi query floors in 2/4/8-bit chunks (#639) price table lookups, not linear oracle answers. None of those determines the deterministic linear-oracle answer-bit budget: how many GF(2)-linear answer bits, with arbitrary global mixing across all 24 layers and an arbitrary decoder, are necessary and sufficient to determine every chi output bit of every trace exactly. The new content is the exact threshold s >= 38,400 in that model, via the kernel-flip argument: any nonzero kernel vector of the answer map can be turned, by a suitable base trace, into a flip of a chi output that the answers cannot see, because setting the b-input to 1 kills the chi product term. This separates deterministic linear-oracle checking (full trace width, no compression) from probabilistic GKR/sumcheck checking, where random field queries achieve soundness with far fewer answer bits, and from constraint-count models, where the 38,400 figure counts gates or rank-1 constraints rather than oracle answer bits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/490",
+      "relationship": "Credited sharp 192,000-check additive compression floor for a witness-unique quadratic Keccak-f[1600] arithmetization over finite fields. That prices compressed quadratic checks; the present result prices GF(2)-linear oracle answer bits determining all chi outputs deterministically, with arbitrary global mixing and an arbitrary decoder, and finds the exact budget 38,400."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/803",
+      "relationship": "Credited optimal address dimension under fixed additive compression of the 38,400 trace equations. Fixed additive compression of equations is a different resource from linear oracle answer bits with arbitrary functionals and decoder; the present threshold is exact for the oracle model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/110",
+      "relationship": "Credited exact 38,400 rank-1 GF(2) constraints for witnessed round states, each constraint reading at most two consecutive states. The present 38,400 counts linear oracle answer bits with unrestricted global mixing across layers, not local rank-1 constraints."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/639",
+      "relationship": "Credited exact chi chunk query floors (19,200/9,600/4,800) for 2/4/8-bit chunk lookups. Lookup queries into chunk tables are a different oracle resource from GF(2)-linear answer bits over the full trace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/109",
+      "relationship": "Credited exact 38,400 AND gates for the full round trace. Gate count for computing the trace is different from the answer-bit budget for deterministically checking all chi outputs through linear oracle answers."
+    }
+  ],
+  "research_direction": "Exact linear-oracle answer-bit budget for deterministic checking of 24 Keccak chi layers, arbitrary linear queries.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/490",
+        "title": "Sharp 192,000-check additive compression floor for a witness-unique quadratic Keccak-f[1600] arithmetization",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Establishes additive-compression floors for quadratic trace checks; extended here to the deterministic linear-oracle answer-bit model, where the exact budget is the full 38,400 bits.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/639",
+        "title": "Keccak chi in 2-, 4- and 8-bit chunks: exact 19,200, 9,600 and 4,800 query floors and invertible optimal readout",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Establishes chi lookup query floors; the present result prices a different oracle resource, GF(2)-linear answer bits over the whole trace.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Searched the track's credited contributions (evidence index, 326 credited) and open pull requests (253) for oracle, answer bits, linear compression, deterministic checking, transcript and query budgets; no linear-oracle answer-bit budget exists. Adjacent work is additive compression of trace checks (#490, #803), rank-1 constraint count (#110), chi chunk lookup query floors (#639) and trace AND count (#109). The contribution is the exact 38,400 threshold for deterministic checking of all 24 chi layers through arbitrary GF(2)-linear oracle answers, the kernel-flip lower bound, the coordinate-query construction, and the core-only formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-linear-oracle-answer-bits-exact-38400.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and audit main (axioms: propext, Classical.choice, Quot.sound). Core-only, no imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact linear-oracle answer-bit budget for deterministic checking of all 24 Keccak chi layers (38,400 bits iff, arbitrary GF(2)-linear functionals with global mixing, arbitrary decoder), self-contained core-only Lean (no imports): kernel-flip lower bound via core pigeonhole and coordinate-query construction."
+  },
+  "limitations": "The model is deterministic exact checking: the decoder must output every chi output bit of all 24 layers for every 38,400-bit trace (traces are arbitrary, not assumed to be consistent round-state sequences), from s GF(2)-linear answer bits with arbitrary coefficient subsets and an arbitrary decoder. It does not price probabilistic GKR/sumcheck soundness, where random field queries check chi layers with far fewer answer bits at bounded error, nor field-element query counts as such, nor gate, constraint, lookup or witness-column counts. The theta/rho/pi/iota wiring enters only through the fixed row-neighbour positions of the chi inputs in each layer."
+}
