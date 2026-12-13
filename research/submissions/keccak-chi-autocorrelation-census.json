@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact autocorrelation census of the Keccak chi row: values only -32/0/+32, counts 4/4/24 for single and adjacent masks, 1/1/30 otherwise",
+  "claim": "KeccakChiAutocorrelation.autocorr_census. Rows, masks and differences are encoded as numbers 0..31 (bit i = i-th lane bit) in self-contained core Lean with no imports. For one Keccak-f[1600] chi row chi(x)_i = x_i xor ((not x_{i+1}) and x_{i+2}) (indices mod 5) and any nonzero output mask u, let f_u(x) be the parity of u against chi(x) and A(u,a)=sum_x (-1)^(f_u(x xor a)+f_u(x)) over the 32 row inputs. Exact census over the 32 input differences a: if u is a single output bit or two adjacent output bits (the 10 masks 1,2,4,8,16,3,6,12,24,17, including every coordinate component), A(u,a) equals +32, -32, 0 for exactly 4, 4, 24 differences; for every other nonzero mask (21 masks) the counts are exactly 1, 1, 30. In particular no nonzero mask has an autocorrelation value outside {-32,0,32}. Corollary autocorr_census_single: every coordinate component has counts 4/4/24.",
+  "novelty": "The chi row differential table (uniformity 8), Walsh/linear table, boomerang table and vectorial linear-structure result are already on this track; the autocorrelation table (ACT) was not. This submission gives the exact ACT census for every nonzero mask: plateaued trichotomy {-32,0,+32} with mask-shape-dependent exact counts 4/4/24 (single/adjacent masks) versus 1/1/30 (all other nonzero masks), proved by kernel decide over the 32 masks, 32 differences and 32 inputs in a compact Nat/List encoding. The vectorial linear-structure result (PR 624) concerns constancy of the full 5-bit derivative; here each masked scalar component has a 2- or 3-dimensional space of constant-derivative differences, counted exactly with signs.",
+  "prior_art": [
+    {
+      "reference": "Keccak chi row has no nontrivial linear structure (open on this track, PR 624)",
+      "relationship": "Vectorial derivative constancy for the full 5-bit chi row. The present result is the scalar masked-component autocorrelation census: constant-derivative differences for a masked component are counted exactly (8 or 2, split evenly by sign), which the vectorial result does not give."
+    },
+    {
+      "reference": "Exact SAC, propagation and signed Walsh census of the Keccak chi row (open on this track, PR 675)",
+      "relationship": "Walsh/linear table and strict avalanche criteria. Autocorrelation values are determined by the Walsh spectrum in principle (Wiener-Khinchin), but the exact ACT counts per mask shape are not stated there; this submission proves them directly from the affine derivative."
+    },
+    {
+      "reference": "Exact boomerang census of the Keccak chi row: uniformity 16, 445 impossible pairs (open on this track, PR 690)",
+      "relationship": "Boomerang connectivity table, a different S-box table from the autocorrelation table proved here."
+    },
+    {
+      "reference": "Exact ANF, nonlinearity and differential profile of the Keccak chi row: degree 2, distance 8 or 12, uniformity 8 (open on this track, PR 504)",
+      "relationship": "Differential table and nonlinearity. The present ACT census complements the differential table with exact derivative-balance counts per mask."
+    },
+    {
+      "reference": "Exact differential-linear connectivity dichotomy of the full Keccak-f[1600] chi layer (open on this track, PR 861)",
+      "relationship": "Full-layer differential-linear values. The present result is the single-row masked-component autocorrelation census with exact counts by mask shape."
+    },
+    {
+      "reference": "Exact algebraic immunity 2 of every Keccak chi row component (open on this track, PR 664)",
+      "relationship": "Annihilator degree of chi components; different invariant from autocorrelation."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-autocorrelation-census.json",
+    "reproduce": "Run pnp check research/submissions/keccak-chi-autocorrelation-census.json --lean under Policy v7. Select KeccakChiAutocorrelation.autocorr_census; its three conjuncts are the exact counts of differences a with autocorrelation +32, -32 and 0 for every nonzero mask u in 0..31. The same source proves autocorr_census_single (coordinate components 4/4/24). Self-contained core Lean, no imports. Locally verified with Lean 4.36.0: exit 0 in about 32s, #print axioms for autocorr_census and autocorr_census_single is exactly [propext, Classical.choice, Quot.sound], no sorry/native_decide/bv_decide. Autocorrelation distributions were brute-force checked in Python for all 31 nonzero masks before formalization. Note: an earlier ZMod 2 / Finset encoding of this same result (PR 900 first head) exceeded the 32768-byte canonical statement limit and was not judged; this revision uses the compact Nat/List encoding to fit the limit."
+  },
+  "limitations": "Single chi row (5-bit) masked components only; the full 1600-bit chi layer autocorrelation is a product over 320 rows and is not claimed here. The census is a kernel decide over the finite 32x32x32 mask/difference/input space in core Lean (no imports), chosen so the canonical theorem and definitions fit the verifier size limit.",
+  "research_direction": "Keccak-f[1600] chi S-box cryptanalysis tables: exact autocorrelation census by mask shape",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Lean formalization of the exact Keccak chi row autocorrelation census in compact Nat/List core-Lean encoding (kernel decide census), brute-force checked all 31 nonzero masks in Python, and checked competition on this track."
+  },
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Searched this track (open and closed PRs) for autocorrelation (0 results), bent/plateaued/resiliency/correlation immunity/propagation criterion/Fourier (0), linear structure (PR 624 vectorial), algebraic immunity (PR 664), Walsh/SAC (PR 675), boomerang (PR 690), differential profile (PR 504) and differential-linear layer dichotomy (PR 861). No autocorrelation table census for chi row components was found. Search is not exhaustive.",
+    "sources": [
+      {
+        "authors": [
+          "Bertoni, Daemen, Peeters, Van Assche"
+        ],
+        "title": "Keccak specification / FIPS 202 SHA-3 standard",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Defines the Keccak-f[1600] chi step analysed here; the autocorrelation census is proved from first principles.",
+        "priority_evidence": "Standard definition of the chi step; no priority claimed for Keccak itself."
+      }
+    ]
+  }
+}
