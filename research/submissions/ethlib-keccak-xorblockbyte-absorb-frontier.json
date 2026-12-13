@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak xorBlockByte absorb frontier: byte absorbed iff its lane lies in the rate",
+  "claim": "For EthLib's byte-at-a-time sponge absorb Internal.xorBlockByte (the byte form of FIPS 202 Algorithm 8 step 6) at any rate and any block position p, distinct bytes give distinct states if and only if the whole lane containing p lies inside the rate (8*(p/8)+8 <= rate) and that lane exists in the 1600-bit state (p/8 < 25). Outside that frontier the byte is dropped and the state is independent of it; the state is unchanged iff the byte is dropped or zero. At the Keccak-256 rate 136 positions p <= 135 are absorbed injectively and every capacity position p >= 136 is dropped; at the Keccak-512 rate 72 positions p <= 71 are absorbed and p >= 72 are dropped. A byte in a lane straddling a non-multiple-of-8 rate is dropped whole, never partially absorbed.",
+  "novelty": "Credited sponge work prices the XOR-absorb construction, its indifferentiability bound and the exact Lemma-5 capacity product, all at the block level; open EthLib work prices the block absorb fiber, pad10*1 characterization and lane-reader defects. None characterizes the byte-at-a-time absorb that the last-block path actually uses: exactly which byte positions reach the state, which are silently dropped, and that absorption is injective in the byte exactly on the rate lanes. This bundle proves that necessary-and-sufficient frontier over the pinned EthLib definition with no hypotheses, including the straddling-lane and past-the-state cases. Searches on 2026-12-14 for xorBlockByte and byte absorb across open and closed track PRs found no byte-absorb result; slug absent from the research tree.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution: Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound (PR #411)",
+      "relationship": "Bounds distinguishing advantage for the block-level sponge; it does not characterize which byte positions the EthLib byte absorb reaches or drops."
+    },
+    {
+      "reference": "Open track PR #510: EthLib Keccak absorbBlock fiber, exactly min(25, rate/8) lanes read",
+      "relationship": "Prices the block-level absorb fiber over whole lanes; the byte-at-a-time xorBlockByte frontier, including straddling lanes at non-multiple-of-8 rates, is not priced there."
+    },
+    {
+      "reference": "Open track PR #603: EthLib Keccak xorLane defect, identity iff index>=25 or value=0",
+      "relationship": "Characterizes the lane XOR primitive; it does not compose it with the rate test and byte shift that decide absorption in xorBlockByte."
+    },
+    {
+      "reference": "Open track PR #619: EthLib Keccak pad10*1 padding exact characterization",
+      "relationship": "Characterizes the padding bytes themselves; whether a padding or message byte at a given position is absorbed or dropped is the frontier proved here."
+    }
+  ],
+  "research_direction": "Exact absorb-side frontiers for the pinned EthLib Keccak sponge at byte granularity",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "xorBlockByte XORs the shifted byte into lane p/8 exactly when 8*(p/8)+8 <= rate, and xorLane is the identity past lane 24. Reading lane p/8 back shows the shifted byte is recoverable exactly under both conditions, since a byte shifted by 8*(p%8) <= 56 bits is injective; outside them both bytes 0 and 1 give the same state. Double collision check 2026-12-14: open and closed PR searches for xorBlockByte, byte absorb, absorbBlock, capacity lanes, squeeze, unpad and paddingByte; nearest neighbours are the open block-fiber, xorLane-defect and padding items cited in prior art, none stating the byte frontier; slug absent from research tree."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-xorblockbyte-absorb-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-keccak-xorblockbyte-absorb-frontier.json (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The byte-absorb frontier over the pinned EthLib definition is new; neighbouring block-level and lane-level results are cited in prior art and no dependency is reused."
+  },
+  "limitations": "This is the byte-at-a-time absorb primitive only: it does not price the permutation, the full sponge, or message-level injectivity, and it says nothing about AND-gate cost. Injectivity is in the byte at a fixed position and state; two different positions in the same lane can still cancel. Rates above 200 bytes are covered by the statement but are not deployed Keccak rates."
+}
