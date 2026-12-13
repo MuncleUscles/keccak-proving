@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact chi row-width fiber law: odd width inverts by the truncated series, even width fibers are 0, 1, 2 or 3 by parity class",
+  "claim": "ChiWidthLaw.result is a width-general exact law for the Keccak chi row chi(x)_i = x_i xor ((not x_{i+1}) and x_{i+2}), where a row of width n is an n-periodic Boolean sequence. Keccak-f[1600] uses width 5 in every one of its 320 chi rows per round; this result explains, for every width at once, why the odd width is load-bearing and what replaces bijectivity at even width. Write inv_k for the truncated inverse series inv_k(y)_i = y_i xor (not y_{i+1} and inv_{k-1}(y)_{i+2}), guard_k(x)_i for the conjunction of not x_{i+1}, not x_{i+3}, ..., not x_{i+2k+1}, and xorTerms_m(y)_p for the parity of the m entries of y on parity class p in one even-width period. The theorem has four parts. (1)(2) Residual identities at every truncation k, sequence and position: inv_k(chi(x))_i = x_i xor (guard_k(x)_i and x_{i+2k+2}) and chi(inv_k(y))_i = y_i xor (guard_k(y)_i and y_{i+2k+2}); the whole defect of the truncated inverse is that one guarded term. (3) Odd width 2m+1: the residual vanishes by periodicity, so inv_m is the two-sided inverse of chi on periodic rows; at m = 2 this is the explicit inverse of the Keccak width-5 row, and the same formula inverts every odd-width chi row. (4) Even width 2m (m >= 1): the fiber over a periodic y is classified exactly. If y is supported on both parity classes the fiber is a singleton, with preimage inv_{m-1}(y). If y is supported on one parity class with odd parity weight (xorTerms_m(y)_p = true) the fiber is empty: those y are exactly the missing image points, 2^m of the 2^{2m} rows. If y is supported on one parity class with even parity weight and y is nonzero the fiber has exactly two points, differing by the alternating row on that class, one of them the prefix-xor row. If y = 0 the fiber has exactly three points: zero and the two alternating rows. So chi is a permutation of its row space iff the width is odd, with the even-width failure measured exactly, fiber by fiber.",
+  "novelty": "Checked 2026-12-13 against all 786 keccak-proving PR titles and the 621-path research-branch tree: no hit for odd/even chi width, row length, parity class, alternating row, or a general-width chi fiber/image law, and no chi-row-width slug in the tree. What the track already has is width-5 only: the credited chi-layer-exact-and-bijective and inverse-chi artifacts, PR #480 (degree-3 inverse of the FIPS-202 row, no degree-2 inverse), PR #188 (explicit algebraic inverse inside the 1,600-AND layer cost), and the open chi_bijective PRs #644/#661, inverse-cost PR #789, order-four PR #620 and ANF/differential PR #504, all statements about the single width-5 row or its circuit cost. None of them states the residual identity for the truncated inverse series, the inverse formula at general odd width, or any even-width statement: the empty fibers (one parity class, odd weight), the two-point fibers (one parity class, even weight), the three-point fiber over zero, and the singleton fibers over two-class support are new here, as is the iff: permutation exactly at odd width. This is not a parameter sweep of the width-5 result; the even-width half is a different phenomenon (chi stops being a permutation and its image misses exactly the one-class odd-weight rows), and both halves are proved from the same two residual identities.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited artifact chi-layer-exact-and-bijective; PR #480: Exact degree-3 inverse of FIPS-202 Keccak chi and algebraic proof of non-existence of any degree-2 inverse",
+      "relationship": "Width-5 bijectivity and the explicit degree-3 inverse of the Keccak row. This result proves the inverse series at every odd width 2m+1 (width 5 is m = 2) from a residual identity that also yields the full even-width fiber classification, which no width-5 statement contains."
+    },
+    {
+      "reference": "keccak-proving open PR #644 and #661: Keccak chi row permutation is a bijection (chi_bijective)",
+      "relationship": "Open width-5 bijection claims. Here bijectivity is one corollary of the odd-width inverse formula, and the even-width fibers (0, 1, 2 or 3 points by parity-class support and weight) are classified exactly."
+    },
+    {
+      "reference": "keccak-proving open PR #789: Inverse Keccak chi alone costs exactly six ANDs per row; open PR #620: Keccak chi has exact order four, inverse chi cubed, and row cycle census 2/10/20",
+      "relationship": "Circuit cost and cycle structure of the width-5 inverse. This result is about which rows have preimages at all as the width varies, with explicit preimages (truncated series, prefix-xor rows, alternating rows); no gate count or cycle census is claimed."
+    },
+    {
+      "reference": "keccak-proving open PR #504: Exact ANF, nonlinearity and differential profile of the Keccak chi row: degree 2, distance 8 or 12, uniformity 8",
+      "relationship": "Algebraic normal form and differential uniformity of the width-5 row. The fiber law here is a width-general image/preimage classification, not an ANF or differential statement."
+    }
+  ],
+  "research_direction": "Exact chi row-width fiber law: odd-width inverse series and even-width parity-class fibers",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Brute force in Python for every width n = 1..12 enumerated all 2^n rows and all chi fibers: odd widths are bijections; at even width 2m the fiber sizes are exactly 1 (support on both parity classes), 0 (one class, odd weight; 2^m missing rows), 2 (one class, even weight, nonzero) and 3 (zero row). The truncated inverse series and its guarded residual term were read off the inverse formula inv(y)_i = y_i xor sum over t of (not y_{i+1} and ... and not y_{i+2t-1}) and y_{i+2t}, then formalized in core Lean as recursion on the truncation depth, with the even-width cases settled by the S-equation inv_{m-1}(y) = x xor (guard_{m-1}(x) and x) that every preimage x satisfies.",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step on rows of five bits, the m = 2 instance of the odd-width inverse formula.",
+        "priority_evidence": "FIPS 202 fixes the width at 5 and states no general-width inverse series, residual identity, or even-width fiber classification."
+      },
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary (Keccak team)",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michael Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "The chi step mapping and the 5x5 lane array whose rows are the width-5 case of this law.",
+        "priority_evidence": "The specification summary describes the fixed Keccak-f[1600] permutation; it does not classify chi fibers at other row widths."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-row-width-fiber-law.json",
+    "reproduce": "pnp check research/submissions/keccak-chi-row-width-fiber-law.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true taskset -c 0 in about 9s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute force over all rows at widths 1..12 confirms odd-width bijectivity and the even-width fiber sizes 0/1/2/3 by parity-class support and weight."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x537Fe69eE121Aa928365199c3fB083D780659C9E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact chi row-width fiber law (residual identities for the truncated inverse series, odd-width two-sided inverse, even-width fiber classification by parity class), Python brute-force discovery over widths 1..12, core-Lean formalization, and duplicate check against all track PRs and the research tree."
+  },
+  "limitations": "Rows are modeled as periodic Boolean sequences, so width n means n-periodicity; the theorem is about the chi row map itself, not the full Keccak-f[1600] permutation, theta/rho/pi/iota, sponge padding, or any AND-gate, GKR, or circuit-cost bound. The even-width classification describes fibers of the generalized chi row, which Keccak itself never instantiates (its width is 5); its content for the track is the exact reason odd width is necessary for chi to be a permutation, the explicit inverse series used by inverse-chi readouts, and the precise image defect at even width. Fiber counts are stated as existence/uniqueness of periodic preimages rather than cardinalities of a finite type. No differential, linear, algebraic-degree, or security claim is made."
+}
