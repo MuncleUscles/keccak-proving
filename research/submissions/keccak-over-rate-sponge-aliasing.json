@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib sponge over-rate aliasing defect: absorb injective iff rate at most 1600, explicit collisions above",
+  "claim": "OverRateSponge.result gives the sharp rate-validity dichotomy for EthLib's pinned bit sponge (KeccakBits absorb/sponge at EthLib 212d502f), whose only hypotheses are rateBits > 0 and 8*outBytes <= rateBits. (1) For every state, absorb is injective in the input block iff rateBits <= 1600; exactly, two blocks absorb to the same state iff they agree on every position below min(rateBits,1600), so positions at or above 1600 are dropped. (2) For every rate and allowed output length, same-length messages whose bits agree at every position p with p % rateBits < 1600 have identical sponge output: bits in dropped positions never reach the state, in any block. (3) Hence at every rate above 1600 the sponge is not collision resistant for a trivial structural reason: the 201-byte all-zero message and the 201-byte message with last byte 0x01 (differing only in bit 1600) are distinct yet have identical sponge output at every allowed output length. The missing validity condition rateBits <= 1600 is therefore sharp: FIPS 202 defines the sponge only below the 1600-bit width, and EthLib's API does not enforce it.",
+  "novelty": "Checked 2026-12-13 against keccak-proving PRs (open+closed+merged): searches for 'sponge rate 1600 dropped', 'over-rate sponge keccak', 'absorb injective block keccak', 'rate exceeds width sponge', 'squeezeBytes capacity' and 'negative capacity sponge' returned 0 hits; a limitation scan of 332 credited submissions found no over-rate or dropped-bit analysis, and no prior merit rejection of this result. Nearest neighbours are at fixed valid rates: the tight indifferentiability result (rate 1088), multi-block pad10*1 sponge (rate 1088), rate-cut prefix coding, and the private-length selector validity defect #829 (rate 1088, witness-selector validity). This bundle is the rate-parameter validity counterpart: the exact injectivity threshold for absorb and the resulting sponge collisions above the width, which none of those state. EthLib's own doc comments flag the gap (FIPS 202 defines the sponge only for rates below 200 bytes; at a larger rate absorbing drops block bits past 1600) without characterizing the consequence.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited keccak256-indifferentiable-tight: tight Bertoni et al. bound at rate 1088, capacity 512",
+      "relationship": "Sponge security at the valid Keccak-256 rate. It does not address rates at or above the width, where the capacity is zero or negative and the present aliasing occurs."
+    },
+    {
+      "reference": "keccak-proving PR #829 (merged): Private-length pad10*1 selector validity defect",
+      "relationship": "Validity defect of a witnessed length selector at the fixed rate 1088. Different validity parameter: here the rate itself is unenforced in EthLib's sponge API."
+    },
+    {
+      "reference": "EthLib at pinned commit 212d502f, Cryptography/Proofs/Models/KeccakBits (absorb, absorbAll, sponge) and Proofs/Hash/Keccak/BitsSponge",
+      "relationship": "Pinned sponge model imported directly; its doc comments note the FIPS 202 rate restriction and the dropped bits above 1600 that this result characterizes exactly."
+    }
+  ],
+  "research_direction": "EthLib Keccak sponge validity: sharp rate threshold, absorb injectivity, over-rate collision defect",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Section 4 defines the sponge construction only for rates below the 1600-bit permutation width; EthLib's sponge hypotheses omit that bound.",
+        "priority_evidence": "Published standard, cited in the pinned EthLib KeccakBits model header."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/829",
+        "title": "Private-length pad10*1 selector validity defect: invalid selectors prove a strictly longer message",
+        "authors": [
+          "gqzy999"
+        ],
+        "relationship": "Nearest validity-defect neighbour at fixed rate 1088; motivates checking which sponge parameters EthLib leaves unenforced.",
+        "priority_evidence": "Merged and credited on this track before this submission."
+      }
+    ],
+    "discovery_basis": "Reading the pinned EthLib KeccakBits sponge: absorb XORs block bit index x y z only when that index is below rateBits, and state indices range over exactly 0..1599, so block positions at or above 1600 are never read; sponge nevertheless accepts any positive rate with output fitting the rate. Hence absorb is block-injective iff rate <= 1600 (agreement on the first min(rate,1600) bits is exact), same-length messages differing only at positions p with p % rate >= 1600 absorb identically block by block, and bit 1600 of a 201-byte message is a concrete dropped bit giving collisions at every rate above 1600. Duplicate check 2026-12-13 via gh search on keccak-proving (sponge rate 1600 dropped, over-rate sponge, absorb injective, rate exceeds width, squeezeBytes capacity, negative capacity) plus credited-submission limitation scan."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-over-rate-sponge-aliasing.json",
+    "reproduce": "pnp check research/submissions/keccak-over-rate-sponge-aliasing.json --lean under Policy v7; locally the artifact source compiles against EthLib pin 212d502f (BitsSponge) with Lean 4.36.0 and Mathlib.Tactic, axioms [propext, Classical.choice, Quot.sound], zero sorry/admit/native_decide. The theorem is OverRateSponge.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: identification of the unenforced rate bound in EthLib's sponge API and the exact aliasing dichotomy, Lean formalization, duplicate check."
+  },
+  "limitations": "The defect is in the parameter range EthLib's sponge accepts, not in Keccak-256/512 themselves, whose rates 1088 and 576 are valid; no claim about the permutation or about indifferentiability at valid rates. The collision law is for same-length messages (padding depends on length); different-length aliasing is not characterized. At rate exactly 1600 absorb is injective but capacity is zero, so sponge security there is a separate question not settled here. No gate count is claimed."
+}
