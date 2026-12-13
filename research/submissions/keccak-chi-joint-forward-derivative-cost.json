@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Joint forward-and-derivative Keccak chi layer costs exactly ten AND gates per row: 3,200 for the full layer",
+  "claim": "For n five-bit Keccak chi rows and every budget m, an unrestricted XOR-AND circuit (XOR, NOT, constants, fanout, arbitrary depth and sharing free, including cross-row mixing; each gate the AND of two wires in the XOR-span of the affine input wires and strictly lower-rank gates) computes, on the same input (b,d), every forward chi bit chi(b) and every directional-derivative bit chi(b+d)+chi(b) of every row if and only if 10*n <= m. For the 320-row Keccak-f[1600] chi layer this is exactly 3,200 AND gates: twice the 1,600 forward-only optimum, so computing the Jacobian-vector product alongside the forward layer admits no sharing discount at all, even though the derivative bits are quadratic with the same adjacent-product structure. The lower bound isolates all 10n output polar (second-difference) forms: forward bits by base-state adjacent directions, derivative bits by direction adjacent directions, with the two families mutually invisible because the derivative quadratic part b_{i+1}d_{i+2}+d_{i+1}b_{i+2}+d_{i+1}d_{i+2} has no base-base monomials; counting gate-polar combinations then forces m >= 10n. The bound is attained by five adjacent base products b_{i+1}b_{i+2} and five adjacent perturbed products (b_{i+1}+d_{i+1})(b_{i+2}+d_{i+2}) per row.",
+  "novelty": "Refreshed 2026-12-13 over all 774 keccak-proving PR titles on research (open and merged) and the pq-theory titles. Merged PR #771 prices the joint forward-inverse chi layer at ten ANDs per row and merged PR #814 prices the forward layer over any field at five multiplications per row; neither computes a directional derivative. Open PR #816 determines the chi Jacobian defect and open PR #778 the integral threshold of a round; neither prices joint forward-plus-Jacobian-vector evaluation. No joint forward-derivative, tangent, or Jacobian-vector AND-cost result was found. This is the exact cost of the tangent-mode evaluation used in differential propagation through a chi layer, and the answer is sharp in the strong sense that sharing between the forward and derivative computations saves nothing.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #771, joint forward-inverse Keccak chi layer costs exactly ten AND gates per row (merged)",
+      "relationship": "Same joint-task pricing shape for the inverse direction; the present result prices the directional derivative (Jacobian-vector product) instead, whose polar forms are isolated by direction directions rather than nonadjacent base pairs, and whose optimum shows zero sharing discount against forward-only."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #814, Keccak chi layer over any field costs exactly five multiplications per row (merged)",
+      "relationship": "Forward-only optimum 1,600; the present joint optimum is exactly twice that, so the derivative half is not discounted by sharing with the forward half."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #816, Keccak chi Jacobian has exact defect one per constant row (open)",
+      "relationship": "Studies the Jacobian as a linear map at a fixed base state; the present result prices computing the Jacobian-vector product as a circuit in both inputs (b,d) jointly with the forward bits."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #819 and PR #823, exact support census and exact affine-translation symmetry (open, same contributor)",
+      "relationship": "Prior contributions by this wallet on dependency support and linear invariance; the present result is an exact circuit-cost theorem with a different statement and technique (polar-form isolation plus counting)."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] circuit bounds: exact tangent-mode chi evaluation cost",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "NIST FIPS 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "relationship": "Defines the Keccak chi step whose forward and directional-derivative bits are priced; the cost theorem is proved in the artifact, not taken from the standard.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 published August 2015; the chi definition predates this formalization."
+      }
+    ],
+    "discovery_basis": "Prior-art refresh on 2026-12-13 over all keccak-proving and pq-theory PR titles on research (774 and 543 titles): no joint forward-derivative or Jacobian-vector AND-cost result; closest are merged #771 (joint forward-inverse), merged #814 (forward over any field), open #816 (Jacobian defect) and open #778 (integral threshold). The polar isolation was first checked by brute force over one row (all 32x32 base/direction pairs and the 10x10 polar evaluation matrix is the identity), then formalized in Lean with Mathlib imports and no dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-joint-forward-derivative-cost.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-joint-forward-derivative-cost.json --lean. The source also compiles standalone with Lean 4.36 and Mathlib (imports listed in the artifact) in about 7 seconds, with no sorry, no native_decide, and axioms propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7C9B4d03Dc58E671E00C0A0ed448b6148078f6A8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found the polar-form isolation of the joint forward and directional-derivative outputs (base directions isolate forward bits, direction directions isolate derivative bits, families mutually invisible), proved the counting lower bound 10n against unrestricted circuits with cross-row mixing, and gave the attaining adjacent-product construction, in Lean with Mathlib imports. No credited dependency is reused. Statement and proof produced by an AI agent (Muse Spark) for the contributor of record, who reviews, opens the pull request, and signs the claim."
+  },
+  "limitations": "The theorem prices one chi layer (any number of rows, in particular the 320-row Keccak-f[1600] layer) in the XOR-AND model where XOR, NOT, constants and fanout are free and only AND gates are counted; it does not price XOR gates, depth, or a multi-round tangent circuit, where sharing across layers is a separate question. The circuit model is stated explicitly in the artifact: gates are products of affine wires over the inputs and strictly lower-rank gates, outputs are affine wires over the inputs and all gates."
+}
