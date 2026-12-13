@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact dependency-support census of Keccak-f[1600]: 33, then 741-848, then full 1600 at three rounds",
+  "claim": "For the Keccak-f[1600] round dependency graph (theta, rho, pi, chi; iota reads no state bit, so the result is independent of every round constant), the exact dependency support of an output bit is: 33 input bits after one round; between 741 and 848 input bits after two rounds, with both endpoints attained (output lanes 1 and 14 respectively) and no output bit yet reaching all 1600; and exactly all 1600 input bits after three rounds, for every one of the 25 output lanes. Support is invariant under simultaneous z-translation of input and output, so the lane census at representative z=0 gives the support size of every output bit. Hence three is the exact number of Keccak-f[1600] rounds at which dependency support becomes complete. This is the sharp support-expansion input for multi-round AND-gate lower-bound arguments: after two rounds at most 848 of 1600 inputs can reach an output, after three rounds the support obstruction vanishes entirely.",
+  "novelty": "Merged PR #781 uses joint support expansion for a seven-round AND lower bound and open PR #717 bounds three-round sensitivity, certificate and decision-tree depth below by 720; neither gives the exact per-output dependency-support census. Merged PR #413 proves three rounds need at least 1907 AND gates, a circuit bound that does not determine support sizes. This contribution determines the support exactly at one, two and three rounds (33; 741-848 with both endpoints attained; 1600), proving three rounds is the exact completion point, in one kernel-checked statement over all 25 output lanes and all round constants.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #781, seven unrestricted rounds require at least 2201 AND gates by joint support expansion (merged)",
+      "relationship": "Uses support expansion as a lower-bound technique at seven rounds; does not give the exact one/two/three-round support census or the exact completion round."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #717, three rounds sensitivity, certificate and decision-tree depth at least 720 for every output bit (open)",
+      "relationship": "Sensitivity at a single input is a different quantity from dependency-graph support over all inputs; its 720 floor is consistent with, but does not determine, the exact 741-848 two-round and full 1600 three-round support."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #413, three rounds need at least 1907 AND gates in the unrestricted XOR-AND model (merged)",
+      "relationship": "Circuit lower bound for three rounds; no support census. This result supplies the exact support profile underlying such multi-round arguments."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] multi-round circuit lower bounds: exact dependency-support expansion as the sharp combinatorial input to rank/support AND-gate arguments.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "NIST FIPS 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "relationship": "Defines Keccak-f[1600] theta, rho, pi, chi, iota and the rho offsets used in the dependency graph; the census is proved in the artifact, not taken from the standard.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 published August 2015; Keccak-f[1600] definition predates this formalization."
+      }
+    ],
+    "discovery_basis": "Prior-art search on 2026-12-13 over the track changelog, AGENTS/README objective, and snapshots of 250 open and 316 merged research PRs: exact dependency-support census titles were not found; closest are merged #781 (support expansion for a seven-round bound), open #717 (three-round sensitivity at least 720) and merged #413 (three-round 1907 AND lower bound). Support sizes were first computed with an independent Python bitmask propagation (33; 741-848; 1600) and then formalized in core Lean with a packed lane/decrement-mask DP checked by decide."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-round-full-support.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-three-round-full-support.json --lean. The source is core Lean 4.36 with no imports and also compiles standalone with lean Support3.lean (about 20 seconds); an independent Python bitmask propagation gives the same census 33, 741-848, 1600."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7C9B4d03Dc58E671E00C0A0ed448b6148078f6A8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the backward dependency options for one Keccak-f[1600] round (chi row, inverse rho/pi, theta columns), computed the exact support census with Python bitmask propagation, designed the packed 25-lane decrement-mask DP and SWAR population count for kernel checking, and proved the census in Lean. No credited dependency is reused."
+  },
+  "limitations": "Dependency support is reachability in the theta/rho/pi/chi dependency graph, not semantic dependence: cancellations can make an output bit insensitive to a supported input bit at particular inputs, so this does not by itself prove an AND-gate lower bound or a sensitivity bound. The formal statement is the lane census at representative z=0 packed as decrement masks; extension to every output bit uses z-translation invariance of the dependency graph, stated in the claim. It covers exactly one to three rounds and every round constant, not the full 24-round permutation circuit cost."
+}
