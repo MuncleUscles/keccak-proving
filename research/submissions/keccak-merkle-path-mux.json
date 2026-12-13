@@ -1,0 +1,32 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Merkle inclusion path with private path bits: exact shared-mux Keccak-256 circuit, 37,312 ANDs per level",
+  "claim": "For every depth d, leaf (32 bytes), siblings (32 bytes each) and path bits, one XOR-AND circuit on the leaf, sibling and path-bit wires computes the Merkle root cur_{j+1} = keccak256(p_j ? s_j||cur_j : cur_j||s_j) using at most d * 37,312 binary AND gates. The statement uses induction over reachable wire pools with free constants, XOR and fanout, charging each parallel product once; the root bits are present in the final pool.",
+  "novelty": "The path bits are circuit inputs (private leaf position), not constants. The conditional swap of the two 32-byte halves naively costs 512 ANDs per level, but both halves share the same products p*(cur_i xor s_i): input bit i is cur_i xor p*(cur_i xor s_i) and bit i+256 is s_i xor p*(cur_i xor s_i), so exactly 256 mux ANDs per level suffice even with free siblings. Each level then costs one 37,056-AND sponge pass (23 full rounds plus 256 final digest products), with digest wires glued into the next level via the LSB-first bit-order bridge.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving #764, #404, #178",
+      "relationship": "Adapts the wire-pool model of #764 and the 64-byte node shape of #404. Unlike the multiproof permutation count of #178, this is an AND-exact circuit with private path bits and a shared mux bank."
+    }
+  ],
+  "research_direction": "Private-position Merkle inclusion circuits for Keccak-256",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Adapted the wire-pool Lean construction using EthLib KeccakBits indexing and the BitsSponge byte/bit bridge; mux sharing identity checked by case analysis on path, current and sibling bits. Comparisons are limited to the supplied track digest."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-merkle-path-mux.json",
+    "reproduce": "Verify Main.merklePath in the attached Lean 4.36 artifact under policy v7."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted circuit design, Lean proof and verification."
+  },
+  "limitations": "Upper bound only; no optimality or XOR cost is claimed. Siblings and path bits are free input wires; the leaf is exactly 32 bytes."
+}
