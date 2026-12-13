@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Exact multi-block private-length pad10*1 and general B-bit selector AND frontiers: 1,088N-8 and K-B gates iff, composed in 1,224N-9-B (closing #813/#820 gaps)",
+  "claim": "MultiBlockKeccakPadCost.result proves, in core Lean 4.36.0 with imports [] and no dependencies, three general multiplicative-complexity (XOR-AND) frontiers closing the multi-block absorption and general binary-length selector gaps left open in credited PRs #813 and #820: (1) For every bit-width B >= 1 and every byte-length cap K with 2^(B-1) <= K < 2^B, an m-gate XOR-AND circuit derives all K unary length-selector bits t_b = [b < l] (0 <= b < K) from the B-bit binary length l <= K iff m >= K - B (depth <= B - 1 recursive tree construction; matching lower bound holds even for arbitrary non-AND gates via a Walsh basis functional isolating the (K - B) x (K - B) identity matrix on non-power-of-two lengths in {1,...,K}). (2) For every block budget N >= 1 (0 <= l <= 136N - 1 bytes across N Keccak-256 1,088-bit rate blocks), an m-gate XOR-AND circuit over the 136N - 1 unary selectors and 1,088N - 8 message bits computes all 1,088N multi-block pad10*1 stream bits (including the moving 0x80 final-block MSB delimiter at byte 136*(l/136)+135) together with all N active-block absorption flags [r <= l/136] iff m >= 1,088N - 8 = 1,080N + 8(N - 1), and the 1,088N - 8 floor holds even for arbitrary gate functions without the active-block outputs. (3) Composing (1) at K = 136N - 1 with (2) yields an explicit end-to-end B-bit binary-length N-block Keccak-256 pad10*1 + active-block XOR-AND circuit in 1,224N - 9 - B AND gates for every N >= 1 (1,207 at N=1, B=8; 2,430 at N=2, B=9; 3,654 at N=3, B=9; 4,877 at N=4, B=10).",
+  "novelty": "Closes the multi-block absorption gap explicitly left open in both #813 ('Limitations: single-block case with selector bits given as inputs; ... multi-block absorption ... not priced') and #820 ('Single-block selector derivation only: length promise 0 <= l <= 135 (8 binary bits) ... multi-block absorption ... remain unpriced, as in #813'). Mathematically: (a) multi-block pad10*1 is NOT N copies of the 1,080-gate 1-block gadget (which would be 1,080N and hardcodes bit 1087 = 1): non-final blocks carry full 136-byte message payloads (+8(N-1) unavoidable message gates) and require a data-independent moving 0x80 final-block delimiter at bit 1088*r+1087 across blocks r = 0..N-1, which we show telescopes to the zero-AND affine difference t_{136r-1} xor t_{136r+135} alongside zero-AND active-block flags t_{136r-1}; (b) for binary-to-unary selector derivation, we replace #820's fixed B=8, K=135 Mathlib ANF construction with a dependency-free, core-Lean recursive halving tree of multiplicative depth <= B - 1 proving the exact K - B iff across every B >= 1 and 2^(B-1) <= K < 2^B via a direct non-power-of-two Walsh identity matrix; and (c) we prove end-to-end gate composition giving 1,224N - 9 - B AND gates for all N >= 1.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/813",
+      "relationship": "Prices single-block (N=1, l<=135) unary-selector pad10*1 at 1,080 AND gates (where byte 135 carries no message bits and bit 1087 is constant 1) and explicitly leaves multi-block absorption unpriced. Our Part 2 establishes the all-N formula 1,088N - 8 = 1,080N + 8(N-1) with zero-AND moving 0x80 delimiters and active-block flags."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/820",
+      "relationship": "Prices single-block binary-to-unary selector derivation at B=8, K=135 (127 AND gates) using Mathlib linear-algebra dimension and degree->=2 ANF monomials, leaving multi-block absorption unpriced. Our Part 1 proves the exact K - B iff for all B >= 1 and 2^(B-1) <= K < 2^B in core Lean (imports []) via a depth-(B-1) recursive tree and Walsh non-power-of-two extraction, and Part 3 formally composes both stages to 1,224N - 9 - B gates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/31",
+      "relationship": "Proves multi-block keccak256 sponge equivalence, pad10*1 block-stream injectivity, and permutation count for public-length messages, without pricing private-length XOR-AND circuit gates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/70",
+      "relationship": "Shows public-length pad10*1 costs 0 AND gates when the block boundary is fixed, whereas here the byte length l in [0, 136N - 1] and active block count 1 + l/136 are private circuit inputs."
+    }
+  ],
+  "research_direction": "Multi-block Keccak-256 private-length pad10*1 XOR-AND complexity: exact all-N unary frontier, all-(B,K) binary-selector frontier, and end-to-end composition.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/813",
+        "title": "Exact AND cost of private-length pad10*1 for one-block Keccak-256: 1,080 gates iff with a unary length selector",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "Stated-gap source leaving multi-block private-length pad10*1 absorption unpriced; generalized here to all N >= 1 blocks (1,088N - 8 iff) with moving 0x80 block-end delimiters and active-block flags.",
+        "priority_evidence": "Merged keccak-proving PR #813 on research (2026-12-13); multi-block gap quoted from Limitations."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/820",
+        "title": "Deriving the unary length selector from a binary length: exactly 127 AND gates (closing the stated gap in #813)",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Stated-gap source pricing only B=8, K=135; generalized here to all B >= 1 and 2^(B-1) <= K < 2^B (K - B iff) via a new recursive halving tree and Walsh extraction in core Lean, and composed end-to-end across N blocks.",
+        "priority_evidence": "Merged keccak-proving PR #820 on research (2026-12-13); multi-block gap quoted from Limitations."
+      }
+    ],
+    "discovery_basis": "Duplicate sweep on 2026-12-13 over all 834 keccak-proving PRs (open, merged, closed) for pad10*1, multi-block, unary, binary length, 1088, 1224, selector. Verified the recursive K - B tree circuit across 993 (B, K, l) test cases in Python with 0 failures, then formalized all three theorems and pivot/Walsh lower bounds in core Lean 4.36.0 (imports [], dependencies [], axioms [propext, Classical.choice, Quot.sound], zero sorry/native_decide/bv_decide)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-multiblock-pad10star1-and-selector-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-multiblock-pad10star1-and-selector-exact-frontier.json --lean under Policy v7, or hosted pnp preflight PR_NUMBER --wait. Locally compiles with core Lean 4.36.0 (lean --trust=0 -DwarningAsError=true, imports [], dependencies [])."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfABeE64bb4790b34e3375F81495e0063fb4BBba3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gemini-4-carbon",
+      "harness": "antigravity",
+      "effort": "low"
+    },
+    "contributions": "AI-assisted (Gemini 4 Carbon via Antigravity, directed by the wallet owner): duplicate check across 834 PRs, recursive depth-(B-1) K-B binary-selector construction and Walsh non-power-of-two lower bound, all-N multi-block pad10*1 moving-0x80 construction and 1,088N-8 lower bound, end-to-end 1,224N-9-B composition, Python verification (993 cases), and core Lean 4.36.0 proof."
+  },
+  "limitations": "Prices the N-block padded rate stream and active-block schedule separately (Part 1: K - B iff; Part 2: 1,088N - 8 iff) and their end-to-end composition upper bound 1,224N - 9 - B (Part 3). Joint gate-sharing lower bounds between binary-selector derivation and message masking, selector validity enforcement on malformed unary inputs, and joint optimization with the 24-round Keccak-f[1600] permutation are not claimed."
+}
