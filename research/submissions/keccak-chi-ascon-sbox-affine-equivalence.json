@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Explicit affine equivalence of the Ascon S-box and the Keccak chi row, with explicit affine inverses",
+  "claim": "KeccakChiAsconAffineEquivalence.ascon_chi_affine_equivalence. For one Keccak-f[1600] chi row chi(x)_i = x_i + (1+x_{i+1})x_{i+2} over ZMod 2 (indices mod 5), packed as chiNat with bit i equal to coordinate x_i, and the standard Ascon 5-bit S-box table 4,11,31,20,26,21,9,2,27,5,8,18,29,3,6,28,30,19,7,14,0,13,17,24,16,12,1,25,22,10,15,23 (x_0 most significant, converted to chi-row packing by bit reversal rev5 as asconCoord), the explicit affine maps preNat(x) = (x0+x4, x1, x2+x1, x3, x4+x3) and postNat(z) = (z0+z4, z1+z0, 1+z2, z3+z2, z4) satisfy asconCoord x = postNat (chiNat (preNat x)) for all 32 inputs, and conversely chiNat x = postInvNat (asconCoord (preInvNat x)), where preInvNat(y) = (y0+y3+y4, y1, y2+y1, y3, y3+y4) and postInvNat(w) = (w0+w4, w0+w1+w4, 1+w2, 1+w2+w3, w4) are two-sided inverses of preNat and postNat on all 32 inputs. Companion results in the same source: preNat, postNat and both inverses are affine, i.e. each preserves XOR up to its value at 0 (pre_post_affine); and asconCoord is bijective and fixed-point-free while chiNat fixes exactly the constant rows 0 and 31 (ascon_fixed_point_free_chi_fixed_rows). Hence the Ascon S-box and the Keccak chi row are affine equivalent with a fully explicit certificate, so all affine invariants (algebraic degree, differential uniformity, Walsh spectrum, algebraic immunity) transfer between them.",
+  "novelty": "The Ascon specification states qualitatively that its substitution layer uses an affine equivalent of the Keccak chi map, but no explicit pair of affine maps with inverses, checked against the standard Ascon table, was stated on this track (search: Ascon 0 hits; credited research branch, 359 submissions, has no ascon/equivalence/sbox entry). This gives the exact certificate in both directions, proves the four maps affine and mutually inverse, and records the fixed-point contrast (Ascon fixed-point-free versus chi fixing exactly the constant rows), which shows concretely which properties do and do not transfer under the equivalence. It is a structural cross-primitive classification, not a table census: any affine-invariant cryptanalysis of the chi row on this track applies verbatim to the NIST Ascon S-box and conversely.",
+  "prior_art": [
+    {
+      "reference": "Ascon v1.2 specification: the substitution layer uses an affine equivalent of the S-box used in the chi mapping of Keccak, designed to improve diffusion",
+      "relationship": "Qualitative design statement, no explicit maps. The present result is the explicit, kernel-checked certificate against the standard table, in both directions with affine inverses."
+    },
+    {
+      "reference": "Exact algebraic-degree spectrum of Keccak chi and inverse chi layers (open on this track, PR 868)",
+      "relationship": "Affine-invariant degree data for chi; by the present equivalence the same spectrum holds for the Ascon S-box. Does not state the equivalence."
+    },
+    {
+      "reference": "Exact algebraic immunity 2 of every Keccak chi row component (open on this track, PR 664)",
+      "relationship": "Affine invariant of chi components that transfers to Ascon via the present maps. Does not state the equivalence."
+    },
+    {
+      "reference": "Keccak chi row has no nontrivial linear structure (open on this track, PR 624)",
+      "relationship": "Translation-symmetry obstruction for chi. The present result concerns affine equivalence to a different primitive's S-box, a different structural statement."
+    },
+    {
+      "reference": "Exact permutation symmetry group of the Keccak chi row is C5 (local candidate keccak-chi-row-symmetry-group-c5, not yet submitted)",
+      "relationship": "Symmetries of chi itself. The present pre/post maps are not symmetries of chi; they conjugate the problem to the Ascon S-box."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-ascon-sbox-affine-equivalence.json",
+    "reproduce": "Run pnp check research/submissions/keccak-chi-ascon-sbox-affine-equivalence.json --lean under Policy v7. Select KeccakChiAsconAffineEquivalence.ascon_chi_affine_equivalence; its conjuncts are the two factorisations and the two-sided inverse laws. Same source proves pre_post_affine and ascon_fixed_point_free_chi_fixed_rows. Locally verified Lean 4.36.0 + pinned Mathlib: exit 0, #print axioms is [propext] for all three theorems, no sorry/native_decide/bv_decide, source 6158 bytes. All statements brute-force checked in Python over the 32 inputs (including the Ascon table and both affine maps) before formalization."
+  },
+  "limitations": "Single 5-bit S-box only: the equivalence is between the Ascon substitution layer's S-box and one Keccak chi row, not between the full Ascon permutation (320-bit, with its linear diffusion layer) and Keccak-f[1600]. The Ascon table is taken as the definition of the Ascon S-box (x_0 most significant bit, as in the Ascon specification); the bit-reversal conversion to chi-row packing is explicit in the source. The factorisation is a kernel decide over the 32 inputs in packed Nat form; chiNat is defined bit-by-bit from the FIPS 202 chi formula.",
+  "research_direction": "Keccak chi S-box structure: explicit affine equivalence to the Ascon S-box, transferring affine-invariant cryptanalysis between primitives",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Lean formalization of the explicit affine equivalence between the Ascon S-box and the Keccak chi row (packed Nat chi row, standard Ascon table with bit-reversal packing conversion, explicit affine pre/post maps and their inverses, both factorisation directions, affineness laws, and the fixed-point contrast), brute-force checked all statements in Python, and checked competition on this track."
+  },
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Searched this track open/closed PRs for Ascon (0 hits), affine equivalence (11 hits, none stating an S-box equivalence; nearest PR 624 linear structure), CCZ (0), algebraic immunity (PR 664 taken), chi order four/inverse (PR 620, PR 898 taken), boomerang (PR 690 taken), chi weight transition (PR 621/574 taken), theta diffusion (PR 917/921 taken), padding (PR 619/628 taken). Credited research branch submissions (359 files) contain no ascon, equivalence, sbox or s-box entry; affine entries are RMFE/circuit/translation-symmetry topics. No explicit Ascon-chi affine equivalence was found. Search is not exhaustive.",
+    "sources": [
+      {
+        "authors": [
+          "Bertoni, Daemen, Peeters, Van Assche"
+        ],
+        "title": "Keccak specification / FIPS 202 SHA-3 standard",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Defines the Keccak-f[1600] chi step analysed here; the equivalence is proved from first principles.",
+        "priority_evidence": "Standard definition of the chi step; no priority claimed for Keccak itself."
+      },
+      {
+        "authors": [
+          "Dobraunig, Eichlseder, Mendel, Schlaeffer"
+        ],
+        "title": "Ascon v1.2: Lightweight Authenticated Encryption and Hashing",
+        "reference": "https://doi.org/10.1007/s00145-021-09398-9",
+        "relationship": "Defines the Ascon S-box table and states qualitatively that it is an affine equivalent of the Keccak chi map; the explicit certificate here is proved from the table.",
+        "priority_evidence": "Standard definition of the Ascon S-box and the qualitative equivalence claim; no priority claimed for Ascon itself."
+      }
+    ]
+  }
+}
