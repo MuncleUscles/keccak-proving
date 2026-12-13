@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak squeeze frontier: digest determines exactly the first 4 (256) / 8 (512) lanes",
+  "claim": "For EthLib's sponge output Internal.squeeze256 (FIPS 202 Algorithm 8 steps 7-9 at d=256) two Keccak-f[1600] states give the same 32-byte digest if and only if their first four lanes a0-a3 agree; the remaining 21 lanes (the rest of the 1088-bit rate plus the whole 512-bit capacity) are invisible to the digest, jointly and arbitrarily, and no other lane is. At d=512, Internal.squeeze512 digests agree if and only if the first eight lanes a0-a7 agree; the remaining 17 lanes (1088 bits) are invisible and no other lane is. Both directions are proved over the pinned EthLib definitions with no hypotheses.",
+  "novelty": "Credited sponge work prices indifferentiability, the exact Lemma-5 capacity product and circuit cost of the permutation; open EthLib work prices the block absorb fiber, byte absorb frontier, pad10*1 characterization and duplex overwrite fiber. None characterizes the squeeze side: exactly which state lanes the deployed digest determines and which are provably invisible. This bundle proves that necessary-and-sufficient frontier for both digest lengths over the pinned EthLib definitions, including that invisibility is joint over all remaining lanes. Searches on 2026-12-14 for squeeze256, squeeze512 and squeeze fiber across open and closed track PRs found no squeeze result (nearest is the open duplex-overwrite fiber, which prices overwrite, not squeeze); slug absent from the research tree.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution: Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound (PR #411)",
+      "relationship": "Bounds distinguishing advantage for the sponge; it does not characterize which state lanes the EthLib squeeze output determines or leaves invisible."
+    },
+    {
+      "reference": "Open track PR #906: exact duplex-overwrite frontier for EthLib Keccak State.overwrite",
+      "relationship": "Prices the fiber of overwriting k lanes and notes squeeze reachability at k>=4; it does not characterize equality of squeeze256/squeeze512 outputs in terms of state lanes."
+    },
+    {
+      "reference": "Open track PR #510: EthLib Keccak absorbBlock fiber, exactly min(25, rate/8) lanes read",
+      "relationship": "Prices the absorb-side fiber over whole lanes; the squeeze-side determined/invisible lane frontier is the dual statement proved here."
+    },
+    {
+      "reference": "Open track PR #929: EthLib Keccak xorBlockByte absorb frontier",
+      "relationship": "Characterizes which byte positions reach the state on absorb; which lanes the digest then reveals is not priced there."
+    }
+  ],
+  "research_direction": "Exact squeeze-side frontiers for the pinned EthLib Keccak sponge",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "squeeze256 emits the 32 bytes of lanes a0-a3 least-significant-first and squeeze512 the 64 bytes of lanes a0-a7; a lane is recovered from its eight emitted bytes by base-256 digit uniqueness below 2^64, giving necessity, and the definitions mention no other lanes, giving sufficiency. Double collision check 2026-12-14: open and closed PR searches for squeeze256, squeeze512, squeeze fiber, laneAt, bytesOfLane, rotl and Hasher256; nearest neighbours are the open overwrite/absorb items cited in prior art, none stating the squeeze frontier; slug absent from research tree."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-squeeze-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-keccak-squeeze-frontier.json (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The squeeze frontier over the pinned EthLib definitions is new; neighbouring absorb/overwrite results are cited in prior art and no dependency is reused."
+  },
+  "limitations": "This is the squeeze primitive only: it does not price the permutation, message-level collision resistance, or AND-gate cost, and invisibility is about the digest function on states, not about states reachable after absorbing a message. The 512-bit statement covers the single-block squeeze EthLib implements (d <= rate), not iterated squeezing."
+}
