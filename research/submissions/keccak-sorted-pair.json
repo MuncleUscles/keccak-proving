@@ -1,0 +1,32 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Commutative sorted-pair Keccak-256: exact comparator and shared-mux circuit in 37,824 AND gates",
+  "claim": "For every two 32-byte nodes a and b, one XOR-AND circuit on the 512 input bits computes EthLib keccak256(min(a,b) || max(a,b)) under big-endian numeric order using at most 37,824 binary AND gates. The statement uses induction over reachable wire pools with free constants, XOR and fanout, charging each parallel product once.",
+  "novelty": "Sorted-pair (commutative) Merkle hashing requires ordering the nodes inside the circuit. The comparator is the carry chain of a + ~b + 1: at each bit position the carry update is the XOR of two products, (a_i and not b_i) and (carry and not (a_i xor b_i)), which are never both 1, so exactly 2 ANDs per bit (512 total) decide a < b, proved against the numeric value as a sum over bit significances. The min/max swap then shares one 256-product mux bank lt*(a_i xor b_i) between both halves. Sorting plus one hash (37,824) is far cheaper than hashing both orders; the joint first-round bank of the two orders has no shared products.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving #764, #404",
+      "relationship": "Adapts the wire-pool model of #764. Unlike the unsorted 64-byte node hash of #404, this circuit first sorts the pair with an exact-cost comparator and shared mux bank."
+    }
+  ],
+  "research_direction": "Order-statistic preprocessing for Keccak-256 Merkle hashing",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Adapted the wire-pool Lean construction using EthLib KeccakBits indexing and the BitsSponge byte/bit bridge; carry-chain correctness proved by induction on bit positions against low-word values. Comparisons are limited to the supplied track digest."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sorted-pair.json",
+    "reproduce": "Verify Main.sortedPairHash in the attached Lean 4.36 artifact under policy v7."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted circuit design, Lean proof and verification."
+  },
+  "limitations": "Upper bound only; no optimality or XOR cost is claimed. Order is big-endian numeric on exactly 32-byte nodes; equal nodes hash as a||a."
+}
