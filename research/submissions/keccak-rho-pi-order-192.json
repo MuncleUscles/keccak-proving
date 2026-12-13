@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact order of the Keccak rho-pi linear layer is 192: 24 steps accumulate a 40 rotation",
+  "claim": "KeccakRhoPiOrder.result proves in core Lean 4.36.0 with imports [] the exact order of the Keccak-f[1600] rho-pi linear layer (FIPS 202, inverse coordinates). Writing iter n for n-fold rho-pi and diag t for rotating every nonzero lane by t along z with the origin lane untouched: for every state a, iter 24 a = diag 40 a (24 steps return every lane to its place, but the accumulated rho rotation along the pi 24-cycle is 680 = 40 mod 64 on nonzero lanes, origin fixed); iter 96 a = diag 32 a; iter 192 a = a; and neither iter 96 nor iter 64 is the identity (single-bit witness at lane (1,0), z=0, landing on lane (3,2) after 64 steps). Since every proper divisor of 192=2^6*3 divides 96 or 64, the order of rho-pi is exactly 192. Any rho-pi-fixed state is fixed by diag 40. Supporting laws: closed form for every iterate (source lane plus accumulated offset), src 24 = id on lanes, cum 24 = 0 at origin and 40 elsewhere, origin lane fixed pointwise.",
+  "novelty": "Checked 2026-12-13 against keccak-proving research submissions (339 records) and open PR titles up to #884: no record states the combined rho-pi order, the 24-step accumulated rotation 40, or iter 192 = id. Nearest neighbours are distinct: pi alone has order 24 (PR #336, cited in pi-iota-commute; pi 24-cycle used by rho-pi-lane-bank-index-coding for coding width, no order statement); open PR #849 is the bit-cycle census of rho alone (order 64); keccak-fips-table-generation generates offsets with no cycle accumulation; theta-fixed-subspace, affine-translation symmetry and pi-iota-commute concern other steps; PR #872 diagonal rotation equivariance is a different law (iteration of rho-pi itself here, and diag excludes the origin lane). Exact over all states, not a parameter evaluation.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving pi-iota-commute / PR #336: pi order 24",
+      "relationship": "Pi alone. Here rho composed with pi: lane positions return after 24 steps but accumulated rotation 40 remains, giving exact order 192."
+    },
+    {
+      "reference": "keccak-proving open PR #849: bit-cycle census of rho alone, order 64",
+      "relationship": "Rho alone. The combined rho-pi order 192 is not the lcm of the separate orders in any stated record and needs the cycle accumulation 680 mod 64."
+    },
+    {
+      "reference": "keccak-proving PR #872: diagonal rotation symmetry",
+      "relationship": "Equivariance of full rounds under simultaneous rotation. Here the object is iteration of the rho-pi layer itself; diag fixes the origin lane."
+    }
+  ],
+  "research_direction": "Keccak proving optimization: exact linear-layer period for unrolled layout and circuit arguments.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "NIST FIPS 202, SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Rho and pi transcribed from FIPS 202; order computation and proof are new formalization.",
+        "priority_evidence": "FIPS 202 published 2015, predates this submission."
+      }
+    ],
+    "discovery_basis": "Checked track submissions and open PR titles for rho-pi order; nearest records cover pi alone, rho alone, and rotation equivariance, none states combined order 192 or 24-step accumulation 40."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rho-pi-order-192.json",
+    "reproduce": "Extract artifact source and check with Lean 4.36.0 (core only, imports []); theorem KeccakRhoPiOrder.result; #print axioms shows only propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3817b8274771f8234323fa67c8154c99116c2a5c",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived and formalized the rho-pi iterate closed form, 24-step accumulation, exact order 192 with minimality witnesses; checked novelty against track submissions and open PR titles."
+  },
+  "limitations": "Proving-cost relevance is indirect: exact linear-layer period showing 24 rho-pi steps cannot collapse to identity in unrolled layouts; no AND-gate bound is claimed. Minimality is pinned by the 96/64 non-identity witnesses plus the divisor argument stated in the claim, not formalised as a divisibility theorem."
+}
