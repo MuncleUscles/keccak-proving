@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact theta width fiber law: Keccak theta is injective unless the row count is odd and 15 divides the lane width, where every fiber has exactly 16 points",
+  "claim": "ThetaWidthLaw.result is a width-general exact fiber law for the Keccak theta step on a 5 x m x w grid: theta(A)[x][y][z] = A[x][y][z] xor C[x-1][z] xor C[x+1][z-1], where C[x][z] = xor over the m rows y of A[x][y][z] is the column parity, columns are 5-periodic, rows m-periodic and lanes w-periodic. Keccak-f[1600] is m = 5, w = 64; Keccak-f[375] lane width is w = 15. The theorem has four parts. (1) Kernel: if m is even or 15 does not divide w, the only periodic kernel element is zero; if m is odd and 15 divides w, every kernel element is kernelElem v for a 4-bit state v, where the five column profiles are explicit shifts of one sequence a = aOf v satisfying a(z+4) = a(z) xor a(z+3): column 0 is a, column 1 is a xor shift^2 a, column 2 is shift^3 a, column 3 is a xor shift a, column 4 is a xor shift a xor shift^2 a xor shift^3 a, broadcast over all rows. (2) Conversely every kernelElem v is periodic and in the kernel when m is odd and 15 divides w. (3) Distinct states v give distinct kernel elements, so the resonant kernel has exactly 16 points. (4) Fibers: two periodic states with the same theta image are equal, unless m is odd and 15 divides w, in which case they differ by exactly one kernelElem v; so every theta fiber is a singleton off resonance and has exactly 16 points on resonance. In particular theta is injective on periodic states at the Keccak-f[1600] parameters m = 5, w = 64, and the kernel is nonzero at m = 5, w = 15. The mechanism is exact: a kernel element is row-independent, column parity forces the profile recurrence whose adjugate is the polynomial 1 + T^3 + T^4, and that recurrence has period exactly 15 on every nonzero state, so a w-periodic nonzero profile exists iff 15 divides w (and m odd, since even m makes every column parity of a row-independent state vanish).",
+  "novelty": "Checked 2026-12-13 against all 833 keccak-proving PR titles and the 661-path research-branch tree: no hit for theta kernel, kernel of theta, theta resonance, lane width, or a general-width theta fiber/injectivity law, and no theta-width slug in the tree. What the track already has is the fixed Keccak-f[1600] grid: the credited theta-fixed-subspace artifact and PRs #350/#431 (ker(theta - I), the 1281-dimensional fixed-point subspace, a different operator), open PR #790 (theta order 192 and the 1280-bit kernel of the column-parity map C, not of theta itself), open PR #576 (inverse theta circuit depth at w = 64), PR #143 (explicit inverse of theta's column-parity map inside a Keccak-f bijection proof), and open PR #623 (branch number four of theta and rho-pi). None of them varies the row count m or lane width w, states when theta stops being injective, or exhibits the 16-point fibers at 15 | w. This is not a parameter sweep of the w = 64 inverse: off resonance injectivity is proved for every m and w at once, and on resonance theta genuinely fails to be injective, with the full kernel parametrized by the period-15 recurrence a(z+4) = a(z) xor a(z+3). The resonance condition 15 | w is invisible at every standard Keccak width w = 1, 2, 4, 8, 16, 32, 64 (all powers of two), which is why the fixed-grid literature does not see it.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited artifact theta-fixed-subspace; PR #350 and #431: exact fixed-point subspace of theta, ker(theta - I) = 1281 dims",
+      "relationship": "Fixed points of theta on the 5x5x64 grid. This result is about ker(theta) and theta fibers as the row count and lane width vary; the fixed-point subspace is a different operator at fixed parameters."
+    },
+    {
+      "reference": "keccak-proving open PR #790: Keccak theta has order 192, a 1280-bit parity kernel and differential and linear branch numbers four",
+      "relationship": "The 1280-bit kernel there is the kernel of the column-parity map C on the full state. Here the kernel of theta itself is trivial at Keccak parameters and exactly 16 points precisely when m is odd and 15 divides w."
+    },
+    {
+      "reference": "keccak-proving open PR #576: Inverse Keccak theta has exact depth ten and exact single-output cost 850; PR #143: Keccak-f[1600] bijection with a certified inverse of theta's column-parity map",
+      "relationship": "Circuit cost and explicit inversion at w = 64. This result proves injectivity for all m, w off resonance and classifies the resonant fibers; no gate count or explicit inverse circuit is claimed."
+    },
+    {
+      "reference": "keccak-proving open PR #623: Exact branch number 4 of Keccak-f[1600] theta and the rho-pi linear layer",
+      "relationship": "Differential branch number of the linear layer at fixed parameters. The fiber law here is an exact image/kernel classification over generalized grids, not a branch-number or differential statement."
+    }
+  ],
+  "research_direction": "Exact theta width fiber law: injectivity off the 15 | w resonance, 16-point fibers on it",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Brute force in Python computed the theta kernel dimension by GF(2) rank for m = 1..6 and w in {1,2,3,4,5,6,10,15,16,30,64}: kernel size 16 exactly when m is odd and 15 divides w, and 1 otherwise. Reducing a kernel element to its five column profiles D[x][z] gives D[x][z] = D[x-1][z] xor D[x+1][z-1]; eliminating columns 2, 3, 4 leaves two equations in a = D[0] and b = D[1] whose adjugate is (1 + T^3 + T^4) a = 0 for the lane shift T, and b = a xor T^2 a. The recurrence a(z+4) = a(z) xor a(z+3) has state period exactly 15 on every nonzero 4-bit state (checked over all 16 states), which is the whole resonance mechanism. Formalized in core Lean with periodic Boolean states, the column profiles as explicit shifts of aOf v, and fibers via theta linearity.",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its theta step on the 5x5 array of 64-bit lanes, the m = 5, w = 64 instance of this law.",
+        "priority_evidence": "FIPS 202 fixes m = 5 and w = 64 and states no general-width theta kernel, injectivity criterion, or 15 | w resonance."
+      },
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary (Keccak team)",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michael Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "The theta step mapping and the Keccak-f family over lane widths w = 1, 2, 4, 8, 16, 32, 64.",
+        "priority_evidence": "The specification summary describes the fixed Keccak-f permutations; it does not classify theta fibers over generalized row counts and lane widths."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-width-fiber-law.json",
+    "reproduce": "pnp check research/submissions/keccak-theta-width-fiber-law.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true taskset -c 0 in about 15s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python GF(2) rank computation over m = 1..6 and w in {1,2,3,4,5,6,10,15,16,30,64} confirms kernel size 16 exactly when m is odd and 15 divides w, and 1 otherwise."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x537Fe69eE121Aa928365199c3fB083D780659C9E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact theta width fiber law (kernel trivial off resonance, 16-point kernel parametrized by the period-15 recurrence on resonance, fiber classification, Keccak-f[1600] injectivity and w = 15 nonzero kernel), Python brute-force discovery over generalized grids, core-Lean formalization, and duplicate check against all track PRs and the research tree."
+  },
+  "limitations": "States are modeled as periodic Boolean functions on a 5 x m x w grid, so generalized theta means the same column-parity formula at other row counts and lane widths; the theorem is about the theta step itself, not the full Keccak-f permutation, rho/pi/chi/iota, sponge padding, or any AND-gate, GKR, or circuit-cost bound. Standard Keccak widths are powers of two and never hit the 15 | w resonance, so the resonant 16-point fibers occur only on generalized grids (w = 15, 30, 45, ... with odd m); their content for the track is the exact reason theta is injective at every standard width, and the precise parameter boundary where that stops. Fiber counts are stated as existence/uniqueness of the parametrizing 4-bit state rather than cardinalities of a finite type. No differential, linear, algebraic-degree, or security claim is made."
+}
