@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Coefficient alphabet caps Keccak digest-claim batching: exact 1/|S| worst case, base-field coefficients at 31 bits, adaptivity collapses",
+  "claim": "CoeffAlphabet.result determines the exact worst-case soundness of batching M Keccak-256 digest claims with independent coefficients drawn from an alphabet S in the challenge field. For every nonzero claim-difference vector d, at most |S|^(M-1) of the |S|^M coefficient tuples in S^M satisfy the batched check sum_i b_i d_i = 0, so the collision probability is at most 1/|S|. This is attained by some nonzero d if and only if M >= 2 or 0 in S (for M >= 2 the difference e_i - e_j collides exactly when its two coefficients agree; for 0 in S the difference e_i collides exactly when its coefficient is 0), so the worst-case probability is exactly 1/|S| in those cases. The unique exception is exact too: for M = 1 and 0 not in S, no nonzero difference collides at all. Consequently bit coefficients {0,1} cap batching soundness at exactly one bit and base-field coefficients (alphabet size 2130706433, strictly between 2^30 and 2^31) cap it at about 31 bits, regardless of the extension degree (e.g. KoalaBear^5) or the number M of claims batched; reaching 128-bit soundness by independent-coefficient batching requires an alphabet of size at least 2^128, unlike power batching whose error scales as (M-1)/q in the full extension field. Finally, if the claim difference may be chosen after the coefficients are known, a colliding nonzero difference exists if and only if M >= 2 or all coefficients vanish: adaptivity collapses the check completely.",
+  "novelty": "Checked 2026-12-13 against keccak-proving PRs (open+closed+merged): searches for 'independent coefficients', 'coefficient alphabet', 'adaptive claims', 'base field coefficients', 'small coefficients' and 'random linear combination' returned 0 relevant hits; 'digest claims' returns only the credited power-batching paper #750 and an unrelated sponge note; 'batching soundness' returns only a closed batched-GKR soundness bundle that does not price the coefficient alphabet. No prior merit rejection of this result was found. The credited power-batching result prices a single shared challenge raised to powers; independent coefficients from a restricted alphabet, the exact attainment exception, and the adaptivity collapse are not covered there or in the shared-challenge sponge-boundary and shared-point MLE papers.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #750 (merged): Every attainable collision set for power batching M Keccak-256 digest claims in a padded table",
+      "relationship": "Prices power-RLC batching of M digest claims with one shared extension-field challenge: sharp collision probability min(M-1,q)/q, q = 2130706433^5. This bundle prices the complementary independent-coefficient regime: coefficients drawn independently from an alphabet S, exact worst case 1/|S| with exact attainment exception, plus the adaptivity collapse. Neither result implies the other."
+    },
+    {
+      "reference": "keccak-proving PR #739 (merged): One shared KoalaBear^5 challenge bounds packed Keccak-256 sponge boundary error by 99/2130706433^5 for any block count",
+      "relationship": "Shared-challenge sponge boundary check in the full extension field. This bundle shows the alphabet from which batching coefficients are drawn, not the ambient extension degree, caps independent-coefficient batching soundness."
+    },
+    {
+      "reference": "keccak-proving PR #753 (merged): Sharp shared-point MLE error for Keccak theta parity and all five rho-pi output slices",
+      "relationship": "Shared evaluation point for theta/rho-pi slices. Different check and different sampling regime; no coefficient-alphabet statement."
+    }
+  ],
+  "research_direction": "Keccak GKR/sumcheck batching soundness: coefficient sampling regimes for digest-claim batching at >=128-bit security",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Contrast with credited power batching (#750): replacing the single shared challenge and its powers by independent coefficients drawn from a restricted alphabet S changes the exact worst-case collision probability from (M-1)/q in the full extension field to exactly 1/|S|, because fixing all but one coefficient leaves at most one colliding value for the remaining coefficient, and the difference e_i - e_j (or e_i when 0 in S) attains the bound. The M = 1, 0 not in S exception and the adaptivity collapse (difference chosen after coefficients) complete the dichotomy. Base-field coefficient sampling is the practical trap: alphabet 2130706433 caps soundness near 31 bits inside KoalaBear^5."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-coefficient-alphabet-batching-cap.json",
+    "reproduce": "pnp check research/submissions/keccak-coefficient-alphabet-batching-cap.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 and Mathlib.Tactic, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: identification of the coefficient-alphabet cap and adaptivity collapse for independent-coefficient digest-claim batching, Lean formalization, duplicate check."
+  },
+  "limitations": "The batching check is the single linear equation sum_i b_i d_i = 0 over the challenge field with claims fixed before coefficients are sampled (the adaptive clause prices the opposite order); it does not model the internal GKR transcript, PCS openings, Fiat-Shamir derivation of the coefficients, or range checking of digest claims. Coefficient tuples are counted uniformly over S^M; non-uniform coefficient distributions and correlated sampling across rounds are not priced. The field and alphabet are abstract: the KoalaBear^5 / base-field reading is the instantiation |S| = 2130706433 inside an extension field, not a formalization of a deployed verifier's sampler."
+}
