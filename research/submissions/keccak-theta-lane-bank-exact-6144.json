@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Theta lane-bank index coding over 24 cuts: exact shared-bank width 6,144 bits with lane-local side information",
+  "claim": "Consider 24 independent Keccak theta cuts. In cut r (0<=r<24) the state is 25 lanes d=x+5y of 64 bits, C[x] is the column parity (xor of the five lanes in column x), and the theta output lane d is A[d] xor C[x-1] xor C[x+1] with column indices mod 5. Each of the 600 lane decoders (one per cut and lane) holds only its own input lane A[d] plus a shared bank of m bits produced by an arbitrary nonlinear joint encoding of all 24 cuts, and must output its theta lane. The theorem main proves such an encoder/decoder pair exists if and only if m >= 6,144 = 24 x 256. For the construction, store per cut the four parity differences D[x] = C[x] xor C[x+1] for x=0..3 (256 bits); D[4] = C[4] xor C[0] is the xor of D[0..3], and a decoder in column x recovers C[x-1] xor C[x+1] = D[x-1] xor D[x] and xors it with its own lane. For the lower bound, restrict to states where only lanes 1,2,3,4 (row 0, columns 1..4) are free and every other lane is zero: then C[0]=0 and C[x] is the free column x for 1<=x<=4, while the decoders at lanes 6,7,8,9 have zero side information and output C[2], C[1] xor C[3], C[2] xor C[4] and C[3] respectively, so all 256 free bits per cut are recoverable from the bank alone. The bank is therefore injective on a 6,144-bit subspace, and a core pigeonhole argument (Bool-vector encoding plus injective Fin a -> Fin b implies a <= b) gives m >= 6,144 for arbitrary nonlinear encoders and decoders. So lane-local theta diffusion across all 24 rounds costs exactly 256 shared bits per cut, no more and no less.",
+  "novelty": "Theta diffusion is priced on this track with row-local side information (exact 7,656-bit shared register bank for 24 layers, i.e. 319 bits per layer, #584), as interactive communication complexity across a column partition (exactly 256 bits for one theta step, #712), and by XOR-gate complexity (#488); rho-pi has a lane-bank width over 24 cuts (#669). None of those determines the one-way broadcast bank width when the side information is lane-local: each of the 600 decoders holds a single lane, not a row or a column block, and all decoders share one jointly encoded bank. The new content is the exact threshold 6,144 = 24 x 256 in that model: the parity-difference chain D[x]=C[x] xor C[x+1] shows 256 bits per cut suffice despite each decoder seeing only one lane, and the zero-side-information decoders at lanes 6,7,8,9 on the row-0 subspace show no joint nonlinear coding across the 24 cuts can go below 256 per cut. This separates lane-local broadcast cost (256/layer) from the row-local register bank (319/layer) and from interactive column-partition communication, where interaction and block side information are available.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/584",
+      "relationship": "Credited exact 7,656-bit shared register bank for 24 Keccak diffusion layers with row-local side information (319 bits per layer). The present result uses lane-local side information (one lane per decoder) and determines the exact width 6,144 bits (256 per layer) in that finer model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/669",
+      "relationship": "Credited rho-pi lane-bank index coding over 24 cuts with exact shared-bank width 35,328 bits. Same lane-decoder broadcast shape for the rho-pi step; the present result prices the theta step, whose parity-difference structure gives a different exact width and a different lower-bound subspace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/712",
+      "relationship": "Credited exact deterministic communication complexity 256 bits for one theta step across a column partition with interactive protocols. The present result is one-way broadcast to 600 lane decoders over 24 cuts with a shared bank, not interactive communication between column holders."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/488",
+      "relationship": "Credited exact cancellation-free XOR complexity of Keccak theta. Prices gates, not shared-bank width under lane-local side information."
+    }
+  ],
+  "research_direction": "Exact shared-bank width for Keccak theta diffusion with lane-local side information over 24 cuts, arbitrary nonlinear joint encoding.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/584",
+        "title": "Exact 7,656-bit shared register bank and sharp per-register fanout for 24 Keccak diffusion layers",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Establishes the row-local diffusion bank width; extended here to lane-local side information, where the exact width drops to 256 bits per layer.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/669",
+        "title": "Rho-pi lane-bank index coding over 24 cuts: exact shared-bank width 35,328 bits",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Establishes lane-bank index coding for the rho-pi step; the present result applies the lane-decoder broadcast model to the theta step with its own parity-difference construction and zero-side-information lower bound.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Searched the track's credited contributions (evidence index, 319 credited) and open pull requests (252) for theta bank, lane-bank, 6144, parity bank, slice-bank, pad, sponge, absorption and shared-bank widths; no theta lane-bank width exists. Adjacent work is the row-local diffusion bank (#584), rho-pi lane bank (#669), theta communication complexity across a column partition (#712) and theta XOR complexity (#488). The contribution is the exact 6,144 threshold for lane-local theta decoders over 24 cuts, the parity-difference construction, the row-0 zero-side-information injectivity lower bound, and the core-only formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-lane-bank-exact-6144.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and audit main (axioms: propext, Classical.choice, Quot.sound). Core-only, no imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact shared-bank width for Keccak theta diffusion with lane-local side information over 24 cuts (6,144 bits iff, arbitrary nonlinear joint encoding, 600 lane decoders), self-contained core-only Lean (no imports): parity-difference chain construction and row-0 zero-side-information injectivity lower bound with a core pigeonhole argument."
+  },
+  "limitations": "The model is 24 independent theta cuts with lane-local side information: each decoder holds exactly its own input lane and the shared bank, and must output its theta lane; the encoder is an arbitrary function of all 24 cuts and decoders are arbitrary functions of the bank, cut, lane and own lane. It does not price interactive communication, row- or column-block side information, joint coding with the rho-pi/chi steps of a full round, or gate complexity of computing the bank or the decoders. Lane indexing is d=x+5y with column parities over the five rows, as in FIPS 202 theta."
+}
