@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak digest-lane frontier: Lanes4 read/write are two-sided inverses on the 32-byte window",
+  "claim": "For the pinned EthLib Keccak digest-sized lane pair Lanes4.read and Lanes4.bytes (the read/write pair squeeze256 and keccak256 are built on), with no hypotheses: (1) reading a 32-byte window at any offset as four lanes and writing the lanes back recovers the window exactly, byte j of the result being the byte at offset+j for every j<32, bytes past the end reading as zero, so no byte outside the window is read; (2) reading back the 32 bytes written for any four lanes recovers the lanes exactly; (3) the byte form determines the lanes, two Lanes4 values with equal bytes being equal, so distinct digest lane tuples never serialize to the same 32-byte digest; (4) the lanes read from a window are all zero iff every byte of the window is zero or past the end, so no nonzero window byte is invisible to the reader.",
+  "novelty": "Credited and open EthLib work prices the absorb-side fiber, the byte-absorb frontier, pad10*1 characterization, duplex overwrite fiber, the squeeze frontier and the single-lane read/write pair. None characterizes the digest-sized four-lane read/write pair itself: exactly which 32 bytes Lanes4.read determines at any offset, that Lanes4.bytes inverts it on both sides including past the end of the string, that digest serialization is injective, and the exact all-zero frontier. Searches on 2026-12-14 for Lanes4, keccak256ToLanes and digest lanes across open and closed track PRs found no four-lane read/write result; slug absent from the research tree.",
+  "prior_art": [
+    {
+      "reference": "Open track PR #941: Exact EthLib Keccak lane read/write frontier, laneAt and bytesOfLane two-sided inverses",
+      "relationship": "Prices the single-lane reader/writer pair; the digest-sized four-lane composition, its 32-byte window frontier and digest serialization injectivity are proved here."
+    },
+    {
+      "reference": "Open track PR #931: Exact EthLib Keccak squeeze frontier",
+      "relationship": "Characterizes which state lanes the digest determines; whether the digest's lane form and byte form determine each other is not priced there."
+    },
+    {
+      "reference": "Open track PR #697: Keccak-f[1600] state serialization conformance, 25-lane/200-byte packing",
+      "relationship": "Prices full-state packing conformance; the Lanes4 digest window inverse frontier at arbitrary offsets is a different quantity."
+    },
+    {
+      "reference": "Open track PR #805: EthLib Hasher256 streaming exactness",
+      "relationship": "Prices incremental absorb/digest equality; the Lanes4 read/write inverse frontier it relies on at the digest boundary is characterized here."
+    }
+  ],
+  "research_direction": "Exact digest-lane read/write frontiers for the pinned EthLib Keccak sponge",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Lanes4.read is laneAt at offsets 0/8/16/24 and Lanes4.bytes emits byte j of each lane shifted down by 8j; base-256 digit uniqueness below 2^64 per lane gives both inverse directions, injectivity and the zero frontier. Double collision check 2026-12-14: open and closed PR searches for Lanes4, Lanes2, keccak256ToLanes, digest lanes, paddingByte, blockCount, xorLane, Hasher256 and streaming; nearest neighbours are the open single-lane/squeeze/state-serialization/streaming items cited in prior art, none stating the four-lane frontier; slug absent from research tree (404)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-lanes4-read-bytes-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-keccak-lanes4-read-bytes-frontier.json (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The four-lane read/write frontier over the pinned EthLib definitions is new; neighbouring single-lane, squeeze, serialization and streaming results are cited in prior art and no dependency is reused."
+  },
+  "limitations": "This is the digest-sized read/write primitive only: it does not price the permutation, sponge indifferentiability, message-level collision resistance, or AND-gate cost. The zero frontier is about the 32-byte window at the offset, with past-end bytes reading as zero by definition; it says nothing about bytes outside the window beyond that they are not read."
+}
