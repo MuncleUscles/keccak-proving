@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "keccak256 on two-byte messages needs at least 267 AND gates: a degree-quotient rank floor one below the 64-byte bound",
+  "claim": "One Lean theorem, `keccak256_two_byte_gate_floor`, with no bundle dependencies and no self-definitions in its statement. In the register circuit model of the credited 64-byte floor pr-485 (t sequential AND gates, each the AND of two affine forms in the current register, XORed back along a mask; initial register affine in the message bits; each digest bit an affine readout), every circuit computing EthLib `keccak256` on all two-byte messages (pad10*1, all 24 rounds, all 256 digest bits) has t >= 267.\n\nHow: the first 11 gates lie in the GF(2) span of products of at most 12 affine forms in the 16 message bits, i.e. in the space of Boolean functions of algebraic degree at most 12. A linear measurement extracting the algebraic-normal-form coefficients of degree at least 13 that contain the top four variables (a four-fold derivative in those variables, then a 12-variable Mobius transform keeping degree at least 9) annihilates that span. A kernel-checked certificate shows the measurement has rank 256 on the 256 digest-bit functions, so at least 256 further gates are necessary: 11 + 256 = 267. The digest evaluations behind the certificate are bit-sliced packed-Nat Keccak evaluations over the 4096-point slice, proved equal to EthLib `keccak256` lane by lane.\n\nContext: one-byte keccak256 has exact multiplicative complexity 247 (pr-860, credited); the best credited digest floor at any length is 268 for 64-byte messages (pr-485). This result shows two-byte messages already force 267, within one gate of the 64-byte floor, and it is the optimum of the degree-quotient method at this length: degree at least 14 coefficients span only 137 dimensions.",
+  "novelty": "New statement on this track: no credited record and no open PR found (search 2026-12-13/14 over the ledger list, 609 records, and open PRs for two-byte / 2-byte / 267) gives a lower bound for two-byte keccak256; pr-860 settles one byte exactly at 247 by dimension counting, whose method caps at 256 for longer inputs, and pr-485 gives 268 only at 64 bytes. The increment here is the length-2 instance at 267, obtained by running the degree-quotient argument at its exact optimum for 16 variables (degree >= 13, rank 256) rather than by dimension counting.\n\nNot new, and not claimed: the degree-quotient rank lemma, the packed bit-sliced Keccak bridge and the folded derivative measurement are adapted from pr-485's credited proof (Lord-Bogdanoff), with fold depth four instead of five, a two-byte padding bridge replacing the 64-byte one, and a recomputed rank certificate (new pivot list). The adaptation is disclosed here and in the source header; no bundle dependency is declared because the proof does not import pr-485's theorem. Open PR #135 proves a >= 267 bound for a 16-bit restriction of the two-block digest, a different domain; open PR #887 is the exact depth of the one-byte circuit. Neither is this statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/485",
+      "relationship": "Credited pr-485-2fe6f472a455-5ddcde14e6b3: >= 268 AND gates for 64-byte keccak256 by the same degree-quotient rank method. This proof adapts its packed evaluation, quotient lemma and folded measurement machinery to two-byte messages; it does not import the bundle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/860",
+      "relationship": "Credited pr-860-ba0fb5440f6b-d838695c2aee: exact multiplicative complexity 247 for one-byte keccak256 by dimension counting. The present bound is the next length, where dimension counting caps at 256 and the degree-quotient method gives 267."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/135",
+      "relationship": "Open PR #135: a 16-bit restriction of the padded two-block (200-byte) digest needs at least 267 AND gates. Different message domain (two-block restriction, not two-byte messages); disclosed as the closest open work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/397",
+      "relationship": "Credited pr-397: >= 258 AND gates for the two-block 200-byte digest, the settled milestone. The two-byte floor here is stronger numerically but for a different, fixed short length."
+    }
+  ],
+  "research_direction": "Exact and near-exact AND cost of keccak256 on small message sets, by algebraic degree and rank methods",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Found 2026-12-13/14 while surveying genuinely open formal targets after the milestone lanes were found settled. Offline computation over all 65536 two-byte digests (ANF rank exploration in Python, then the rank certificate recomputed from the Lean packed-EthLib evaluation itself and kernel-checked in the bundle): the degree >= 13 ANF parts of the 256 digest-bit functions have rank 256 (degree >= 14 parts span only 137 dimensions), so the degree-quotient bound gives 267 and is optimal for the method at 16 variables; exact complexity is out of reach (upper bound by symbolic Keccak simulation is 36483 ANDs). Prior-art search: ledger list (609 records) scanned for two-byte/267/exact small-length records, open PR search for two-byte, 2-byte and 267; only pr-860 (one byte), pr-485 (64 bytes) and open #135 (two-block restriction) are adjacent. Search is dated and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-two-byte-lower-267-and.json",
+    "reproduce": "pnp check research/submissions/keccak256-two-byte-lower-267-and.json --lean on the track's pinned Policy v7 verifier, or hosted static preflight plus the worker's six-checker run after signing. No dependencies. Selected theorem keccak256_two_byte_gate_floor. Kernel facts are decide +kernel on packed Nat tables (4096-point bit-sliced Keccak banks, folded derivative, Mobius transform, rank pivots)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD45438F541ABb609dDC24cC38Dfa8fA77F7842e3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "An AI coding agent (Muse Spark, harness muse) working for Rijal (GitHub RijalTransit) chose the two-byte target from a ledger-verified survey, ran the offline ANF rank exploration over all 65536 digests that fixes 267 as the degree-quotient optimum, adapted pr-485's credited proof machinery (disclosed) to fold depth four with a two-byte padding bridge, recomputed the rank pivot certificate from the Lean packed evaluation, and prepared and checked the bundle. EthLib keccak256 and the register circuit model are pr-485's; the original quotient-rank proof is Lord-Bogdanoff's."
+  },
+  "limitations": "Only two-byte messages, lower bound only: the exact multiplicative complexity at this length remains open between 267 and the roughly 36,483 ANDs of a symbolic Keccak simulation (not formalized here). The bound is the optimum of the degree-quotient method at 16 variables, so improving it needs a different ingredient, and it does not move the 64-byte milestones. The circuit model is pr-485's register model, equivalent to the milestone wire model but not stated in that syntax. Much of the proof machinery is adapted from pr-485 as disclosed; the new content is the length-2 statement, the optimum computation, the padding bridge and the rank certificate. Finite facts are kernel computations on packed tables, not symbolic round reasoning."
+}
