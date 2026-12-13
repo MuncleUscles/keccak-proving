@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.BitsPermutation"
+  ],
+  "source": "open EthLib.Cryptography.Models.KeccakBits\nnamespace JointChi\nset_option maxRecDepth 8192\nset_option maxHeartbeats 8000000\n\ntheorem sharp (s : State) (y : Fin 5) (z : Fin 64) (a b : Fin 32) :\n    let bit := fun (n : Nat) (i : Fin 5) => n.testBit i.val\n    let out := fun (n : Nat) (i : Fin 5) => chi (fun j u v =>\n      if u = y ∧ v = z then bit n j else s j u v) i y z\n    let dot := fun (m : Nat) (f : Fin 5 → Bool) =>\n      (bit m 0 && f 0) ^^ (bit m 1 && f 1) ^^ (bit m 2 && f 2) ^^\n      (bit m 3 && f 3) ^^ (bit m 4 && f 4)\n    let d := ((List.finRange 32).filter fun x => (List.finRange 5).all fun i =>\n      (out (x.val ^^^ a.val) i ^^ out x.val i) == bit b.val i).length\n    let w := ((List.finRange 32).map fun x =>\n      if dot a.val (bit x.val) ^^ dot b.val (out x.val) then (-1 : Int) else 1).sum.natAbs\n    let unit := a.val ∈ [1,2,4,8,16]\n    (a ≠ 0 → d = 0 ∨ d = 2 ∨ d = 4 ∨ d = 8) ∧\n    (a ≠ 0 ∨ b ≠ 0 → w ≤ 16 ∧ (w = 0 ∨ w = 8 ∨ w = 16)) ∧\n    (d = 8 ∧ w = 16 ↔ unit ∧ a = b) := by\n  have h : (fun (n : Nat) (i : Fin 5) => chi (fun j u v =>\n      if u = y ∧ v = z then n.testBit j.val else s j u v) i y z) =\n      (fun (n : Nat) (i : Fin 5) => chi (fun j _ _ => n.testBit j.val) i 0 0) := by\n    funext n i\n    simp [chi]\n  intro bit out\n  have h' : out = (fun (n : Nat) (i : Fin 5) => chi (fun j _ _ => n.testBit j.val) i 0 0) := h\n  rw [h']\n  clear h' h out s y z\n  unfold bit\n  revert a b\n  decide +kernel\nend JointChi\n",
+  "theorem": "JointChi.sharp",
+  "dependencies": []
+}
