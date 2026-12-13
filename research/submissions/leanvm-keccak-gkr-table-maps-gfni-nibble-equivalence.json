@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM keccak_gkr table_maps.rs: RowMaps 32x16 byte-map accumulation, AVX2 two-vpshufb nibble split, and 3-round interleave_planes! bijection",
+  "claim": "KeccakGkrTableMaps.result proves in core Lean 4.36.0 (imports [], dependencies []) three exact equivalences for leanEthereum/leanVM@b813e679 crates/experimental_prover/keccak_gkr/src/table_maps.rs: (1) for every reduced unit-image matrix img, 256-bit group vector x, output byte o, and output bit k, RowMaps' 32-byte GFNI byte-map XOR accumulation tableBit img x o k equals directBit img x (8 * o + k); (2) for every 8x8 matrix M, input byte b, and bit k, gfniBit M b k equals xor (nibbleLo M b k) (nibbleHi M b k), proving exact equivalence of the non-GFNI two-vpshufb nibble-lookup kernel with the GFNI affine-product kernel; (3) the 3-round in-lane interleave_planes! permutation stageW on 8 planes x 16 positions satisfies stageW i e = (e % 8, 2 * i + e / 8) with explicit two-sided inverse (plane, pos) -> (pos / 2, 8 * (pos % 2) + plane) on [0,8) x [0,16).",
+  "novelty": "First machine-checked Lean 4.36.0 equivalence theorem for keccak_gkr/src/table_maps.rs (0 PRs matching table_maps on keccak-proving) uniting the 32x16 byte-matrix kernel, the AVX2 dual-nibble vpshufb fallback, and the 3-stage interleave_planes! byte-transpose bijection.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/experimental_prover/keccak_gkr/src/table_maps.rs#L35-L99",
+      "relationship": "Upstream leanVM@b813e679 RowMaps::new (L35-68) and interleave_planes! (L70-99) formalized and proved equivalent to direct 256-bit reduced carry-less evaluation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/experimental_prover/keccak_gkr/src/table_maps.rs#L265-L376",
+      "relationship": "AVX2 non-GFNI dual-vpshufb nibble LUT fallback and byte_planes_to_words lane unpack proven algebraically equal and bijective with GFNI matrix accumulation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/experimental_prover/keccak_gkr/src/rmfe.rs#L1-L40",
+      "relationship": "Existing RMFE embedding and skip_clmul PRs cover poly-product packings but left RowMaps 32x16 GFNI/vpshufb LUT splitting and interleave_planes! transpose unverified."
+    }
+  ],
+  "research_direction": "Exact implementation-to-specification verification of leanVM keccak_gkr prover byte-map kernels and SIMD lane permutations.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/experimental_prover/keccak_gkr/src/table_maps.rs#L265-L376",
+        "title": "leanVM keccak_gkr AVX2 GFNI/vpshufb nibble kernels and byte_planes_to_words",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Specifies the exact dual-vpshufb nibble accumulation and byte_planes_to_words transpose whose algebraic equivalence and bijection are proved here.",
+        "priority_evidence": "Pinned leanVM commit b813e6792f81be77b6b6bef8baae539a0426fe48 in open-policy.json."
+      }
+    ],
+    "discovery_basis": "PR search on MuncleUscles/keccak-proving found 0 PRs mentioning table_maps or byte_planes_to_words. Inspected crates/experimental_prover/keccak_gkr/src/table_maps.rs lines 35-376 directly and proved all three properties in core Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-keccak-gkr-table-maps-gfni-nibble-equivalence.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-keccak-gkr-table-maps-gfni-nibble-equivalence.json under Policy v7. Locally compiles in core Lean 4.36.0 (lean --trust=0 -DwarningAsError=true)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfABeE64bb4790b34e3375F81495e0063fb4BBba3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gemini-4-carbon",
+      "harness": "antigravity",
+      "effort": "low"
+    },
+    "contributions": "AI-assisted (Gemini 4 Carbon via Antigravity, directed by the wallet owner): source inspection of table_maps.rs, formalization of GFNI/vpshufb equivalence and interleave_planes! bijection, and Lean 4.36.0 proof."
+  },
+  "limitations": "Models the GF(2) bit-level byte-map equivalence, 4-bit nibble split, and 8x16 in-lane interleave permutation; does not formalize x86-64 AVX-512/AVX2 instruction encodings or multi-lane permute2x128 cross-128-bit shuffle."
+}
