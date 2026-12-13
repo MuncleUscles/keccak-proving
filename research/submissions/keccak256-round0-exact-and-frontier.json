@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Round-0 binary AND-gate frontier for EthLib Keccak-256 across all 1,089 bit-prefix lengths and single-block 24-round bounds",
+  "claim": "For every bit-prefix length 0 <= b <= 1088, every constant suffix state c : EthLib.Cryptography.Hash.Keccak.State, and every Keccak-f[1600] round index ir : Fin 24, the exact minimum binary AND-gate count of any unrestricted-depth, unrestricted-fan-out chronological XOR-AND circuit computing all 1,600 output bits of one EthLib Keccak round on b free prefix bits equals the closed-form 10-piece function R(b) (0 for b <= 15; b - 15 for 15 < b <= 20; 5 + 2*(b - 20) for 20 < b <= 44; 53 + 3*(b - 44) for 44 < b <= 49; 68 + 4*(b - 49) for 49 < b <= 64; 128 + 12*(b - 64) for 64 < b <= 69; 188 + 13*(b - 69) for 69 < b <= 123; 890 + 14*(b - 123) for 123 < b <= 128; 960 + 10*(b - 128) for 128 < b <= 192; 1600 for 192 < b <= 1088), attained at multiplicative depth at most 1 (depth 0 for b <= 15). The same exact frontier R(8n) holds for Round 0 of EthLib.Cryptography.Hash.Keccak.oneBlockState at every single-block byte length 0 <= n < 136, fixing the exact affine threshold (R(b) = 0 iff b <= 15), the exact saturation threshold (R(b) = 1600 iff 192 <= b, i.e., 24 <= n < 136 bytes), and the exact bit-level rho-offset collision defect livePairs(b) - R(b) = min(min(b - 64, 128 - b), 5) on 64 < b < 128 (0 elsewhere). Composing this exact Round-0 circuit with 21 full middle rounds and the 24-AND/slice penultimate readout gives an explicit full 24-round EthLib.Cryptography.Hash.Keccak.keccak256 circuit using R(8n) + 35,392 binary AND gates for every single-block byte length 0 <= n < 136.",
+  "novelty": "Provides a single, Lean-certified, zero-dependency, arbitrary-depth exactness theorem resolving Round-0 binary AND-gate complexity across all 1,089 bit-prefix lengths 0 <= b <= 1088 (every constant suffix c and round ir) and all 136 single-block EthLib keccak256 byte lengths 0 <= n < 136, pairing an unconditional arbitrary-depth lower bound with a matching depth <= 1 upper bound and full 24-round EthLib keccak256 upper bound R(8n) + 35,392.\nBuilds directly on and extends prior byte- and window-level results:\n- #89 established the byte-level first-round rank curve, 960 + 80*(n - 16), and 24-byte saturation, while #777 established five shared first-step products on 9 <= n <= 15 bytes via row-2/row-3 inverse-rotation alignment; we extend both to the complete bit-level 10-piece formula R(b) and exact tapering defect law livePairs(b) - R(b) = min(min(b - 64, 128 - b), 5) across all 0 <= b <= 1088 (tapering 1..5 on 65..68 and 5..1 on 124..127 via rho(2,1) - rho(1,0) = 5 = rho(2,3) - rho(1,2)), with unconditional arbitrary-depth lower bounds for every b.\n- #106 computed exact costs across 528 contiguous witness windows (including sub-192-bit windows) and #763 gave a saturated 192-bit mixed-difference identity; our b-independent translation-invariant 2-pass peeling templates (paired with b-dependent witness selection witPair and active mask) prove R(b) <= k for every arbitrary-depth XOR-AND circuit and every suffix c, establishing R(b) = 0 iff b <= 15 and R(b) = 1600 iff 192 <= b (so no Round-0 optimization beats 1,600 on 24 <= n < 136, including 32-byte and 64-byte Merkle inputs).\n- On full 24-round EthLib keccak256, R(8n) + 35,392 tightens #784 by 5 gates across 9 <= n <= 15 (35,619 + 104*(n - 9) vs 35,624 + 104*(n - 9)) and by 240/160/80 gates at n = 21, 22, 23 (36,752 / 36,832 / 36,912 vs 36,992), and tightens #764 by 64 gates across 16 <= n <= 24.",
+  "limitations": "The matching unconditional lower bound applies to Round 0 (all 1,600 Round-0 output bits on b free prefix bits or n-byte single-block messages), not to the full 24-round digest alone. The 24-round R(8n) + 35,392 formula is a single-block upper bound (0 <= n < 136) combining Round-0 compression with the 1,792-gate last-two-round tail; it does not exploit multi-round short-input propagation (so tighter full-digest bounds exist for very short inputs, such as #860's exact 247 AND gates at 1 byte and #777's 34,915 at 4 bytes), nor multi-block absorption beyond 135 bytes.",
+  "research_direction": "Exact multiplicative-complexity frontiers for padded EthLib Keccak-256 absorption and end-to-end single-block circuits",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/777",
+      "relationship": "Established five shared first-step products at 9 <= n <= 15 bytes via row-2/row-3 inverse-rotation alignment and tighter very-short-input multi-round upper bounds (e.g., 34,915 at 4 bytes). We generalize the collision sharing to the complete bit-level defect law min(min(b - 64, 128 - b), 5) across all 0 <= b <= 1088 and prove matching arbitrary-depth Round-0 lower bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/89",
+      "relationship": "Reported exact byte-level first-round rank, the 960 + 80*(n - 16) progression, and 24-byte saturation (alongside #408's 36,672 at 20 bytes). We extend this to all 1,089 bit-prefix lengths 0 <= b <= 1088 with an explicit 10-piece formula, arbitrary-depth lower bounds, and full single-block EthLib keccak256 upper bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+      "relationship": "Full-range EthLib keccak256 upper bound using livePairs(8n) for n <= 20 and 36,992 for n > 20. Our R(8n) + 35,392 bound tightens #784 by 5 gates on 9 <= n <= 15 and by 240/160/80 gates on n = 21, 22, 23, paired with matching arbitrary-depth Round-0 lower bounds across all 0 <= n < 136."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/764",
+      "relationship": "Structured variable-width product-bank upper bound for 16 <= n <= 24 bytes giving 36,416 + 80*(n - 16) AND gates. Our R(8n) + 35,392 bound improves #764 by 64 gates across 16 <= n <= 24 via the 24-AND/slice tail and certifies Round-0 optimality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/106",
+      "relationship": "Computed exact first-round costs across 528 contiguous witness windows including sub-192-bit witnesses. We establish the closed-form 10-piece bit-prefix curve R(b) with exact affine (b <= 15) and saturation (192 <= b) thresholds and arbitrary-depth circuit lower bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/763",
+      "relationship": "Proved a two-pair mixed-difference unit-vector identity at the saturated 192-bit endpoint. We build translation-invariant 2-pass peeling templates with b-dependent witness pairs and active masks to prove arbitrary-depth lower bounds for all 0 <= b <= 1088."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+      "relationship": "Introduced the 24-AND/slice penultimate-round compression yielding 1,792 tail AND gates for Rounds 22-23, composed here with our exact Round-0 circuit for R(8n) + 35,392 on full 24-round EthLib keccak256."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/404",
+      "relationship": "Proved the 36,992-AND upper bound for 64-byte Merkle-node EthLib keccak256 using 22 full 1,600-gate rounds plus the 1,792-gate tail. Our saturation theorem proves all 1,600 Round-0 AND gates are unconditionally necessary for every 24 <= n < 136, including 32-byte and 64-byte inputs."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/777",
+        "title": "Short-input Keccak curve with five shared first-step products on 9 to 15 bytes (#777)",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Prior byte-level row-2/row-3 inverse-rotation alignment saving 5 first-step products on 9 <= n <= 15 bytes; generalized here to the exact bit-level defect min(min(b - 64, 128 - b), 5) and arbitrary-depth lower bounds for all 0 <= b <= 1088.",
+        "priority_evidence": "Merged prior work on this track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/89",
+        "title": "Compute the Ethereum account-trie Keccak-256 digest with 36,736 AND gates (#89)",
+        "authors": [
+          "leekt"
+        ],
+        "relationship": "Prior byte-level first-round rank curve, 960 + 80*(n - 16) progression, and 24-byte saturation; extended here to all 1,089 bit-prefix lengths with uniform arbitrary-depth lower bounds.",
+        "priority_evidence": "Merged prior work on this track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+        "title": "EthLib Keccak-256 at every byte length: 38,400 B minus 1,408 ANDs with a short-input refinement",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Direct full-range EthLib keccak256 upper-bound predecessor; tightened by 5 gates on 9 <= n <= 15 and by 240/160/80 gates on n = 21, 22, 23, with matching Round-0 lower bounds across all 0 <= n < 136.",
+        "priority_evidence": "Merged prior work on this track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+        "title": "The round before the last needs 24 AND gates per slice, not 25: the last two rounds read through 256 bits cost 1,792 gates, 64 fewer",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Provides the 24-AND/slice penultimate-round decoder composed with our exact depth <= 1 Round-0 circuit to achieve R(8n) + 35,392 on full 24-round EthLib keccak256.",
+        "priority_evidence": "Merged prior work on this track."
+      }
+    ],
+    "discovery_basis": "Extending byte-level first-round rank (#89), 9-to-15-byte inverse-rotation product sharing (#777), and 528-window witness analysis (#106) to exact GF(2) quadratic-form rank across all 1,089 bit-prefix lengths 0 <= b <= 1088 yielded the complete 10-piece formula R(b) and exact tapering defect min(min(b - 64, 128 - b), 5) on 64 < b < 128, paired with translation-invariant 2-pass second-derivative peeling templates (with b-dependent witness pairs and active masks), algebraic cyclic-arc lane counting, and a matching depth <= 1 Round-0 circuit composed with the 1,792-gate 24-round tail."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-round0-exact-and-frontier.json",
+    "reproduce": "Verify KeccakRound0Exact.result in the standalone Policy v7 formal bundle. prop1_ok and prop234_ok verify z = 0 global uniqueness of the 2-pass second-derivative witness pairs by decide +kernel, lifted to all z by D2Hit_shift; lane_live_iff, liveMask_card_eq, and card_actMask prove |liveMask b| = R b + deltaF b and |actMask b| = R b algebraically via cyclic-arc counting; lower_bound_all proves R b <= k for all arbitrary-depth XOR-AND circuits via quotient injection on D2; col_operands_eq and upper_bound_depth1 realize exact R b depth-1 circuits by sharing the 5-gate rho-collision window; and ofLanes_oneBlockState plus tail1792 compose to R(8n) + 35,392 AND gates for full 24-round EthLib.Cryptography.Hash.Keccak.keccak256."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty directed the research with AI assistance, formalizing the complete 10-piece bit-prefix Round-0 complexity law R(b), the exact tapering 5-gate rho-offset collision defect on 64 < b < 128, the translation-invariant 2-pass second-derivative peeling lower bound, the algebraic cyclic-arc lane counting proof, and the matching single-block 24-round EthLib keccak256 circuits in Lean 4.36.0."
+  }
+}
