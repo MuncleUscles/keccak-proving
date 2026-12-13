@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak absorbBlocks split frontier: m+n blocks fold with no seam permutation",
+  "claim": "For the pinned EthLib multi-block absorb fold Internal.absorbBlocks with the Keccak-f[1600] step in the identity monad (the step keccak256 and keccak512 use), at every rate, lane reader, start offset and state, with no hypotheses: (1) absorbing zero blocks is the identity on the state; (2) absorbing one block is exactly one sponge step, Internal.absorbBlock followed by a single Keccak-f[1600]; (3) absorbing m+n blocks from a start offset equals absorbing the first m blocks from that offset and then the remaining n blocks from start+rate*m, so checkpointing the state after any whole number of blocks and resuming is exact, with no extra permutation inserted at the seam and none dropped.",
+  "novelty": "Credited and open EthLib work prices the single-block absorb fiber, the byte-absorb frontier, streaming hasher exactness and the squeeze frontier. None characterizes the multi-block fold Internal.absorbBlocks itself: its zero and one block values and the exact split law at every seam, which is what stateBeforeLastPermutation and Hasher256.absorb rely on when folding a prefix of the padded message. Searches on 2026-12-14 for absorbBlocks and absorb-blocks across open and closed track PRs and the research tree found no multi-block fold result; slug absent from the research tree.",
+  "prior_art": [
+    {
+      "reference": "Open track PR #510: EthLib Keccak absorbBlock fiber, exactly min(25, rate/8) lanes read",
+      "relationship": "Prices which lanes one block reads; how blocks compose in the multi-block fold, and the exact seam law, are proved here."
+    },
+    {
+      "reference": "Open track PR #805: EthLib Hasher256 streaming exactness, absorb associative, digest equals one-shot keccak256",
+      "relationship": "Prices the hasher-level split; the underlying absorbBlocks fold split at arbitrary block counts, rates and start offsets is characterized here."
+    },
+    {
+      "reference": "Open track PR #929: Exact EthLib Keccak xorBlockByte absorb frontier",
+      "relationship": "Prices single-byte absorb inside a block; block-count composition of the fold is a different quantity."
+    },
+    {
+      "reference": "Closed track PR #31: multi-block keccak256 sponge equivalence and exact permutation count",
+      "relationship": "Prices message-level sponge equivalence and call count; the fold-level split identity over the pinned EthLib definitions is not stated there."
+    }
+  ],
+  "research_direction": "Exact multi-block absorb fold frontiers for the pinned EthLib Keccak sponge",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Internal.absorbBlocks recurses on the block count, applying f after Internal.absorbBlock and advancing start by rate; induction on the first summand gives the split law with the seam offset start+rate*m, and the zero/one values are definitional. Double collision check 2026-12-14: open and closed PR searches for absorbBlocks, absorb-blocks, blockLane, Lanes2, keccak512 and squeeze512, plus research-tree code search for absorbBlocks (0 hits); nearest neighbours are the open single-block/streaming/byte-absorb items cited in prior art, none stating the fold split law; slug absent from research tree (404)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-absorbblocks-split-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-keccak-absorbblocks-split-frontier.json (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The absorbBlocks split frontier over the pinned EthLib definitions is new; neighbouring single-block, streaming and byte-absorb results are cited in prior art and no dependency is reused."
+  },
+  "limitations": "This is the block-fold composition law only: it does not price which lanes a block reads, padding, permutation strength, sponge indifferentiability, or AND-gate cost. The split law holds at every rate including degenerate ones; it says nothing about which rates FIPS 202 sanctions."
+}
