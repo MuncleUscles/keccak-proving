@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact instance-padding frontier for grouped Keccak GKR witness tables: optimal group sizes are exactly the power-of-two divisors of the batch",
+  "claim": "InstancePaddingGrouping.result machine-checks the exact instance-padding cost of grouping a real batch of B Keccak instances into groups of G instances, each group committed as a power-of-two table. The grouped layout commits ceil(B/G) * np2(G) instance rows, where np2 is the least power of two at least its argument; the ungrouped layout (G=B) commits np2(B) rows and wastes np2(B)-B instance-padding rows whenever B is not a power of two. Exact frontier: for every B >= 1 and G >= 1, committed rows are at least B, with equality if and only if G is a power of two dividing B. So instance padding can be eliminated entirely by grouping, the optimal group sizes are exactly the power-of-two divisors of the batch size (in particular the largest such divisor, and trivially G=1), and every other group size wastes padding: non-power-of-two groups pay np2(G) > G rows per group, and power-of-two groups not dividing B pay for a partial last group. Combined with slot padding: with S real slots per instance padded to np2(S), committed words are ceil(B/G)*np2(G)*np2(S), at least B*np2(S), with the same equality condition. Grouping therefore removes exactly the instance padding and leaves exactly the slot padding (np2(S)-S)*B words; no group size can do better, and the ungrouped layout wastes an extra (np2(B)-B)*np2(S) words.",
+  "novelty": "The credited slot-group frontier (slot-group-frontier) removes slot padding by splitting slots into power-of-two group tables committing exactly S*N words, and states in its limitations: instance padding (N versus real batch size) is unchanged. This bundle closes the instance-padding half: for a real batch B that is not a power of two, grouping instances into power-of-two-sized groups eliminates instance padding exactly, and the optimal group sizes are characterized exactly as the power-of-two divisors of B. The mechanism is the two-factor lower bound ceil(B/G)*G >= B and np2(G) >= G with simultaneous equality conditions, applied to the instance dimension rather than the slot dimension. Collision search on 2026-12-13 over open PR titles (padding, grouped) and credited slugs found only open #663 (grouped table recombination and spare-slot dichotomy at fixed power-of-two instance count N, which does not price variable real batch size or group-size choice) and the credited slot-group frontier itself.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution slot-group-frontier",
+      "relationship": "Exact slot-group layout committing S*N words at power-of-two instance count N; limitations explicitly leave instance padding (N versus real batch size) unchanged. This bundle prices and eliminates exactly that instance padding by instance grouping."
+    },
+    {
+      "reference": "Open PR #663 grouped Keccak GKR tables spare dichotomy",
+      "relationship": "Recombination and spare-slot iff at fixed N=2^n instances; does not treat real batch size B or optimal group size."
+    }
+  ],
+  "research_direction": "Padding-exact grouped witness table layouts for variable Keccak batch sizes",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Took the instance-padding limitation of the credited slot-group frontier and derived the exact grouped-layout frontier ceil(B/G)*np2(G) >= B with equality iff G is a power-of-two divisor of B; compared against open and credited track titles on 2026-12-13."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/instance-padding-grouping-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/instance-padding-grouping-frontier.json (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The instance-padding frontier extends the credited slot-group frontier cited in prior art."
+  },
+  "limitations": "Layout arithmetic only: per-group table fees, commitment scheme overhead per group, and whether grouped instance tables are committable as-is in the pinned GKR stack are not priced or proved; with a per-group fee the optimal group size shifts toward larger groups, which is a different optimization. Slot padding (np2(S)-S)*B remains and is removed only by the credited slot-group layout, whose composition with instance grouping is stated at the word-count level, not as a joint layout construction. No soundness, proof-size or runtime claim."
+}
