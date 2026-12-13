@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One LogUp sumcheck for padded EthLib Keccak-256: exact adaptive continuation and an attained incorrect-digest witness with one forbidden symbol",
+  "claim": "For any ByteArray m with B EthLib pad10*1 blocks, wire all 24 post-round states per block into the next round or padded absorption, starting from zero. Pair each five-bit row after theta/rho/pi with its claimed output after undoing iota. Inject the 1,024 pairs into a field of size q >= 1056 and characteristic p > 2^n. Any surjective layout of the 7,680 B queries on an n-bit cube works: repeat real rows to fill it. Valid traces exist, yield KeccakBits.keccak256 m and admit perfect completeness.\n\nLet A be the 32-entry chi graph and c the row codes. Fix a polynomial P of degree <=31 before sampling t uniformly outside the alphabet. Claim sum_i 1/(t-c_i) = P(t)/D(t), where D(X) is the product of X-v over v in A. After t the prover fixes an arbitrary reciprocal column U(t). The verifier samples n+1 batching coins and runs one n-round cubic sumcheck for the total and local inverse constraints, ending at multilinear openings of c and U(t).\n\nLet H=(q-1)^(n+1)(q-3)^n and M=(q-1024)q^(2n+1). We count M verifier randomness tapes (t, batching coins, round challenges), not prover choices. For each fixed trace and P, the minimum number of rejecting tapes over all post-challenge columns U(t) and causal message strategies is exactly H times the number of admissible t where the rational claim fails.\n\nFor an invalid trace with s distinct forbidden symbols, 1<=s<=992, every strategy rejects on at least max(0,q-1024-31-s)H tapes. False acceptance is at most (32+s+4n)/(q-1024), hence strictly below 2^-b if 2^b(32+s+4n) < q-1024. We prove the uniform 2^-128 bound for n<=255 and q>=2^139. For KoalaBear^5 (p=2130706433, q=p^5) the error is strictly below 2^-144 for n<=30, covering minimal layouts through 139,810 padded blocks.\n\nFor every trace some strategy rejects on at most (q-1024-32)H tapes. For every message a trace with an incorrect digest and s=1 attains that count. Surjectivity and B>0 force n>=13; the witness then has false acceptance strictly above 2^-128 for q<=2^134.",
+  "novelty": "Reduces all blocks to one 32-coefficient rational claim and one reciprocal column, rather than one ledger per round, separate link checks, or a zerocheck on 38,400 bit equations per block. With one block the layout needs just 13 address bits (8,192 rows); with B blocks take ceil(log2(7680 B)). The outer error depends on distinct forbidden symbols, not how often they occur or the number of permutations. Clear only distinct poles and evaluate at an illegal one: its nonzero multiplicity survives even with repeated padding rows. Conversely interpolate the numerator on any 32 allowed challenges. The exact inner analysis includes a dishonest column fixed after t but before batching: set its sum to the claimed value and concentrate the entire inverse defect on one cube vertex. This attains the multilinear support bound, then optimal adaptive cubic deviations attain the remaining factor. Flipping the last round's low bit changes the squeezed digest and leaves exactly one forbidden symbol. Interpolation meets the rejection bound for that trace.",
+  "limitations": "This is an alternative Keccak-specific interactive reduction, not a completion of the pinned leanVM Annex C challenge. It assumes a fixed Boolean trace, binding to its derived row codes (including the EthLib linear step, padding and wiring), a fixed post-t column before batching, and exact openings. The soundness claim binds the digest derived from the trace; the verifier does not check a separately supplied digest commitment. The reciprocal column is an extra witness. No PCS, bitness protocol, Fiat-Shamir transform, opening-cost analysis, total commitment saving or implementation speedup is claimed. The KoalaBear^5 result is arithmetic under the stated field hypotheses, not a field implementation. Large characteristic excludes binary extension fields. The q>=2^139 guarantee is sufficient, not an exact cutoff. Attainment at s=1 does not establish a global optimum over invalid traces.",
+  "research_direction": "Alternative Keccak-specific sumcheck reduction for multi-block pad10*1 Keccak-256 with at least 128-bit soundness",
+  "prior_art": [
+    {
+      "reference": "Ulrich Haböck, Multivariate lookups based on logarithmic derivatives, IACR ePrint 2022/1530; Lund-Fortnow-Karloff-Nisan sumcheck",
+      "relationship": "The reciprocal multiset method and sumcheck are standard. Here the legal-side numerator is unrestricted up to a degree cap. We analyze the whole interactive game and the concrete Keccak graph, not priority for LogUp."
+    },
+    {
+      "reference": "Papini & Haböck, Improving logarithmic derivative lookups using GKR, IACR ePrint 2023/1284 (https://eprint.iacr.org/2023/1284)",
+      "relationship": "Prior work on reducing logarithmic derivative lookups with GKR. Here a bounded-degree numerator represents the legal side, and one cubic sumcheck tests a prover-chosen reciprocal column for the whole padded sponge."
+    },
+    {
+      "reference": "keccak-proving PR #487, PR #172 and PR #761",
+      "relationship": "#487 analyzes exact adaptive soundness and attainment for unpacked Keccak-GKR; #172 treats padding, GKR invariants and KoalaBear^5 multilayer soundness; #761 studies signed odd-field table checks. Our rejection count instead optimizes the continuation of a rational lookup claim after sampling outside the row alphabet."
+    },
+    {
+      "reference": "keccak-proving #735 (acastellana), pr-735-d636b0145905-3ef832c5a461",
+      "relationship": "Rechecks its generic tape-count, adaptive sumcheck and degree lemmas in source under the same license. Its selected binary-field 16-variable permutation zerocheck theorem is not invoked. Our lookup reduction uses odd characteristic and an additional malicious reciprocal witness."
+    },
+    {
+      "reference": "keccak-proving #577, #589, #579",
+      "relationship": "#577 proves a 21-word residual histogram frontier given wire moments and equivalence under all weights. #589 treats byte-split table and multiplicity costs. #579 concerns five-bit row recovery. Here a single rational claim is shared by the sponge, with explicit random challenges, sumcheck verifier and matching attacks. Different cost models."
+    },
+    {
+      "reference": "keccak-proving #768, #737, #739",
+      "relationship": "Sponge boundary checks or discrepancy chains. We wire each absorption directly into the next lookup inputs, and check the internal rounds. The finRange fold argument adapts the walk induction of #768."
+    },
+    {
+      "reference": "keccak-proving #803, #490, #753, #96, #316",
+      "relationship": "PR #316 was rejected (0 points); it is context for the pinned verifier round question, not a credited result. We do not claim a pinned round bound, additive compression of bit defects, trace erasure, an MLE slice result or a normalized cofactor budget. The error here comes from forbidden poles, a second witness after the first coin, then a joint sumcheck."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-logup.json",
+    "reproduce": "Check the v2 bundle with the Policy v7 Lean verifier, selecting SpongeLog.result. The theorem includes the graph, layout, wire semantics, challenge domains, terminal openings, transcript count and integer security inequalities."
+  },
+  "dependencies": [],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/735",
+        "title": "Committed-trace zerocheck over EthLib's full Keccak permutation",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "The generic Count, Sumcheck, Unfold and early degree sections are adapted locally from this artifact (CC0-1.0 OR MIT OR Apache-2.0), not claimed as new. Its selected theorem is not a proof dependency.",
+        "priority_evidence": "Merged #735, keccak-trace-zerocheck-exact-soundness, head d636b0145905."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/768",
+        "title": "Exact adaptive error for a dense quadratic GKR check of every padded Keccak-256 sponge link",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Adapts the finite fold induction and block positivity proof to the post-round trace. No use of the dense quadratic link theorem.",
+        "priority_evidence": "Merged #768, annexc-dense-padded-sponge-links, merge fd45ed5."
+      }
+    ],
+    "discovery_basis": "Compared public permutation zerocheck, lookup and sponge-link work. Combined graph membership via residues with exact optimization of a post-challenge witness and an attaining invalid EthLib digest. No imported credited theorem constants."
+  },
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the full-sponge rational reduction, support analysis, adaptive optimum, interpolation, incorrect-digest witness and security bounds with AI assistance. Generic sumcheck source from acastellana (#735); block induction adapted from Lord-Bogdanoff (#768)."
+  }
+}
