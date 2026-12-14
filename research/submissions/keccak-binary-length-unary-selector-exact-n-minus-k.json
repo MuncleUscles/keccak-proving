@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Deriving a unary length selector from a binary length costs exactly n-K AND gates at every bound",
+  "claim": "For a private length l with 0 <= l <= n, where the bound satisfies 2^(K-1) <= n < 2^K, consider deriving the n unary length-selector bits t_b = [b < l] (b = 0..n-1) from the K binary length bits. A representation with m gates lists m AND gates in sequence, gate j being the AND (pointwise product over ZMod 2) of two affine forms in the constant, the K input bits and strictly lower-rank gates (arbitrary sharing and depth), with every selector output an affine form in the constant, inputs and gates, correct at every l <= n. The theorem Contribution.result proves such a representation exists if and only if n - K <= m, for every n and K in the stated range. In particular deriving the bit-length selector for one-block Keccak-256 pad10*1 (n = 1086, K = 11) costs exactly 1,075 AND gates, and the byte-length selector (n = 135, K = 8) costs exactly 127. Lower bound: the selector outputs plus the constant span all n+1 delta functions of the length, so the affine span of the constant, K inputs and m gates has dimension n+1, forcing m >= n - K; this holds for arbitrary gate bits under affine readout. Construction attaining n - K: the 2^(K-1) - K monomials of degree at least two in the K-1 low length bits (each an AND of an input bit and a lower-degree monomial or input; every function of the low bits, in particular each low threshold s_b = [b < l mod 2^(K-1)], is an affine form in the constant, inputs and these monomials by the algebraic normal form) plus the n - 2^(K-1) products of the high length bit with s_b for b < n - 2^(K-1). The length promise forces the low part below n - 2^(K-1) when the high bit is set, so t_b = x + s_b + x*s_b for b < n - 2^(K-1), t_b = x + s_b for n - 2^(K-1) <= b < 2^(K-1), and t_{2^(K-1)+b} = x*s_b, reusing the same products. The promise is essential: without it the threshold family on all 2^K lengths would cost 2^K - K - 1.",
+  "novelty": "Credited private-length pad10*1 pricing assumes the unary selector is given: exactly 1,080 AND gates for byte masking and exactly r-2 for bit masking at rate r, and the bit-oriented result states explicitly that deriving the selector from a binary length is not priced. The one credited derivation result prices a single point, the byte selector at n = 135, K = 8, at exactly 127 gates. This submission settles the whole frontier: for every length bound n with 2^(K-1) <= n < 2^K the derivation costs exactly n - K AND gates iff, so the bit-length selector that bit-oriented absorption needs costs exactly 1,075 gates at the Keccak-256 rate and the 127-gate byte figure is the n = 135 instance of a general law, not an isolated count. The exact cost is one gate per selector bit beyond the K binary inputs, and the saving against the unpromised 2^K - K - 1 comes entirely from the length promise: only n - 2^(K-1) high-bit products are needed, because the promise caps the low part when the high bit is set.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/968",
+      "relationship": "Credited bit-oriented private-length pad10*1 at exactly r-2 AND gates with the unary bit-length selector given as input; its limitations state explicitly that deriving the selector from a binary bit length is not priced. This submission prices that derivation at exactly 1,075 gates for n = 1086, K = 11, as the instance of the general n - K frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/820",
+      "relationship": "Credited exact 127 AND gates for deriving the byte-length unary selector (n = 135, K = 8) from a binary length. This submission proves the general exact frontier n - K for every bound 2^(K-1) <= n < 2^K, of which 127 is one instance; the proof is independent, with a delta-span dimension lower bound and a low-bit monomial plus high-bit product construction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/813",
+      "relationship": "Credited exact 1,080 AND gates for private-length pad10*1 masking with the unary selector given. That prices masking given the selector; this submission prices deriving the selector itself from the binary length, the complementary slice."
+    }
+  ],
+  "research_direction": "Exact AND-gate cost of deriving a unary length selector from a binary length for private-length pad10*1",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/968",
+        "title": "Bit-oriented private-length pad10*1 costs exactly r-2 AND gates at rate r: 1,086 for Keccak-256",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Stated-gap source: prices bit-oriented masking with the unary selector given and leaves deriving it from a binary bit length unpriced; this submission closes that gap at every length bound.",
+        "priority_evidence": "Merged credited contribution predating this submission; limitations gap read from the submission record."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/820",
+        "title": "Deriving the unary length selector from a binary length: exactly 127 AND gates (closing the stated gap in #813)",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Single-point predecessor at n = 135, K = 8; the general n - K frontier proved here subsumes that instance.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Checked the credited bit-oriented padding result's stated limitations for the unpriced binary-length selector derivation, then verified the general count: delta functions force m >= n - K by span dimension, and low-bit monomials of degree at least two (2^(K-1) - K gates) plus n - 2^(K-1) high-bit threshold products attain n - K under the length promise, which caps the low part when the high bit is set. Compared against credited and open track titles for binary length, unary selector and selector derivation; only the single-point byte result exists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-binary-length-unary-selector-exact-n-minus-k.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed Mathlib imports and audit Contribution.result (axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact AND-gate frontier for deriving a unary length selector from a binary length (n - K gates iff for 2^(K-1) <= n < 2^K, exactly 1,075 for the Keccak-256 bit-length selector) in Lean 4.36.0: delta-span dimension lower bound and low-bit monomial plus high-bit product construction under the length promise."
+  },
+  "limitations": "Selector derivation only, for a single length bound n with 2^(K-1) <= n < 2^K and correctness at lengths l <= n in the sequential AND-of-affine-forms model with affine readout. It does not price the joint cost of deriving the selector and masking the message register together, where gate sharing between the two slices is not ruled out, nor enforcing selector validity, multi-block absorption, joint optimization with the permutation, or digest-only computation. The lower bound holds for arbitrary gate bits under affine readout; plain AND gates attain it."
+}
