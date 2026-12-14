@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact input fan-out frontier of the Keccak chi layer: fan-out one impossible at any AND count, fan-out two attains 5n AND gates",
+  "claim": "Exact input fan-out frontier of the Keccak chi layer (theorem ChiFanOut.result). Consider the AND gate-bank model for n chi rows (n = 320 is the full Keccak-f[1600] chi layer): gates indexed by a finite type, gate i the product of two affine forms with linear coefficient vectors A i and B i over GF(2), and chi outputs recovered by affine readout. Applying the second finite difference in the two product directions of output j extracts the polar coefficient polar A B i j = A i (j+1) B i (j+2) + A i (j+2) B i (j+1) from gate i and delta_{t,j} from chi output t, so every such scheme satisfies the readout equation sum_i C t i * polar A B i j = delta_{t,j} for its readout coefficients C; the Lean theorem is stated for this exact polar abstraction. Then: (1) at least 5n AND gates are necessary (1,600 at n = 320); (2) input fan-out one is impossible at any gate count for n >= 1: if the operand supports supp A B i (input variables occurring in either operand of gate i) are pairwise disjoint across gates, no readout equation can hold, because a gate with nonzero polar vector contains an adjacent variable pair in its support, so at most floor(5n/2) gates are useful, while the readout equation forces at least 5n useful gates; (3) input fan-out two attains the bound: the standard gates q_t = (1 + x_{t+1}) x_{t+2} (A t the indicator of variable t+1, B t the indicator of t+2, readout C = identity) satisfy the readout equation with exactly 5n gates and every input variable occurs in exactly two operand positions. Hence the exact input fan-out threshold is two: fan-out one impossible however many AND gates are allowed, fan-out two optimal at 5n AND gates. Verbatim Lean statement (inside namespace ChiFanOut, with polar/supp as in the artifact):\ntheorem result :\n    (∀ (n : ℕ) (α : Type) [Fintype α]\n      (A B : α → (Fin n × Fin 5) → ZMod 2)\n      (C : (Fin n × Fin 5) → α → ZMod 2),\n      (∀ j t, ∑ i, C t i * polar A B i j = if t = j then 1 else 0) →\n      5 * n ≤ Fintype.card α) ∧\n    (∀ (n : ℕ), 0 < n → ∀ (α : Type) [Fintype α]\n      (A B : α → (Fin n × Fin 5) → ZMod 2)\n      (C : (Fin n × Fin 5) → α → ZMod 2),\n      (∀ v i i', i ≠ i' → v ∈ supp A B i → v ∉ supp A B i') →\n      (∀ j t, ∑ i, C t i * polar A B i j = if t = j then 1 else 0) →\n      False) ∧\n    (∀ n : ℕ, ∃ A B C : (Fin n × Fin 5) → (Fin n × Fin 5) → ZMod 2,\n      (∀ j t, ∑ i, C t i * polar A B i j = if t = j then 1 else 0) ∧\n      ∀ v, (Finset.univ.filter fun p : (Fin n × Fin 5) × Bool =>\n        (if p.2 then A p.1 v else B p.1 v) ≠ 0).card ≤ 2) :=",
+  "novelty": "We price the Keccak chi layer by input fan-out into AND operands, a resource distinct from gate count, depth, formula size and Toffoli input copying: sharing gate outputs arbitrarily in affine readout does not help if each input variable may occur in the operands of only one AND gate, and the threshold is exactly two occurrences per input. The proof is a support-counting frontier: useful gates consume disjoint adjacent variable pairs, at most floor(5n/2) of them, against the 5n dimension floor. This is not the formula fan-out-one frontier (gate outputs used once, inputs repeated freely at formula leaves), not the Toffoli-depth input-copy frontier (copies counted by depth in reversible circuits), and not an S-local operand restriction (operand supports confined to a prescribed set S): here operand supports are unrestricted in shape but pairwise disjoint across gates.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1323",
+      "relationship": "Open formula (fan-out-one) AND frontier of chi^2: gate outputs used once in a formula, inputs repeated at leaves. Different fan-out: here gate outputs are shared freely in affine readout and input occurrence across AND operands is bounded; forward chi layer, impossibility at fan-out one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1396",
+      "relationship": "Open multiplicative-formula frontier of chi iterates at fan-out one (formula gate counts by iterate). Formula model with leaf repetition, not operand-support disjointness in a shared gate bank."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1400",
+      "relationship": "Open Toffoli-depth / input-copy frontier: copied inputs counted by reversible-circuit depth. Different model and resource: XOR-AND gate bank with affine readout, input occurrence across operands, no depth or reversibility constraint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1297",
+      "relationship": "Open S-local multiplier operand frontier: exact 5n AND iff S is a neighbour-pair vertex cover. Operand supports are confined to a fixed set S there; here supports are arbitrary but pairwise disjoint across gates, giving impossibility rather than a vertex-cover criterion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1258",
+      "relationship": "Open cut-bilinear AND frontier: gates whose monomials cross a fixed partition. A partition restriction on each gate, not a global input-occurrence budget across gates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1301",
+      "relationship": "Open exact depth-two total gate frontier (1,600 AND and 1,600 XOR, no tradeoff). Gate counts at depth two with unrestricted input fan-out; the present frontier bounds input occurrence and shows fan-out one impossible at any AND count."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] chi circuit complexity: exact input fan-out threshold for AND gate banks with affine readout.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1323",
+        "title": "Exact formula (fan-out-one) AND frontier of Keccak chi^2: two ANDs per output bit, ten per row, no sharing (formal)",
+        "authors": [
+          "kxqcoamfb"
+        ],
+        "relationship": "Nearest fan-out terminology; formula output fan-out for chi^2, complementary to input operand fan-out for chi.",
+        "priority_evidence": "Open pull request #1323 in MuncleUscles/keccak-proving (checked 2026-12-14)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1400",
+        "title": "Exact Toffoli-depth / input-copy frontier of the Keccak chi layer: depth 3 free, depth 2 needs one copied input per row, depth 1 needs all 5n copied (formal)",
+        "authors": [
+          "xieyang285"
+        ],
+        "relationship": "Nearest input-copy resource; reversible depth model, complementary to gate-bank operand occurrence.",
+        "priority_evidence": "Open pull request #1400 in MuncleUscles/keccak-proving (checked 2026-12-14)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1297",
+        "title": "Keccak chi with S-local multiplier operand: exact 5n AND iff S is a neighbour-pair vertex cover, impossible otherwise",
+        "authors": [
+          "bder23041500"
+        ],
+        "relationship": "Nearest operand-support restriction; fixed support set S versus pairwise-disjoint supports across gates.",
+        "priority_evidence": "Open pull request #1297 in MuncleUscles/keccak-proving (checked 2026-12-14)."
+      }
+    ],
+    "discovery_basis": "Checked 2026-12-14: all 424 research-branch submission slugs in MuncleUscles/keccak-proving contain no input-fanout/operand-occurrence chi result (nearest slugs are formula, S-local, cut-bilinear and depth-two total-gate frontiers); all 1,404 PR titles (open+closed+merged, latest #1406 at final check) contain no input fan-out or variable-occurrence frontier (nearest #1323/#1396 formula fan-out-one, #1400 Toffoli input-copy, #1297 S-local operand, #1258 cut-bilinear); GitHub code search for FanOut, fanout, InputOccurrence, operandSupport in the repository returned zero theorem hits. Slug keccak-chi-input-fanout-frontier absent from the research branch. Standard-gate occurrence count two and polar identity verified by exhaustive Python enumeration for n = 1,2,3 rows before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-input-fanout-frontier.json",
+    "reproduce": "Run the pinned verifier on ChiFanOut.result. Local Lean 4.36.0 compile against pinned Mathlib with --trust=0 exits 0; #print axioms ChiFanOut.result lists only propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide. Independent Python enumeration checks the standard gates' occurrence count two and polar identity D_j(q_t) = delta_{t,j} for n = 1,2,3."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABE9cf52AC05a873d06f27D75519F7376339274a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and local compile check, with AI assistance."
+  },
+  "limitations": "AND gate-bank model with affine readout, stated via the polar readout equation that every such scheme satisfies; input fan-out one means operand supports pairwise disjoint across gates (a variable may occur in both operands of its single gate). Deeper circuits whose AND operands are nonlinear functions of earlier gates are not claimed."
+}
