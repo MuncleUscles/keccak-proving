@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Deterministic proof checking of EthLib Keccak chi layer needs exactly 3,200 trace-bit queries: arbitrary proof cannot help",
+  "claim": "A deterministic verifier checks a claimed EthLib Keccak chi layer B = chi A (ethereum/EthLib@212d502f, EthLib.Cryptography.Hash.Keccak.State/chi) by adaptively querying individual bits of the 3,200-bit trace (A,B) and bits of an arbitrary proof pi : Nat -> Bool supplied for the claim, with arbitrary computation between queries; the query at each step is a function of the previous answers, and an accepting path is a consistent answer list the verifier accepts. Completeness: for every A some proof yields an accepting path of length at most D. Soundness: for every off-graph claim B != chi A and every proof, no accepting path of length at most D exists. Such a verifier exists iff 3200 <= D. Querying every trace bit suffices (the proof is ignored). With D < 3200, the accepting path for a graph point queries fewer than 3,200 trace coordinates, so some coordinate is never queried; flipping it gives an off-graph claim with the same proof and the same answers along the path -- an output flip leaves the graph directly, and an input flip at lane l, bit z flips bit z of lane l of chi A because that lane of chi contains the input lane as its first XOR term. Hence an arbitrary-length proof cannot reduce the deterministic query cost of checking one Keccak chi layer at all: exact deterministic PCP-style query complexity 3,200.",
+  "novelty": "Crowding check 2026-12-15: credited research tree refreshed (433 submissions), bricks index 388 (queries pcp / proof oracle / deterministic verifier / decision tree / query complexity / locally checkable: 0 matches each; query: 3 matches, all chunk/parity query floors), and GitHub PR search (858 open; decision-tree/query PRs concern round output bits, chi-row parity and sensitivity, none proof-oracle checking of the chi graph; deterministic proof checking / 3,200 trace-bit queries: 0 hits). The cost model is new for the track: adaptive deterministic coordinate queries to the trace plus an arbitrary proof oracle, i.e. deterministic PCP query complexity of the chi layer graph, with an exact iff frontier. The mechanism -- an unqueried coordinate flip that stays off-graph because chi lane l contains input lane l as its first XOR term -- is distinct from chunk-query readout floors, linear-oracle answer budgets, streaming state complexity, local-constraint width and sensitivity/certificate values for output bits.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 EthLib/Cryptography/Hash/Keccak.lean (State, chi, State.zero, State.xorLane)",
+      "relationship": "Upstream definitions used under their own names, single import EthLib.Cryptography.Hash.Keccak; the root statement spells out the trace bits from the upstream State lane fields and quantifies over B != chi A. Upstream states no query/checking cost; the exact deterministic proof-checking query frontier is proved here."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited chi-chunk-query-frontier (2/4/8-bit chunk query floors 19,200/9,600/4,800)",
+      "relationship": "Nonadaptive chunk reads from a shared correction table with affine readout, over 24 chi inputs. Here queries are adaptive single trace bits plus an arbitrary proof oracle for one chi layer graph membership; no table, no readout, and the proof oracle is shown useless deterministically."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open #841 linear-oracle answer-bit budget 38,400 for all 24 chi layers",
+      "relationship": "Nonadaptive GF(2)-linear functionals of the whole trace with a decoder outputting every chi bit. Here the verifier adaptively queries coordinates and proof bits and only decides graph membership; linearity is not assumed and adaptivity plus proof still cannot beat 3,200."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open #989 streaming check of the Keccak chi layer (2^1600 states input-first, 33 row-major)",
+      "relationship": "One-pass finite-state checking in a fixed coordinate order, cost measured in states. Here the verifier chooses coordinates adaptively and may consult an arbitrary proof; cost is query count, and the exact value is the full trace length."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open #725/#1193/#717 decision-tree/sensitivity/certificate values for round output bits and chi rows; credited keccak-chi-local-constraint-width-seven-exact-960",
+      "relationship": "Query measures for computing output bits/parities, and lookup-width constraint systems checking the layer. None gives a proof oracle to the checker or measures adaptive query cost of graph membership; the proof-oracle impossibility below 3,200 is the new content."
+    },
+    {
+      "reference": "Arora-Safra / Arora-Lund-Motwani-Sudan-Szegedy PCP theorem (deterministic vs randomized proof checking)",
+      "relationship": "Classical context: randomized PCP verifiers check proofs with few queries. This bundle proves the deterministic analogue for the Keccak chi layer is maximal -- no proof helps at all below reading the whole 3,200-bit trace -- so randomness is essential for any local checking of chi layers."
+    }
+  ],
+  "research_direction": "Keccak chi layer checking cost: exact deterministic adaptive query complexity with arbitrary proof oracle (PCP-style local checking frontier)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the chi step whose layer graph is being checked; the theorem is anchored in the EthLib formalization of that step.",
+        "priority_evidence": "Track search 2026-12-15 (433 credited slugs, 388 bricks, GitHub PR titles) found no deterministic proof-checking query result for the chi layer; FIPS 202 states no checking cost."
+      },
+      {
+        "reference": "https://en.wikipedia.org/wiki/PCP_theorem",
+        "title": "PCP theorem",
+        "authors": [
+          "classical complexity theory"
+        ],
+        "relationship": "Source of the proof-oracle query model transcribed in the bundle; the exact deterministic frontier for the Keccak chi layer is proved here.",
+        "priority_evidence": "No prior track record states deterministic PCP query complexity for Keccak chi checking."
+      }
+    ],
+    "discovery_basis": "Refreshed credited research tree (433 submissions), bricks index queries (388 bricks; pcp/proof oracle/deterministic verifier/decision tree/query complexity/locally checkable all 0), and GitHub PR title search (858 open) on 2026-12-15; nearest families are chunk-query floors, linear-oracle budgets, streaming state complexity and output-bit decision trees, none with a proof oracle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-deterministic-pcp-query-exact-3200.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-deterministic-pcp-query-exact-3200.json --lean. Locally, the identical proof script was verified on a same-shape stub transcription of EthLib State/chi/State.zero/State.xorLane (chi and xorLane copied lane-for-lane from the pinned commit) with Lean 4.36.0 core --trust=0 exit 0, axioms exactly propext, Classical.choice, Quot.sound; EthLib oleans are not installed locally, so the real source (imports [EthLib.Cryptography.Hash.Keccak]) awaits the hosted Lean check."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x41562fea8d28f4Ae94410079733594E3FE1a44D6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Refreshed credited slugs, searched bricks index and open/merged PR titles for proof-checking/query cost models, formulated the exact deterministic PCP query iff over the EthLib chi layer graph, and wrote the proof; proof logic kernel-checked locally on a same-shape EthLib stub with Lean 4.36.0. AI-assisted formalization; the Keccak definitions are the EthLib authors'."
+  },
+  "limitations": "Exact for deterministic adaptive coordinate queries to the 3,200 trace bits plus arbitrary proof bits, with arbitrary computation between queries and perfect completeness/soundness as stated. Randomized verifiers (where PCP-style local checking becomes possible), parity/linear queries, and multi-round trace checking are outside the statement. Local verification used a same-shape stub because EthLib oleans are unavailable locally; the submitted source imports EthLib.Cryptography.Hash.Keccak for the hosted check."
+}
