@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi layer black-pebbling number is exactly 5n+2: 1,602 live values for the full layer",
+  "claim": "Contribution.result prices the Keccak chi layer in the black-pebbling model: the DAG has, for each of n rows, five input bits, five product bits (1+x[i+1])*x[i+2] and five output bits x[i] XOR the product, with the FIPS 202 chi predecessor structure. A schedule holds a set of live values, starts empty, and each step adds one value whose predecessors are all live (inputs have no predecessors and may be re-read) or removes one value; it ends holding exactly the 5n output bits. Every such schedule, with arbitrary order and recomputation, at some point holds at least 5n+2 live values, and 5n+2 always suffice by evaluating row by row with a three-value workspace, so the exact black-pebbling number is 5n+2 and the full 320-row Keccak-f[1600] chi layer needs exactly 1,602 simultaneously live values. The obstruction is the last output to appear: just before it is placed some output is still missing, the step that first completes the output set must place that output, and at that moment its input bit and product bit are both still live alongside all 5n outputs.",
+  "novelty": "Chi has been priced by gate count over every binary basis, by constraint incidence, by sketch dimension and by register-bank and spill storage for witness rows, but not by pebbling number: the peak number of simultaneously live values in any evaluation schedule that retains all outputs. This is the memory-side resource that bounds register pressure and witness materialization for the layer, dual to the AND-gate count. The exact value 5n+2 is forced by the predecessors of the last-placed output, not by counting gates, and the row-local three-value workspace shows the bound is tight for arbitrary schedules, orders and recomputation with re-readable inputs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/326",
+      "relationship": "Credited exact memory-time optimality and binomial checkpointing frontier for reverse-pass 24-round Keccak-f[1600] GKR witness generation. Different resource and granularity: checkpoint storage over rounds for reverse witness generation, not the peak live-value count of evaluating one chi layer with all outputs retained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1099",
+      "relationship": "Credited exact five nonlinear gates per chi row over every binary gate basis. Different resource: gate count with free fanout, which does not bound how many values must be simultaneously live; the present result prices peak liveness under arbitrary scheduling."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/488",
+      "relationship": "Credited exact cancellation-free XOR complexity of the theta layer. Different layer and resource: XOR gate count for theta, not pebbling/live-value cost for chi."
+    }
+  ],
+  "research_direction": "Exact black-pebbling peak live-value cost of the Keccak chi layer",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Section 3.2.4) priced here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1099",
+        "title": "Keccak chi layer over every binary gate basis: exactly five gates per row for nonlinear gates",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Establishes the five-product-per-row chi DAG structure whose live-value cost is priced here.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Asked for the peak number of live values needed to materialize all chi outputs, the memory dual of the known five-gates-per-row count. Row-by-row evaluation keeps finished outputs plus at most three workspace values (two inputs and a product, or input, product and output), giving 5n+2. For the lower bound, look at the last moment some output is missing: the next step must place an output, and its input and product predecessors are live at that moment together with all 5n outputs, so every schedule peaks at 5n+2 or more regardless of order or recomputation. Compared against credited and open track titles for pebbling, register, spill, bank and live-value models; no pebbling pricing of the chi layer exists."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact black-pebbling number 5n+2 of the Keccak chi layer: the last-output predecessor lower bound for arbitrary schedules and the row-local three-value workspace construction, in Lean 4.36.0 core-only with axioms propext, Classical.choice, Quot.sound.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is one chi layer over n independent rows in the black-pebbling model: inputs may be re-read at any time, all 5n outputs must be retained at the end, cost is the peak number of live values, and each product/output value is one pebble. Theta/rho/pi/iota, multi-round composition, white pebbling, pebbling time, gate count, and schedules that stream outputs away instead of retaining them are not priced here. The row workspace transition table is a finite check by kernel decide with no native_decide.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-pebbling-exact-5n-plus-2.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and audit the stated theorem (axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": []
+}
