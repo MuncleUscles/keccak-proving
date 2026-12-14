@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Word-parallel private-length pad10*1: m wires of width w suffice iff 1080 <= m*w, exactly 17 word-ANDs",
+  "claim": "One-block Keccak-256 padding with a private byte length l, 0 <= l <= 135, inputs the 135 unary length-selector bits t_b = [b < l] and an arbitrary 1,080-bit message register whose bits at or beyond the length are unconstrained and must be masked out; the output is the full 1,088-bit padded rate block. Consider a word-parallel readout with m wires of width w: the m*w bit slots are arbitrary Boolean functions of the selector and message inputs, and every padded output bit is an affine function of the inputs xor an xor-sum of a subset of the slots, correct for every l <= 135 and every message register. The theorem WordPad.main (core-only Lean, no imports) proves such a readout exists if and only if 1080 <= m*w, for every m and w. In particular private-length masking costs exactly 17 word-AND gates of width 64 (WordPad.word64: 17 suffice, 16 do not, since 16*64 = 1024 < 1080 <= 1088 = 17*64), exactly 135 byte-wide wires, and no sharing, depth, operand form or nonlinear wire computation can beat the width product. Construction: the 1,080 masked bits t_{j/8} and M_j are the slots, grouped arbitrarily into m wires of width w, each slot an AND of a selector bit and a message bit; the pad marker bits are affine in the selector. Lower bound: second finite differences at valid selector patterns, flipping the length step l = j/8 to j/8+1 and message bit j, extract exactly output bit j among the 1,080 message outputs and annihilate every affine readout part, so the identity factors through the m*w slots and pivot elimination forces 1080 <= m*w.",
+  "novelty": "Credited private-length pad10*1 pricing is bit-level: exactly 1,080 AND gates with a unary selector, with open work on bit-oriented lengths and multi-block absorption. None prices the word-parallel resource: how many wires of a given width masking a private length into a rate block needs when the wire content is arbitrary and readout is affine. The answer is the sharp product frontier 1080 <= m*w, so the 17 word-ANDs a software implementation would spend masking the final block are optimal against arbitrary wire functions, and the one wasted slot column (1088 - 1080) is forced by the width arithmetic alone. Selector monotonicity cannot be used to share below the product, since the extraction only evaluates valid selector patterns.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/813",
+      "relationship": "Credited exact 1,080 bit-level AND gates for private-length pad10*1 with a unary selector. The present result prices arbitrary wire width w: exact iff 1080 <= m*w, 17 word-ANDs at width 64, against arbitrary wire functions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/968",
+      "relationship": "Open bit-oriented private-length pad10*1 at exactly r-2 bit gates. That varies the length granularity at bit level; the present result varies the wire width at byte granularity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/843",
+      "relationship": "Open multi-block private-length pad10*1 and selector frontiers at bit level. The present result is the single-block word-parallel frontier."
+    }
+  ],
+  "research_direction": "Exact word-parallel masking cost of private-length pad10*1 absorption under affine readout.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/813",
+        "title": "Exact AND cost of private-length pad10*1 for one-block Keccak-256: 1,080 gates iff with a unary length selector",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Establishes the bit-level masking cost and the valid-pattern second-difference extraction extended here to arbitrary wire width.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Grouped the 1,080 masked bits into wires of width w for the construction, and checked that the valid-pattern second-difference extraction factors the 1,080 identity through the m*w slots regardless of grouping, giving the matching product lower bound by pivot elimination; 17*64 = 1088 is the first width-64 product reaching 1,080. Compared against credited and open track titles for pad10*1, masking, word and lane costs; no word-wire frontier for private-length padding exists."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact word-parallel masking frontier of private-length pad10*1 for one-block Keccak-256 (m wires of width w iff 1080 <= m*w, exactly 17 word-ANDs at width 64) against arbitrary wire functions with affine parity readout, in core-only Lean 4.36.0 with no imports: masked-bit construction with affine pad markers and valid-pattern second-difference lower bound by pivot elimination.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Single-block case l <= 135 with the unary selector bits given as inputs and correctness at valid selector patterns for arbitrary message-register bits, in the affine parity readout model with arbitrary wire slots. It does not price deriving the selector from a binary length, enforcing selector validity, multi-block absorption, joint optimization with the permutation, or digest-only computation. The 17 figure is the width-64 instance of the product frontier.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-pad10star1-word-wire-width-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (core-only, no imports) and audit the stated theorem (axioms: propext, Quot.sound)."
+  },
+  "dependencies": []
+}
