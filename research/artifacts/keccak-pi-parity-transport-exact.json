@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic"
+  ],
+  "source": "\n/-! # Keccak pi parity transport exact: column parity after pi is row parity before pi (formal)\n\nFor the FIPS 202 pi lane permutation (x,y)->(y,2x+3y) over GF(2) bits: column parity after pi at X equals row parity before pi at X for every X,z, and row parity after pi at Y equals the diagonal parity sum_X A[3Y+X][X][z] before pi.\n-/\n\nnamespace KeccakPiParity\nabbrev State := ZMod 5 → ZMod 5 → ZMod 64 → ZMod 2\n/-- FIPS 202 pi lane permutation (before rho offsets):\nlane (x,y) moves to (y, 2x+3y); as a state map\n`pi A X Y z = A ((Y-3X)/2) X z`, i.e. x = 3(Y-3X) since 2⁻¹=3 mod 5. -/\ndef pi (A : State) : State :=\n  fun X Y z => A (3 * (Y - 3 * X)) X z\n/-- Column parity C[x][z] = sum over y. -/\ndef colParity (A : State) (x : ZMod 5) (z : ZMod 64) : ZMod 2 :=\n  ∑ y, A x y z\n/-- Row parity R[y][z] = sum over x. -/\ndef rowParity (A : State) (y : ZMod 5) (z : ZMod 64) : ZMod 2 :=\n  ∑ x, A x y z\n/-- Pi transports parity exactly: column parity after pi is the\nrow parity before pi, and row parity after pi is the diagonal parity\nsum_X A[3Y+X][X][z] before pi. -/\ntheorem result (A : State) :\n    (∀ X z, colParity (pi A) X z = rowParity A X z)\n    ∧ (∀ Y z, rowParity (pi A) Y z = ∑ X, A (3 * Y + X) X z) := by\n  constructor\n  · intro X z\n    simp only [colParity, rowParity, pi]\n    let e : ZMod 5 ≃ ZMod 5 :=\n      { toFun := fun Y => 3 * (Y - 3 * X)\n        invFun := fun x => 2 * x + 3 * X\n        left_inv := fun Y => by revert X Y; decide\n        right_inv := fun x => by revert X x; decide }\n    exact e.sum_comp (fun x => A x X z)\n  · intro Y z\n    simp only [rowParity, pi]\n    apply Finset.sum_congr rfl\n    intro X _\n    congr 2\n    revert X Y; decide\nend KeccakPiParity\n",
+  "theorem": "KeccakPiParity.result",
+  "dependencies": []
+}
