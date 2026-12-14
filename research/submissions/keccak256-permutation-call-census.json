@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Keccak-f[1600] call census for Keccak-256: blockCount = size/136 + 1 permutation calls",
+  "claim": "Proves keccak256_permutation_call_census over pinned EthLib: running keccak256With in a counting StateM Nat monad that increments once per Keccak-f[1600] application returns exactly (keccak256 msg, blockCount RATE_256 msg.size), where blockCount RATE_256 msg.size = msg.size/136 + 1, and this count equals 1 iff msg.size < 136; the lane-array entry point keccak256LanesWith likewise makes exactly blockCount RATE_256 (8*lanes.size) calls and returns keccak256Lanes lanes. This is the exact permutation-call census that circuit cost models (AND-gate programs, GKR/sumcheck round counts) multiply by the per-permutation cost: one call per absorbed 136-byte block plus the final padded block, with no hidden extra or missing call.",
+  "novelty": "EthLib proves query/charge upper bounds for its Hasher oracle model and credited keccak-proving work covers two-block query complexity and oracle dependence, but neither the library nor credited records state the exact number of Keccak-f[1600] applications keccak256With/keccak256LanesWith perform for arbitrary message length, nor that a counting run returns the standard digest. Screening of keccak-proving research records and PRs (2026-12-14) found no credited or in-flight duplicate of this census.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Proofs.Hash.Keccak.Basic (pinned EthLib)",
+      "relationship": "Library defines blockCount, spongeAbsorb and keccak256With_eq_squeeze256 and proves oracle query bounds; it does not count permutation applications of the sponge itself."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PRs #704, #966 (screened 2026-12-14)",
+      "relationship": "Credited/adjacent work on two-block query complexity and oracle dependence; neither gives the general exact call census for arbitrary lengths proved here."
+    }
+  ],
+  "research_direction": "Keccak circuit cost accounting: exact permutation-call counts as the multiplier for per-permutation AND-gate and GKR/sumcheck costs.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib formal Ethereum library",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Proof developed against pinned EthLib Keccak sponge definitions and proof modules.",
+        "priority_evidence": "Pinned EthLib per keccak-proving Policy v7; Hash/Keccak.lean identical across the track pin and the local checkout used for verification."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak sponge construction, pad10*1 padding and Keccak-f[1600] permutation that EthLib formalizes.",
+        "priority_evidence": "Published 2015; EthLib Keccak module documentation cites FIPS 202 algorithms."
+      }
+    ],
+    "discovery_basis": "Screened keccak-proving research submission records (374) and open/closed PRs for blockCount, call counting and query complexity before proving; closest results are bounds and two-block special cases, no exact census duplicate. Proof written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-permutation-call-census.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak256-permutation-call-census.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: induction on absorbBlocks showing a counting permutation adds exactly one per absorbed block while preserving the pure result, then unfolding spongeAbsorb/stateBeforeLastPermutation to add the final call, for both byte-message and lane-array entry points."
+  },
+  "limitations": "Census counts Keccak-f[1600] applications in EthLib sponge formalization at rate 136 only; it does not bound gates inside one permutation, other rates, or SHAKE output squeezing calls."
+}
