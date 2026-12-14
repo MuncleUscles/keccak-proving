@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Boolean-to-arithmetic share conversion for a Keccak lane needs exactly 63 message bits: one-way frontier (formal)",
+  "claim": "Exact one-way communication frontier for converting a two-share Boolean (XOR) sharing of a Keccak-f[1600] lane into a two-share arithmetic sharing modulo 2^64. A lane share is a pair (low 63 bits, top bit); the secret lane is the XOR of the two Boolean shares. Alice holds share a, Bob holds share b. Alice outputs an arithmetic share f(a) locally and sends one message m(a) taking values in an alphabet of size M; Bob outputs g(b, m(a)); correctness is f(a) + g(b, m(a)) = a xor b (mod 2^64) for every pair of shares a, b. The theorem proves, for lane width n+1 in general (n = 63 for Keccak): (1) lower bound M >= 2^n for every such protocol, with f, m, g arbitrary functions, so at least n = 63 message bits are necessary and purely local conversion (M = 1) is impossible at every lane width above one bit; the proof shows each message fiber contains at most two Alice shares, and two shares in one fiber differ only in the top bit. Shared randomness cannot help, since the bound applies to the protocol at each fixed randomness value. (2) The bound is attained: Alice sends exactly her low 63 bits (M = 2^63), outputs her share value, and Bob reconstructs the complementary arithmetic share from his share and the message, with the borrow into the top bit accounted exactly. Converting all 25 lanes lane-by-lane therefore costs exactly 25*63 = 1575 message bits.",
+  "novelty": "Share conversion is absent from this track: title sweep of 949 research PRs plus open #1020/#1021 and body searches on 14 Dec 2026 returned arithmetic share 0, share conversion 0, B2A 0, A2B 0 and arithmetic masking 0. Nearest records price other masked-Keccak resources: refresh randomness #916, masked chi gate complexity #973/#876, two-share probing-private AND-randomness Pareto #738, non-complete share threshold #703/#878, and total share-register Hamming-weight leakage #1019 (active). None prices communication for changing the sharing type of a lane. The exact frontier here is the fiber law: one message can serve at most two Alice shares and they must differ only in the top bit, forcing 63 bits per 64-bit lane, with an explicit borrow-exact protocol attaining it. Disjoint from credited affine symmetry #823 and from the rejected SP 800-185 framing and SHAKE squeeze families; no framing claim.",
+  "prior_art": [
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 defines the 25 lanes of 64 bits in the Keccak-f[1600] state whose Boolean-to-arithmetic share conversion is priced here. It states no masking or conversion result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/916",
+      "relationship": "Refresh randomness frontier for masked chi shares: n+1 shares need exactly n fresh bits per state bit. Prices fresh randomness, not communication for changing sharing type."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/973",
+      "relationship": "Merged d-share masked chi complexity frontier. Gate counts for masked gadgets, no share-conversion communication bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/738",
+      "relationship": "AND-randomness Pareto frontier for two-share probing-private masked chi readout. Prices gates and randomness of a readout, not Boolean-to-arithmetic conversion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1019",
+      "relationship": "Active total Hamming-weight leakage frontier for masked Keccak state shares. Leakage observable, no conversion protocol or communication cost."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] masking cost: exact one-way communication frontier for Boolean-to-arithmetic share conversion of a 64-bit lane.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the 64-bit lanes of the Keccak-f[1600] state converted here.",
+        "priority_evidence": "FIPS 202, August 2015; Boolean and arithmetic masking and share conversion in masked implementations long predate this formalization."
+      }
+    ],
+    "discovery_basis": "Prior-art refresh on 2026-12-14 over keccak-proving (949 research PR titles plus open #1020/#1021): body searches arithmetic share 0, share conversion 0, B2A 0, A2B 0; nearest #916 refresh randomness, #973 masked complexity, #738 probing Pareto, #703/#878 share thresholds, #1019 Hamming-weight leakage. The exact joint frontier (message alphabet at least 2^63 for a 64-bit lane via the two-shares-per-fiber top-bit law, attained by sending the low 63 bits with borrow-exact reconstruction), formalized in Lean with Mathlib imports, is the contribution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/boolean-arithmetic-share-conversion-keccak-lane-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/boolean-arithmetic-share-conversion-keccak-lane-exact-frontier.json --lean. The source also compiles standalone with Lean 4.36 and Mathlib (imports listed in the artifact), sorry and native_decide count 0, axioms propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7C9B4d03Dc58E671E00C0A0ed448b6148078f6A8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact one-way communication frontier for Boolean-to-arithmetic share conversion of a Keccak lane in Lean: message alphabet at least 2^n at lane width n+1 (63 bits at width 64) via the fiber law that colliding Alice shares differ only in the top bit, and an attaining protocol sending the low bits with borrow-exact reconstruction. No credited dependency is reused. Prepared with AI assistance."
+  },
+  "limitations": "One-way communication from Alice to Bob with Alice output share depending only on her Boolean share; two-way interactive conversion, arithmetic-to-Boolean conversion, more than two shares, and a joint 25-lane protocol lower bound are not claimed (1575 bits is the exact per-lane cost summed over lanes). Correctness is for every pair of shares; probing security of the converted sharing and gate counts of an implementation are not reproved."
+}
