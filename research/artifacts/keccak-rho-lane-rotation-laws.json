@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+  ],
+  "source": "\nnamespace Contribution\n\nopen Finset\n\n/-- A Keccak lane: 64 bits over GF(2). -/\nabbrev Lane := ZMod 64 → ZMod 2\n\n/-- The ρ rotation of one lane by `k` bit positions (FIPS 202 §3.2.2):\n`(rot k a) z = a (z + k)`, indices modulo 64. -/\ndef rot (k : ℕ) (a : Lane) (z : ZMod 64) : ZMod 2 := a (z + k)\n\ntheorem rot_zero (a : Lane) : rot 0 a = a := by\n  funext z; simp [rot]\n\ntheorem rot_add (m n : ℕ) (a : Lane) : rot (m + n) a = rot n (rot m a) := by\n  funext z\n  simp only [rot]\n  congr 1\n  push_cast\n  ring\n\ntheorem rot_period (a : Lane) : rot 64 a = a := by\n  funext z\n  simp only [rot]\n  rw [show ((64 : ℕ) : ZMod 64) = 0 by decide, add_zero]\n\ntheorem rot_sum (k : ℕ) (a : Lane) : (∑ z, rot k a z) = ∑ z, a z := by\n  exact Fintype.sum_equiv (Equiv.addRight (k : ZMod 64)) _ _ (fun z => rfl)\n\ntheorem result :\n    (∀ a : Lane, rot 0 a = a)\n    ∧ (∀ (m n : ℕ) (a : Lane), rot (m + n) a = rot n (rot m a))\n    ∧ (∀ a : Lane, rot 64 a = a)\n    ∧ (∀ (k : ℕ) (a : Lane), (∑ z, rot k a z) = ∑ z, a z) :=\n  ⟨rot_zero, rot_add, rot_period, rot_sum⟩\n\nend Contribution\n\n\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
