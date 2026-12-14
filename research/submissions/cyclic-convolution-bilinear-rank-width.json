@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Cyclic-convolution bilinear RMFE width is exactly the rank: reduced product folding buys nothing",
+  "claim": "CyclicBilinearWidth.cyclic_bilinear_rank_width proves the exact scalar-readout width law for binary polynomial packing (RMFE) with the reduced product. Model: k channels, two arbitrary encoders phi and psi (not assumed equal, additive, or linear) mapping inputs x, y : Fin k -> ZMod 2 to length-d binary coefficient vectors, and an arbitrary decoder seeing only their cyclic convolution (the product in F_2[X] / (X^d - 1) presented concretely on coefficients, coeff n = sum_i a_i * b_{n-i}), required to output B(x, y) = sum_i F x i * G y i for every input pair, where F, G : F_2^k -> F_2^r are surjective maps (linearity is not needed; for surjective linear F, G this is a bilinear form of rank r, possibly degenerate (r < k) and not necessarily symmetric). Theorem: a scheme exists if and only if r <= d. Lower bound: the coefficient readout of phi determines F x (varying y over a right inverse of G separates every coordinate of F x), and F is onto, so the readout takes 2^r values among 2^d coefficient patterns; wraparound folding cannot compress below the rank. Construction attaining length r reads a single coefficient: phi stores F x in order, psi stores G y reversed, and coefficient r - 1 of the cyclic convolution is B(x, y). Corollaries formalized or checked: the k-channel dot product (F = G = id) costs exactly length k at every k (32 and 64 checked, length 31 at k = 32 impossible); a rank-one target B(x, y) = x_0 * y_0 on 32 channels costs length 1 and length 0 is impossible; the zero target costs length 0. The reduced-product length is governed by the rank of the target, not the channel count.",
+  "novelty": "This prices the reduced/quotient-product quadrant that the credited unreduced-product bundles explicitly leave open: the approximate width floor (merged) states reduced/quotient products are outside its statement, and the same-encoder scalar and symmetric-bilinear classifications likewise price only the ordinary unreduced product. The answer is exact and negative in the useful direction: folding wraparound terms modulo X^d - 1 buys no compression at all for scalar bilinear readout, since the exact cyclic length equals the rank r, against arbitrary (nonlinear) encoders and an arbitrary decoder of the whole convolution, with a one-coefficient construction. It also covers degenerate and non-symmetric targets (a rank-one target on 32 channels at length 1), which the same-encoder classification cannot state. Rechecked 2026-12-15 (research head 9e0e36ed): slug absent from research; open cyclic neighbours price different targets -- #1243 vector cyclic packing floor d >= 2k (all coordinate products), #1445 width-3 cyclic capacity, #1264 cyclic cross-correlation vector width k, #1069 shift-equivariant unreduced diagonal packing. None states the scalar bilinear rank law for the cyclic product.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1135",
+      "relationship": "Credited merged approximate RMFE width floor for the unreduced product; its limitations explicitly list reduced/quotient products as not priced. The present law prices exactly that product variant, in the exact (error-free) scalar bilinear setting, with length equal to the rank."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/927",
+      "relationship": "Credited merged same-encoder classification for the unreduced product: every nondegenerate symmetric bilinear form costs width k or k + 1 by parity type. The present law is the reduced-product counterpart with different encoders and arbitrary rank, where no parity obstruction appears and length is exactly r."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1069",
+      "relationship": "Concurrent open shift-equivariant encoder impossibility for unreduced diagonal (vector) packing. Different product (unreduced), different target (coordinatewise products), and a symmetry restriction on the encoder; it does not price cyclic-convolution scalar readout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1243",
+      "relationship": "Concurrent open cyclic-convolution vector-packing floor d >= 2k for recovering all coordinate products. Different target (vector vs scalar bilinear readout) and different law (2k vs rank r); it does not price scalar readout of a rank-r target, and the present exact iff is compatible with it."
+    }
+  ],
+  "research_direction": "Exact RMFE scalar-readout width laws by bilinear target rank and product type: unreduced, cyclic-reduced, degenerate targets.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1135",
+        "title": "Approximate RMFE width floor: tolerating e wrong output channels still forces 2^k <= 2^d * V(k,e) against arbitrary encoder and decoder",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Merged unreduced-product width floor whose stated limitations flag reduced/quotient products as unpriced; extended here to the exact cyclic-convolution rank law.",
+        "priority_evidence": "Merged credited contribution predating this submission; checked on research head dc3fcf76, 2026-12-14."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/927",
+        "title": "Single-coefficient RMFE width for every nondegenerate symmetric bilinear form: parity-alternating type decides k or k+1",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Merged same-encoder nondegenerate symmetric classification for the unreduced product; the reduced-product, arbitrary-rank counterpart is priced here.",
+        "priority_evidence": "Merged credited contribution predating this submission; checked on research head dc3fcf76, 2026-12-14."
+      }
+    ],
+    "discovery_basis": "Searched the track research branch and open pull requests on 2026-12-14, refreshed 2026-12-15 at research head 9e0e36ed, for cyclic, quotient, reduced and convolution results; merged unreduced-product bundles explicitly leave reduced/quotient products unpriced, and open cyclic PRs (#1243, #1445, #1264) price vector/capacity targets, not the scalar bilinear rank law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cyclic-convolution-bilinear-rank-width.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and Mathlib v4.36.0 and audit CyclicBilinearWidth.cyclic_bilinear_rank_width (axioms: propext, Classical.choice, Quot.sound). Stand-in checks: dot product at 32 channels feasible at cyclic length 32, infeasible at 31; dot product at 64 channels feasible at 64; rank-one target x_0*y_0 on 32 channels feasible at length 1, infeasible at 0; zero target feasible at length 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8e12FC3c54456B2a17aa7c015960173eEF1FE3FD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact cyclic-convolution (reduced-product) bilinear RMFE width law: scheme exists iff the convolution length d is at least the rank r of the target factored through surjective linear F, G, against arbitrary encoders and decoder (readout-determines-F counting lower bound, reversed-storage one-coefficient construction), with dot-product and rank-one degenerate corollaries."
+  },
+  "limitations": "Scalar readout of one bilinear target only: this does not price vector-valued cyclic packing (recovering individual coordinate products from a cyclic convolution) or the unreduced vector widths d*(k). Both operands share one convolution length d, as the quotient ring requires; a shared-encoder (phi = psi) cyclic law, where a parity-type obstruction may return, is not claimed. The target is presented in factored form through surjective linear F, G, which is exactly the class of rank-r bilinear forms, but the equivalence with a Mathlib finrank-of-associated-map definition is argued in prose, not formalized. Approximate or noisy decoding, list decoding, average-error decoding, and decoder side information under the cyclic product are outside the statement. No prover runtime, circuit, or gas claim is made."
+}
