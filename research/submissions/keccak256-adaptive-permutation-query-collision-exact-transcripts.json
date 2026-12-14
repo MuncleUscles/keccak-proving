@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Adaptive permutation-query collision search against Keccak-256: exactly (2^256)_q (2^1344)^q failing transcripts, adaptivity buys nothing",
+  "claim": "Contribution.result proves the exact adaptive collision frontier for the Keccak-256 sponge under direct permutation access, the indifferentiability game, which is stronger than hash-only access. An adversary adaptively chooses each next Keccak-f[1600] permutation input from the full history of previous input/output pairs, always fresh, and wins when two outputs share the same 256-bit digest prefix. For a general finite state type S, digest type D, and digest map dig whose fibers all have size b (Keccak-256: |S| = 2^1600, |D| = 2^256, b = 2^1344), and for every adaptive fresh-input strategy, the number of failing length-q transcripts with all digests distinct is exactly |D|.descFactorial q * b^q and the number of all length-q transcripts is exactly |S|.descFactorial q. Hence for Keccak-256 exactly (2^256)_q (2^1344)^q of the (2^1600)_q transcripts fail, the exact collision success probability over a uniform permutation is 1 - (2^256)_q (2^1344)^q/(2^1600)_q with no sponge-loss error term, adaptivity buys exactly nothing over nonadaptive distinct inputs, and a collision is forced exactly when q > 2^256.",
+  "novelty": "Exact output-tuple counting for q distinct nonadaptive single-block inputs gives the numbers (2^256)_q (2^1344)^q of (2^1600)_q, and adaptive multi-target preimage search in the random-oracle model has success exactly 1-(1-t/2^256)^q. Neither prices an adaptive adversary with direct access to the permutation itself, choosing unrestricted inputs from the full history and seeing full 1600-bit outputs, which is the adversary in the sponge indifferentiability game. This result formalizes that adversary as a strategy function on newest-first histories with fresh inputs and outputs, and proves the failing-transcript count is exactly the falling-factorial law for every strategy: at step j there are exactly (2^256-j)*2^1344 failing extensions and 2^1600-j total extensions, independent of the strategy and of the history, because a fresh digest automatically gives a fresh output. Adaptivity is therefore priced at exactly zero in the permutation model, the collision law is exact with no sponge-loss term, and the forced-collision threshold q > 2^256 is sharp. Searches over open, closed and merged PRs for adaptive collision, failing transcripts, transcript counting, strategy-independent collision, permutation-query collision and birthday adaptivity found the nonadaptive output-tuple count, the random-oracle adaptive preimage law, and one-sided multi-block resistance bounds with a sponge-loss term, but no adaptive permutation-query collision transcript frontier.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #920: Exact Keccak-256 sponge collision frontier: capacity factor over the random-oracle birthday product",
+      "relationship": "Counts injective output tuples for q distinct nonadaptive single-block inputs: exactly (2^256)_q (2^1344)^q of (2^1600)_q have no digest collision. Here the adversary is adaptive with direct permutation access, unrestricted fresh inputs chosen from the full history and full-state outputs, and the same numbers are proved as exact failing/all transcript counts for every strategy, pricing adaptivity at exactly zero."
+    },
+    {
+      "reference": "keccak-proving PR #1260: Exact multi-target preimage query frontier for Keccak-256: adaptivity buys nothing, success exactly 1-(1-t/2^256)^q",
+      "relationship": "Prices adaptive target hitting in the random-oracle model, answers with replacement, success 1-(1-t/2^256)^q. Here the model is the ideal permutation without replacement, the event is a digest collision among outputs, and the exact law is the falling-factorial transcript count (2^256)_q (2^1344)^q of (2^1600)_q."
+    },
+    {
+      "reference": "keccak-proving PR #411: Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound",
+      "relationship": "Bounds distinguishing advantage for the Keccak-256 sponge by the Bertoni et al. closed form. Here the collision event inside that game is counted exactly for every adaptive direct-access strategy, with no error term; the two results compose, since the exact collision law needs no indifferentiability loss."
+    },
+    {
+      "reference": "keccak-proving PR #689: Multi-block Keccak-256 collision, second-preimage, and preimage resistance from tight sponge indifferentiability",
+      "relationship": "One-sided multi-block resistance bounds B(k) = k/2^256 + spongeBound with a sponge-loss term, composed from indifferentiability. Here the direct permutation-access collision game is solved exactly by transcript counting, adaptivity included, with the sharp forced-collision threshold q > 2^256."
+    }
+  ],
+  "research_direction": "keccak: exact adaptive collision frontier for keccak256 sponge -- permutation-query transcripts (2^256)_q (2^1344)^q, adaptivity buys nothing",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and the Keccak-256 sponge parameters (rate 1088, capacity 512, digest 256) whose direct-access collision frontier is priced here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://doi.org/10.1007/978-3-540-78967-3_9",
+        "title": "On the Indifferentiability of the Sponge Construction",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Defines the sponge indifferentiability game with direct permutation access in which the adaptive collision adversary priced here operates.",
+        "priority_evidence": "Published at EUROCRYPT 2008."
+      }
+    ],
+    "discovery_basis": "Histories are newest-first lists of input/output pairs; validity records that each input is the strategy choice on the older history, inputs and outputs are fresh, and failing histories also have fresh digests. Given any valid history of length j, a failing extension chooses a digest outside the j used digests and then one of its b fiber elements, exactly (|D|-j)*b choices, and the fresh-output condition is redundant once the digest is fresh; a total extension chooses any of the |S|-j fresh outputs. Branching depends only on j, not on the strategy or the history, so induction on q gives exactly |D|.descFactorial q * b^q failing transcripts and |S|.descFactorial q total transcripts, with the empty count beyond the state size matching the falling factorial. Formalized in Lean with Mathlib-only imports, finite state/digest types and Nat.card in the statement, no sorry or native_decide, no credited dependencies. Duplication checked against open, closed and merged PRs for adaptive collision, failing transcripts, transcript counting, permutation-query collision, birthday adaptivity, sponge indifferentiability and multi-target preimage formulations; distinct from the nonadaptive output-tuple count and the random-oracle adaptive preimage law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-adaptive-permutation-query-collision-exact-transcripts.json",
+    "reproduce": "pnp check research/submissions/keccak256-adaptive-permutation-query-collision-exact-transcripts.json --lean; locally compiled with Lean 4.36.0 against Mathlib (no credited dependencies), theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of PRs, history-branching argument, Lean formalization, submission record drafting."
+  },
+  "limitations": "Scope is the classical adaptive collision game with direct forward permutation access and fresh inputs, counting transcripts exactly; inverse permutation queries, multi-block message structure beyond the digest-prefix event, quantum queries, and the simulator/indifferentiability advantage itself are not priced here. The probability reading uses that every length-q transcript extends to exactly (|S|-q)! permutations."
+}
