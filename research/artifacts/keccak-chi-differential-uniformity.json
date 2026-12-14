@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+  ],
+  "source": "namespace Contribution\n\n/-- 5-bit rotation of a Keccak χ row, packed in a natural number. -/\ndef rotl5 (k n : ℕ) : ℕ := ((n <<< k) ||| (n >>> (5 - k))) &&& 31\n\n/-- The Keccak χ row map (FIPS 202 §3.2.4) on a packed 5-bit row:\nbit `x` of the output is `a[x] + (a[x+1] + 1) * a[x+2]` over `ZMod 2`,\ni.e. `a XOR ((NOT (a <<< 1)) AND (a <<< 2))` with 5-bit rotations. -/\ndef chiRow (n : ℕ) : ℕ :=\n  (n ^^^ ((31 ^^^ rotl5 1 n) &&& rotl5 2 n)) &&& 31\n\n/-- Difference distribution table entry: number of row inputs `x`\nwhose χ-output difference equals `b` for input difference `a`. -/\ndef ddt (a b : Fin 32) : ℕ :=\n  (Finset.univ.filter fun x : Fin 32 =>\n    chiRow (x.val ^^^ a.val) ^^^ chiRow x.val = b.val).card\n\n/-- **Main result (keccak-proving).**  Exact difference distribution\nspectrum of the Keccak χ row S-box, the only nonlinear Keccak layer:\nfor every nonzero input difference `a` and every output difference\n`b`, the DDT entry `ddt a b` is one of `0, 2, 4, 8` — in particular\nthe differential uniformity is at most 8, so a single χ row propagates\na nonzero difference to a prescribed output difference with\nprobability at most 8/32 = 1/4 — and the value 8 is attained, so the\nuniformity is exactly 8.  Moreover every DDT entry (including\n`a = 0`) is even, each DDT row sums to 32, and `chiRow` stays within\n5 bits and fixes 0. -/\ntheorem result :\n    (∀ a b : Fin 32, a ≠ 0 →\n      ddt a b = 0 ∨ ddt a b = 2 ∨ ddt a b = 4 ∨ ddt a b = 8)\n    ∧ (∃ a b : Fin 32, a ≠ 0 ∧ ddt a b = 8)\n    ∧ (∀ a b : Fin 32, Even (ddt a b))\n    ∧ (∀ a : Fin 32, ∑ b, ddt a b = 32)\n    ∧ (∀ n : ℕ, chiRow n < 32)\n    ∧ chiRow 0 = 0 := by\n  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩\n  · decide\n  · decide\n  · decide\n  · decide\n  · intro n\n    unfold chiRow\n    exact lt_of_le_of_lt Nat.and_le_right (by norm_num)\n  · decide\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
