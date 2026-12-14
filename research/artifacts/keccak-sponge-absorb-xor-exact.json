@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic"
+  ],
+  "source": "\n/-! # Keccak sponge absorb exact: rate bits XOR the block, capacity untouched, double absorb cancels (formal)\n\nFIPS 202 sponge absorb over GF(2) in lane order: absorbing an r-bit block XORs it into exactly the first r state bits and leaves every capacity bit unchanged; absorbing the same block twice is the identity, the zero block is the identity, and absorbing two blocks equals absorbing their XOR, for every rate r.\n-/\n\nnamespace KeccakSpongeAbsorb\n/-- Keccak state as 1600 bits in FIPS 202 lane order:\nbit index i = 64*(5y+x)+z for lane (x,y), bit z. -/\nabbrev Bits := Fin 1600 → ZMod 2\n/-- Sponge absorb of one r-bit block (FIPS 202 §4): the block is\nXORed into the first r bits of the state; capacity bits untouched. -/\ndef absorb (r : ℕ) (S : Bits) (M : Fin 1600 → ZMod 2) : Bits :=\n  fun i => if (i : ℕ) < r then S i + M i else S i\n/-- Exact absorb laws: rate bits flip by the block, capacity bits are\nunchanged, absorbing the same block twice is the identity, the zero\nblock is the identity, and absorb of two blocks is absorb of their\nXOR (for every rate r). -/\ntheorem result (r : ℕ) (S M N : Bits) :\n    (∀ i : Fin 1600, (i : ℕ) < r → absorb r S M i = S i + M i)\n    ∧ (∀ i : Fin 1600, r ≤ (i : ℕ) → absorb r S M i = S i)\n    ∧ absorb r (absorb r S M) M = S\n    ∧ absorb r S 0 = S\n    ∧ absorb r (absorb r S M) N = absorb r S (M + N) := by\n  refine ⟨fun i hi => if_pos hi, fun i hi => if_neg (not_lt.mpr hi), ?_, ?_, ?_⟩\n  · funext i; by_cases h : (i : ℕ) < r <;> simp only [absorb, h, if_true, if_false]\n    · have : M i + M i = 0 := by generalize M i = a; revert a; decide\n      rw [add_assoc, this, add_zero]\n  · funext i; by_cases h : (i : ℕ) < r <;> simp [absorb, h]\n  · funext i; by_cases h : (i : ℕ) < r <;> simp [absorb, h, add_assoc]\nend KeccakSpongeAbsorb\n",
+  "theorem": "KeccakSpongeAbsorb.result",
+  "dependencies": []
+}
