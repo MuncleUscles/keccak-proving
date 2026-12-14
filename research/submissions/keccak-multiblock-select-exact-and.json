@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Private-block-count Keccak state and digest selection costs exactly n*(b-1) AND gates: 1,600*(b-1) full state, 256*(b-1) digest",
+  "claim": "For a private-length multi-block Keccak sponge with b >= 1 candidate n-bit states or digests S_0, ..., S_{b-1} and a private one-hot final-block selector e = (e_0, ..., e_{b-1}), selecting the final active n-bit output out_i = S_{sel,i} over arbitrary sequential AND circuits with GF(2)-affine readout (each of m sequential gates is the AND of two arbitrary affine forms in all inputs and previous gates, and each output bit is an arbitrary affine form in all inputs and gates) is possible if and only if n * (b - 1) <= m. In particular, KeccakBlockSelectAnd.result proves the exact AND-gate frontier for every (b, n, m) with b >= 1, and instantiates it to 1,600*(b-1) AND gates for full Keccak-f[1600] state selection, 256*(b-1) AND gates for Keccak-256 digest selection, and 1,088*(b-1) AND gates for Keccak-256 rate-block selection—saving exactly n AND gates over the naive n*b one-hot inner product while proving no circuit with one gate fewer exists regardless of gate sharing or depth. The lower bound uses inductive affine gate elimination: either a gate operand depends on an active block bit (eliminated by affine zeroing, costing one active bit and one gate) or both operands depend only on the one-hot selector (where every Boolean function is already linear in e, eliminating the gate at zero active-bit cost).",
+  "novelty": "Credited private-length Keccak padding work (#813, #820, #968) prices masking and pad10*1 within a rate block, and #961 prices control-gated chi layers, but variable-length multi-block Keccak-256 proving also requires selecting the final post-permutation state or digest across b candidate blocks under a private one-hot block-count selector. This result settles the exact multiplicative complexity frontier n*(b-1) iff for every width n and block count b >= 1 against arbitrary sequential AND circuits with affine readout, proving both the n-gate saving over naive n*b selection and strict optimality via inductive affine gate elimination.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/968",
+      "relationship": "Credited exact r-2 AND-gate cost of one-block bit-oriented private-length pad10*1 absorption. Our result complements this by pricing the multi-block private-length final state/digest selection layer across b blocks at exact cost n*(b-1) AND gates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/813",
+      "relationship": "Credited exact 1,080-AND cost of one-block byte-oriented private-length pad10*1. Distinct layer: we price selecting the final n-bit state or digest across b candidate blocks under a one-hot block selector."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/961",
+      "relationship": "Credited exact AND frontier for joint unconditional and control-gated chi layers. Distinct primitive: we price b-block state/digest multiplexing with exact tight iff lower and upper bounds n*(b-1)."
+    }
+  ],
+  "research_direction": "Exact AND-gate frontier for private-block-count multi-block Keccak state, digest, and rate selection.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Variable-length multi-block Keccak-256 ZK circuits select one of b candidate states or digests via a one-hot block selector. Rewriting e_0 = 1 xor sum_{j>=1} e_j saves n gates over naive n*b selection, and inductive affine gate elimination exploiting one-hot linearity proves n*(b-1) is strictly tight against all sequential AND circuits.",
+    "sources": []
+  },
+  "attribution": {
+    "contributions": "Formalized the exact n*(b-1) AND-gate frontier (iff) for private-block-count b-block n-bit Keccak state, digest, and rate selection against arbitrary sequential AND circuits with affine readout in pure Lean 4.36.0 with zero imports.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xA084a1B97D21d6Ab43BA60e60A484005C5376A60"
+  },
+  "limitations": "Prices the b-block selection layer given the one-hot block selector and candidate n-bit blocks as inputs; does not price deriving the one-hot selector from a binary length, enforcing one-hot validity, or joint gate sharing with internal Keccak permutation rounds.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-multiblock-select-exact-and.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and audit KeccakBlockSelectAnd.result (imports: none; axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": []
+}
