@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "imports": [],
+  "source": "namespace K\n\ndef b (x i : Nat) : Nat := (x >>> i) &&& 1\ndef s (p v : Nat) : Nat := if p = 1 then v else 0\ndef cb (x i : Nat) : Nat :=\n  b x i ^^^ ((1 ^^^ b x ((i + 1) % 5)) &&& b x ((i + 2) % 5))\ndef chi (x : Nat) : Nat :=\n  cb x 0 + 2 * cb x 1 + 4 * cb x 2 + 8 * cb x 3 + 16 * cb x 4\ndef r (t x : Nat) : Nat := ((x <<< t) ||| (x >>> (5 - t))) &&& 31\ndef l (a x : Nat) : Nat :=\n  s (b a 0) (r 0 x) ^^^ s (b a 1) (r 1 x) ^^^ s (b a 2) (r 2 x) ^^^\n  s (b a 3) (r 3 x) ^^^ s (b a 4) (r 4 x)\n\nset_option maxRecDepth 8192 in\ntheorem key : ∀ a : Fin 32,\n    (∀ x y : Fin 32, chi x.val ^^^ l a.val x.val =\n      chi y.val ^^^ l a.val y.val -> x = y) ↔\n    a.val = 0 ∨ a.val = 5 ∨ a.val = 24 ∨ a.val = 29 := by\n  decide\n\ntheorem result : ∀ a : Nat, a < 32 ->\n    ((∀ x : Nat, x < 32 -> ∀ y : Nat, y < 32 ->\n      chi x ^^^ l a x = chi y ^^^ l a y -> x = y) ↔\n     a = 0 ∨ a = 5 ∨ a = 24 ∨ a = 29) := by\n  intro a ha\n  have h := key ⟨a, ha⟩\n  constructor\n  · intro hinj\n    exact h.mp (fun x y hxy => Fin.ext (hinj x.val x.isLt y.val y.isLt hxy))\n  · intro ha4 x hx y hy hxy\n    have hxy' : (⟨x, hx⟩ : Fin 32) = ⟨y, hy⟩ := h.mpr ha4 ⟨x, hx⟩ ⟨y, hy⟩ hxy\n    exact Fin.mk.injEq .. |>.mp hxy'\n\n\nend K\n",
+  "theorem": "K.result",
+  "dependencies": []
+}
