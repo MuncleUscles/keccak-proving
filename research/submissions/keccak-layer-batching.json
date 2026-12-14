@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR chi handoff with one field element and one bad challenge, including an affine alphabet lower bound",
+  "claim": "Replace the three openings sent in leanVM Annex C lines 65–80 and 110–115. Write T = w(ux+(u+y)z) for the honest terminal scalar, where w is the folded position weight, u is the embedded unit and x,y,z are the three true shifted openings. For incoming claim c the prover sends m=y before fresh b. Pass c+bm with inverse-shift coefficients wu, b, w(u+m). Lean proves the 1600-term dot product identity and exact recovery equation (b−wz)(m−y)=T−c. Honest messages always work. If T differs from c, at most one b makes the outgoing claim true. A singleton occurs already at w=u=c=m=1, x=y=z=0. Across n adaptive handoffs with q choices each, at least (q−1)^n challenge strings have no false-to-true handoff. The 12 paired layers of all 24 Keccak rounds save 24 transmitted field elements and reduce the local beta union charge from 24/q to 12/q. For q>2 any perfectly complete scheme with affine accepting sets per message and challenge, catching every false triple at some challenge, needs at least q possible first messages in the worst case over unrestricted triples.",
+  "novelty": "The existing verifier sends three numbers and batches with a quadratic in beta. Instead reveal just the first neighbor. Once fixed, the terminal equation itself is affine in the two unrevealed openings. Batch that equation with consistency of the revealed neighbor, absorbing the position weight into the outgoing coefficients. This removes two openings and one root without inverting a potentially zero public value. A converse uses the q points (−(1+t)t,t,t) on the normalized chi surface. If two share a message, interpolation at any scalar outside {0,1} yields a false triple accepted at every challenge. The result concerns an interface change with both communication and soundness consequences, distinct from making the original three-opening implementation cheaper.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex#L65-L80",
+      "relationship": "Source of the three shifted openings, terminal equation, and original degree-two batching rule. Lines 110–115 give the round interface and lines 128–156 the paired schedule and its error accounting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/142",
+      "relationship": "The existing beta analysis bounds roots when checking three sent values. This proof changes what is sent and how the next claim is formed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/190",
+      "relationship": "Proves two-challenge soundness for the existing next_weights loop. The proposed coefficients apply to the same three inverse shifts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/481",
+      "relationship": "Exact layer error includes the old factor q−2. I analyze only the changed terminal transition and compose the new local bound across histories."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/565",
+      "relationship": "Reduces the cost of materializing weights for the existing three openings. My theorem changes the transcript and the coefficients."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/96",
+      "relationship": "Tightens the normalized pack charge in the paired schedule. The beta charge addressed here is separate."
+    }
+  ],
+  "research_direction": "Challenge I-D — reduce communication and recovery error in the 24-round paired Keccak GKR verifier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I checked the pinned Annex C, open PRs, the track board and GitHub searches for GKR, terminal openings, batching, beta, one scalar and linearization. I derived the handoff by keeping the symbolic linear constraint after exposing one chi neighbor, then proved the diagonal obstruction. Random linear combinations and affine interpolation are standard. Originality is claimed for this interface reduction and matching alphabet argument subject to the limits of the search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-layer-batching.json",
+    "reproduce": "Run pnp check research/submissions/keccak-layer-batching.json --lean with the pinned verifier. The selected theorem ChiHandoff.residual proves the exact recovery equation. The bundle also contains separate source lemmas for the weighted carry, uniqueness, composition and the affine alphabet obstruction."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x22e76E791C964748EF1ce679205aB6eDC8f0d02A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex derived the protocol change and lower bound, wrote the Lean proof and ran independent exhaustive tests of the equation, completeness, bad challenge counts and diagonal interpolation over GF(4) and GF(8)."
+  },
+  "limitations": "This is a proposed interactive protocol change at the terminal step of each layer. The proof starts with arbitrary already-folded arrays and the Annex C terminal scalar. It leaves earlier sumchecks, RMFE, transpose implementation, padding, transcript encoding, Fiat–Shamir security and PCS verification to other work. The adaptive count covers only false-to-true transitions at this step, with fresh uniform challenges and messages fixed first. The example and alphabet bound concern unrestricted local triples. They do not establish reachability of each triple from binary states. Implementations must change prover and verifier together. No end-to-end runtime claim."
+}
