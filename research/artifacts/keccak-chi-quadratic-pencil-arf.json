@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+    "Mathlib.Data.Fintype.Pi",
+    "Mathlib.Data.Fintype.Defs"
+  ],
+  "source": "\nopen Finset\n\nnamespace Contribution\n\nabbrev F := ZMod 2\nabbrev V := Fin 5 → F\n\n/-- Quadratic part of the mask-`a` readout of one Keccak chi row:\nthe AND monomials `x (i+1) * x (i+2)` selected by `a`. -/\ndef q (a x : V) : F := ∑ i, a i * x (i + 1) * x (i + 2)\n\n/-- Polar (associated bilinear) form of `q a`. -/\ndef B (a x y : V) : F := q a (x + y) + q a x + q a y\n\n/-- Radical of the polar form. -/\ndef rad (a : V) : Finset V := univ.filter (fun x => ∀ y, B a x y = 0)\n\n/-- Number of zeros of `q a`. -/\ndef zeros (a : V) : ℕ := (univ.filter (fun x => q a x = 0)).card\n\n/-- Hamming weight of the mask. -/\ndef wt (a : V) : ℕ := (univ.filter (fun i => a i = 1)).card\n\n/-- The mask is a single bit or an adjacent pair on the 5-cycle. -/\ndef small (a : V) : Prop :=\n  wt a = 1 ∨ (wt a = 2 ∧ ∃ i, a i = 1 ∧ a (i + 1) = 1)\n\ninstance : DecidablePred small := fun a => by\n  unfold small; infer_instance\n\nset_option synthInstance.maxSize 1024 in\nset_option maxHeartbeats 1600000 in\n/-- Exact Arf classification of the Keccak chi quadratic pencil.\nEvery nonzero mask readout quadratic part is of plus type\n(Arf invariant zero, vanishing on its radical), except the full\nparity mask, which is the unique defective member: its radical\nis `{0, 11111}` and `q` takes the value `1` on `11111`, so it\ndoes not descend to the quotient by the radical. The zero\ncounts `24 / 20 / 16` and radical sizes `8 / 2 / 2` are exact. -/\ntheorem result : ∀ a : V, a ≠ 0 →\n    (small a → (rad a).card = 8 ∧ zeros a = 24 ∧ ∀ x, x ∈ rad a → q a x = 0) ∧\n    (¬ small a → a ≠ 1 → (rad a).card = 2 ∧ zeros a = 20 ∧\n      ∀ x, x ∈ rad a → q a x = 0) ∧\n    (a = 1 → (rad a).card = 2 ∧ zeros a = 16 ∧ ∃ x, x ∈ rad a ∧ q a x = 1) := by\n  decide\n\nend Contribution\n\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
