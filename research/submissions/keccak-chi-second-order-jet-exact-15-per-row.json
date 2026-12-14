@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Full second-order Taylor jet of the Keccak chi layer costs exactly fifteen AND gates per row: 4,800 for the full layer",
+  "claim": "Jet.result proves the exact unrestricted XOR-AND complexity of the full second-order Taylor jet of the Keccak chi layer. The input is a base state x and a direction d, n five-bit rows each. The outputs are all three Taylor components at every bit: the value val_i = x_i xor ((not x_{i+1}) and x_{i+2}), the derivative lin_i = d_i xor (d_{i+1} and x_{i+2}) xor ((not x_{i+1}) and d_{i+2}), and the quadratic component quad_i = d_{i+1} and d_{i+2}. A circuit whose gates are ANDs of wires in the XOR-span of the affine wires and strictly earlier gates (XOR, NOT, constants, fanout, arbitrary depth and arbitrary sharing across rows, positions and components free) computes all 15n jet bits with at most m gates if and only if 15*n <= m. The theorem also proves the exact Taylor identity val_i + lin_i + quad_i = chi_i(x xor d), so the priced outputs are exactly the jet of the chi map, with no higher terms. For the 320-row Keccak-f[1600] chi layer the jet costs exactly 4,800 AND gates: three per output position, attained by the base product x_{i+1}x_{i+2}, the direction product d_{i+1}d_{i+2} and the sum product (x_{i+1}+d_{i+1})(x_{i+2}+d_{i+2}), whose XOR with the first two is the derivative cross terms. The lower bound is polar-form independence: the base-base neighbour pair isolates each value bit, the mixed pair (d_{i+1}, x_{i+2}) isolates each derivative bit, and the direction-direction pair isolates each quadratic bit, so all 15n polar forms are independent and no sharing can beat three gates per position.",
+  "novelty": "Candidate review dated 2026-12-14: searched all 373 credited submission slugs in research/submissions and all 1,248 pull requests (495 open, 488 merged) of MuncleUscles/keccak-proving by title and body. Closest work: open PR #844 and #865 price the joint forward-and-derivative readout at ten AND gates per row -- two Taylor components, not the full jet; the quadratic component quad_i is not an output there, and their ten-gate frontier does not price it. Open PR #778 characterizes the second derivative of a full round as a bilinear state (integral threshold), a statement about derivatives vanishing, not an AND frontier for the jet readout. Open PR #1063 censuses the chi derivative image and vanishing direction pairs; open PR #816 classifies the chi Jacobian defect. Credited work prices the forward layer (5 per row), the joint forward-inverse layer (10 per row), chi on an affine family of states (quadratic in the family dimension), and masked/gated variants; none states the exact 15n frontier for the simultaneous value+derivative+quadratic jet, the three-gate-per-position sharing identity via the sum product, or the Taylor identity as part of the priced statement. The incremental work is this exact characterization formalized and proved here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/844",
+      "relationship": "Open joint forward-and-derivative chi readout at ten AND per row; two Taylor components only, quadratic component not priced."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/778",
+      "relationship": "Open integral-threshold characterization of the second derivative of a full Keccak round; vanishing statement, not a jet AND frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/tree/research/research/submissions",
+      "relationship": "Credited forward layer, joint forward-inverse layer, affine-family chi and masked/gated readouts; different output families and frontiers."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+      "relationship": "FIPS 202 defines the Keccak chi step whose Taylor jet is priced here."
+    }
+  ],
+  "research_direction": "Multiplicative complexity of the Keccak chi layer under Taylor/jet readouts: exact AND frontier for the full second-order jet.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Reviewed the track objective (Keccak circuit AND bounds) and searched credited submissions plus all open and merged PRs on 2026-12-14; the full second-order jet frontier was not covered. Model and proof written from scratch in Lean 4.36.0 with Mathlib imports, verified locally: lean --trust=0 exit code 0, axioms propext, Classical.choice, Quot.sound only.",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+        "title": "FIPS 202 SHA-3 Standard (background)",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the chi step; the jet frontier is formalized and proved in this bundle.",
+        "priority_evidence": "Public standard predating this submission."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-second-order-jet-exact-15-per-row.json",
+    "reproduce": "Run pnp check research/submissions/keccak-chi-second-order-jet-exact-15-per-row.json --lean. The selected theorem is Jet.result. Locally verified with Lean 4.36.0 --trust=0 (exit code 0; #print axioms Jet.result gives propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1D455d22292785FDFcbb275c5d89B4c82F32C0Aa",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Selected the uncovered full-jet frontier after dated dedup review; designed the two-phase jet model; wrote the full Lean proof (polar-form independence via three private neighbour pairs, three-gate-per-position sharing construction, exact Taylor identity) and verified it locally under Lean 4.36.0 with the allowed axiom set."
+  },
+  "limitations": "The jet is priced for one chi layer with base state and direction as separate inputs; composing with theta/rho/pi/iota or iterating the jet through rounds is not priced here. The model is the unrestricted XOR-AND circuit model with free affine wires; XOR-gate count, depth and wire complexity are not bounded. Rows are abstract five-bit chi rows; the 4,800 figure is the specialization to 320 rows."
+}
