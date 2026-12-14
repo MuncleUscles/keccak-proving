@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Completing the Keccak chi local-constraint staircase: width 8 needs exactly 640, width 9 exactly 480, width 10 exactly 320",
+  "claim": "Contribution.result completes the exact local-constraint staircase for checking the Keccak chi layer. Model (same as credited pr-881/pr-994): n chi rows, 10n input/output bits; a constraint is an arbitrary relation depending on at most w of those bits, constraints may cross rows, tables are arbitrary; a system checks the layer iff its solution set is exactly the chi graph y_i = x_i xor ((not x_{i+1}) and x_{i+2}) in every row. Theorem: for every n and m, a width-8 system with m constraints exists iff 2n <= m; a width-9 system exists iff ceil(3n/2) <= m; a width-10 system exists iff n <= m. For the full Keccak-f[1600] chi layer (n = 320) the exact minima are therefore 640 at width 8, 480 at width 9 and 320 at width 10, continuing the credited staircase (width <= 3 impossible, width 4-5: 1600, width 6-7: 960) to the full row width. Lower bounds use pr-994's witness family (one row all-ones except x_a = y_a = 0, other rows zero; five witnesses per row) with a finite touch lemma checked over all 1024 coordinate masks: a touch of size s in one row excludes b witnesses only if 2b <= s, and excluding 1, 2, 3, 4 witnesses forces s >= 4, 6, 8, 9. Integer potentials (min(b,2) at width 8; 2 for a touch of size >= 8, 1 for a smaller excluding touch at width 9; b at width 10) then give per-row totals 4, 3, 5 against per-constraint totals 2, 2, 5. Constructions are explicit chi-equation constraints: width 8 pairs a triple-equation constraint (8 bits) with a pair-equation constraint per row; width 9 uses a quad-equation constraint (9 bits) per row plus the leftover single equations paired across two rows (4+4 bits), attaining the cross-row packing the lower bound forces; width 10 is one full-row constraint per row. Padding with dummy constraints gives every larger m.",
+  "novelty": "Credited pr-881 settled widths <= 6 (impossible at <= 3, exactly 5n at width 4-5, exactly 3n at width 6) and credited pr-994, merged 2026-12-14, settled width 7 at exactly 3n, explicitly leaving widths >= 8 open. No credited or open result claims width 8, 9 or 10 in this model (checked 2026-12-14: all 371+ open research PRs and all merges on base research; only pr-881/pr-994 match local constraints). This is not a one-integer step: it closes all three remaining widths up to the full row width in one submission, and pr-994's proof does not extend -- its disjointness argument (a width-7 constraint excludes witnesses from only one row) breaks at width 8-9, where cross-row touches (4+4, 4+5) become possible and the width-9 optimum 480 is only attained by packing leftover equations across rows. The new content is the potential counting (per-row 4/3/5 versus per-constraint 2/2/5) driven by the sharp touch-size thresholds 4/6/8/9, plus the matching cross-row construction at width 9. Self-contained, dependencies [].",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/881",
+      "relationship": "Credited local-constraint staircase through width 6: width <=3 impossible, width 4-5 exactly 1600, width 6 exactly 960. Same model; this submission completes widths 8-10."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/994",
+      "relationship": "Credited width 7 exactly 960, merged 2026-12-14, leaving widths >=8 open; its witness family is reused here, but its one-row disjointness argument breaks at width 8-9 and is replaced by potential counting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1091",
+      "relationship": "Open: four quadratic GF(2) equations check a chi row, three cannot (1280 for the layer). Algebraic-degree model, not arbitrary local relations of bounded width; no width staircase."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1065",
+      "relationship": "Open: shared DNF terms for chi cost exactly 15 per row. Formula-size model, different resource from local-constraint width."
+    }
+  ],
+  "research_direction": "Exact checking-system frontiers for the Keccak chi layer: local constraints, equation systems and circuit cost models.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Fresh scan 2026-12-14 (~05:00 and ~07:55 WAT): 345 then 371 open research PRs and all merges on base research paginated via gh api, plus credited neighbours pr-881/pr-994 read in full. The width >=8 gap left by pr-994 was identified as the completable remainder; exact values 2n, ceil(3n/2), n and the touch thresholds 4/6/8/9 were verified by independent Python enumeration over all 1024 row coordinate masks before formalizing. Lean proof compiles standalone under Lean 4.36.0 with the listed Mathlib imports; axioms propext, Classical.choice, Quot.sound. Search limits: title/body search over open and merged PRs; a differently-worded equivalent inside an open PR could be missed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-local-constraint-staircase-complete.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-local-constraint-staircase-complete.json --lean; source also compiles standalone under Lean 4.36.0 with listed Mathlib imports, axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8942Cf07e39e24279C1ff800CF0cA8B09C7D44A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the width 8-10 remainder of the credited local-constraint staircase from a fresh credited+open scan, derived the potential-counting lower bounds and cross-row width-9 packing, verified the touch thresholds by enumeration, and wrote the self-contained Lean proof with AI assistance (Muse)."
+  },
+  "limitations": "This is exact only in the local-constraint model: a constraint is an arbitrary relation on at most w bits, so table size, algebraic degree and evaluation cost of a constraint are unpriced, and the result does not bound AND-gate, R1CS, lookup or sumcheck costs directly. It concerns the chi layer on n abstract rows (n = 320 for Keccak-f[1600]); composing with theta/rho/pi/iota or across rounds is out of scope, as are widths above 10 (where one constraint can cover several full rows). The finite touch lemma is proved by kernel decide over all 1024 coordinate masks. The width-9 minimum ceil(3n/2) is attained by pairing leftover single equations across rows; for odd n one constraint is unpaired, which the iff statement accounts for."
+}
