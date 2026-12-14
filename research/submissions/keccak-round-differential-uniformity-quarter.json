@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One Keccak-f[1600] round differential frontier: probability at most 1/4 for every nonzero difference, exactly 1/4 attained",
+  "claim": "For one full Keccak-f[1600] round (FIPS 202 theta, rho, pi, chi, iota; state Fin 5 x Fin 5 x Fin 64 over Bool, addition is XOR, rho offsets as in FIPS 202 Table 2; the proof transports from an equivalent ZMod encoding) with an arbitrary iota constant c, KeccakRoundDiffUniformity.result proves two things. First, for every nonzero input difference a and every output difference e, at most 2^1598 of the 2^1600 inputs s satisfy round c (s+a) + round c s = e: no nonzero difference propagates through one round with probability above 1/4. Second, the bound is attained: for every c there are a nonzero a and an e with exactly 2^1598 such inputs, so the one-round differential uniformity is exactly 1/4 = 2^-2 and a differential trail pays exactly two bits of probability for its best one-round step, for all 24 rounds. The proof cancels iota in the derivative, pulls the difference back through the bijective linear layer rho-pi after theta, factorises the chi-layer derivative count over its 320 rows, bounds each active row DDT entry by 8 via the affine row derivative whose linear part has image of size at least four, and attains 8 on a single weight-one active row. Proved in Lean 4.36.0 with Mathlib.Tactic; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked 2026-12-14 by searching keccak-proving PRs (open, closed and merged) for differential, uniformity, round differential, differential cryptanalysis, difference propagation and DDT. No record states the unrestricted differential uniformity of a full Keccak-f[1600] round. Nearest neighbours read at statement level: open #1236, #1015 and #504 bound the chi row alone (uniformity 8, extremal at weight-one row differences) without the theta/rho-pi/iota lift or round-level attainment; open #1115 prices only the parity-zero restricted input class of one round (2^-4), complementary to the unrestricted 2^-2 here; open #649 is a chi-layer differential loss law; open #877 is the round differential branch number (weight, not probability); closed #988 is a chi DDT histogram with 320-row lifting at the chi layer. The new content is the exact full-round value: the row bound does not by itself give round attainment, which needs a linear-layer preimage of a single-active-row difference, nor the round upper bound, which needs injectivity of the theta/rho-pi linear layer.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the Keccak-f[1600] round steps theta, rho, pi, chi and iota formalized here, including the rho rotation offsets of Table 2; it states no differential uniformity result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1236",
+      "relationship": "Open neighbour: chi row differential uniformity exactly 8, attained only at weight-one row differences. Row level only; the present record lifts through theta/rho-pi/iota to the exact full-round uniformity 1/4 with attainment."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1115",
+      "relationship": "Open neighbour: parity-zero restricted one-round differential trail probability at most 2^-4, attained. A restricted input class; the present record prices the unrestricted maximum, exactly 2^-2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/877",
+      "relationship": "Open neighbour: differential branch number of one full round is four. A weight statement; the present record is the exact propagation probability frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/649",
+      "relationship": "Open neighbour: differential loss law of the full chi layer. Layer level only, without the linear layer and iota of a full round."
+    }
+  ],
+  "research_direction": "Keccak round differential cryptanalysis: exact one-round differential uniformity frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the theta, rho, pi, chi and iota steps of Keccak-f[1600] formalized in the artifact, with lane coordinates modulo 5, bit positions modulo 64 and the rho offsets of Table 2.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Reference description of the Keccak round steps whose differential uniformity is proved here.",
+        "priority_evidence": "Keccak reference version 3.0, published by the Keccak team."
+      }
+    ],
+    "discovery_basis": "Computed the chi row difference distribution table numerically (maximum 8, attained exactly at weight-one row differences), observed that the theta/rho-pi linear layer is a bijection so a single-active-row chi difference is reachable from a nonzero round input difference, and factorised the chi derivative count over its 320 rows to get the exact round maximum 8*32^319 = 2^1598."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-differential-uniformity-quarter.json",
+    "reproduce": "pnp check research/submissions/keccak-round-differential-uniformity-quarter.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 and Mathlib.Tactic, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: identification of the exact one-round differential uniformity 1/4, chi row DDT computation, Lean formalization, duplicate check."
+  },
+  "limitations": "The iota constant is quantified over all lane-(0,0) constants, covering the 24 FIPS 202 round constants, but the statement is for a single round: multi-round trail probabilities also depend on how output differences of one round align with extremal input differences of the next, which is not claimed. The count is over all 2^1600 states with XOR differences; restricted input classes can do better (the parity-zero class reaches 2^-4). The inverse-theta column-parity kernel identity is a finite check on the 5x64 grid, and the single-row attainment count is a finite check over the 32 row states. The statement uses the Fin/Bool encoding; the proof transports from an equivalent ZMod 5 / ZMod 64 / ZMod 2 formalization of the same round."
+}
