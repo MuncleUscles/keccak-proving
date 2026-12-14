@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact ENS namehash collision-reduction frontier over EthLib keccak256: equal nodes force equal labels, a keccak256 collision, or a zero-node preimage",
+  "claim": "ENS namehash (EIP-137) folds a label list into a 32-byte node: the empty name is 32 zero bytes and each label l in front of a suffix ls combines as keccak256(node(ls) ++ keccak256(l)), with keccak256 the pinned EthLib function named directly in the root statement. The theorem EnsNamehash.result proves the exact collision-reduction frontier. First, the 64-byte combine framing is injective: a concatenation of two 32-byte digests determines both halves. Second, one namehash step determines the suffix node and the label hash, unless the two combine inputs are a keccak256 collision. Third, by induction on the label list, equal nodes for two label lists force exactly one of: the label lists are equal, some two distinct inputs collide under keccak256, or some input hashes to the zero node. Fourth, label lists of different lengths therefore collide only through a keccak256 collision or a zero-node preimage. Fifth, a nonempty name reaches the empty-name zero node only through a zero-node preimage. Sixth, every combine step hashes a single 64-byte input, which is one block at the EthLib Keccak-256 rate RATE_256 = 136 (blockCount RATE_256 64 = 1), independently of the label length. So namehash injectivity is exactly keccak256 collision resistance plus zero-node preimage resistance, with no additional structural collisions at any depth.",
+  "novelty": "This is the first ENS/namehash result in this track: GitHub search over open and closed keccak-proving PRs returns total 0 for namehash, labelhash and ENS, the 381 merged submissions/artifacts contain no namehash or ENS result, and the pnp bricks index matches 0. The new content is the exact reduction classification, not a restatement of the EIP-137 recursion: the combine framing is proved injective at the byte level, one step is shown to determine both the suffix node and the label hash modulo an explicit keccak256 collision witness, and the induction lifts this to all depths with the sharp trichotomy (equal labels / collision / zero-node preimage), the different-length and empty-name frontiers, and the single-rate-block combine cost. This prices exactly what a Keccak-256 prover or verifier must assume to treat ENS nodes as name identifiers: nothing beyond keccak256 collision and zero-preimage resistance, at two keccak256 evaluations per label whose combine inputs never leave one sponge block.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/keccak-address-derivation.json",
+      "relationship": "Credited Ethereum address derivation: AND-gate cost of the last-20-bytes readout of Keccak-256 for EOA/CREATE/CREATE2. The present result is not a circuit-cost bound and not an address readout; it classifies collisions of the recursive ENS namehash construction over EthLib keccak256 at arbitrary label depth."
+    },
+    {
+      "reference": "research/submissions/keccak-delimited-suffix-domain-separation-exact.json",
+      "relationship": "Credited delimited-suffix domain separation: pad10*1 encoding with an appended suffix is injective iff the suffix set is suffix-free. The present framing is the fixed 64-byte concatenation of two digests inside namehash, proved injective by the 32-byte split, and the result is a collision reduction for the recursion, not a padding-suffix classification."
+    },
+    {
+      "reference": "research/submissions/keccak256-two-call-boundary.json",
+      "relationship": "Merged two-call construction-only distinguishing boundary for the EthLib sponge versus a random oracle. The present result makes no distinguishing-advantage claim; it is a deterministic trichotomy for equal namehash nodes with explicit collision or zero-preimage witnesses."
+    },
+    {
+      "reference": "ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 EthLib/Cryptography/Hash/Keccak.lean (keccak256, RATE_256, blockCount)",
+      "relationship": "Pinned EthLib Keccak-256: keccak256 is the hash in every namehash step and in the collision witnesses, RATE_256 and blockCount give the single-block combine cost; all three are named directly in the root statement, not only in an anchoring comment."
+    }
+  ],
+  "research_direction": "ENS namehash over EthLib keccak256: exact collision-reduction frontier and single-block combine cost.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-137",
+        "title": "EIP-137: Ethereum Domain Name Service - Specification",
+        "authors": [
+          "Nick Johnson"
+        ],
+        "relationship": "Defines namehash: the empty name hashes to 32 zero bytes and namehash(label.rest) = keccak256(namehash(rest) ++ keccak256(label)); the present result classifies exactly when two label lists can share a node.",
+        "priority_evidence": "EIP-137, created 2016-09-03, Final status."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-256 (keccak256, RATE_256, blockCount)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the pinned keccak256 used in every namehash step and collision witness, and the rate/blockCount accounting for the 64-byte combine input.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416 named in the track policy libraries."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines Keccak-p[1600,24] and the sponge behind EthLib keccak256, whose collision resistance the namehash reduction is shown to rest on exactly.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search on 2026-12-15: 381 merged keccak-proving submissions/artifacts grepped for namehash, labelhash and ENS (zero hits; address derivation, delimited-suffix domain separation and two-call boundary results distinguished in prior_art); GitHub API search over open and closed PRs: namehash 0, labelhash 0, ENS 0, and the exact slug 0. Objective check: exact structural classification for a Keccak-256 construction (combine-framing injectivity, one-step determination, all-depth collision trichotomy, different-length and empty-name frontiers, single-rate-block combine inputs) with the root statement naming pinned EthLib keccak256, RATE_256 and blockCount directly; not a chi readout variant, not RMFE width, not sponge rate/capacity, not GKR/batch folding, not MQ/XL, not relaxed-R1CS folding, not ZK blinding, not AIR trace geometry."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ens-namehash-keccak256-collision-reduction-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 against EthLib@212d502f, then audit EnsNamehash.result; axioms propext/Quot.sound only, no sorry/native_decide/bv_decide. Also run pnp format and pnp check on the submission record."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB3e80F177f631a8776a5027E6Cf833612f9e445E",
+    "contributions": "Formalized for linlin116226-blip.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Labels are arbitrary byte strings: ENS normalization (UTS-46), label validity, the 255-byte name limit and registrar/resolver logic are out of scope, so the trichotomy is about the namehash function itself, not about which label lists are registrable names. The reduction is deterministic and exact but gives no concrete collision probability: it shows a namehash collision yields an explicit keccak256 collision or zero-node preimage witness, without bounding the cost of finding one. The single-block statement prices the 64-byte combine input at rate 136; the label hash keccak256(l) itself costs blockCount RATE_256 l.size blocks and is not bounded here."
+}
