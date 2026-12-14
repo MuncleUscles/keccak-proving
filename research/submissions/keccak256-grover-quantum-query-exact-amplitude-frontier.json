@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Grover quantum query frontier for Keccak-256 preimage: success (q+1)^2/2^256 to (2q+1)^2/2^256, 1/16 at 2^125-2^126 iterations (formal)",
+  "claim": "GQ.result proves in core Lean 4.36.0 (imports []) the exact Grover amplitude frontier for Keccak-256 preimage search. With scaled amplitudes A=sqrt(N)*(target amplitude), B=sqrt(N)*(common nontarget amplitude) for N digests, one Grover iteration (phase oracle plus diffusion) is the rational map step, the uniform initial state is A=B=1, and success probability after q iterations is A_q^2/N. For every N>=16 and q: (1) norm invariant A_q^2+(N-1)B_q^2=N; (2) success <= (2q+1)^2/N and <=1, because the exact gain identity (-A+(N-1)B)^2 = N^2-(N-1)(A+B)^2 caps the per-iteration scaled-amplitude gain at exactly 2; (3) in the pre-threshold regime 4(2q+1)^2<=N, A_q>=q+1 so success >= (q+1)^2/N: amplitude grows linearly with slope between 1 and 2 per iteration, no faster and no slower. Instantiating N=2^256: at q=2^125-1 the upper bound gives success <=(2^126-1)^2/2^256<1/16, and at q=2^126-1 the regime condition 4(2q+1)^2<=2^256 holds and the lower bound gives success >=(2^126)^2/2^256=1/16, so constant success needs Theta(2^126) Grover iterations, the exact square root of the classical 2^256 query scale. Consumer: quantum resource estimates for Keccak-256 preimage (each iteration is one Keccak oracle call plus diffusion) get a two-sided iteration count with explicit constants, not just asymptotic O(2^128): below 2^125 iterations success is provably under 1/16, and 2^126 iterations provably reach it.",
+  "novelty": "New step: the quantum query frontier for Keccak-256 preimage, priced exactly. Credited and open sponge work prices classical queries (multi-target preimage frontier, collision birthday product, indifferentiability) and circuit AND counts; no credited or open record in this track states a Grover amplitude law, a per-iteration gain cap, or a quantum iteration threshold for Keccak-256. The result is a two-sided sandwich with explicit constants (slope 1 to 2 scaled-amplitude units per iteration, gain identity exact), giving the 1/16-success crossing window 2^125..2^126 iterations. It is not a corollary of the classical frontier: classical adaptivity buys nothing and success scales as q/2^256, while here success scales as q^2/2^256 with the square-root threshold, and the proof is amplitude dynamics (norm invariant plus gain identity), not answer-sequence counting.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1260",
+      "relationship": "Open, ours: exact classical multi-target preimage query frontier, success 1-(1-t/2^256)^q, adaptivity buys nothing. Classical queries only; it explicitly does not claim the quantum law. Here the query model is Grover iteration, success scales quadratically in q, and the constant-success threshold is 2^126 iterations rather than order 2^256 classical queries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+      "relationship": "Credited: tight sponge indifferentiability for keccak256. It bounds distinguishing advantage of the sponge construction classically; it does not state Grover amplitude dynamics, a per-iteration gain cap, or a quantum preimage iteration threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/920",
+      "relationship": "Open: exact Keccak-256 sponge collision frontier, capacity factor over the random-oracle birthday product. Prices classical output collisions among q inputs; this submission prices quantum preimage amplitude growth over q Grover iterations, a different event and model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/689",
+      "relationship": "Closed, not merged: single-target collision/second-preimage/preimage resistance bounds composed from indifferentiability. One-sided classical bounds with a capacity error term; no quantum iteration count or amplitude sandwich."
+    }
+  ],
+  "research_direction": "Keccak-256 sponge security: exact Grover quantum query frontier for preimage search",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate check 2026-12-14, three gates: (1) credited ledger: all 425 research-branch submission slugs scanned for grover/quantum/amplitude/preimage (zero hits each); (2) bricks index queries quantum, toffoli, grover, amplitude, preimage on keccak-proving (370 indexed bricks, zero matches each); (3) GitHub: 400 open plus 300 closed PR titles scanned (grover/quantum/amplitude zero in titles), issue search amplitude returned 0, grover/quantum hits were body mentions in unrelated PRs (#1362 TFHE, #815, #919, #689). No open or credited record prices the Grover quantum query frontier. Formalized from scratch in core Lean: scaled-amplitude rational dynamics, norm invariant, exact gain identity, slope sandwich; Keccak-256 threshold is arithmetic instantiation of the sandwich."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-grover-quantum-query-exact-amplitude-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak256-grover-quantum-query-exact-amplitude-frontier.json under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 exit 0 and #print axioms GQ.result = propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7D1A8F6d88F83E46AFd42fFfE9b44C6cDb04958a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after the three-gate duplicate check, derived the scaled-amplitude gain identity and slope sandwich, formalized and verified the proof in core Lean, and prepared the submission.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Grover iteration model: one marked target digest among N=2^256, exact phase oracle and diffusion, noiseless iterations; success probability is A_q^2/N in the symmetric two-amplitude subspace, which is exact for a single marked item. This prices the Grover algorithm's iteration count two-sidedly; it is not a lower bound against arbitrary quantum algorithms (no BBBV/adversary-method claim), and multi-target quantum search, oracle implementation cost per iteration (Keccak circuit AND/Toffoli count), error correction overhead, and the sponge indifferentiability transfer are not reproved here. The lower slope bound is stated in the pre-threshold regime 4(2q+1)^2<=N, which covers the 1/16 crossing for Keccak-256; past the peak, Grover amplitude oscillates and the sandwich does not claim monotonicity."
+}
