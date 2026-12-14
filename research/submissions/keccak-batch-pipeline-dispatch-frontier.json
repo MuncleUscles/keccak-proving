@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] batch pipeline frontier: B permutations in B+23 cycles, speedup 12 iff B>=23 (formal)",
+  "claim": "Exact batch-pipeline dispatch frontier for Keccak-f[1600]: a batch of B independent permutations dispatched through R round stages, one instance per stage per cycle and one round per cycle per instance, needs at least B+R-1 cycles, and the diagonal schedule t(i,r)=i+r attains it. Pinned at the 24 Keccak rounds, batch latency is exactly B+23 cycles against 24*B sequential cycles: speedup at least 12 iff B>=23 and at least 20 iff B>=115, in cross-multiplied integer form. The fill cost is the 23-cycle round depth, paid once per batch, not per permutation.",
+  "novelty": "Batch pipelining across independent Keccak permutations is absent from this track: title sweep of all 1194 keccak-proving PR titles to #1198 on 14 Dec 2026, body search pipelining and throughput (only the single-instance depth-width frontier #982, which lists pipelining as outside its statement), initiation interval, pipeline schedule and batch latency (all zero). Nearest are the AND-parallel depth-width frontier #982 (one permutation, width W, 24*ceil(320/W) cycles; batch throughput across instances is not treated), grouped dispatch costs for batched sponge conformance #497 (grouping cost, not a stage pipeline latency frontier), SIMD packing of 19 permutations per word #608 (word packing, not cycle latency), and prefix-cache scheduling for Keccak-256 batches #163 (cache reuse across shared prefixes, not independent-permutation pipelining). This is a batch dispatch statement for the 24-round permutation, not a gate-count, width or cache claim.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/982",
+      "relationship": "Single-permutation AND-parallel depth-width frontier 24*ceil(320/W). Batch pipelining across instances is explicitly outside its statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/497",
+      "relationship": "Batched Keccak-256 sponge conformance and grouped dispatch costs. A stage-pipeline latency frontier is not stated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/608",
+      "relationship": "SIMD table-size frontier packing 19 independent permutations per sum-key word. Cycle latency of a round-stage pipeline is not treated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+      "relationship": "Prefix-cache scheduling for Keccak-256 batches sharing prefixes. Independent-permutation pipelining is not treated."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] batch dispatch: exact round-stage pipeline latency B+23, fill cost paid once, speedup thresholds at B=23 and B=115.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving",
+        "title": "keccak-proving Keccak-f[1600] circuit and dispatch track",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Track territory covering Keccak-f[1600] circuit bounds and dispatch costs, whose batch pipeline frontier is proved here.",
+        "priority_evidence": "Depth-width frontier #982, grouped dispatch #497 and SIMD packing #608 predate this formalization."
+      }
+    ],
+    "discovery_basis": "Prior-art refresh on 2026-12-14 over keccak-proving (all 1194 PR titles to #1198; body search pipelining, throughput, initiation interval, pipeline schedule, batch latency). Nearest #982 single-instance depth-width, #497 grouped dispatch, #608 SIMD packing, #163 prefix-cache scheduling. The exact frontier (B+R-1 cycles necessary and attained by the diagonal schedule, pinned B+23 at 24 rounds with speedup thresholds 23 and 115), formalized in Lean, is the contribution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-batch-pipeline-dispatch-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-batch-pipeline-dispatch-frontier.json --lean. The source also compiles standalone with Lean 4.36 and Mathlib (imports listed in the artifact) in about 7 seconds, sorry and native_decide count 0, axioms propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7C9B4d03Dc58E671E00C0A0ed448b6148078f6A8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact Keccak-f[1600] batch pipeline frontier in Lean: B+R-1 cycles necessary for any stage-injective round schedule, attained by the diagonal schedule, pinned latency B+23 at 24 rounds with speedup thresholds B>=23 and B>=115. No credited dependency is reused. Prepared with AI assistance."
+  },
+  "limitations": "Stage model: each round stage accepts one instance per cycle and each instance advances one round per cycle, so intra-round gate width, affine-step cost, memory traffic and sponge absorb/squeeze around the permutation are outside the statement. Instances are independent; shared-prefix reuse and multi-block messages are not modelled. Speedup is against the 24*B sequential cycle count in the same stage units."
+}
