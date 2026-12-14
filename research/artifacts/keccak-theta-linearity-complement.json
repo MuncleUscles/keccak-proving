@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+  ],
+  "source": "\nnamespace Contribution\n\nopen Finset\n\n/-- Keccak-f[1600] state: lanes indexed by `x y : Fin 5`, bits by `z : Fin 64`. -/\nabbrev State := Fin 5 → Fin 5 → Fin 64 → ZMod 2\n\n/-- The θ step (FIPS 202 §3.2.1): add column parities\n`C[x][z] = ⊕_y A[x][y][z]` via `D[x][z] = C[x-1][z] + C[x+1][z-1]`. -/\ndef theta (s : State) (x y : Fin 5) (z : Fin 64) : ZMod 2 :=\n  s x y z + (∑ y', s (x - 1) y' z) + (∑ y', s (x + 1) y' (z - 1))\n\n/-- Bitwise complement of the whole state. -/\ndef comp (s : State) (x y : Fin 5) (z : Fin 64) : ZMod 2 := s x y z + 1\n\ntheorem theta_add (s t : State) : theta (s + t) = theta s + theta t := by\n  funext x y z\n  simp only [theta, Pi.add_apply, Finset.sum_add_distrib]\n  ring\n\ntheorem theta_comp (s : State) : theta (comp s) = comp (theta s) := by\n  funext x y z\n  have h5 : (∑ _y' : Fin 5, (1 : ZMod 2)) = 1 := by decide\n  simp only [theta, comp, Finset.sum_add_distrib, h5]\n  ring_nf\n  have h3 : (3 : ZMod 2) = 1 := by decide\n  rw [h3]\n\ntheorem result :\n    (∀ s t : State, theta (s + t) = theta s + theta t)\n    ∧ (∀ s : State, theta (comp s) = comp (theta s))\n    ∧ theta 0 = 0\n    ∧ theta (comp 0) = comp 0 := by\n  refine ⟨theta_add, theta_comp, ?_, ?_⟩\n  · funext x y z; simp [theta]\n  · rw [theta_comp]; funext x y z; simp [comp, theta]\n\nend Contribution\n\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
