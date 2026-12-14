@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "SP 800-185 TupleHash framing exact frontier: joint injectivity of tuple and output length, XOF separation, prefix-freeness and exact overhead thresholds",
+  "claim": "Exact framing frontier of NIST SP 800-185 TupleHash, as one conjunction. With byte strings as lists of naturals, width x the minimal positive byte width, leftEncode/rightEncode/encodeString/tupleEncode as in SP 800-185 sections 2.3.1 and 5.3, and frame xs L = tupleEncode xs ++ rightEncode L the cSHAKE input: frame is jointly injective, frame xs L = frame ys M iff xs = ys and L = M, so any TupleHash collision across different tuples or output lengths is already a cSHAKE collision on distinct framed inputs; XOF mode separates exactly, xofFrame xs = frame xs L iff L = 0; encodeString and leftEncode are prefix-free and rightEncode is suffix-free, and tupleEncode is injective; the exact length formula |frame xs L| = sum over components of (width(8|s|)+1+|s|) plus (width L + 1); per-component overhead is exactly 2 bytes for components up to 31 bytes and exactly 3 bytes for 32 to 8191 bytes; width is positive, x < 256^width x, and minimal; empty values encodeString [] = [1,0], rightEncode 0 = [0,1], leftEncode 0 = [1,0], boundary-ambiguity examples frame [[97,98,99],[100]] L != frame [[97],[98,99,100]] L and frame [] L != frame [[]] L; under the SP 800-185 validity bounds (component bit lengths and L below 2^2040, payload bytes below 256) every framed byte is below 256; the domain name TupleHash has 9 bytes and differs from KMAC, ParallelHash and the empty name; and the cSHAKE128/256 parameter book (rate 1344/1088, capacity 256/512, security 128/256, rate bytes 168/136, rate+capacity=1600).",
+  "novelty": "First TupleHash framing result in this track: tuple-level joint injectivity over components, component count, empty components and the output-length right_encode, plus exact XOF-mode separation and sharp per-component overhead thresholds, in one conjunction. The SP 800-185 series here already covers cSHAKE/KMAC framing, ParallelHash framing, KangarooTwelve Sakura framing and SHAKE squeezing; TupleHash is the remaining unoccupied construction, and its tuple encoding is not covered by those results.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/986",
+      "relationship": "cSHAKE/KMAC framing: left_encode self-delimiting, encode_string injectivity, bytepad. Does not treat tuple encoding, component boundaries/count, output-length joint injectivity or XOF separation for TupleHash."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/997",
+      "relationship": "ParallelHash framing exact frontier. Different SP 800-185 construction (block hashing with B,n,L), not TupleHash tuple framing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/967",
+      "relationship": "KangarooTwelve Sakura framing. Different construction and framing discipline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/996",
+      "relationship": "SHAKE squeeze frontier. Output squeezing, not input framing injectivity."
+    }
+  ],
+  "research_direction": "Keccak-derived functions (SP 800-185): exact TupleHash framing injectivity and domain separation",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.SP.800-185",
+        "title": "SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash and ParallelHash (NIST SP 800-185)",
+        "authors": [
+          "John Kelsey",
+          "Shu-jen Chang",
+          "Ray Perlner"
+        ],
+        "relationship": "Defines left_encode/right_encode/encode_string, TupleHash and TupleHashXOF framing, validity bounds and cSHAKE parameters formalized here.",
+        "priority_evidence": "TupleHash and its encodings are NIST-standardized (2016); no priority for the construction is claimed. The contribution is the exact joint-injectivity/XOF-separation/overhead frontier formalized in Lean."
+      }
+    ],
+    "discovery_basis": "Prior-art search on 2026-12-14 over keccak-proving: 399 open PR titles and head refs, 395 merged research slugs and 717 closed PR titles screened; 'tuplehash' and the slug return no TupleHash construction result (search hits are ParallelHash #997 and ML-KEM rejection sampling #975), slug contents 404 on research. Nearest SP 800-185 neighbours #986/#997/#967/#996 read and delimited above; none proves TupleHash tuple-level joint injectivity, XOF separation or overhead thresholds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sp800-185-tuplehash-framing-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sp800-185-tuplehash-framing-exact-frontier.json --lean (Lean 4.36.0, pinned Mathlib fc4f59e). Locally verified: lean -DwarningAsError=true exits 0, no sorry/native_decide/bv_decide, and #print axioms lists only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xEbDC781A667999571Ba2786ef4643469C9eD49dF",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Agent-assisted target screening and prior-art deduplication, theorem design as a single conjunction, Lean formalization, and local verification under Lean 4.36.0 with pinned Mathlib."
+  },
+  "limitations": "Byte-string model: components are byte strings (bit lengths multiples of 8), so non-byte-aligned bit-string components of SP 800-185 are outside scope; framing conclusions are about the cSHAKE input encoding and hold for any subsequent function, but no cSHAKE internal security is proved and the model is not yet connected to EthLib concrete cSHAKE definitions."
+}
