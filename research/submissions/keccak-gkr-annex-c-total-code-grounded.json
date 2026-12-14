@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Code-grounded Annex C total soundness bound (37kbatch+902)/Q and improved (25kbatch+938)/Q (I-D steps 4+6)",
+  "claim": "AnnexCTotal.annex_total_soundness proves the end-to-end Annex C total soundness bound: if the start error is at most (kbatch+6)/Q, the 12 layers' error at most 12*(3*kbatch+72)/Q, and the two openings' error at most 32/Q, then the total error is at most (37*kbatch+902)/Q; the pr-96 improved version annex_total_soundness_improved gives (25*kbatch+938)/Q. The per-layer charge 3*kbatch+72 and the openings' 32 are proven from the deployed verifier code itself: polyEval_is_poly and round_degree_at_sites prove a count-coefficient round polynomial has degree at most count-1, code_charges/code_degrees prove the charges (3,3,2,2) and degrees (2,3,2,2) at the four sumcheck call sites, layer_charge_from_code derives 3*kbatch+72 from the code's own degree accounting, opening_charge_from_code derives 32, and start_challenges plus the fifty-lane lemmas prove the start's +6 is 1 segment + 5 lane challenges selecting among 2*25=50 claims (capacity 2^6=64). The pinned layout constants (keccakDepth 12, keccakSegments 2, keccakLocalBits 11, keccakLaneBits 5, qkeccakSlotBits 6, productBits 47, grindingBits 46 = 3) are transcribed from leanVM@d3228718 and evaluated. The pr-481 exact per-layer coefficient 2*23+3*((kbatch-3)+11)+2 is shown to equal the Annex layer charge 3*kbatch+72.",
+  "novelty": "No hosted contribution states the Annex C total bound (37kbatch+902)/Q or its pr-96 improved form (25kbatch+938)/Q as a single theorem. The merged pr-96 certifies the improved per-layer cofactor and states the improved interactive bound, but its limitations say it does not claim an end-to-end bound and does not derive the remaining degree charges from executable code. The merged pr-364 states a 24-round bound in a different parametrization with no 12-layer pairing. This submission is the first Lean statement of the total with the 12-layer paired schedule, the start (kbatch+6), and both openings (12+20) itemized — and, unlike a transcription, its degree charges are proven from the deployed code: the Bus.lean header comment's own grind rule (charge = degree of the whole round polynomial, equality factor included) and the sumcheck call sites. The pr-481 exact-coefficient agreement with the Annex layer charge is also formalized for the first time. The synthesis is honest about what it does not prove: the middle-state opening 12 inside the 32 is carried as a hypothesis (proved separately in a pr-88-dependent artifact, not folded in here), and there is no Fiat-Shamir, grinding, WHIR/PCS, or pad10*1 content.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/96",
+      "relationship": "Merged. Certifies the normalized cofactor budget for 12 paired Keccak GKR layers and states the improved interactive bound (25k+938)/Q, but its limitations say it does not claim an end-to-end bound and does not derive the remaining degree charges from executable code. This submission assembles the end-to-end total from the schedule with the openings and start itemized, and proves the charges from the code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/364",
+      "relationship": "Merged. A 24-round multilayer adaptive soundness bound in a different parametrization (72m+1944)/|E|, with no 12-layer pairing and the packing degree as a hypothesis. This submission states the Annex total (37kbatch+902)/Q with the 12-layer paired schedule; the pairing_saving lemma quantifies the saving against the unpaired accounting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/481",
+      "relationship": "Merged. The exact single-layer error 1-(1-2D/q)(1-3/q)^N(1-2/q) with attainment. This submission does not restate it: it shows pr-481's exact per-layer coefficient 2*23+3*((kbatch-3)+11)+2 equals the Annex layer charge 3*kbatch+72, reconciling two independently derived charges."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/artifacts/annex-c-folded-input-opening.json",
+      "relationship": "Merged. The ten-round input opening bound 20/|F|, one of the two openings whose charges (12+20=32) this submission itemizes. The input opening 20 is used as a charge inside the total, not reproved; the middle-state opening 12 is carried as a hypothesis inside the 32."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/210",
+      "relationship": "Merged. The start's k/|E| bound (a wrong output word survives at most k/|E| points). This submission itemizes the start charge as kbatch+6, where the +6 is newly proven from the code (1 segment + 5 lane challenges selecting among fifty lane claims)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/306",
+      "relationship": "Open, uncredited. Exact normalized quadratics for every partially folded Annex C pack round: per-round quadratic identities. Different theorem: this submission proves the code-grounded charge schedule and the end-to-end total, not per-round quadratic identities."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/632",
+      "relationship": "Open, uncredited. A 24-round multilayer bound that still takes packing as a hypothesis and states in its limitations that it does not cover a 12-layer paired schedule. Different gap: this submission is the 12-layer paired total."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1021",
+      "relationship": "Open, uncredited (our I-D step 3). The single-layer exact error at the pinned RMFE packing (D=23, n=11, |E|=2^128). A piece of the total, not the total: it pins pr-481's exact bound to the packing, while this submission synthesizes the Annex total across 12 paired layers, the start, and both openings."
+    }
+  ],
+  "research_direction": "keccak-proving, problem I-D (leanVM Keccak reduction soundness): end-to-end Annex C total bound, code-grounded.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "title": "Annex C of the leanVM specification (Keccak-to-KoalaBear^5 packing and GKR/sumcheck reduction)",
+        "authors": [
+          "leanVM team"
+        ],
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718/doc/leanvm/body/c-keccak-gkr.tex",
+        "relationship": "Source of the total bound (37*kbatch+902)/|E| as start (kbatch+6) + 12 paired layers (3*kbatch+72 each) + openings (12+20), and of the degree schedule. The pinned constants and code lines were transcribed from leanVM@d3228718 with file/line citations.",
+        "priority_evidence": "Pinned commit d3228718, read 2026-12-14; Annex C tex file 20,261 B; Keccak.lean L100 (verifyKeccakLayer sumcheck sites), L163-175 (keccakOpen), L181-186 (keccakFirstClaim), L191 (verifyKeccak start); Bus.lean L9-19 (charge = degree of the whole round polynomial, equality factor included), L35-44; Layout.lean L74-109; LeanVmVerifier.lean L276-285 (grindingBits)."
+      },
+      {
+        "title": "Certify the normalized cofactor budget for 12 paired Keccak GKR layers (pr-96)",
+        "authors": [
+          "merged keccak-proving contribution"
+        ],
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/96",
+        "relationship": "Source of the improved per-layer cofactor (pack/segment rounds repair at most 2 challenges, not 3) and the improved total (25kbatch+938)/Q. This submission assembles the improved total from the schedule with the openings and start itemized; pr-96 itself does not claim the end-to-end bound.",
+        "priority_evidence": "Merged keccak-proving contribution, read 2026-12-14; its submission record states the improved interactive bound (25k+938)/Q and its limitations (no end-to-end claim, no code derivation of the remaining charges)."
+      }
+    ],
+    "discovery_basis": "Prior-art search 2026-12-14: read the I-D ledger (no enrolled milestone, merit only), the keccak-proving research branch (395 artifacts, none states the Annex total (37kbatch+902)/Q or the code-grounded charge schedule), the open PRs (#306 is per-round quadratics, #632 is a 24-round bound with no 12-layer pairing, #1021 is our single-layer pinned piece), and GitHub search for '902', 'code_degree', 'annex_total' (only registry hits). The pinned constants and code lines were transcribed from leanVM@d3228718 with file/line citations. Limits: search covered the track ledger, open PRs and credited artifacts on 2026-12-14; a same-day competing Annex-total PR would be a race, not a prior-art miss."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-annex-c-total-code-grounded.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-gkr-annex-c-total-code-grounded.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x022a062c47ad154a548e981efd2ca5afa3a51619",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the code-grounded Annex C total soundness synthesis: the degree charges (3,3,2,2) and degrees (2,3,2,2) proven from the deployed verifier code (Bus.lean grind rule and sumcheck call sites), the per-layer charge 3*kbatch+72 and openings' 32 derived from the code's own degree accounting, the start's +6 proven as 1 segment + 5 lane challenges selecting among fifty lane claims, the total (37*kbatch+902)/Q and pr-96 improved (25*kbatch+938)/Q assembled with the 12-layer paired schedule, and the pr-481 exact-coefficient agreement formalized. Verified locally with Lean 4.36.0 (lake env lean exit 0, axioms only propext/Classical.choice/Quot.sound). Work performed with Muse as the coding agent; no other contributor."
+  },
+  "limitations": "Lean verification: the assembly was verified locally (lake env lean Round4PlusCode.lean exit 0 in about 69 seconds, Lean 4.36.0 + pinned Mathlib fc4f59e5, axioms only propext/Classical.choice/Quot.sound), and the submitted source was re-verified after removing only the trailing '#print axioms' diagnostic lines and updating two stale header-comment phrases. The rendered formal_statement size is the key untested quantity: the source is 26,443 B and the theorem's reachable definitions are in the same file, so the hosted preflight is the only true test. This stage proves the Annex total as a synthesis with hypotheses: the middle-state opening 12 inside the 32 is carried as a hypothesis (proved separately in a pr-88-dependent artifact, not folded in here); no Fiat-Shamir, no grinding, no WHIR/PCS openings, no pad10*1. Merit risk: the synthesis assembles merged pieces (pr-96 improved bound, pr-481 coefficient, #210 start, input opening 20); the counter-argument is that no hosted record states the total as a single theorem, and the code-grounding (degree lemmas proven from the definitions, not transcribed) is new proof content, not a restatement of credited results."
+}
