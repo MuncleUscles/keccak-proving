@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact soundness frontier for power-RLC batched Keccak GKR sumcheck: (t-1)|S| + d(|S|-t+1) accepting challenge pairs, attained",
+  "claim": "For the Keccak GKR sumcheck layer, batch t claims whose discrepancy polynomials e_i (prover round message minus honest round message) over a field F have natDegree at most d and are not all zero, combine them with power weights gamma^i for a uniform batching challenge gamma in a finite set S with t <= |S| + 1, and check the combined claim at a uniform sumcheck challenge r in S. Contribution.result proves the number of accepting challenge pairs (gamma, r) in S x S, i.e. pairs with sum_i gamma^i * eval r (e_i) = 0, is at most (t-1)|S| + d(|S|-t+1). The acceptance probability is therefore at most (t-1)/|S| + d(|S|-t+1)/|S|^2, strictly below the naive union bound (d+t-1)/|S| obtained by adding the batching error and the single-round Schwartz-Zippel error whenever d >= 1 and t >= 2: the two challenges interact, because a sumcheck challenge at which every discrepancy vanishes (at most d of them) is the only way the batching challenge becomes free. When d <= |S| the bound is attained by discrepancies e_i = C (A.coeff i) * u where A and u are products of distinct linear factors with exactly t-1 and d roots in S, so the count is the exact worst-case frontier, not an estimate. Instantiated at the ladder field KoalaBear^5 (|S| = 2130706433^5) this prices batching t Keccak layer claims into one sumcheck round with the exact joint error instead of the union-bound overestimate.",
+  "novelty": "Closest credited work does not cover the joint two-challenge count. Our own PR #88 (single-round-sumcheck-sz, credited) is one claim and one challenge: at most d bad challenges, error d/|S|; it has no batching challenge and no interaction term. keccak-batch-root-spectrum (PR #750, credited) batches M digest claims (field elements, not round polynomials) under a single power-RLC challenge, sharp count min(M-1, q); it never runs a sumcheck round on the combined claim. The open coefficient-alphabet submission (PR #850) uses independent coefficients for digest claims, again one linear equation and no round polynomial. Adaptive-layer results (chi-cubic-iota-chain PR #754, signed-keccak-full-table PR #761) price sequential layers, not t parallel claims folded into one round. The new step here is the exact joint frontier over the pair (gamma, r): splitting sumcheck challenges into the at most d common roots of all discrepancies, where gamma is free, versus the rest, where gamma is a root of a nonzero degree-(t-1) polynomial, and matching it with a factoring tightness witness. Title searches of this track for 'batch sumcheck' and 'random linear combination' return nothing, and no credited or open record states this bound.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #88, slug single-round-sumcheck-sz (credited, same wallet)",
+      "relationship": "Single claim, single challenge Schwartz-Zippel count d/|S|. This submission is not a parameter variant: it adds the power-RLC batching challenge, the joint (gamma, r) interaction term, and a tightness construction; at t = 1 it reduces to the PR #88 count scaled by |S|."
+    },
+    {
+      "reference": "keccak-proving PR #750, slug keccak-batch-root-spectrum (credited)",
+      "relationship": "Power-RLC batching of M digest claims under one challenge, sharp collision count min(M-1, q). Here the batched objects are degree-d round-polynomial discrepancies and a second sumcheck challenge is checked, giving a two-dimensional exact count."
+    },
+    {
+      "reference": "keccak-proving PR #850, slug keccak-coefficient-alphabet-batching-cap (open)",
+      "relationship": "Independent-coefficient batching of digest claims with exact 1/|S| worst case. Different sampler (independent coefficients, not powers of one challenge) and no sumcheck round."
+    },
+    {
+      "reference": "keccak-proving PR #754 chi-cubic-iota-chain and PR #761 signed-keccak-full-table (credited)",
+      "relationship": "Exact adaptive errors for sequential Keccak sumcheck layers. This result prices parallel claims folded into a single round, the complementary batching step a GKR verifier uses between layers."
+    },
+    {
+      "reference": "Mathlib.Algebra.Polynomial.Roots (univariate root bound)",
+      "relationship": "Standard root counting for nonzero polynomials; the section split, joint count and factoring witness are proved here."
+    }
+  ],
+  "research_direction": "Keccak GKR/sumcheck round reductions: exact batched-claim soundness ledger",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched this track's open and merged PR titles for batch sumcheck, random linear combination, batched, batching, RLC, sumcheck, GKR, joint and claims on 2026-12-15 and read the closest records (PR #88, #750, #850, #754, #761, #1209, #632) in full; none states a joint batching-plus-sumcheck challenge count. Derived the exact frontier by splitting on common roots of the discrepancy polynomials and matched it with the factoring witness e_i = C (A.coeff i) * u. Power-RLC batching itself is standard practice; the exact joint count, its strict improvement over the union bound, and the attainment construction are the contribution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-batched-sumcheck-exact.json",
+    "reproduce": "Check Contribution.result in the attached Lean 4.36 bundle with the policy v7 full Lean verifier; axioms are exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x87DDE335765476125C0baeB8F3016A4e001d83C4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted prior-art search, statement design, Lean proof, tightness construction and local verification (Lean 4.36.0, standard axioms only)."
+  },
+  "limitations": "One batched sumcheck round in the abstract discrepancy model: the theorem is field-generic and does not construct KoalaBear^5, arithmetize a Keccak round, or price Fiat-Shamir derivation of gamma and r, PCS openings, or the remaining GKR layers. Tightness is proved in the regime d <= |S| (with t <= |S| + 1); outside it the upper bound still holds but saturation is not claimed. Challenges gamma and r are counted uniformly and independently over S x S; correlated or weighted sampling is not priced. Instantiating d for a concrete Keccak layer needs the per-layer degree facts from the arithmetization work."
+}
