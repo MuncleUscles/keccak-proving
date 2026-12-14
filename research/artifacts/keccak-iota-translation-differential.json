@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Data.ZMod.Basic"
+  ],
+  "source": "\nnamespace Contribution\n\n/-- Keccak-f[1600] state: lanes `x y : Fin 5`, bits `z : Fin 64`, GF(2) values. -/\nabbrev State := Fin 5 → Fin 5 → Fin 64 → ZMod 2\n\n/-- The ι step (FIPS 202 §3.2.5): XOR round-constant lane `c` into lane `(0,0)` only. -/\ndef iota (c : Fin 64 → ZMod 2) (s : State) (x y : Fin 5) (z : Fin 64) : ZMod 2 :=\n  if x = 0 ∧ y = 0 then s x y z + c z else s x y z\n\ntheorem iota_involutive (c : Fin 64 → ZMod 2) (s : State) :\n    iota c (iota c s) = s := by\n  funext x y z\n  have h2 : ∀ a : ZMod 2, a + a = 0 := by decide\n  by_cases h : x = 0 ∧ y = 0 <;> simp [iota, h, add_assoc, h2]\n\ntheorem iota_diff (c : Fin 64 → ZMod 2) (s t : State) :\n    iota c s + iota c t = s + t := by\n  funext x y z\n  have h2 : ∀ a : ZMod 2, a + a = 0 := by decide\n  by_cases h : x = 0 ∧ y = 0 <;> simp [iota, h, Pi.add_apply]\n  · rw [show s 0 0 z + c z + (t 0 0 z + c z)\n        = (s 0 0 z + t 0 0 z) + (c z + c z) from by ring, h2, add_zero]\n\ntheorem iota_fixed_iff (c : Fin 64 → ZMod 2) (s : State) :\n    iota c s = s ↔ c = 0 := by\n  constructor\n  · intro h\n    funext z\n    have hz := congrFun (congrFun (congrFun h 0) 0) z\n    simp only [iota, and_self, ite_true] at hz\n    have h2 : ∀ a : ZMod 2, a + a = 0 := by decide\n    have := congrArg (s 0 0 z + ·) hz\n    simpa [← add_assoc, h2] using this\n  · intro h; subst h; funext x y z; by_cases hx : x = 0 ∧ y = 0 <;> simp [iota, hx]\n\ntheorem result :\n    (∀ (c : Fin 64 → ZMod 2) (s : State), iota c (iota c s) = s)\n    ∧ (∀ (c : Fin 64 → ZMod 2) (s t : State), iota c s + iota c t = s + t)\n    ∧ (∀ (c : Fin 64 → ZMod 2) (s : State), iota c s = s ↔ c = 0) :=\n  ⟨iota_involutive, iota_diff, iota_fixed_iff⟩\n\nend Contribution\n\n\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
