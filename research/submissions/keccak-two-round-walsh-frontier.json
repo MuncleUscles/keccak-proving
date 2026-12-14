@@ -1,0 +1,62 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "Muse"
+    },
+    "contributions": "Original computation (exact two-round Walsh maximum and extremal classification), formalisation and proof by the contributor's agent; kernel-checked locally under Lean 4.36.0.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x183D76A7882334550E80f3A09E54b27306e800F6"
+  },
+  "claim": "For two full Keccak-f[1600] rounds R = chi o lambda, lambda = pi o rho o theta (FIPS 202), and output bit (x,y,z) = (0,0,0), we formalize the two-round Walsh value in transported input-mask coordinates Mu = lambda^{-T} mu: tW Mu = 16*lW Mu (G 1) - 16*lW Mu (G 3) + 16*lW Mu (G 5) + 16*lW Mu (G 7), where G g = lambda^T (em g) is the intermediate mask of Fourier mode g of the second chi layer (formalized by explicit row tables, proved in the bundle to agree with lambda^T (em g) on all 320 rows) and lW is the 320-row product of row Walsh values. The chi output bit 0 has exactly four nonzero Fourier modes g in {1,3,5,7} with row Walsh coefficients 16,-16,16,16 (proved by finite check, with the Fourier expansion identity included in the theorem). The transported masks have total defects 10, 20, 20, 30, so each term is 0 or +-2^1594, +-2^1584, +-2^1584, +-2^1574 respectively; pairwise gamma conflicts at rows 19 and 20 (no row mask makes two terms' row values simultaneously nonzero) force at most one term to survive. Hence for every Mu, |tW Mu| <= 2^1594, i.e. the two-round correlation at input mask mu = lambda^T Mu is at most 2^-11 in absolute value, with equality iff rW (Mu r) (G 1 r) != 0 for every row r < 320 (exactly 2^20 extremal transported masks: 4 choices on each of the 10 active rows of G 1, forced zero elsewhere); the bound is attained by an explicit support mask. This is the exact maximum two-round linear correlation for this output bit with a complete extremal-mask classification.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-two-round-walsh-frontier.json",
+    "kind": "formal",
+    "reproduce": "Verify KeccakTwoRoundWalsh.two_round_walsh_frontier under Lean 4.36 Policy v7; locally compiled with lean --trust=0, axioms propext/Classical.choice/Quot.sound only, no sorry/native_decide/bv_decide. The transported masks G 1/3/5/7 are explicit row tables; theorem gT in the bundle proves they agree with lT (em g) = lambda^T (em g) on every row < 320."
+  },
+  "kind": "lemma",
+  "limitations": "One output bit (0,0,0) of two rounds; the same defect pattern 10/20/20/30 and maximum 2^-11 were verified offline for sampled other output bits but only (0,0,0) is formalized. The two-round Walsh value is formalized in transported coordinates Mu = lambda^{-T} mu via the Fourier-mode composition (the standard piling-up factorization, grounded in the theorem by the chi-bit Fourier expansion identity and the exact mode coefficients), not as a sum over an enumerated 2^1600 state type; input masks are recovered as mu = lambda^T Mu. Iota round constants do not affect correlation magnitudes and are omitted. No claim about 3+ rounds, differential trails, or gate counts.",
+  "novelty": "New structural family: multi-round (two-round, with theta/rho/pi mask transport) linear-cryptanalysis frontier with exact maximum and extremal classification. Nearest credited work is single-layer only: keccak-chi-layer-walsh-defect-law (pr-678) gives the one-chi-layer Walsh value 0 or +-2^(1600-total defect) with no lambda transport and no multi-round correlation; keccak-chi-layer-fourier-l1-norm is a spectral norm of one layer. Open one-round Walsh/linear-structure PRs (#1136/#1169/#1180, #1244) and chi^2-without-theta spectrum PRs (#954/#959/#976/#983) do not transport masks through theta/rho/pi and do not state a two-round maximum. Credited two-round results are AND-gate lower bounds (two-round-keccak-*, fourth-differences-two-round-keccak), a different quantity. Three-gate dedup (2026-12-14): pnp credited ledger (423 submissions) searched for walsh/fourier/correlation/two-round linear terms - no two-round Walsh frontier; bricks index walsh hits are the single-layer defect law; GitHub open+merged search for walsh / linear trail / two-round correlation found no two-round (with theta) Walsh maximum or extremal classification. The new steps are the lambda^T mask transport of the four chi Fourier modes (defects 10/20/20/30) and the pairwise row conflicts at rows 19/20 that collapse the four-term hull to a single surviving term, giving the exact 2^-11 maximum instead of the naive hull bound 1050625/2^31.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/678",
+      "relationship": "Credited exact Walsh defect law of the full chi layer (value 0 or +-2^(1600-total defect), nonzero iff every row value nonzero). This bundle restates its row/layer law and composes two chi layers through lambda^T mask transport to get the two-round correlation frontier, which the single-layer law does not state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/675",
+      "relationship": "Single-row signed Walsh census by mask weight. This bundle uses the adjacency-refined defect law and the four-mode Fourier expansion of one output bit, transported through theta/rho/pi over two rounds."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "Defines the Keccak theta/rho/pi/chi steps and rho offsets formalized here; no text or code copied."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Computed the 32x32 chi row Walsh table, the lambda^T transport of the four output-bit Fourier modes (total defects 10/20/20/30), and the exact two-round maximum by two independent methods (subset/parity DP over surviving Fourier terms and branch-and-bound over row masks; both give 2^-11 with 2^20 extremal masks), plus a Monte Carlo check against direct two-round Keccak simulation. The pairwise conflicts at rows 19/20 explain why the naive four-term hull bound 1050625/2^31 is unattainable.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "priority_evidence": "Credited in the keccak-proving ledger (pr-678) before this submission.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/678",
+        "relationship": "Supplies the row Walsh defect law and 320-row layer factorization restated and extended here to two rounds.",
+        "title": "Exact Walsh defect law of the full Keccak-f[1600] chi layer"
+      },
+      {
+        "authors": [
+          "NIST"
+        ],
+        "priority_evidence": "FIPS 202, published 2015.",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Defines theta/rho/pi/chi and the rho rotation offsets used in the mask transport; no text or code copied.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "research_direction": "Two-round linear frontier: exact max Walsh correlation 2^-11 at bit (0,0,0) via lambda-transported Fourier modes and row conflicts; extremal masks classified.",
+  "schema_version": 3,
+  "title": "Exact two-round Keccak Walsh correlation frontier at output bit (0,0,0): maximum 2^-11, extremal masks are the G1 support"
+}
