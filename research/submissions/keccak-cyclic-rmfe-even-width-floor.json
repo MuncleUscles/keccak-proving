@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Cyclic-convolution RMFE even-width floor: d >= 2k for arbitrary encoder/decoder, sharp",
+  "claim": "In the cyclic convolution ring R_d = GF(2)[X]/(X^d+1) (coefficient vectors Fin d -> Bool, (a*b)[t] = xor over i+j = t mod d of a[i] and b[j]), the Lean theorem proves: (1) for every k, every even d, and arbitrary maps phi : (Fin k -> Bool) -> R_d and psi : R_d -> (Fin k -> Bool) with no linearity or equivariance hypothesis, if psi(phi x * phi y) equals pointwise AND x*y for all x y then 2k <= d; (2) sharpness at k=2, d=4 (phi(a,b)=a+bX, psi reads coefficients 0 and 2) and at k=3, d=6 (basis images 1, X, X^2+X^3+X^4 with explicit linear psi); (3) odd width has no such floor: k=3, d=5 admits explicit phi, psi recovering pointwise AND although 2k=6>5, so the even/odd dichotomy is exact; (4) corollary k=32: every even cyclic packing width is at least 64. Mechanism: in even width a square phi x * phi x vanishes at all odd coordinates (summands pair under i -> t-i with no fixed point for odd t), so x is recovered from the d/2 even coordinates of its square and counting gives 2^k <= 2^(d/2). Against the merged width-52 non-reduced polynomial packing for 32 channels, cyclic/NTT-style convolution packing is strictly separated by at least 12 at k=32.",
+  "novelty": "Track RMFE results live in the non-reduced polynomial ring: diagonal width exactly k (merged #985), shift-equivariant encoder impossibility (open #1069), general width at least k (open #1111), width-52 packing at k=32 (merged #34). None claims the quotient/cyclic ring mod X^d+1; #831 explicitly disclaims reduced/quotient products and #215 states no wraparound. This submission changes the ring and bans arbitrary encoder/decoder pairs (no linearity, no equivariance) in even width, doubling the floor to 2k via the half-width even-support subring containing all squares, with small-k sharpness and an odd-width counterexample making the parity dichotomy exact. Search across open, merged, and closed PRs found no cyclic-convolution RMFE width floor.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #985 (merged): Exact diagonal RMFE width is k, same-operand square recovery against arbitrary encoder and decoder",
+      "relationship": "Non-reduced polynomial ring diagonal recovery width exactly k using the square trick. Here cyclic reduction forces squares into the half-width even-coordinate subring, doubling the floor to 2k in even width only; odd width d=5,k=3 shows no such floor."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1069 (open): Keccak RMFE shift-equivariant encoder impossibility, no geometric channel triple at any width",
+      "relationship": "Bans geometric channels for shift-equivariant encoders in the non-reduced ring; its own search notes cyclic packing unclaimed. This submission changes the ring to mod X^d+1 and bans arbitrary phi/psi with a width floor, not a channel-geometry statement."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #34 (merged): Pack 32 binary products into width 52 through 64 channels",
+      "relationship": "Non-reduced polynomial packing upper bound 52 at k=32, the contrast side of the separation: even cyclic width at k=32 is at least 64, a gap of at least 12."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1111 (open): Binary RMFE decoder is forced, width at least k, equality is an algebra isomorphism",
+      "relationship": "General non-reduced lower bound d>=k from dec after enc = identity. The cyclic even-width floor 2k is strictly stronger and comes from square even-support counting, not from decoder-forced identity."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PRs #1135, #1090, #1122, #1022 (open): approximate, erasure-resilient, and public-operand RMFE width laws",
+      "relationship": "Error/erasure/public-operand variants in the non-reduced ring; none addresses cyclic convolution or parity of width."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PRs #831 and #215 (merged): scalar-readout width k and untruncated clmul convolution",
+      "relationship": "Both explicitly exclude the present object: #831 makes no claim about reduced/quotient products, #215 is no-wraparound convolution. The quotient ring case is claimed here."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1230 (open): Keccak RMFE burst-read lower bound, contiguous coefficient reads need at least 2k-1",
+      "relationship": "Non-reduced ring, decoder restricted to a contiguous coefficient window, bound 2k-1 on reads. Here the ring is cyclic mod X^d+1, decoder reads the whole product, and the bound is on total even width d>=2k with odd-width sharpness; different object and conclusion, shared square-parity intuition only."
+    }
+  ],
+  "research_direction": "Keccak GKR RMFE packing: exact width floors separating cyclic convolution from non-reduced polynomial packing",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scanned the 300 most recent open PR titles in keccak-proving (#1174-#714; convolution 0 hits, cyclic only chi titles) and searched the track via GitHub search across open, merged, and closed PRs for cyclic RMFE, convolution RMFE, quotient ring RMFE, packing cyclic convolution, RMFE width, diagonal RMFE, shift-equivariant encoder, approximate RMFE, negacyclic and wrap-around variants (exact phrases for the quotient case return 0). Nearest results are merged #985 (diagonal width k), open #1069 (shift-equivariant impossibility), merged #34 (width 52), open #1111 (width at least k); none states a cyclic even-width floor. The square even-support mechanism and sharpness/odd witnesses were verified by exhaustive finite enumeration before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-cyclic-rmfe-even-width-floor.json",
+    "reproduce": "pnp check research/submissions/keccak-cyclic-rmfe-even-width-floor.json; source also compiles standalone with Lean 4.36.0 (imports []), #print axioms CyclicRmfe.result = [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x19Cba26820787c43b72f78dC67318864c1a448d5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the square even-support mechanism in even cyclic width, found the sharpness and odd-width witnesses, and wrote the complete core-Lean proof (imports []) with local axiom verification."
+  },
+  "limitations": "Lower bound plus sharpness only at k=2,3 and the odd witness k=3,d=5; no general d=2k construction is claimed (unknown for general k), and no claim about odd widths beyond the witness, approximate/erasure variants, or AND-gate counts. The ring is transcribed self-contained as coefficient vectors with cyclic convolution; no EthLib import is used."
+}
