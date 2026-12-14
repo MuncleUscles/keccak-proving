@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Packing all Keccak chi AND products into one bilinear multiplication needs operand width exactly 3 per row: 960 for the full layer, same encoder 1600",
+  "claim": "Model: n Keccak chi rows over ZMod 2, prod x r i = x r (i+1) * x r (i+2) is the five cyclic adjacent AND products of row r (FIPS 202 chi: y_i = x_i + (1+x_{i+1})x_{i+2}, so prod is exactly its AND part). A packing is additive encoders P, Q from the 5n-bit state to operand spaces and a bilinear readout B with B (P x) (Q x) = prod x for every state x; this strictly generalizes binary-polynomial RMFE packing, where B is convolution followed by a linear decoder. KeccakTrack.result proves for every n: (1) if the operand widths are d1 and d2 then 3n <= d1 and 3n <= d2, for arbitrary additive encoders and arbitrary bilinear readout; in particular one packed multiplication producing all 1600 AND products of the Keccak-f[1600] chi layer needs operand width at least 960 on each side. (2) Width 3n is attained: P x r = (x_{r,1}, x_{r,2}, x_{r,4}), Q x r = (x_{r,0}, x_{r,2}, x_{r,3}), B u v r = (u0 v1, u1 v2, u2 v2, u2 v0, u0 v0) row-wise. (3) A same-encoder packing B (P x) (P x) = prod x needs width at least 5n (1600 for the full layer), and (4) width 5n is attained by the identity encoder. Mechanism: the polar identity B (P u) (Q v) + B (P v) (Q u) = pol u v makes each encoder kernel isotropic for the adjacent-product polar form; two coordinates determine every vector of an isotropic row set, giving an injection of the 5n-bit state into operand times two coordinates per row.",
+  "novelty": "Generic RMFE packing prices independent product channels (width about 2k for k channels, diagonal/dot/correlation/outer-product readouts in credited and open work). The chi AND products are not independent channels: they are the five cyclic adjacent products of one row state, sharing variables. This submission determines the exact operand width for packing all of them into one bilinear multiplication: 3 per row, below both the 5-per-row AND-gate count and generic channel packing, with the lower bound holding for arbitrary bilinear readout (not only polynomial convolution) and a sharp same-encoder separation at 5 per row. The new step is the isotropic-kernel/two-determining-coordinates argument: adjacent coordinate functionals on an isotropic set are dependent, which forces two coordinates per row to determine the kernel projection and yields the 3n floor for both operands simultaneously.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1265 (open, bilinear channel AND rank exactly k)",
+      "relationship": "That result prices the pointwise AND of two independent k-channel vectors as a sum of scalar products of linear forms, with optimizer classification. Here there is one input state x, both encoders read the same x, and the readout is the five cyclic adjacent products x_{i+1}x_{i+2} inside each chi row; the frontier is operand width 3 per row for arbitrary additive encoders and arbitrary bilinear readout, with a same-encoder separation to 5 per row. Different input structure, different readout, different cost measure."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1275 / #1286 (open, outer-product binary polynomial packing, width-sum k^2+1)",
+      "relationship": "Outer-product packing recovers all k^2 ordered pair products of two packed operands from one binary polynomial product. This submission recovers only the five cyclic adjacent products of a single chi row state, but for n rows simultaneously and in the strictly more general bilinear-readout model; the exact width is linear 3n, not quadratic, and the mechanism is kernel isotropy plus two determining coordinates per row, not coefficient counting."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1264 (open, cyclic cross-correlation RMFE width exactly k) and PR #1243 (open, cyclic-convolution RMFE floor d>=2k)",
+      "relationship": "Correlation/convolution packings have two independent inputs and recover lag sums or coordinatewise products from an ordinary polynomial product. Here both operands encode the same state and the readout is the individual adjacent AND products themselves, with arbitrary bilinear readout; width 3 per row is below the coordinatewise-product floor because adjacent products share variables cyclically."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1259 (open, two-product binary RMFE width floor k-1)",
+      "relationship": "That floor uses two field multiplications to recover k coordinatewise products of independent channels. This is one bilinear multiplication recovering the 5n adjacent products of n chi rows at operand width 3n; the products are not independent channels, which is exactly what makes width below the product count possible."
+    },
+    {
+      "reference": "Credited chi-layer-exact-and-bijective and exact-keccak-round-and-complexity (1600 AND gates)",
+      "relationship": "Circuit multiplicative complexity counts AND gates in an XOR-AND straight-line program. This result prices a different resource: the operand width of one packed bilinear multiplication that produces all chi AND products at once, the quantity RMFE/GKR packing pays. Width 960 for the full layer is not a circuit with 960 AND gates and does not contradict the 1600 lower bound; it is the exact packing frontier."
+    },
+    {
+      "reference": "Credited diagonal-rmfe-exact-width-k and scalar-dot-product-rmfe-exact-width-k",
+      "relationship": "Diagonal and dot-product RMFE readouts recover same-index products or their sum for independent channels. The adjacent-product readout is neither: each output is a product of two distinct coordinates of the same row, all five cyclic outputs are recovered individually, and the same-encoder case separates sharply (5n) from the two-encoder case (3n)."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] chi AND-gate cost and GF(2) RMFE/bilinear packing: exact operand-width frontiers for packing chi products into one multiplication",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (Keccak chi step, Section 3.2.4)",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "The chi row formula y_i = x_i xor ((not x_{i+1}) and x_{i+2}) is from FIPS 202; prod here is its AND part x_{i+1}x_{i+2} over ZMod 2. The bilinear packing model, width frontier, construction and same-encoder separation are formalized here.",
+        "priority_evidence": "FIPS 202 is the public standard defining Keccak-f[1600]; no priority is claimed for chi itself, only for the exact packing-width frontier and its formalization."
+      }
+    ],
+    "discovery_basis": "Checked 2026-12-14: all credited research/submissions slugs on MuncleUscles/keccak-proving research branch via GitHub API git tree (423 at first scan, 424 at refresh), no brick/index file in the repository (code search for brick returned 0), and open+merged PR titles via paginated GitHub API pulls (504 open / 488 merged at first scan; 586 open / 489 merged at refresh) plus issue searches for adjacent-product packing, bilinear packing width, cyclic products, self-product packing and the theorem name. Closest items are disclosed in prior_art. Search was title/slug/keyword level, so an equivalent result inside a larger bundle under unrelated wording cannot be fully excluded."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-adjacent-product-bilinear-packing-width-3n.json",
+    "reproduce": "Run pnp check research/submissions/keccak-chi-adjacent-product-bilinear-packing-width-3n.json --lean with the pinned Policy v7 tools; locally the same source checks under Lean 4.36.0 with axioms only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCe7b1e13069F6Fab7a16719e7905b72b15f8115E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Rescanned credited slugs, bricks index and open/merged PRs, selected the adjacent-product bilinear packing frontier, wrote the self-contained Lean formalization (polar identity, isotropic two-coordinate lemma, counting injection, explicit width-3n construction, same-encoder separation), verified it locally under the pinned toolchain, and prepared this record with prior-art disclosure."
+  },
+  "limitations": "The model is one bilinear multiplication with additive encoders and arbitrary bilinear readout over ZMod 2; it does not claim a single binary-polynomial (convolution) multiplication of width 960 for the full 320-row layer, whose exact width may be larger, and width 960 is not an AND-gate circuit bound. Rows are modeled abstractly as n independent 5-bit chi rows (n=320 is the Keccak-f[1600] chi layer); theta/rho/pi/iota, sponge padding and GKR transcript costs are not modeled. The construction is row-block-diagonal in the bilinear model."
+}
