@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-512 sponge exact frontier: rate-72 pad10*1 block census and 9-lane absorb / 16-lane capacity split over pinned EthLib definitions (formal)",
+  "claim": "Formal Lean 4.36 proof over the pinned EthLib definitions (import EthLib.Cryptography.Hash.Keccak, EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416), not a self-invented model. Contribution.result proves the exact Keccak-512 sponge frontier: RATE_512 = 72 bytes and DIGEST_LEN_512 = 64 with 8*72 + 1024 = 1600 (capacity 1024 bits) and digest within one rate block; for every message, EthLib pad10*1 padding has exactly 72 - len % 72 bytes (between 1 and 72), blockCount = len/72 + 1, the padded message has exactly 72 * blockCount bytes with 72*(blockCount-1) <= len < 72*blockCount, and the first/last padding bytes are exactly 0x01/0x80, merging to 0x81 exactly when len % 72 = 71; Internal.absorbBlock at RATE_512 XORs read lanes into exactly state lanes a0..a8 (offsets start..start+64) and leaves all 16 capacity lanes a9..a24 unchanged.",
+  "novelty": "Searched keccak-proving credited filenames (373) and 337 open PR titles on 2026-12-14: pad10*1/sponge coverage is dense for Keccak-256 (credited keccak256-pad10-multiblock-sponge; open pad characterization, unpad, and block-count frontier PRs), but no credited filename and no open PR title covers Keccak-512 (keccak512/512 search: zero credited, zero on-point open PRs). This record is the rate-72 instantiation over the pinned EthLib RATE_512/DIGEST_LEN_512/padding/pad/blockCount/paddingByte/Internal.absorbBlock definitions, including the exact 9-rate-lane / 16-capacity-lane absorb split that only holds at rate 72.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak256-pad10-multiblock-sponge.json",
+      "relationship": "Credited: multi-block Keccak-256 sponge equivalence, pad10*1 block-stream injectivity and exact permutation count at rate 136, transcribed over an arbitrary permutation. It does not state the Keccak-512 rate-72 frontier over pinned EthLib definitions or the 9/16 lane absorb split."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/951",
+      "relationship": "Open: exact Keccak sponge block-count frontier at general rate. General block-count law; it does not anchor the Keccak-512 parameters, padding-byte merge case, or absorb lane split proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/619",
+      "relationship": "Open: EthLib Keccak pad10*1 padding exact characterization. Padding characterization without the Keccak-512 rate/capacity census and absorb lane frontier."
+    }
+  ],
+  "research_direction": "pad10*1 keccak sponge exact frontier at Keccak-512 rate 72 over pinned EthLib definitions",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak (pinned)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions RATE_512, DIGEST_LEN_512, paddingByte, padding, pad, blockCount, Internal.blockLane, Internal.absorbBlock that the theorem is stated and proved over.",
+        "priority_evidence": "Policy v7 library pin in keccak-proving .open-math/open-policy.json."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak256-pad10-multiblock-sponge.json",
+        "title": "keccak256-pad10-multiblock-sponge.json",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited Keccak-256 rate-136 sponge record distinguished above.",
+        "priority_evidence": "Credited on research branch before 2026-12-14."
+      }
+    ],
+    "discovery_basis": "Indexed 373 credited submission filenames and 337 open PR titles on 2026-12-14; Keccak-512 coverage was zero while Keccak-256 pad/sponge coverage was dense, so the rate-72 pinned-definition frontier was selected."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak512-sponge-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak512-sponge-exact-frontier.json --lean with the track-pinned tools (protocol e204198, Policy v7). Selected theorem Contribution.result; imports [EthLib.Cryptography.Hash.Keccak]; no sorry/native_decide/bv_decide; axioms only propext/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x82d261B4bcc82b5145B6a550F05B71Faa62Cf1e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Screened credited and open prior art, formalized the exact statement over pinned EthLib definitions in Lean 4.36, locally verified against the pinned definition text, packaged submission and artifact."
+  },
+  "limitations": "Exact structural frontier of the pinned EthLib Keccak-512 sponge parameters, padding, absorb lane split. No circuit AND-gate bound, indifferentiability bound, or Keccak-256 claim is made; Keccak-256 pad/sponge results are prior art distinguished in prior_art."
+}
