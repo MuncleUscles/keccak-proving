@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+  ],
+  "source": "\nnamespace Contribution\n\nopen Finset\n\n/-- Keccak-f[1600] bit positions: lane coordinates `Fin 5`, bit `Fin 64`. -/\nabbrev Pos := Fin 5 × Fin 5 × Fin 64\nabbrev State := Pos → ZMod 2\n\n/-- The π step (FIPS 202 §3.2.3): `A'[x][y] = A[x + 3y][x]`, bit index unchanged. -/\ndef pi (s : State) (p : Pos) : ZMod 2 := s (p.1 + 3 * p.2.1, p.1, p.2.2)\n\n/-- Explicit inverse lane permutation: `A[x][y] = A'[y][2(x - y)]`. -/\ndef piInv (s : State) (p : Pos) : ZMod 2 := s (p.2.1, 2 * (p.1 - p.2.1), p.2.2)\n\ntheorem pi_piInv (s : State) : pi (piInv s) = s := by\n  funext ⟨x, y, z⟩\n  have h : ∀ x y : Fin 5, 2 * ((x + 3 * y) - x) = y := by decide\n  simp only [pi, piInv, h]\n\ntheorem piInv_pi (s : State) : piInv (pi s) = s := by\n  funext ⟨x, y, z⟩\n  have h : ∀ x y : Fin 5, y + 3 * (2 * (x - y)) = x := by decide\n  simp only [pi, piInv, h]\n\ntheorem pi_sum (s : State) : (∑ p, pi s p) = ∑ p, s p := by\n  let e : Pos ≃ Pos :=\n    { toFun := fun p => (p.1 + 3 * p.2.1, p.1, p.2.2)\n      invFun := fun p => (p.2.1, 2 * (p.1 - p.2.1), p.2.2)\n      left_inv := fun ⟨x, y, z⟩ => by\n        have h : ∀ x y : Fin 5, 2 * ((x + 3 * y) - x) = y := by decide\n        simp only [h]\n      right_inv := fun ⟨x, y, z⟩ => by\n        have h : ∀ x y : Fin 5, y + 3 * (2 * (x - y)) = x := by decide\n        simp only [h] }\n  exact Fintype.sum_equiv e _ _ (fun p => rfl)\n\ntheorem result :\n    (∀ s : State, pi (piInv s) = s)\n    ∧ (∀ s : State, piInv (pi s) = s)\n    ∧ (∀ s : State, (∑ p, pi s p) = ∑ p, s p) :=\n  ⟨pi_piInv, piInv_pi, pi_sum⟩\n\nend Contribution\n\n\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
