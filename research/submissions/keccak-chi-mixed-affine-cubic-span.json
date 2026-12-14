@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Affine and mixed monomials on the Keccak chi graph span exactly the cubic input functions: dimension 26, ten equations among 36 generators",
+  "claim": "KeccakChiMixedAffineCubicSpan.mixedSpan_eq_inputCubicSpan. For one Keccak chi row y=chi(x), y_i=x_i+(1+x_{i+1})x_{i+2} over ZMod 2, let mixedSpan be the span of the affine input monomials mon S with |S|<=1, the five output bits out i, and the 25 mixed monomials mon {i} * out j (x_i y_j) -- no products x_i x_j or y_i y_j. Then mixedSpan equals inputCubicSpan, the span of the input monomials mon S with |S|<=3: cross terms plus affine functions reach exactly degree three. Companions in the same source: mixedSpan_finrank (dimension exactly 26), mixed_equations_finrank (the kernel of evaluating the 36 generators -- 6 affine input monomials, 5 outputs, 25 mixed monomials -- on the graph has dimension exactly 10), mixedSpan_parity (every such function has even parity over the 32 graph points), and quartic_mon_not_mem_mixedSpan (the quartic monomial x_0 x_1 x_2 x_3 is not in mixedSpan).",
+  "novelty": "Linearization of a chi row is usually run with all quadratic monomials in the input and output bits jointly (dimension 31, credited on this track), with separate input/output quadratics and no mixed monomials (dimension 26, open on this track), or with all cubic monomials (saturating at dimension 32). This determines the complementary mixed-only axis: affine functions plus only the cross terms x_i y_j, with no x_i x_j or y_i y_j products, span exactly the cubic input functions -- dimension 26, ten equations among the 36 generators, and no quartic monomial is reached. The mechanism is the expansion x_i y_j = x_i x_j + x_i x_{j+2} + x_i x_{j+1} x_{j+2}: every cubic input monomial contains a cyclically adjacent pair {j+1,j+2}, so it is a mixed monomial modulo quadratic input monomials, and those quadratics are recovered from the outputs (adjacent pairs) and from mixed monomials (distance-two pairs). No affine-plus-mixed-monomial restriction span was found on this track.",
+  "prior_art": [
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, Keccak specification / FIPS 202 SHA-3 standard: chi(x)_i = x_i + (1 + x_{i+1}) x_{i+2}",
+      "relationship": "Defines the chi row analysed here; the mixed affine span law is proved from first principles."
+    },
+    {
+      "reference": "Quadratic functions on the Keccak chi graph span exactly degree four: dimension 31, 25 quadratic equations (credited on this track, PR 974)",
+      "relationship": "All quadratic monomials in (x,y) jointly, including x_i x_j and y_i y_j, span the degree-at-most-four input functions. The present result allows only affine terms and cross terms x_i y_j and shows the span drops to exactly the degree-at-most-three input functions; different monomial set, different span."
+    },
+    {
+      "reference": "Separate quadratic functions on the Keccak chi graph span dimension 26: no mixed monomials, six equations among 32 monomials (open on this track, PR 1017)",
+      "relationship": "The complementary restriction: quadratics in x alone plus quadratics in y alone, forbidding the mixed monomials that are the only quadratic generators here. Same dimension 26 but a different span (that span contains quartic terms from y_i y_{i+2}; this span is exactly the cubic input functions and contains no quartic monomial)."
+    },
+    {
+      "reference": "Cubic functions on the Keccak chi graph span everything: 176 monomials, dimension 32, 144 cubic equations (open on this track, PR 1003)",
+      "relationship": "All cubic monomials in (x,y) jointly saturate the function space. The present result keeps only affine and mixed quadratic generators and identifies their span exactly with the cubic input functions; different monomial set, different quantity."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-mixed-affine-cubic-span.json",
+    "reproduce": "Run pnp check research/submissions/keccak-chi-mixed-affine-cubic-span.json --lean under Policy v7. Select KeccakChiMixedAffineCubicSpan.mixedSpan_eq_inputCubicSpan. Same source proves mixedSpan_finrank, mixed_equations_finrank, mixedSpan_parity and quartic_mon_not_mem_mixedSpan. Locally verified Lean 4.36.0 + pinned Mathlib (lake env lean check.lean in work/lean-env): exit 0, #print axioms is [propext, Classical.choice, Quot.sound] for all five theorems, no sorry/native_decide/bv_decide, source 11860 bytes. Rank 26 / kernel 10 for the 36 generators and equality with the degree-at-most-three input span brute-force checked in Python (evaluation matrix on the 32 graph points) before formalization."
+  },
+  "limitations": "One chi row (five input and five output bits); the full 1600-bit layer is the direct sum over 320 disjoint rows, but that assembly is not formalised here, and real Keccak-f rounds interleave theta/rho/pi/iota between chi layers, so this does not by itself bound the degree of regularity or running time of a full algebraic attack on multi-round Keccak-f[1600]. Monomials are taken squarefree, as repeated factors collapse over ZMod 2 on bits. The result is a restriction of the credited joint quadratic span law (only affine and mixed monomials kept) and is framed as the exact span of that restriction.",
+  "research_direction": "Keccak chi algebraic structure: affine plus mixed monomials span exactly the cubic input functions",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Lean formalization of the exact affine-plus-mixed-monomial span of the Keccak chi graph (mixedSpan and inputCubicSpan definitions, the mixed expansion x_i y_j = x_i x_j + x_i x_{j+2} + x_i x_{j+1} x_{j+2}, recovery of adjacent quadratic pairs from the outputs and distance-two pairs from mixed monomials, cubic monomials via their adjacent pair, ANF coefficient extraction by Mobius inversion over subsets for the dimension 26, rank-nullity for the 36 generators giving ten equations, and the parity and quartic obstructions), brute-force checked rank 26 / kernel 10 in Python, and checked competition on this track."
+  },
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Searched this track (repo MuncleUscles/keccak-proving, open and closed PRs) for mixed monomials chi graph span (5 hits: the credited joint quadratic PR 974, cubic PR 1003, layer/two-layer quadratic PRs 978/993, and separate quadratic PR 1017), cross terms chi monomials cubic (1 unrelated hit), affine mixed monomials chi dimension (0), mixed quadratic monomials chi dimension 26 (2 hits: PR 1017 and an unrelated closed PR 26), cubic functions chi graph span mixed (4 hits: PRs 974/978/1003/1017), and the slug keccak-chi-mixed-affine-cubic-span (1 unrelated hit). No affine-plus-mixed-monomial restriction span, cross-term-only span, or ten-equation classification was found.",
+    "sources": [
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "title": "Keccak specification / FIPS 202 SHA-3 standard",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Defines the Keccak-f[1600] chi step analysed here; the mixed affine span law is proved from first principles.",
+        "priority_evidence": "Standard definition of the chi step; no priority claimed for Keccak itself."
+      }
+    ]
+  }
+}
