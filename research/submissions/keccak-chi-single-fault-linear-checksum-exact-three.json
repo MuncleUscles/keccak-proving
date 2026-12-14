@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Single-bit fault detection for a Keccak chi layer needs exactly three linear checksum bits",
+  "claim": "For n >= 1 Keccak chi rows (row output y_i = x_i xor ((not x_{i+1}) and x_{i+2}), indices cyclic in the row), a linear checksum is a k-by-5n binary matrix H; its syndrome of an output difference d is the xor-sum of the columns of H at the positions where d has a 1. The checksum detects a single-bit input fault if, for every input x, every row r and every position j, flipping x at (r,j) changes the syndrome, i.e. the syndrome of chi(flip x) xor chi(x) is nonzero. The theorem FaultChi.main (core-only Lean, no imports) proves such a checksum exists if and only if 3 <= k, for every n >= 1 and every k. In particular the full 320-row Keccak-f[1600] chi layer needs exactly three linear checksum bits (FaultChi.layer_exact: three suffice, two do not), and the same three bits serve any number of rows by reusing the column pattern in every row. Flipping input position j flips output j always, output j-1 exactly when x_{j+1} = 1, and output j-2 exactly when x_{j-1} = 0, so all four patterns {j}, {j,j-1}, {j,j-2}, {j,j-1,j-2} occur; detection therefore forces every column nonzero, columns at cyclic distance one and two distinct, and every consecutive triple xor nonzero. In one row the five columns are pairwise distinct nonzero vectors, which already excludes k <= 2 (only three nonzero vectors in Bool^2). Three bits suffice with columns 001, 010, 100, 011, 101 around the row, whose consecutive triples xor to 111, 101, 010, 111, 110.",
+  "novelty": "Fault-related track work prices stuck-at test-pattern length for the canonical chi circuit and fault tolerance of masked readout at AND gates; neither prices the width of a linear integrity checksum that detects a single-bit fault after propagation through chi. The answer is a sharp frontier at three bits for any number of rows: two bits are impossible for a single row because the four attainable output-difference patterns around each position force five pairwise distinct nonzero checksum columns, a K5 colouring obstruction in Bool^2, while an explicit three-bit column pattern detects every pattern in all 320 rows at once. This bounds the cheapest linear syndrome a prover or hardware implementation can carry to catch a single-bit corruption entering the nonlinear layer, with no per-row cost growth.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/779",
+      "relationship": "Open exact stuck-at test length (three patterns per chi layer) for gate-output faults in the canonical circuit, observed at the layer output. That prices test patterns for stuck-at faults; the present result prices linear checksum width for detecting a single-bit input fault propagated through chi, a different resource with a matching impossibility at two bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/734",
+      "relationship": "Open AND-XOR Pareto frontier for masked chi readout with single AND-gate fault impossibility at fixed XOR wiring. That concerns gate faults in a masked readout circuit; the present result concerns an output syndrome detecting an input bit flip through the unmasked chi layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/814",
+      "relationship": "Credited exact five multiplications per chi row over any field. That prices computing chi; the present result prices detecting a single-bit input fault in its output with a linear checksum, exactly three bits for the full layer."
+    }
+  ],
+  "research_direction": "Exact linear checksum width for detecting single-bit input faults propagated through the Keccak chi layer.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/779",
+        "title": "Exact single stuck-at-fault test length of a Keccak chi layer: three patterns, 72 for 24 layers",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Prices fault detection for the chi layer by test-pattern length; the present result prices the complementary syndrome-width resource for input bit flips.",
+        "priority_evidence": "Open contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Computed the output-difference patterns of a single input flip in a chi row ({j}, {j,j-1}, {j,j-2}, {j,j-1,j-2}, all attainable), which force the five checksum columns of a row to be pairwise distinct and nonzero, excluding two bits; then exhibited a three-bit column pattern 001, 010, 100, 011, 101 whose consecutive triples all xor nonzero, reused in every row. Compared against credited and open track titles for fault, checksum, syndrome and parity-check resources; no linear checksum width for chi input faults exists."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact linear checksum width for single-bit fault detection in the Keccak chi layer (exists iff 3 <= k for n >= 1 rows, exactly three bits for the 320-row layer) in core-only Lean 4.36.0 with no imports: attainable difference-pattern analysis, pairwise-distinct-column lower bound, and explicit three-bit construction.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Linear checksums of the chi output difference only, for a single-bit fault at the chi layer input, detection rather than correction or fault localisation. It does not price nonlinear checksums, multiple-bit or gate-level faults, faults in the theta/rho/pi/iota layers, or joint detection across rounds; the three-bit figure is for one chi layer of any positive number of rows, in particular the 320-row Keccak-f[1600] layer.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-single-fault-linear-checksum-exact-three.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (core-only, no imports) and audit the stated theorem (axioms: propext, Quot.sound)."
+  },
+  "dependencies": []
+}
