@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "imports": [],
+  "source": "namespace Ddt2\n\ndef chi (x : Nat) : Nat :=\n  let r := fun k => Nat.land (Nat.lor (Nat.shiftRight x k) (Nat.shiftLeft x (5 - k))) 31\n  Nat.xor x (Nat.land (Nat.xor 31 (r 1)) (r 2))\n\ndef ddt (f : Nat → Nat) (a b : Nat) : Nat :=\n  (List.range 32).countP fun x => Nat.xor (f x) (f (Nat.xor x a)) == b\n\ndef table (f : Nat → Nat) : List (List Nat) :=\n  (List.range 32).map fun a => (List.range 32).map fun b => ddt f a b\n\ndef profile : List Nat :=\n  let t1 := table chi\n  let t2 := table fun x => chi (chi x)\n  let get := fun (t : List (List Nat)) a b => (t.getD a []).getD b 0\n  [0, 2, 4, 6, 8, 14].map (fun v =>\n    ((List.range 31).map fun a =>\n      (List.range 32).countP fun b => get t2 (a + 1) b == v).sum) ++\n  (List.range 31).map fun a =>\n    ((List.range 32).map fun b => get t2 (a + 1) b).foldl max 0 * 1000 +\n    ((List.range 32).map fun m =>\n      ((List.range 32).map fun b => get t1 (a + 1) m * get t1 m b).foldl max 0).foldl max 0\n\nset_option maxRecDepth 16384 in\nset_option maxHeartbeats 10000000 in\ntheorem result : profile =\n    [721, 126, 90, 45, 5, 5,\n     14064, 14064, 6032, 14064, 8032, 6032, 6016, 14064, 8032, 8032,\n     6032, 6032, 6032, 6016, 6016, 14064, 6032, 8032, 6016, 8032,\n     6032, 6032, 6016, 6032, 6016, 6032, 6016, 6016, 6016, 6016, 4016] := by\n  decide +kernel\n\nend Ddt2\n\n",
+  "theorem": "Ddt2.result",
+  "dependencies": []
+}
