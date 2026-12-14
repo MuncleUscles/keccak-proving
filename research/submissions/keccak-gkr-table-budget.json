@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The stable Keccak GKR field table, exactly budgeted: buffer sizes, fold-round count and per-proof table traffic",
+  "claim": "PROVED IN THIS SUBMISSION (Lean 4.36.0, core Lean, no imports; axioms propext, Classical.choice, Quot.sound): the whole-batch field-table budget of leanVM@daa95928's stable Keccak GKR prover, transcribed from `crates/stable_prover/keccak_gkr/src/table.rs` L21-27 (`Tables::new`: a buffer of `2 * BITS * n_blocks << seg_log` words and a second of half that), L130-151 (`fill` writes every `2*BITS`-word chunk, zeroing the spare segments) and L166-182 (`prove_rounds`' fold loop, alternating the two buffers), with `Shape` from `witness.rs` L14-81 and the layer loop of `lib.rs` L86-92, and `along` from `crates/verifier/src/keccak.rs` L84-87. With n_log = ceil(log2 max(512, n)), n_blocks = n/512, segments = 24/depth, seg_log = ceil(log2 segments) for the eight admitted depths, it proves: (1) each buffer holds exactly tableLen = 1600 * 2^(n_log + seg_log - 8) F128 words, equal to 3200 * n_blocks * 2^seg_log, the second exactly tableLen/2, so the peak is tableLen + tableLen/2 = 2400 * 2^(n_log + seg_log - 9) words; (2) the pack-and-segment sumcheck point has n_log - 4 + seg_log coordinates and the skip consumes four, so step 3 folds exactly foldRounds = n_log + seg_log - 8 times, after which exactly 1600 entries remain, the one position row step 4 reads; (3) one layer writes tableLen words in `fill` and tableLen - 1600 in its folds, exactly 2*tableLen - 1600 words; (4) `prove` runs exactly depth layers on the same two buffers, so one proof writes depth * (2*tableLen - 1600) table words; (5) chunk index segment * n_blocks + g decodes as p / n_blocks and p % n_blocks, and live plus spare chunks are exactly n_blocks * 2^seg_log; (6) the spare words are exactly a quarter of the table at depths 1, 2, 4 and 8, where segments = 3/4 * 2^seg_log, and zero at 3, 6, 12 and 24; (7) along(j,k) stays below 1600, preserves the bit z and the row lane/5, and only rotates the five lanes of a row, so step 4's shifts never leave their row. At 262,144 inputs and depth 1 this is tableLen = 52,428,800 F128 words (800 MiB), the same payload the accepted zero-segment record quotes, now with the fold-round count and write traffic attached.",
+  "novelty": "Checked on 2026-12-14 against every merged and open PR title on keccak-proving. Three records touch the same Rust: the zero-segment fold record stores three of each four rows and quotes the 25% payload saving; the one-table parallel in-place fold record bit-reverses the rows and removes the half-sized destination buffer; the pruned folding-order record counts multiplications for the 11-variable step-4 position table. None states the fold-round count n_log + seg_log - 8, the exact per-layer write total 2*tableLen - 1600, the per-proof total depth * (2*tableLen - 1600), the chunk decode p / n_blocks, or the per-depth spare-word identity 4*spare = tableLen. This record keeps the pinned layout and derives those quantities as one kernel-checked statement, with the 800 MiB payload as a cross-check against the accepted zero-segment record rather than a restatement of it. No custom definition replaces a proof: every number is derived from `Tables::new`'s formula and `Shape`'s fields, and the range and row invariance of `along` connect step 3's folded row to step 4's indexing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+      "relationship": "`Tables::new` L21-27, `fill` L130-151 and `prove_rounds` L166-182, transcribed into `tableLen`, the chunk decode and `foldRounds`. Upstream Apache-2.0/MIT code is cited, not copied as a proof."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "`Shape` L14-81: `n_log`, `n_blocks`, `segments` and `seg_log`, the fields the budget is expressed in."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/lib.rs",
+      "relationship": "L86-92 allocate `Tables` once and reuse it for `for step in 0..shape.depth`, which fixes the layer count in the per-proof total."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/protocol.rs",
+      "relationship": "`first_claim` L32-40: the claim point is the instance point past four variables followed by the segment point, so the step-3 sumcheck has n_log - 4 + seg_log coordinates."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+      "relationship": "`along` L84-87, the row-cyclic lane shift whose range and row/bit invariance are proved here; also `BITS` and the pinned lane tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/leanvm-keccak-zero-segment-fold.json",
+      "relationship": "Accepted record on storing three of each four spare rows: it owns the compact layout and the 25% payload claim. This record keeps the dense pinned layout and adds the per-depth spare-word identity, the fold rounds and the write totals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/leanvm-parallel-inplace-gkr-fold.json",
+      "relationship": "Accepted record on the in-place, bit-reversed fold and the removal of the half buffer. It counts the two working vectors; it does not state the fold-round count or the per-layer and per-proof write totals proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-gkr-pruned-folding-order-exact-1602.json",
+      "relationship": "Accepted record on folding order and multiplication counts for the 11-variable step-4 position table (1,600 active entries in a 2,048 cube). That is a different object from the step-3 chunk table budgeted here; only its final-row size, 1,600, is shared."
+    }
+  ],
+  "research_direction": "Exact whole-batch field-table budget of leanVM's stable Keccak GKR prover.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+        "title": "leanVM stable_prover keccak_gkr table.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "`Tables::new`, `fill` and `prove_rounds` transcribed into the table size, the chunk decode and the fold count.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 is the track README's leanVM pin; read on 2026-12-14."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/lib.rs",
+        "title": "leanVM stable_prover keccak_gkr lib.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The `depth`-layer loop and the once-allocated `Tables`.",
+        "priority_evidence": "Same pinned commit; the loop fixes the per-proof multiplier."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/README.md",
+        "title": "Keccak track README, research question 3",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Asks for a bit-sliced witness layout whose packing round-trips and for a strict bound on whole-batch allocations against the pinned layout; this record answers the allocation half for the step-3 field table.",
+        "priority_evidence": "Canonical track statement of the question."
+      }
+    ],
+    "discovery_basis": "Read the pinned table.rs, witness.rs, lib.rs, protocol.rs and the verifier's keccak.rs, listed every merged and open PR title, then chose the table budget because only the quarter padding and the half-buffer elimination were credited, not the round count or the write totals."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-table-budget.json",
+    "reproduce": "Load the artifact with the track-pinned tools: `pnp check research/submissions/keccak-gkr-table-budget.json --lean` (Lean 4.36.0, no imports). Locally the source compiles with Lean 4.36.0 and `#print axioms KeccakGkrTableBudget.result` reports only propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA61B91ac218a0053eB4c2873CDE990833A440B1f",
+    "contributions": "Transcribed `Tables::new`, `fill`, `prove_rounds`, `Shape` and `along` from the pinned Rust, chose the statements, and wrote the Lean definitions and proofs in this session. No upstream proof is reused; the Lean development is original. The Rust implementation is leanEthereum's under Apache-2.0/MIT.",
+    "agent": {
+      "model": "claude-opus-5",
+      "harness": "claude-code"
+    },
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Hand transcription into Nat; `ceilLog2 n = n.nextPowerOfTwo.log2` is Rust's `next_power_of_two().ilog2()`, and the batch enters only through n_log, so the constructor's overflow path for n > 2^63 is outside the model. depth is restricted to the eight divisors of 24. The budget counts F128 words: buffer capacities and destination writes, not physical allocation (Vec capacity, allocator overhead), reads, field operations, bytes, runtime or gas. `fill`'s zeroing of spare chunks is counted as writes; the algebraic fact that those chunks never contribute to the values is not modelled. No soundness claim; `along`'s cycle structure beyond one shift is not claimed. No dependency is declared."
+}
