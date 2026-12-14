@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact minimal polynomial of Keccak theta: (x^3+1)^64 over GF(2), both exponents sharp",
+  "claim": "For the FIPS 202 Keccak-f[1600] theta step transcribed exactly (A'[x][y] = A[x][y] ^ C[x-1] ^ ROT(C[x+1],1), C the column parities, state as five rows of five 64-bit lanes), the Lean theorem proves: (1) theta^192 = identity on every state, i.e. (theta^3+I)^64 = 0; (2) (theta+I)^63 (theta^2+theta+I)^64 applied to the y-independent single-bit witness state (lane x=0, bit 0) equals the all-ones state, in particular nonzero; (3) (theta+I)^64 (theta^2+theta+I)^63 applied to the same witness equals the y-independent state with lanes (0, 2^64-1, 0, 2^64-1, 0), in particular nonzero; (4) theta^64 and theta^96 both move the witness.  Hence the minimal polynomial of theta over GF(2) is exactly (x+1)^64 (x^2+x+1)^64 = (x^3+1)^64, of degree 192: the annihilator divides (x+1)^64 (x^2+x+1)^64 by (1), and (2) and (3) exclude lowering either exponent by one.  Consequences: theta has order exactly 192, its 1-primary Jordan structure attains a size-64 block and its omega-primary part attains (x^2+x+1)^64, a cyclic vector exists (the witness), and no polynomial in theta of degree below 192 annihilates theta, so the linear layer admits no lower-degree polynomial shortcut for GKR/sumcheck linear-layer compression.",
+  "novelty": "The order of theta (192) was already known and credited (merged #1076); order alone does not determine the minimal polynomial: an operator with minimal polynomial (x+1)^32 (x^2+x+1)^64, of degree 160, also has order 192.  This submission proves the strictly stronger statement that both exponents attain 64, via two explicit sharpness witnesses for the two primary components, plus a self-contained Frobenius proof that theta^192 = id through the column-parity map M = I+A+B (M^(2^k) = I+A^(2^k)+B^(2^k), M^64 = neighbour-xor, cubed is identity) and the telescoping iterate formula.  Search of this track found no minimal-polynomial, annihilator, Jordan, or cyclic-vector result for theta itself.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1076 (merged): Exact order 192 of the Keccak theta step",
+      "relationship": "Proves theta^192 = id and theta^64, theta^96 are not identity. This submission adds the two primary-exponent sharpness witnesses, which order alone does not imply, identifying the exact minimal polynomial (x^3+1)^64."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #917 (open): Exact order 1536 of the pi-rho-theta linear layer",
+      "relationship": "Order of the fused linear layer L = pi-rho-theta, a different operator; no theta minimal polynomial or exponent sharpness."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #539 (closed, unmerged): order and fixed-state spectrum of Keccak-f[1600] linear diffusion",
+      "relationship": "Jordan discussion for the fused diffusion layer, closed without merging; this submission is theta itself with machine-checked sharpness witnesses."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1104 (open): theta composed with iota has exact order 384 or 192",
+      "relationship": "Order of theta-iota by round-constant parity; different operator and only an order statement."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PRs #1107, #1057, #1026 (open): theta correction map rank 319 and image",
+      "relationship": "Rank/image of the correction map D; does not determine the annihilator exponents of theta."
+    },
+    {
+      "reference": "FIPS 202, SHA-3 Standard, Section 3.2.1 (theta step definition)",
+      "relationship": "Normative definition transcribed in the bundle; the minimal-polynomial result is the new content."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] linear-layer algebra: exact annihilator/Jordan structure of theta for circuit and GKR linear-layer bounds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "relationship": "Section 3.2.1 defines the theta step transcribed in the bundle (column parities and ROT(C[x+1],1) correction).",
+        "priority_evidence": "Theta definition is the standard FIPS 202 step; no minimal-polynomial statement for theta is made there.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ]
+      }
+    ],
+    "discovery_basis": "Scanned the 300 most recent open PR titles in keccak-proving (chi saturated, 143/300) and searched the track via GitHub search for minimal polynomial, theta Jordan, theta annihilator, theta cyclic, and theta order 192 across open, merged, and closed PRs. Nearest results are merged #1076 (theta order 192), open #917 (pi-rho-theta order 1536), closed #539 (fused-layer Jordan), and open #1104 (theta-iota order); none states theta exponent sharpness.  Witness values and the parity-map Frobenius identity were verified numerically over GF(2) before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-minimal-polynomial.json",
+    "reproduce": "pnp check research/submissions/keccak-theta-minimal-polynomial.json; source also compiles standalone with Lean 4.36.0 (imports []), #print axioms ThetaMin.result = [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x19Cba26820787c43b72f78dC67318864c1a448d5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the parity-map Frobenius proof and the two primary-exponent sharpness witnesses, transcribed FIPS 202 theta, and wrote the complete core-Lean proof (imports []) with local axiom verification."
+  },
+  "limitations": "Theta alone: no claim about the fused pi-rho-theta layer, chi, full rounds, AND-gate counts, or RMFE widths.  The minimal-polynomial identification is stated via the annihilator divisibility plus the two exponent-sharpness witnesses rather than a formalized GF(2)[x] divisibility development inside Lean.  The state encoding is the FIPS 202 lane array as five rows of five BitVec 64 lanes; no EthLib import is used, so the transcription fidelity rests on the stated FIPS 202 formula."
+}
