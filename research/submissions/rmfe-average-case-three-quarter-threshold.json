@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Average-case RMFE threshold exact: above three-quarter success forces exact packing at same width, sharp at 48/64",
+  "claim": "RmfeAverageCase.result proves, in core Lean 4.36.0 with imports [], an exact average-case threshold for binary RMFE packing. For every channel count k, width d, additive encoders embL/embR landing in d-bit packed words, additive decoder proj, and bilinear packed product mul (GF(2) polynomial RMFE with carry-less convolution is the motivating instance), exactly one of the following holds in the proved dichotomy: either proj (mul (embL u) (embR v)) = u AND v for all operand pairs u,v < 2^k, or the decoder succeeds on at most three quarters of operand pairs, 4 * successCount <= 3 * 2^(2k), where successCount counts pairs whose error word proj(mul(embL u)(embR v)) xor (u AND v) vanishes. Hence average-case success above 3/4 forces an exact packing at the same width, and every exact width lower bound applies verbatim to such average-case packings. The same threshold governs randomized decoders: if a uniform choice among t additive decoders has per-pair success count above 3t/4 for every operand pair, one of the decoders is exact at the same width. The bound is sharp: an explicit width-2 carry-less polynomial packing of 3 channels that drops the third channel is additive/bilinear, succeeds on exactly 48 of 64 operand pairs, and is not exact (it fails at u=v=7).",
+  "novelty": "Surveyed 2026-12-15 all 1,601 keccak-proving PRs (#1-#1605; 825 open, 499 merged, 277 closed unmerged) by title and body, with thematic searches for average-case, randomized/probabilistic decoder, approximate/noisy RMFE, success probability, and quarter error. No record states an average-case success threshold for RMFE decoding. Closest are different axes: #1394 randomized shared-coin packing with worst-case success 2^(d-k) in an abstract model where width d>=k already succeeds; #1135 approximate RMFE with worst-case Hamming error e (counting bound 2^k <= 2^d V(k,e)); #801/#1313 approximate AND complexity of the chi layer with quarter input error; and merged #802 affine RMFE normalization, whose limitations explicitly leave approximate/noisy RMFE uncovered. The new step is the bilinear-error quadruple argument: the error word is additive in each operand, so at a witness pair with nonzero error at most three of four shifted operand pairs can succeed; summing over all pairs gives the 3/4 bound, with a matching 48/64 polynomial example and the randomized-decoder corollary by double counting. Rechecked immediately before submission: newest PRs #1606-#1609 contain no average-case, randomized-decoder, approximate-RMFE, or three-quarter-threshold result.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #802 (merged): Affine RMFE packings gain exactly zero width",
+      "relationship": "Exact affine normalization for RMFE; its limitations explicitly state approximate/noisy RMFE is not covered. This bundle prices that average-case regime."
+    },
+    {
+      "reference": "keccak-proving PR #1394 (open): Exact randomized shared-coin packing frontier, worst-case success 2^(d-k)",
+      "relationship": "Randomized packing in an abstract shared-coin model with worst-case success; different model and quantity from average-case success of additive decoders for bilinear/polynomial RMFE."
+    },
+    {
+      "reference": "keccak-proving PR #1135 (merged): Approximate RMFE width floor with e wrong output channels",
+      "relationship": "Worst-case Hamming-error counting bound. This bundle bounds success frequency over uniform operand pairs instead of per-pair channel error."
+    },
+    {
+      "reference": "keccak-proving PR #801 (closed): Exact approximate AND complexity of the Keccak chi layer, quarter error",
+      "relationship": "Quarter-error threshold for circuit approximators of chi, not for RMFE decoders; no packing exactness conclusion."
+    },
+    {
+      "reference": "keccak-proving PR #828 (closed): Noisy affine RMFE packings, error doubling",
+      "relationship": "Noise normalization for affine packings; no average-case success threshold or exactness dichotomy."
+    },
+    {
+      "reference": "keccak-proving PR #1202 (open): RMFE erasure+error joint frontier",
+      "relationship": "Simultaneous erasure and Hamming-error counting bound; different error model from uniform-operand success frequency."
+    }
+  ],
+  "research_direction": "GF(2) RMFE binary channel packing: average-case and randomized decoder exactness threshold at every width",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Observation that credited RMFE width bounds assume exact decoding, while approximate records price worst-case Hamming error, erasures, or abstract shared-coin success. The decoded-minus-AND error word of an additive decoder with bilinear packed product is additive in each operand; a nonzero error at one pair forces a failure in every four-point shift quadruple, giving the sharp 3/4 average-case bound. Formalized from scratch in core Lean (Nat xor/AND operand words, list-sum success counting, shift-permutation of the operand range, double counting for finitely many decoders, explicit width-2 three-channel carry-less example). Duplicate check 2026-12-15 over all 1,601 PR titles and bodies via the GitHub API, thematic searches listed in novelty; nearest records in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rmfe-average-case-three-quarter-threshold.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 -DwarningAsError=true (core only, imports []); it checks in about 3 seconds, zero sorry/admit/native_decide/axiom declarations, and #print axioms RmfeAverageCase.result reports only propext, Classical.choice, Quot.sound. Theorem: RmfeAverageCase.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD29C8D9A14baa2139C81fdBc5f458874302858C1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: identification of the average-case RMFE exactness threshold, bilinear-error quadruple proof, randomized-decoder double counting, sharp width-2 example, core-Lean formalization, and full-corpus duplicate survey."
+  },
+  "limitations": "Average case is uniform over operand pairs u,v < 2^k and success means recovering all k AND channels exactly on that pair; per-channel success, worst-case Hamming error, erasures, and non-uniform operand distributions are different quantities priced by other records. Encoders and decoder are additive and the packed product bilinear, modeled abstractly with Nat xor/AND words; GF(2) polynomial convolution instantiates the hypotheses by its defining bilinearity, argued in prose rather than imported from upstream PolyRMFE types. The result does not improve any exact width bound or construction by itself; it shows beating 3/4 average success cannot circumvent them. Equality cases beyond the sharp 48/64 example are not classified."
+}
