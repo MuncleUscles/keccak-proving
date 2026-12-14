@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One challenge batches all 1,600 Keccak chi equations: tight 1599/|F|, KoalaBear^4 short, ^5 enough for 128-bit",
+  "claim": "Theorem ChiBatch.result is a one-challenge batch verifier for a full EthLib KeccakBits chi layer, stated directly over EthLib.Cryptography.Models.KeccakBits.chi and stateBit. For a state a, claimed output wires w : Fin 1600 -> F and challenge r, batch a w r = sum_i r^i (w_i - bit_i(chi a)). It proves in one conjunction: (1) completeness, the honest wires w_i = bit_i(chi a) pass for every challenge over every field; (2) soundness, if any one of the 1,600 chi equations fails then at most 1,599 challenges in any finite field pass, i.e. the bad-challenge fraction is at most 1599/|F|; (3) tightness, over the rationals against the all-zero state there are claimed wires failing a chi equation that pass at 1,599 distinct challenges, so 1599 cannot be lowered; (4) the KoalaBear extension threshold for 128-bit soundness of this check: 1599*2^128 > 2130706433^4, so degree 4 is insufficient, and 1599*2^128 <= 2130706433^5, so degree 5 is sufficient. This is the chi-layer batching step a Keccak GKR/sumcheck reduction needs at >=128-bit soundness: one field element of verifier randomness replaces 1,600 separate equation checks, with the exact field-size price.",
+  "novelty": "The residual vector of the 1,600 chi equations is packed geometrically into one degree-<=1599 polynomial whose coefficient at each index is exactly that equation's error, so a false chi layer is caught except at the polynomial's roots. The bound is proved tight for chi itself (coefficients of prod_{k<1599}(X-k) as claimed wires against chi of the zero state attain 1,599 bad challenges), and the abstract 1599/|F| is converted into the concrete KoalaBear extension-degree dichotomy: degree 4 provably misses 128-bit, degree 5 provably reaches it. Neither the tightness for the chi equation system nor the degree-4 insufficiency half is a corollary of a generic Schwartz-Zippel or wire-RLC upper bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/95",
+      "relationship": "Open end-to-end 24-round Keccak GKR/sumcheck reduction over KoalaBear^5, including a 1600-wire RLC collision bound <=1599/|K| inside its full protocol error (336m+122808)/|K|. It does not isolate the chi-layer equation batch, prove its 1599 bound tight, or prove KoalaBear degree 4 insufficient; here the chi batch is the whole statement, with completeness against EthLib chi/stateBit, attained tightness, and both sides of the extension threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/937",
+      "relationship": "Open grand-product permutation argument: 1600 challenges force multiset equality of trace cells, at most 1599 bad challenges for the product check prod_i(x+a_i)=prod_i(x+b_i). Different check (permutation of cells, not chi equations), different polynomial (difference of monic degree-1600 products), no chi completeness, no KoalaBear threshold."
+    }
+  ],
+  "research_direction": "Exact >=128-bit soundness pricing of single-challenge batching steps in Keccak-f[1600] GKR/sumcheck reductions.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Read the pinned EthLib KeccakBits chi/stateBit model and the Keccak objective's GKR/sumcheck >=128-bit territory; searched open, closed and merged track PRs by operation names (chi, stateBit) and title concepts (chi batch, single challenge, geometric batching, random linear combination, RLC, Schwartz-Zippel, KoalaBear chi, 1599). Nearest neighbours are the open full-protocol GKR reduction #95 (wire RLC bound inside a larger error term) and the open grand-product argument #937 (1599 bad challenges for a permutation check); neither states the chi-equation batch with tightness and the KoalaBear degree-4/5 threshold.",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] chi step (Algorithm 4) whose 1,600 output equations are batched here; EthLib KeccakBits chi/stateBit is the pinned formal model.",
+        "priority_evidence": "FIPS 202 published 2015, predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/95",
+        "title": "Formalize a soundness-backed 24-round Keccak-f[1600] to KoalaBear^5 GKR and sumcheck reduction",
+        "authors": [
+          "keccak-proving contributor"
+        ],
+        "relationship": "Open full-protocol GKR reduction with a wire RLC bound inside its error term; does not isolate the chi batch, its tightness, or KoalaBear degree-4 insufficiency.",
+        "priority_evidence": "Open track PR #95 predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/937",
+        "title": "Keccak trace grand-product permutation argument exact frontier: 1600 challenges force the shuffle, 1599 do not (formal)",
+        "authors": [
+          "keccak-proving contributor"
+        ],
+        "relationship": "Open permutation-argument check with 1599 bad challenges for a product identity; different check and polynomial, no chi equations or KoalaBear threshold.",
+        "priority_evidence": "Open track PR #937 predates this submission."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-single-challenge-batch-1599.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-single-challenge-batch-1599.json --lean. The selected theorem is ChiBatch.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the one-challenge geometric batching of all 1,600 EthLib chi equations, proved completeness, the tight 1599/|F| soundness bound with rational attainment, and the KoalaBear degree-4-insufficient/degree-5-sufficient 128-bit threshold in Lean 4."
+  },
+  "limitations": "One chi layer of one state: the check batches the 1,600 output equations of EthLib chi against claimed field wires, with a uniformly random challenge; it does not by itself prove the surrounding GKR/sumcheck rounds, Fiat-Shamir instantiation, commitment openings, or the other Keccak round steps, and the 1599/|F| price is for this single batching step before composition with the rest of a protocol's error budget. Tightness is attained over the rationals, showing the constant 1599 is optimal for the geometric packing; a different packing could in principle trade challenge count against degree differently."
+}
