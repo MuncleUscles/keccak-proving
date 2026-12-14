@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Word-parallel Keccak chi layer: m wires of width w suffice iff 5n <= m*w, exactly 25 lane-ANDs",
+  "claim": "For n Keccak chi rows (5n output bits, position p in row p/5 at cyclic offset p%5, output x_p xor ((not x_{p+1}) and x_{p+2}) with neighbours taken inside the row), consider a word-parallel readout with m wires of width w: the m*w bit slots are arbitrary Boolean functions of the input bits, and every chi output is an affine function of the inputs xor an xor-sum of a subset of the slots. The theorem WordChi.main (core-only Lean, no imports) proves such a readout exists if and only if 5*n <= m*w, for every n, m and w. In particular the 320-row Keccak-f[1600] chi layer needs exactly 25 wires of width 64 (WordChi.lane: 25 suffice, 24 do not), i.e. 25 lane-wide AND gates per round in a bitsliced implementation, and exactly 200 byte-wide or 50 halfword-wide wires; no sharing, depth, operand form or nonlinear wire computation can beat the width product. Construction: the 5n neighbour products (not x_{p+1}) and x_{p+2} are the slots, grouped arbitrarily into m wires of width w, each slot an AND of two affine operand bits, with affine readout x_p xor slot_p. Lower bound: the second finite difference in the two neighbour directions of position p, evaluated at the zero input, extracts exactly output p among all 5n outputs and annihilates every affine readout part, so the 5n-by-5n identity matrix factors through the m*w slots; pivot elimination on the slot index forces 5n <= m*w. The extraction does not use how the slots are computed, so the floor holds for arbitrary wire functions under affine parity readout, and plain word-AND gates attain it.",
+  "novelty": "Credited chi complexity results price bit-level gates: exactly five multiplications per row over any field as a polynomial identity, and open work prices Boolean-cube auxiliary wires at five per row and AND-parallel scheduling cycles at a given gate width. None prices the word-parallel resource itself: how many wires of a given width, with arbitrary nonlinear content and affine readout, a chi layer needs. The answer is a sharp width-product frontier 5n <= m*w with no rounding loss beyond the product, so the familiar 25 lane-ANDs of a bitsliced round are optimal against arbitrary wire functions, not merely against lane-AND circuits, and narrower wires trade off exactly by total slot count (200 byte wires, 50 halfword wires for the full layer). The obstruction is the neighbour-direction second difference isolating each output, factoring the identity through the slots.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/814",
+      "relationship": "Credited exact five multiplications per chi row over any field as a polynomial identity on all inputs. That is the bit-level (width-one) cost; the present result prices arbitrary wire width w and shows the exact product frontier 5n <= m*w, with 25 lane-wide wires for the full layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/923",
+      "relationship": "Open Boolean-cube auxiliary-wire pricing at five wires per row over any field. The present result is the word-parallel analogue over GF(2): slots grouped into m wires of width w, exact iff 5n <= m*w, core-only formalization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/982",
+      "relationship": "Open AND-parallel depth-width frontier pricing scheduling cycles at a gate-width cap. That counts cycles for bit gates; the present result counts word wires under affine readout with arbitrary wire content."
+    }
+  ],
+  "research_direction": "Exact word-parallel (bitsliced) wire-width frontier for the Keccak chi layer under affine readout.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/814",
+        "title": "Keccak chi layer over any field costs exactly five multiplications per row: 1,600 for the full layer, any characteristic",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Establishes the bit-level five-per-row cost extended here to arbitrary wire width with arbitrary wire functions.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Grouped the 5n neighbour products into wires of width w for the construction, and checked that the neighbour-direction second-difference extraction factors the 5n identity through the m*w slots regardless of grouping, giving the matching product lower bound by pivot elimination. Compared against credited and open track titles for lane AND, bitslice, word width and SIMD packing; no word-wire frontier for the chi layer exists."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact word-parallel wire-width frontier of the Keccak chi layer (m wires of width w iff 5n <= m*w, exactly 25 lane-ANDs for the 320-row layer) against arbitrary wire functions with affine parity readout, in core-only Lean 4.36.0 with no imports: neighbour-product construction and second-difference identity-factorization lower bound by pivot elimination.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "One chi layer in the affine parity readout model: wire slots are arbitrary Boolean functions and readout is affine in inputs and slots. It does not price sequential word circuits where later wires feed earlier readout in multiple layers beyond what arbitrary slot functions already absorb, XOR-gate counts, rotations or wiring costs, or joint optimization across the theta/rho/pi/iota linear layers and multiple rounds. Widths and row counts are arbitrary; the 25-lane figure is the n=320, w=64 instance.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-word-wire-width-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (core-only, no imports) and audit the stated theorem (axioms: propext, Quot.sound)."
+  },
+  "dependencies": []
+}
