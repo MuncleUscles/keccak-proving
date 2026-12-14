@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Composable binary field RMFE impossible for k>=2: affine-corrected product cannot re-encode ANDs at any width (formal)",
+  "claim": "KeccakComposableRmfe.affine_corrected_composable_rmfe_impossible proves that binary field RMFE packings cannot be composed decode-free. Let k >= 2, let K be a field with a GF(2)-algebra structure (any dimension/width), let E : (Fin k -> GF(2)) -> K be an arbitrary encoder, D : K -> (Fin k -> GF(2)) GF(2)-linear, and alpha, c in K. If D (E x * E y) = (x_i * y_i)_i for all x y (one multiplication linearly decodes the k coordinatewise ANDs) and E ((x_i * y_i)_i) = alpha * (E x * E y) + c for all x y (the product, after a scalar-affine correction, is again the encoding of the AND, reusable as an operand in the next chi layer without decoding and re-encoding), then False. So no width, however large, admits a composable packing of two or more Keccak AND channels; in particular the 64-channel chi lane packing and the 32-channel packing must decode and re-encode between layers, and exact closure (alpha = 1, c = 0) is the special case. Proof: for unit vectors e_0, e_1 with a = E e_0, b = E e_1, z = E 0, decoding gives a, b nonzero and distinct. Adding the diagonal closure equations a = alpha a^2 + c and b = alpha b^2 + c in characteristic two gives a + b = alpha (a + b)^2, hence alpha (a + b) = 1. The cross equation z = alpha a b + c then collapses to z = 0, the zero equation z = alpha z^2 + c gives c = 0, diagonal closure gives alpha a = 1, hence alpha b = 0 and b = alpha b^2 = 0, contradicting decoding. No encoder linearity, dimension bound, or width hypothesis is used. Proved in Lean 4.36.0 with Mathlib; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked 2026-12-15 against all 380 merged records in research/submissions/ (slugs and titles), the bricks index (1970 entries, all tracks), and 1492 open+closed PR titles on MuncleUscles/keccak-proving via authenticated gh.py. Every credited or open RMFE result bounds the width of a single multiplication whose product is only decoded: product readout floors (2k+1 shared linear encoder, 2k-1 arbitrary encoders, joint AND-XOR 3k-2), scalar/coefficient/erasure/approximate readouts, algebra variants (matrix, Clifford, exterior, quaternion, octonion, truncated, group-algebra), and trilinear three-operand floors. Greps for composable, homomorphic, reusable, decode-free, affine correction, closure, idempotent and iterated packing return no keccak-proving record or PR. This result is a different structural family: it imposes reusability of the product as an encoding (closure under AND up to scalar-affine correction) and proves impossibility at every width for k >= 2, rather than a width floor for one-shot decoding. The boundary is sharp in form: a general linear correction L (decode then re-encode) is exactly the standard RMFE model and is possible at width 2k+1, while scalar-affine correction is impossible at any width.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/binary-field-packing-equality.json",
+      "relationship": "Merged record: shared linear encoder decoding k coordinatewise products needs field dimension at least 2k+1 and this is attainable; the product there is only decoded, never required to be a reusable encoding. This record shows reusability under scalar-affine correction is impossible at any width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-asymmetric-field-rmfe-width-2k-minus-1.json",
+      "relationship": "Credited record: arbitrary encoders decoding only the AND block need width at least 2k-1. It imposes no closure condition; this record adds closure of the encoding under AND (up to alpha, c) and derives impossibility for k >= 2 with no width hypothesis."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines Keccak-f[1600] with 24 chi layers (Section 3.2.4); composable packing would let one packed multiplication feed the next chi layer directly, and this result forces decode/re-encode between layers for any packing of at least two channels."
+    }
+  ],
+  "research_direction": "Binary RMFE packing for Keccak chi: composability frontier, decode-free iteration between chi layers",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] chi step (Section 3.2.4) iterated over 24 rounds; binary RMFE packings encode its parallel AND channels, and composability is the question of feeding one packed product into the next layer.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the chi nonlinear step (Section 2.3.4) whose AND channels binary RMFE packings encode.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "Diagonal closure for two unit channels gives a + b = alpha (a+b)^2 in characteristic two, so alpha (a+b) = 1 since a != b by decoding. Substituting into the cross-channel closure z = alpha a b + c collapses the zero encoding to z = 0 and the correction to c = 0; then alpha a = 1 forces alpha b = 0 and b = alpha b^2 = 0, contradicting that b decodes against itself to e_1."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-affine-corrected-composable-rmfe-impossible.json",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-affine-corrected-composable-rmfe-impossible.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89",
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Impossibility only for k >= 2 and scalar-affine correction alpha * product + c with alpha, c independent of the operands: a general linear correction (decode and re-encode) is the standard RMFE model and remains possible at width 2k+1, and operand-dependent corrections, correction by a nonlinear map, closure in a composite algebra with nontrivial idempotents (e.g. CRT rings, where coordinatewise packing is composable), and approximate or probabilistic closure are not ruled out. The single-channel case k = 1 is not formalized here (identity encoding over GF(2) is composable). No width floor, circuit, GKR schedule, or prover-cost consequence is claimed beyond forcing decode/re-encode between packed chi layers."
+}
