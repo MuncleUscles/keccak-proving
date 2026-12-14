@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak rho needs exactly six masked common-rotation stages: five shared amounts cannot realize the 25 offsets",
+  "claim": "Contribution.result prices the Keccak rho step in the masked common-rotation model: a stage chooses one rotation amount shared by all 25 lanes and an arbitrary enable mask, rotating each enabled lane by that amount (a vector rotate instruction with per-lane enables); a system of k stages realizes rho when every lane's total rotation equals its FIPS 202 rho offset modulo 64, with arbitrary amounts and arbitrary masks. Every realizing system has at least six stages, and six stages suffice (amounts 1, 2, 4, 8, 16, 32 with mask bits given by the binary expansion of each offset), so the exact stage cost of rho in this model is six. Counting alone does not force this: five stages have 32 subset sums and the 25 rho offsets are pairwise distinct, so 25 <= 32 leaves five stages numerically possible. The obstruction is reflection symmetry of subset sums: for five amounts with total T, every subset sum s has its complement sum T - s also a subset sum, so all 25 offsets and all 25 reflected offsets T - o must occur among the 32 subset sums; but for every total T the offsets together with their reflections cover at least 35 distinct residues modulo 64 (the offset set meets its reflection in at most 15 points), which 32 subset sums cannot cover.",
+  "novelty": "Rho has been priced in witness-column and shared-bank models and its offsets are known to be pairwise distinct, but the masked common-rotation stage cost is a different resource: one shared amount per stage with arbitrary per-lane enables. The exact value six is not a counting bound (five stages have enough subset sums for 25 distinct offsets) and not a wiring count; it is forced by the reflection symmetry of the subset-sum set against the actual geometry of the rho offset set, whose intersection with any of its reflections has at most 15 of the 25 offsets. The binary-amount system shows six is attained, so the frontier is exact on both sides for arbitrary amounts and masks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/141",
+      "relationship": "Credited identification of the anchor's rho offsets (with round constants and pi indices) as exactly the FIPS 202 tables. The present result uses that offset table as its input data and prices a stage model for realizing it; it does not re-prove the table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/606",
+      "relationship": "Credited exact affine witness-column cost of rho across 24 rounds in a circuit-witness model. Different resource: witness columns for a proof system, not masked common-rotation stages with a shared amount; neither bound implies the other."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/669",
+      "relationship": "Credited exact shared-bank width for rho-pi lane decoders over 24 cuts. Different model: bank bits held by lane decoders, not rotation stages; the present obstruction is subset-sum reflection symmetry of the offset set, not index coding."
+    }
+  ],
+  "research_direction": "Exact masked common-rotation (shared-amount vector rotate) stage cost of the Keccak rho step",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its rho step (Algorithm 3) with the 25 lane rotation offsets priced here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/141",
+        "title": "The anchor's Keccak-f[1600] round constants, rho offsets and pi indices are exactly FIPS 202 Algorithms 2, 3, 5 and 6",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Establishes the rho offset table used as the input data of the stage-cost statement.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Asked for the exact number of masked common-rotation stages (one shared amount, arbitrary per-lane enable mask) realizing the 25 rho offsets. Each lane total is a subset sum of the stage amounts, so five stages give 32 subset sums for 25 distinct offsets and plain counting cannot exclude five. But subset sums are reflection-symmetric about half the total: with total T, every offset o forces the reflected residue T - o to be a subset sum as well (the complementary mask). Computing the reflection profile of the offset set shows it meets every reflection in at most 15 points, so offsets plus reflections always cover at least 35 distinct residues, more than 32 subset sums. Six binary amounts attain the bound. Compared against credited and open track titles for rho costs and rotation stages; no masked common-rotation pricing exists."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact masked common-rotation stage cost of the Keccak rho step: the five-stage impossibility via subset-sum reflection symmetry (offsets plus reflections cover at least 35 residues, checked by kernel decide on 64-bit masks) against 32 subset sums, and the six-stage binary-amount construction, in Lean 4.36.0 core-only with axioms propext, Classical.choice, Quot.sound.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the rho step alone in the masked common-rotation stage model: one shared amount per stage, arbitrary per-lane enable masks, amounts arbitrary residues modulo 64. Per-lane rotation amounts, wiring realizations, theta/pi/chi/iota, and multi-round composition are not priced here; whether fused rho-pi or a full round admits a comparable exact stage frontier in this model is left open by this statement. The reflection profile of the offset set (at least 35 covered residues for every total) is a finite check over the 64 totals, formalized by kernel decide on bit masks with no native_decide.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rho-masked-common-rotation-exact-six-stages.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and audit the stated theorem (axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": []
+}
