@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi layer parity needs exactly 4n+1 linear sketch bits: 1,281 for the full layer",
+  "claim": "Contribution.result prices the exact dimension of a GF(2)-linear sketch of the input state from which the parity of the Keccak chi layer can be recovered by an arbitrary decoder. For n>=1 independent chi rows, a linear sketch with k output bits (a GF(2)-linear map of the 5n input bits, with coordinates beyond k absent) together with an arbitrary decoder recovering the XOR of all 5n chi output bits for every input exists if and only if k>=4n+1. For the full 320-row Keccak-f[1600] chi layer the exact linear sketch dimension is therefore 1,281 bits: one parity bit of output still forces almost the whole 1,600-bit state through any linear sketch. The obstruction is the polar form of the parity function: row parity equals the XOR of adjacent input products, its polar radical is exactly the row-constant vectors, and parity evaluates to the XOR of the row constants on the radical, so the only sketch-kernel directions that never change the parity are the row-constant vectors of even weight, a space of dimension n-1. A sketch with at most 4n bits identifies two representatives of distinct cosets of that space, giving a kernel direction along which parity flips somewhere. The bound is attained by the four within-row differences per row plus the XOR of the first column, from which a representative differing from the input only by an even row-constant vector is rebuilt.",
+  "novelty": "Parity readout of the chi layer has been priced in AND gates, and XOR sketches have been priced for padding witnesses, but the linear sketch dimension for recovering chi parity itself was not known. The answer 4n+1 is neither the trivial one bit (the parity is quadratic, so no single linear form computes it) nor the full 5n bits (the n-1 dimensional space of even row-constant directions is invisible to parity). The exact frontier is forced by the polar radical of the adjacent-product quadratic form together with the value of parity on that radical, and the matching sketch is explicit: within-row differences plus one global column XOR.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1139",
+      "relationship": "Open exact depth-one AND cost of Keccak chi row-parity readout. Same parity readout, different resource: AND gates at depth one, not the dimension of a linear sketch of the input with arbitrary decoding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/580",
+      "relationship": "Credited XOR sketch lower bound for Keccak-256 padding witnesses. Linear sketches in a different task: distinguishing padding witnesses, not recovering the parity of the chi layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1033",
+      "relationship": "Credited affine guessing linearizing chi at three guesses per row. Dual use of linear side information: guesses that make every output affine, rather than a linear sketch from which one parity bit is decoded."
+    }
+  ],
+  "research_direction": "Exact GF(2)-linear sketch dimension for recovering the parity of the Keccak chi layer",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Algorithm 4), whose output parity is sketched here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1139",
+        "title": "Exact depth-one AND cost of Keccak chi row-parity readout is 640: one parity bit costs as much as all 320",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Prices chi parity readout in AND gates; the present result prices the linear sketch dimension for the same parity bit.",
+        "priority_evidence": "Open track contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Wrote chi row parity as the XOR of adjacent input products, a quadratic form whose polar radical is the row-constant vectors and which evaluates on the radical to the XOR of the row constants. Hence a direction never changes parity exactly when it is row-constant of even weight. Counting coset representatives of that (n-1)-dimensional space against sketch outputs gives the 4n+1 lower bound for any linear sketch and arbitrary decoder, and the within-row differences plus the first-column XOR attain it by rebuilding a representative in the same coset. Compared against credited and open track titles for parity readout, linear sketches and measurements; no linear sketch dimension for chi parity exists."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact GF(2)-linear sketch dimension 4n+1 for recovering Keccak chi layer parity with an arbitrary decoder: the adjacent-product form of row parity, its polar derivative identity, the even row-constant kernel characterization, a coset-representative pigeonhole lower bound, and the matching difference-plus-column-XOR sketch with explicit reconstruction, in Lean 4.36.0 core-only with axioms propext, Classical.choice, Quot.sound.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is one chi layer over n>=1 independent rows and the single parity bit of all chi outputs, recovered from a GF(2)-linear sketch of the input by an arbitrary decoder. Nonlinear sketches, sketches of the output, other output masks or readout functions, randomized sketching with error, theta/rho/pi/iota composition and multi-round parity are not priced. The sketch is exact and worst-case over all inputs; average-case or promised-input sketch dimensions may differ.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-parity-linear-sketch-exact-4n-plus-1.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and audit the stated theorem (axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": []
+}
