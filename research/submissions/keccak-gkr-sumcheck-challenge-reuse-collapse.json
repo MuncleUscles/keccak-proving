@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Reusing one challenge across quadratic Keccak GKR sumcheck rounds collapses soundness to exactly one (formal)",
+  "claim": "Contribution.result determines the exact challenge-reuse frontier for the quadratic round polynomials of a Keccak chi GKR sumcheck layer, over every field K. A round transcript is a sequence g_0,...,g_{n-1} of polynomials of natDegree at most 2 with Boolean-sum checks g_{i+1}(0)+g_{i+1}(1) = g_i(r) and final oracle check g_{n-1}(r) = h(r), where h is the final evaluation slice. (1) One round is sound: if g(0)+g(1) differs from h(0)+h(1) then at most two challenges r in any finite challenge set accept, by the Mathlib Polynomial roots bound on g-h. (2) Two or more rounds with a single reused challenge are totally unsound, even with correct commitment timing: there is a first round polynomial g_0, fixed before the challenge is seen, with g_0(0)+g_0(1) equal to any prescribed claim c, such that for every challenge r the prover can complete the remaining rounds adaptively and pass every Boolean-sum check and the final oracle check, for every final slice h. The mechanism is quadratic interpolation freedom: a degree-2 round polynomial can meet any prescribed Boolean sum and any prescribed value at the now-known reused challenge, so after round one the prover steers every subsequent check. The worst-case acceptance probability is therefore exactly 1, not 2/|S| and not (2/|S|)^n. (3) The degree threshold is sharp in odd characteristic: with round polynomials of natDegree at most 1, no transcript at the midpoint challenge r = 2^{-1} proves the false claim 1 against the zero final slice, because a linear polynomial's Boolean sum is twice its midpoint value and the checks force the final value to be 2^{-n}, never 0. Keccak chi GKR layers have many rounds and quadratic (chi product) round polynomials, so they sit exactly in the collapsing regime: one challenge must never be reused across the rounds of a layer, and fresh per-round challenges are load-bearing, not an optimization.",
+  "novelty": "Track work prices sumcheck soundness with independent per-round challenges (adaptive-prover tuple bounds), non-adaptive challenge reuse across layers (common-root bound 3/|S| for cubic discrepancies committed before the challenge), distinct-challenge sampling, seed expansion, and batched claims. None prices the interactive timing axis inside one layer: when the same challenge is reused across rounds, the prover learns it after round one and adapts all remaining round polynomials. This submission proves that this adaptivity collapses soundness completely (acceptance for every challenge, every claim, every final slice, with the first polynomial committed before the challenge), while one round retains the exact two-bad-challenge bound and degree-one rounds do not collapse at the midpoint in odd characteristic. The frontier is exact in rounds (1 versus at least 2), in degree (1 versus 2, the chi product degree), and in acceptance probability (exactly 1). Collision check 2026-12-15: all 433 credited research-branch slugs, the live bricks index (388 indexed; queries sumcheck challenge reuse / sumcheck soundness / challenge / adaptive prover), all 843 open PR titles, and GitHub PR search for sumcheck reuse, correlated challenge, adaptive sumcheck and shared challenge contain no adaptive within-layer challenge-reuse collapse; closest records are distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving open PR #953: reusing one challenge across all 24 cubic Keccak chi sumcheck layers collapses soundness to exactly 3/|S|",
+      "relationship": "Closest reuse record, but non-adaptive: discrepancy polynomials are committed before the shared challenge, so acceptance needs a common root and is at most 3/|S|. Here the challenge is reused across the rounds of one layer and revealed after round one, so the prover adapts later round polynomials to the known challenge and acceptance is exactly 1 for every challenge; commitment timing, not just correlation, is the frontier."
+    },
+    {
+      "reference": "keccak-proving credited bricks PR #155 and PR #481: adaptive-prover soundness of one Keccak GKR layer with independent challenge tuples",
+      "relationship": "Prices an adaptive prover against fresh independent challenges per round, giving tuple-counting error bounds. This submission shows the same adaptivity against a single reused challenge destroys soundness entirely, so the independence hypothesis in those bounds is exactly load-bearing."
+    },
+    {
+      "reference": "keccak-proving open PR #910: distinct-challenge frontier for 24-round Keccak GKR, without-replacement sampling cannot improve adaptive soundness",
+      "relationship": "Varies the sampling distribution of distinct challenges. This submission is the opposite extreme, one challenge repeated every round, and proves total collapse rather than a sampling improvement bound."
+    },
+    {
+      "reference": "keccak-proving open PR #1367: Keccak chi quadratic sumcheck in characteristic two, exact bad-challenge frontier 2",
+      "relationship": "Counts bad challenges for a single quadratic round check in characteristic two, matching part (1) here in that regime. It does not address multi-round reuse or prover adaptivity after the challenge is revealed, which is where acceptance becomes exactly 1."
+    },
+    {
+      "reference": "keccak-proving open PR #1480: exact soundness frontier for power-RLC batched Keccak GKR sumcheck; open PR #1490: expanding one seed into 24 cubic sumcheck challenges",
+      "relationship": "Batching and seed expansion keep algebraically independent-looking challenges per claim or layer and price the residual bad-seed count. Literal reuse of one challenge across rounds is different: the prover's later messages depend on the revealed challenge, and no bad-challenge counting applies."
+    },
+    {
+      "reference": "keccak-proving credited single-round sumcheck soundness brick PR #88: exact Schwartz-Zippel error d/|S| for one round",
+      "relationship": "The one-round bound in part (1) is the quadratic case of this standard bound, included as the sharp contrast: the same quadratic round polynomial that is sound in one round collapses completely when its challenge is reused adaptively across two or more rounds."
+    }
+  ],
+  "research_direction": "Exact soundness frontier of Keccak GKR sumcheck challenge schedules: reuse, adaptivity timing and round-polynomial degree.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/953",
+        "title": "Reusing one challenge across all 24 cubic Keccak chi sumcheck layers collapses soundness to exactly 3/|S|",
+        "relationship": "Nearest prior reuse analysis; its non-adaptive common-root model is distinguished from the adaptive within-layer reuse proved here.",
+        "priority_evidence": "Open PR predates this submission and states the non-adaptive reuse bound explicitly.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/AGENTS.md",
+        "title": "Keccak Proving Optimization track guide",
+        "relationship": "Defines track territory including Keccak-specific GKR/sumcheck reductions, which this challenge-reuse soundness frontier addresses.",
+        "priority_evidence": "AGENTS.md territory section lists Keccak GKR/sumcheck soundness as in scope.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched 2026-12-15: all 433 credited research-branch submission slugs, live bricks index (388 indexed; queries sumcheck challenge reuse, sumcheck soundness, challenge, GKR layer soundness, adaptive prover), all 843 open PR titles, and GitHub PR search (sumcheck reuse, correlated challenge, adaptive sumcheck, shared challenge). Closest: non-adaptive cross-layer reuse #953, independent-tuple adaptive soundness bricks #155/#481, distinct-challenge #910, char-two quadratic bad challenges #1367, batching #1480, seed expansion #1490. None states adaptive within-layer reuse collapse. The collapse was derived from quadratic interpolation freedom after the challenge is revealed; sharpness from the roots bound in one round and the midpoint identity for linear rounds. Search limits: titles, slugs, bricks and nearest records read; not every open bundle's full text."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-sumcheck-challenge-reuse-collapse.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed Mathlib imports (lake env lean --trust=0), or run the trusted open-agent check on this record. Local compile is clean and #print axioms Contribution.result reports only propext, Classical.choice and Quot.sound; no sorry, native_decide or bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the exact adaptive challenge-reuse frontier for quadratic Keccak GKR sumcheck (one-round two-bad-challenge bound, multi-round total collapse with first polynomial committed before the challenge, degree-one midpoint sharpness in odd characteristic), formalized all three parts in Lean 4.36.0 against Mathlib Polynomial roots and natDegree, and verified locally including an axioms check. AI-assisted formalization; no credited dependencies are reused."
+  },
+  "limitations": "The transcript model abstracts a Keccak chi GKR layer to its quadratic round polynomials, Boolean-sum checks and a final oracle slice h; it does not formalize the full GKR wiring predicate, eq-table factors (which make deployed round polynomials cubic, still in the collapsing degree regime), Fiat-Shamir derivation of challenges, or grinding. The collapse requires the verifier to literally reuse one challenge across rounds and reveal it after round one, as in an interactive or transcript-derived schedule that repeats a challenge; it does not apply to fresh, distinct, batched or seed-expanded challenges, which prior records price separately. Degree-one sharpness is stated at the midpoint challenge in odd characteristic for the false claim 1 against zero; in characteristic two linear rounds also collapse by the same interpolation argument with the midpoint replaced by any challenge, which is not formalized here."
+}
