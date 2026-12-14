@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak theta-chi locality cliff: 31 input bits forward, all 1,600 inverse, no local reverse readout",
+  "claim": "For the theta-chi core of one Keccak-f[1600] round (FIPS 202 theta column-parity diffusion followed by chi, state ZMod 5 x ZMod 5 x ZMod 64 over ZMod 2), KeccakThetaChiLocality.result proves three things, with bit positions encoded as p = 64*(x+5y)+z in [0,1600) and states as Nat to Bool functions. Every output bit depends on exactly 31 input bits, namely columns x-1, x, x+1 of slice z, the single bit (x+2, y, z), and columns x+1, x+2, x+3 of slice z-1: flipping any of these 31 inputs can flip the output bit, and flipping any of the other 1,569 inputs never does. Inverse dependency is total: for every recovered position p and every output position q there are states f and g with coreB g equal to the single-bit flip at q of coreB f on all 1,600 positions and g p different from f p. Hence no local reverse readout omitting even one output bit can recover any input bit: forward dependency is 31 of 1,600, inverse dependency is all 1,600. Proved in Lean 4.36.0 with Mathlib.Tactic; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked 2026-12-14 by scanning all keccak-proving PR titles (open, closed and merged; 1,000 most recent) for theta-chi, dependency, local and locality, inverse theta, readout, nonlocal and 851, plus a collide supplement over credited and open titles with keywords theta, chi, dependency, inverse, locality returning zero same-topic candidates. Nearest neighbours read at statement level: open #1002 proves theta alone has 11-regular forward dependency; open #901 is a forward two-round dependency support census (one round 33, two rounds 741 to 848); open #1120 gives the theta-chi ANF weight 141; open #143 constructs an explicit inverse-theta column-parity kernel; closed #576 bounds inverse-theta depth and single-output cone cost at 850. None states inverse theta-chi dependency or the exact 31-versus-1,600 locality cliff. The new content is totality of inverse dependency, via inverse-theta kernel columns hitting every chi row combined with inverse-chi derivative richness, together with the exact forward neighbourhood and its cardinality.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the Keccak-f[1600] theta step (Section 3.2.1, column-parity diffusion) and chi step (Section 3.2.4) formalized here; it states no dependency or locality result for their composition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1002",
+      "relationship": "Open neighbour: exact 11-regular forward dependency, influence and avalanche of the theta step alone. The present record composes theta with chi, giving forward dependency 31, and adds total inverse dependency, which theta alone does not have (851 of 1,600)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/901",
+      "relationship": "Open neighbour: forward dependency support census for two full rounds (one round 33, two rounds 741 to 848). Forward supports only; no inverse dependency or reverse-readout impossibility."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/576",
+      "relationship": "Closed neighbour: inverse theta has exact depth ten and single-output cone cost 850. That is the linear step alone; composing with chi spreads inverse dependency from 851 input bits to all 1,600 output bits for every recovered bit, proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/143",
+      "relationship": "Open neighbour: explicit inverse of Keccak-f[1600] including a certified inverse of theta's column-parity map. An inverse construction, not a dependency lower bound; here a 170-coefficient kernel is used to prove every output bit matters to every recovered bit."
+    }
+  ],
+  "research_direction": "Keccak round-core witness locality: exact forward dependency neighbourhood versus total inverse dependency of theta-chi",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the theta and chi steps of Keccak-f[1600] formalized in the artifact, with lane coordinates modulo 5 and bit positions modulo 64.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Reference description of the Keccak round steps theta and chi whose composition's dependency structure is proved here.",
+        "priority_evidence": "Keccak reference version 3.0, published by the Keccak team."
+      }
+    ],
+    "discovery_basis": "Computed the theta inverse kernel (170 column-parity coefficients, every column nonzero) and the inverse-chi row derivative sets in Python; the kernel hitting all 320 chi rows plus derivative richness suggested total inverse dependency, against the exact 31-bit forward neighbourhood obtained from the union of three theta supports. Collision-checked against all track PR titles before formalizing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-chi-locality-cliff.json",
+    "reproduce": "pnp check research/submissions/keccak-theta-chi-locality-cliff.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 and Mathlib.Tactic, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: identification of the exact theta-chi locality cliff (31 forward versus 1,600 inverse), inverse-theta kernel computation, Lean formalization, duplicate check."
+  },
+  "limitations": "The statement uses the Nat bit encoding p = 64*(x+5y)+z for positions in [0,1600); the proof transports from an equivalent ZMod 5 / ZMod 64 formalization where the core is also proved bijective. The result is for the theta-chi core: rho and pi are bit permutations and iota is a constant XOR, so they relocate dependency but do not create it; the exact inverse dependency count of a full round including rho/pi varies by position and is not claimed. Dependency is functional, meaning existence of a state where flipping the bit changes the target: shared XOR circuits still invert theta cheaply, so this rules out per-bit local reverse readouts and omitted output bits, not global witness sharing. The inverse-theta kernel identity is a finite check on the 5x64 grid."
+}
