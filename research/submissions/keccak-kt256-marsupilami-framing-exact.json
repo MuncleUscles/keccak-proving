@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak KT256/MarsupilamiFourteen Sakura framing exact: length_encode, reversible merge, final-node injectivity (formal)",
+  "claim": "Core-Lean (no imports, zero sorry, only propext/Classical.choice/Quot.sound) exact specification of the 512-bit-capacity KangarooTwelve-family framing: RFC 9861 KT256, identical in framing to MarsupilamiFourteen (Bertoni et al., KangarooTwelve paper Sec. 5; 14 vs 12 Keccak-p[1600] rounds). Proved: rate/capacity/lane arithmetic (1088+512=1600, 136-byte rate, 64-byte chaining values, 17+8 lanes); pairwise-distinct domain bytes 0x07 single-node, 0x0B leaf, 0x06 final-node; length_encode is injective, its digit bytes are <256 and fold back to the encoded value; the merge S = M||C||length_encode(|C|) is reversible ((M,C) determined by S); the final node S0||03 00^7||CV1..CVk||length_encode(k)||FF FF with |S0|=8192 and 64-byte CVs has exact length 8203+64k+|digits(k)|, exact separator/CV-region/trailer positions, and determines (S0, k, concatenated CVs) uniquely; leaf count (s-1)/8192 is zero iff s<=8192 with sharp tree-mode bounds 8192k<s<=8192(k+1); pad10*1 sponge block count at rate 136 is the least b with m<136b.",
+  "novelty": "Searched keccak-proving open/merged PR titles for KT256, KT128, Marsupilami, KangarooTwelve, Sakura: the only neighbour is the open KangarooTwelve (KT128, 32-byte CVs) Sakura framing PR #967; no KT256/MarsupilamiFourteen (64-byte CV, 512-bit capacity, rate-136) framing result exists in the track. This bundle is the complete exact framing frontier for the 256-bit-security instance in one self-contained core-Lean development: reversible merge, final-node injectivity with leaf-count recovery from the length_encode trailer, exact length/positions, chunk census and rate-136 block census. It is not a parameter step of #967: CV width, capacity, rate and final-node length law all differ, and the injectivity proof recovers k from the trailer rather than assuming it.",
+  "prior_art": [
+    {
+      "reference": "RFC 9861, KangarooTwelve and TurboSHAKE, Sec. 3 (KT128/KT256, length_encode, Sakura final node)",
+      "relationship": "Source of the KT256 parameters and framing modelled here: 8192-byte chunks, 64-byte chaining values, domain bytes 0x07/0x0B/0x06, separator 03 00^7, trailer FF FF."
+    },
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, Van Keer, Viguier, KangarooTwelve: fast hashing based on Keccak-p, ACNS 2018 / ePrint 2016/770, Sec. 5 MarsupilamiFourteen",
+      "relationship": "Defines MarsupilamiFourteen as KangarooTwelve with 64-byte capacity/chaining values, rate 136 bytes, Keccak-p[1600,14]; the framing proved here is exactly that instance."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #967, KangarooTwelve Sakura framing exact frontier",
+      "relationship": "Closest track work: KT128 analogue with 32-byte chaining values. This submission covers the disjoint KT256/MarsupilamiFourteen parameter set and adds merge reversibility and trailer-based leaf-count recovery."
+    }
+  ],
+  "research_direction": "Exact Keccak sponge/tree framing specifications for circuit and GKR cost accounting",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc9861.txt",
+        "title": "RFC 9861 KangarooTwelve and TurboSHAKE",
+        "authors": [
+          "B. Viguier",
+          "L. B. Nielsen",
+          "Q. Dang",
+          "J. Daemen"
+        ],
+        "relationship": "KT256 specification: chunking, length_encode, domain bytes, final-node framing modelled and proved here.",
+        "priority_evidence": "RFC published October 2025, predates this submission."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2016/770.pdf",
+        "title": "KangarooTwelve: fast hashing based on Keccak-p",
+        "authors": [
+          "G. Bertoni",
+          "J. Daemen",
+          "M. Peeters",
+          "G. Van Assche",
+          "R. Van Keer",
+          "B. Viguier"
+        ],
+        "relationship": "Section 5 defines MarsupilamiFourteen: 64-byte capacity/chaining values, rate 136 bytes, Keccak-p[1600,14].",
+        "priority_evidence": "ePrint 2016/770, predates this submission."
+      }
+    ],
+    "discovery_basis": "Formalization of the published KT256/MarsupilamiFourteen framing. Prior-art search: gh title searches over MuncleUscles/keccak-proving for KT256, KT128, Marsupilami, KangarooTwelve, TurboSHAKE, pad10*1 on 2026-12-15; only KT128 PR #967 is adjacent. Proof checked locally with Lean 4.36.0 core only (no imports); #print axioms shows only propext, Classical.choice, Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-kt256-marsupilami-framing-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-kt256-marsupilami-framing-exact.json --lean; or extract artifact source and compile with Lean 4.36.0 (no imports needed)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8c74349e1c49976637f6b53b01e25c27ddc2622",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored the core-Lean model and all proofs (length_encode injectivity, merge reversibility, final-node length/positions/injectivity, chunk and block censuses) with AI assistance (Muse); verified locally under Lean 4.36.0 with zero sorry."
+  },
+  "limitations": "Framing/geometry only: the Keccak-p[1600] permutation, TurboSHAKE256 squeezing, and Sakura security reduction are not modelled or proved; bytes are Nat lists with byte-validity proved for length_encode digits but assumed for message/CV inputs; final-node injectivity recovers the concatenated CV string and leaf count, with individual CVs then fixed by the 64-byte width. No circuit AND-gate bound is claimed; the exact length/block censuses are the inputs such bounds need."
+}
