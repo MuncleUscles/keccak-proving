@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+    "Mathlib.Tactic.Ring"
+  ],
+  "source": "namespace ChiFA\n\ndef rot (x k : ℕ) : ℕ := Nat.land (Nat.lor (Nat.shiftRight x k) (Nat.shiftLeft x (5 - k))) 31\ndef chi (x : ℕ) : ℕ := Nat.xor x (Nat.land (Nat.xor 31 (rot x 1)) (rot x 2))\ndef pc : ℕ → ℕ → ℕ\n  | 0, _ => 0\n  | k + 1, v => Nat.add (Nat.mod v 2) (pc k (Nat.div v 2))\ndef par (v : ℕ) : Bool := decide (Nat.mod (pc 6 v) 2 = 1)\ndef tt (f : ℕ → Bool) : ℕ := ∑ x ∈ Finset.range 32, if f x then Nat.pow 2 x else 0\ndef comp (a : ℕ) : ℕ := tt fun x => par (Nat.land a (chi x))\ndef aff (c : ℕ) : ℕ := tt fun x => par (Nat.land c (Nat.add 1 (Nat.mul 2 x)))\ndef st (h k mask : ℕ) : ℕ := Nat.xor h (Nat.land (Nat.shiftLeft h k) mask)\ndef anf (h : ℕ) : ℕ := Nat.land (st (st (st (st (st h 1 0xAAAAAAAA) 2 0xCCCCCCCC) 4 0xF0F0F0F0) 8 0xFF00FF00) 16 0xFFFF0000) 0xFFFFFFFF\ndef deg2 (h : ℕ) : Bool := decide (Nat.land (anf h) 0xFEE8E880 = 0)\ndef cnt (a : ℕ) : ℕ := (List.range 64).countP fun c => c != 0 && deg2 (Nat.land (comp a) (aff c)) && Nat.land (comp a) (aff c) != 0\n\nset_option maxRecDepth 16384 in\ntheorem result :\n    (∀ a < 32, 1 ≤ a → deg2 (comp a) = true ∧ Nat.land (anf (comp a)) 0xFFFEFEE8 ≠ 0) ∧\n    (∀ a < 32, ∀ c < 64, 1 ≤ a → 1 ≤ c → Nat.land (comp a) (aff c) ≠ 0 ∧ Nat.land (Nat.xor (comp a) 0xFFFFFFFF) (aff c) ≠ 0) ∧\n    (∀ a < 32, 1 ≤ a → Nat.land (Nat.xor (comp a) 0xFFFFFFFF) (comp a) = 0 ∧ deg2 (Nat.xor (comp a) 0xFFFFFFFF) = true) ∧\n    (∀ a < 32, 1 ≤ a → cnt a = if a ∈ [1, 2, 4, 8, 16, 3, 6, 12, 24, 17] then 7 else 1) := by\n  refine ⟨?_, ?_, ?_, ?_⟩ <;> decide\n\nend ChiFA\n\n",
+  "theorem": "ChiFA.result",
+  "dependencies": []
+}
