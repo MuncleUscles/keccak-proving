@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact joint GKR folding frontier for a batch of 2^k Keccak instances: 1600*2^k+2 multiplications per layer, saving exactly 2*2^k-2 over separate folding",
+  "claim": "Consider folding the joint state table of a batch of 2^k Keccak-f[1600] instances in one GKR layer reduction into a single claim, addressed by 5 lane-address bits holding the 25 lanes inside a 32-lane cube, 6 bit-position bits for the 64 positions in a lane, and k instance-address bits. The table is supported on the 1600*2^k active entries; dummy entries are zero and pruned. A folding schedule binds the 11+k variables in some order, each lane bit exactly once and a full variable (bit-position or instance bit) 6+k times. Folding a pair at a challenge costs one field multiplication per surviving output entry, and dummy-dummy pairs are not formed, so after some folds the surviving count is the projection count of the remaining lane bits times 2^f for the f full variables still unfolded. The theorem BatchFold.result proves that every valid schedule costs at least 1600*2^k+2 multiplications, that a schedule of cost at most m exists if and only if m >= 1600*2^k+2, and that the bound is attained by folding all 6+k full variables first and then the lane bits 0,1,2,3,4 with surviving counts 13,7,4,2,1. The lower bound is a potential argument: with T(mask) the optimal lane-only tail cost (T(31)=27), the potential A(mask)*(2^f-1)+T(mask) never decreases faster than the schedule pays, because a lane fold at most halves the projection count while a full fold exactly halves the surviving table, so interleaving a lane fold before full folds never helps; the 25-lane defect sequence 25,13,7,4,2,1 is exactly where the non-power-of-two lane count enters, and it is paid only once for the whole batch. Against folding the 2^k tables separately at the credited single-instance optimum of 1602 per layer, joint folding therefore saves exactly 2*2^k-2 multiplications per layer (nothing at k=0, 2 at k=1, 2046 at k=10), and over the 24 Keccak layers the joint cost is 38400*2^k+48. The artifact also proves the projection table A(mask) equals the number of distinct projections of lanes 0..24 onto the kept lane bits for every mask.",
+  "novelty": "The credited pruned-folding result settles one unsplit 25-lane state table (exact 1602 per layer, 38448 over 24 layers). Credited batching work covers prefix caching, root spectra and tail costs of hash batches, and open work covers eq-table batching wires and instance-padding group sizes; none determines the folding cost of a joint multi-instance state table. The new content is the exact batch frontier 1600*2^k+2 per layer for every k and every interleaving of instance, bit-position and lane variables: the 25-lane projection defect (the +2 over the 1600*2^k full-table geometric cost) is paid once per batch rather than once per instance, giving the exact saving law 2*2^k-2 per layer over separate folding, with the attaining full-variables-first schedule and the budget iff. Anti-duplicate search on 2026-12-14: 406 merged submissions and 451 open PRs by title/branch (multi-instance and instance folding: no hits; batched folding, joint folding, batch folding and 1600B: no relevant hits in GitHub issue/code search), so no merged or open result states this frontier.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/keccak-gkr-pruned-folding-order-exact-1602.json",
+      "relationship": "Credited exact 1602 optimum for a single unsplit 25-lane state table under the same pruned folding model; the present result generalizes the table to a joint batch of 2^k instances with k instance-address bits and prices it exactly at 1600*2^k+2, recovering 1602 at k=0."
+    },
+    {
+      "reference": "research/submissions/keccak-batch-prefix-cache.json, research/submissions/keccak-batch-root-spectrum.json, research/submissions/keccak-batch-tail.json",
+      "relationship": "Credited Keccak batching results on prefix caching, root spectra and tail costs; none addresses GKR table folding of a joint multi-instance state table."
+    },
+    {
+      "reference": "ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 EthLib/Cryptography/Hash/Keccak.lean (ROUNDS, State, round)",
+      "relationship": "Pinned EthLib Keccak-f[1600]: 24 rounds over 25 lanes of 64 bits, each round iota(chi(pi(rho(theta A)))); anchored in the artifact source, fixing the 5 lane-address and 6 bit-position variables of the folded table."
+    }
+  ],
+  "research_direction": "Keccak GKR/sumcheck prover cost: exact pruned folding frontier of a joint batch of 2^k Keccak-f[1600] state tables versus folding each instance separately.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-f[1600] state, rounds and round function (ROUNDS, State, round)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the 24-round permutation over 25 lanes of 64 bits at the pinned revision; anchored in the artifact source.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416 named in the track policy libraries."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines Keccak-p[1600,24] over the 5x5x64 state whose table the GKR layer reduction folds.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search on 2026-12-14 via GitHub API: 406 merged keccak-proving submissions (research tree) and 451 open PR titles/branches searched for multi-instance, instance folding, batched folding, joint folding, batch folding, 1600B, folding, batch and merkle; issue/code search for batched folding, multi-instance, joint folding, 1600B and batch folding returned no relevant result (only unrelated stacked-witness and fixed-tape items). The closest credited result is the single-table 1602 folding optimum, whose limitations explicitly exclude sharing across tables and layers. Objective check: Keccak-specific GKR/sumcheck prover cost with a concrete exact numeric frontier (1600*2^k+2 per layer, saving 2*2^k-2, 38400*2^k+48 over 24 layers), anchored to pinned EthLib round/state definitions; not a chi variant, not an RMFE width law, not a sponge rate/capacity count, not a trivial round-helper identity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-joint-batch-folding-exact-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 against EthLib@212d502f, then audit BatchFold.result; axioms propext/Quot.sound only, no sorry/native_decide/bv_decide. Also run pnp format and pnp check on the submission record."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB3e80F177f631a8776a5027E6Cf833612f9e445E",
+    "contributions": "Formalized for linlin116226-blip.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Cost model: pruned folding of one joint batch table per layer under 5-bit lane addressing, 6 bit-position bits and k instance bits, one field multiplication per surviving output entry, dummy-dummy pairs not formed, folding into a single joint claim; it does not count eq-table or summand-table folding, round-polynomial evaluation, additions, the base-field cost of an extension-field multiplication, or sharing across layers, and the lower bound is over folding schedules in this model, not over arbitrary algorithms for multilinear evaluation. Batches are powers of two (2^k instances); non-power-of-two batch sizes and separate per-instance final claims are not priced here."
+}
