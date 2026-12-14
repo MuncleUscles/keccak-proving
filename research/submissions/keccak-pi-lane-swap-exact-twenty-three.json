@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak pi needs exactly 23 lane swaps: 22 swaps cannot realize its 24-cycle",
+  "claim": "Contribution.result prices the Keccak pi step in the lane-swap model: a swap exchanges the contents of two of the 25 lanes, swaps are applied sequentially in any order, and a swap list realizes pi when the composed lane permutation equals pi (lane (x, y) moves to (y, (2x + 3y) mod 5), FIPS 202 Section 3.2.2) on every lane. Every realizing list has at least 23 swaps, and 23 suffice (swap lane 1 successively with each other lane of the pi cycle in cycle order), so the exact lane-swap cost of pi is 23. The obstruction is the fixed-assignment dimension: pi fixes lane 0 and cycles the other 24 lanes, so a bit assignment invariant under pi is constant on the 24-cycle; but with at most 22 swaps, the equality pattern that an assignment supported on 23 cycle lanes satisfies across the swaps takes fewer than 2^23 values, so two distinct supported assignments share one pattern and their difference is a nonzero assignment, supported on those 23 lanes, that is constant on every swapped pair and hence pi-invariant -- constant on the whole 24-cycle yet zero at the remaining cycle lane, a contradiction.",
+  "novelty": "Pi has been priced as part of rho-pi bank decoders and its cycle structure and commutation with iota are known, but the sequential lane-swap (transposition) cost of pi alone is a different resource: how many pairwise lane exchanges, in any order and with any pairing, compose to pi. The exact value 23 is forced by the dimension of pi-invariant assignments (two, one per pi cycle) against the equality patterns of at most 22 swaps, via a pigeonhole on assignments supported on 23 of the 24 cycle lanes; it is not a wiring count, a bank width, or a restatement of the cycle type. The explicit 23-swap list along the cycle shows the frontier is exact on both sides for arbitrary swap lists.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/141",
+      "relationship": "Credited identification of the anchor's pi indices (with round constants and rho offsets) as exactly the FIPS 202 tables. The present result uses that pi table as its input data and prices a swap model for realizing it; it does not re-prove the table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/342",
+      "relationship": "Credited result that pi commutes with iota on the full state, using that pi fixes lane (0, 0). Different question: commutation of two steps, not the number of lane swaps composing pi; neither result implies the other."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/669",
+      "relationship": "Credited exact shared-bank width for rho-pi lane decoders over 24 cuts. Different model: bank bits held by lane decoders across rounds, not sequential swaps within one pi step; the present obstruction is invariant-assignment dimension, not index coding."
+    }
+  ],
+  "research_direction": "Exact lane-swap (transposition) cost of the Keccak pi step",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its pi step (Section 3.2.2) priced here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/141",
+        "title": "The anchor's Keccak-f[1600] round constants, rho offsets and pi indices are exactly FIPS 202 Algorithms 2, 3, 5 and 6",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Establishes the pi index table used as the input data of the swap-cost statement.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Asked for the exact number of sequential lane swaps composing the Keccak pi permutation. Pi is a 24-cycle plus a fixed lane, so 23 swaps along the cycle suffice; the content is that 22 never do, for arbitrary pairings and order. An assignment constant on every swapped pair is invariant under the composed permutation, hence under pi, hence constant on the 24-cycle. Restricting to assignments supported on 23 cycle lanes gives 2^23 assignments whose equality patterns across at most 22 swaps take fewer than 2^23 values; two assignments sharing a pattern differ by a nonzero supported assignment constant on every swapped pair, contradicting constancy on the full cycle. Compared against credited and open track titles for pi costs, cycle structure, and swap models; no lane-swap pricing of pi exists."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact lane-swap cost of the Keccak pi step: the 22-swap impossibility via pigeonhole on equality patterns of assignments supported on 23 cycle lanes (difference assignment pi-invariant, hence constant on the 24-cycle, contradiction), and the explicit 23-swap construction along the cycle, in Lean 4.36.0 core-only with axioms propext, Classical.choice, Quot.sound.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the pi step alone in the sequential lane-swap model: each swap exchanges two whole lanes, swaps are applied one after another, and cost is the number of swaps. Parallel swap depth (disjoint swaps per layer), adjacent-only swaps, bit-level wiring, rho/theta/chi/iota, and multi-round composition are not priced here; whether fused rho-pi admits a comparable exact swap frontier is left open by this statement. The pi table and cycle order are finite data checked by kernel decide with no native_decide.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-pi-lane-swap-exact-twenty-three.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and audit the stated theorem (axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": []
+}
