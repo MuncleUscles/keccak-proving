@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Shared DNF terms for Keccak chi cost exactly fifteen per row: 4,800 for the full layer",
+  "claim": "For R Keccak chi rows (R = 320 for a full 1,600-bit state), consider a shared disjunctive normal form for the whole chi layer: m terms, each term a cube over the input bits (a partial assignment fixing some input coordinates to prescribed values, with all other coordinates free), where every chi output bit must equal the OR of a selected subfamily of the terms, and terms may be shared freely across outputs and across rows. Chi acts on each five-bit row by chi(x)_i = x_i xor ((not x_{i+1}) and x_{i+2}) with indices modulo 5. The theorem Dnf.main proves such a shared DNF exists if and only if 15 * R <= m, for every R and m: the exact shared DNF term budget is fifteen terms per chi row. In particular a full Keccak chi layer costs exactly 4,800 shared DNF terms, and one row costs exactly fifteen, with no shared DNF using one term fewer at either size. The construction uses the three prime-implicant cubes of each output bit, x_i and x_{i+1}; x_i and not x_{i+2}; not x_i, not x_{i+1} and x_{i+2}, fifteen cubes per row with no sharing. The lower bound exhibits fifteen fooling pairs per row, an output bit together with an input point at which that output is one and all other rows are zero, such that no single cube can serve two fooling pairs: a cube covering two fooling points of one row and contained in both outputs would contain a point where one of the outputs is zero, and a cube covering fooling points of two different rows would likewise contain a point where the first output is zero, by a finite check on the fifteen patterns. Hence every term serves at most one fooling pair and m >= 15R. Sharing DNF terms across outputs and rows therefore gains nothing whatsoever over the per-output prime-implicant DNF.",
+  "novelty": "Exact DNF term counts for the Keccak chi layer have not been priced before: credited and open work prices AND-gate multiplicative complexity (five gates per row), local-constraint checking width, CNF encodings of the chi graph, and per-output formula size and depth, but no shared DNF frontier. The new content is that term sharing, which a priori could let one cube serve many of the 1,600 output bits across all 320 rows, in fact saves nothing: the exact budget is the unshared prime-implicant count, fifteen terms per row and 4,800 for the full layer, as an iff for every row count. The mechanism is a fifteen-point fooling set per row whose patterns are chosen so that cubes covering two fooling points, whether in the same row or in different rows, always leak a point where a served output is zero. This is a different cost model from AND circuits, where affine readout makes five gates per row optimal, and from CNF graph encodings, where clauses exclude non-graph input-output pairs rather than covering output truth sets by cubes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1005",
+      "relationship": "Open exact CNF frontier for the Keccak chi layer graph encoding: 8,320 clauses at width four. Distinct model: CNF clauses over input and output variables exclude non-graph pairs, whereas here DNF cubes over input bits alone cover each output truth set and may be shared across outputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/881",
+      "relationship": "Credited exact local-constraint width staircase for checking the chi layer. Distinct task: arbitrary local relations on input and output bits checking the graph, not DNF terms computing the outputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/918",
+      "relationship": "Per-output-bit fan-in-two formula size and depth census of the five Keccak steps. Distinct model: unshared formulas per output bit counted in gates, not a shared pool of DNF cubes serving all outputs jointly."
+    }
+  ],
+  "research_direction": "Exact shared DNF term budget for one Keccak chi layer: fifteen terms per row, 4,800 in full.",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Each chi output bit has exactly three prime implicants, giving a fifteen-term DNF per row with no sharing. Whether sharing cubes across the five outputs of a row, or across all 320 rows, can beat fifteen terms per row is a set-cover question; a fractional packing computation suggested fifteen fooling pairs per row with weight one each, certifying that no cube serves two of them. The patterns were then checked to also defeat cross-row sharing when embedded with all other rows zero, yielding the exact iff 15R <= m for every row count. Compared against credited and open titles for DNF, implicants, cubes, CNF and formula size; no shared DNF term budget exists.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1005",
+        "title": "Keccak chi layer CNF frontier: exactly 8,320 clauses and width 4, no 3-CNF encoding",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Closest encoding-size frontier for the chi layer, in the dual CNF graph-encoding model; the present result prices shared DNF terms for computing the outputs.",
+        "priority_evidence": "Open contribution predating this submission."
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Formalized the exact fifteen-shared-DNF-terms-per-row budget (4,800 for a full 1,600-bit state) for computing a Keccak chi layer by a shared pool of input cubes with per-output OR readout, as an iff for every row count, in Lean 4.36.0 with no imports and axioms propext, Classical.choice, Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E"
+  },
+  "limitations": "The priced model is shared DNF over the input bits: terms are cubes (partial assignments), each output bit is the OR of a selected subfamily, and terms may be shared across outputs and rows without restriction on cube width. It does not price CNF encodings of the chi graph, AND/XOR circuits with affine readout, formula depth, auxiliary variables, or the theta/rho/pi/iota layers. Term width and literal count are not counted, only the number of terms.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-shared-dnf-exact-4800-terms.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and audit the stated theorem (axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": []
+}
