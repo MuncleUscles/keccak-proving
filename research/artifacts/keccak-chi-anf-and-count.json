@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Data.ZMod.Basic"
+  ],
+  "source": "\nnamespace Contribution\n\n/-- A Keccak χ row: five bits over GF(2). -/\nabbrev Row := Fin 5 → ZMod 2\n\n/-- The χ step on one row (FIPS 202 §3.2.4). -/\ndef chi (x : Row) (i : Fin 5) : ZMod 2 :=\n  x i + (1 + x (i + 1)) * x (i + 2)\n\ntheorem chi_anf (x : Row) (i : Fin 5) :\n    chi x i = x i + x (i + 2) + x (i + 1) * x (i + 2) := by\n  unfold chi; ring\n\n/-- χ is not affine: its second derivative at explicit rows is nonzero,\nso the quadratic ANF term cannot be removed. -/\ntheorem chi_not_affine :\n    ¬ ∀ x a b : Row, chi (x + a + b) + chi (x + a) + chi (x + b) + chi x = 0 := by\n  intro h\n  have h0 := congrFun (h 0 (fun i => if i = 1 then 1 else 0)\n    (fun i => if i = 2 then 1 else 0)) 0\n  simp only [Pi.add_apply, Pi.zero_apply] at h0\n  norm_num [chi] at h0\n  exact absurd h0 (by decide)\n\ntheorem result :\n    (∀ (x : Row) (i : Fin 5),\n      chi x i = x i + x (i + 2) + x (i + 1) * x (i + 2))\n    ∧ (¬ ∀ x a b : Row,\n        chi (x + a + b) + chi (x + a) + chi (x + b) + chi x = 0)\n    ∧ (5 * 64 * 5 = 1600 ∧ 24 * 1600 = 38400) := by\n  exact ⟨chi_anf, chi_not_affine, by norm_num⟩\n\nend Contribution\n\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
