@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Joint readout of Keccak chi and its pi-conjugate costs exactly 3,200 AND gates: no gate sharing across the pi boundary",
+  "claim": "Over the pinned EthLib Keccak-f[1600] definitions (EthLib@212d502f, chi_eq/pi_eq), consider the joint readout of two chi layers on the same state A: the ordinary chi layer chi A and the pi-conjugated chi layer piInv (chi (pi A)), where piInv is the inverse pi step (lane (x,y) reads lane (y,2x+3y)), proved two-sided inverse to EthLib pi. Bit (x,y,z) of chi A is a + c + b*c with a=A[x,y,z], b=A[x+1,y,z], c=A[x+2,y,z]; bit (x,y,z) of the pi-conjugated layer is the diagonal chi bit a + c' + b'*c' with b'=A[x+1,y+1,z], c'=A[x+2,y+2,z], because pi sends lane (x,y) to (y,2x+3y) and pulling chi's row neighbours back through piInv gives the diagonal neighbours. In Cost Model A (XOR-AND straight-line programs over GF(2), affine wires free, each AND gate a product of two affine combinations of inputs and earlier gates), the joint 3,200-bit readout has exact multiplicative complexity 3,200: one gate per output monomial suffices, and the 1,600 horizontal monomials A[x+1,y,z]*A[x+2,y,z] together with the 1,600 diagonal monomials A[x+1,y+1,z]*A[x+2,y+2,z] are pairwise distinct unordered input pairs, so their second-difference vectors are the standard basis and every circuit needs at least 3,200 AND gates. Moving a chi layer across the pi step therefore shares no AND gate with the unmoved layer.",
+  "novelty": "Credited results give the exact 1,600-AND cost of the chi layer alone (chi-layer-exact-and-bijective), joint forward/inverse chi at ten per row, joint chi/gated-chi, and masked/affine-family chi readouts; open PRs cover joint chi/chi2 readout and joint chi/complemented chi. None states the pi-conjugated chi layer piInv (chi (pi A)) over the pinned EthLib pi/chi definitions, its diagonal bit formula, or the exact joint cost of reading chi on both sides of the pi step. The new step is the diagonal monomial census: pi-conjugation turns chi's horizontal adjacent pairs into diagonal adjacent pairs, disjoint as unordered pairs from the horizontal ones, forcing full 3,200-gate additivity with no sharing across the pi boundary.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean (chi_eq, pi_eq) and State.lean (bit_bitIndex, get_ofLanes)",
+      "relationship": "Pinned definitions of the Keccak chi and pi steps anchored here; piInv and the diagonal bit formula are proved from these lane formulas."
+    },
+    {
+      "reference": "research/submissions/chi-layer-exact-and-bijective.json",
+      "relationship": "Credited exact 1,600-AND cost of the chi layer alone via second differences; the present result adds the pi-conjugated layer and proves joint additivity to 3,200 with no shared gates."
+    },
+    {
+      "reference": "research/submissions/keccak-chi-joint-forward-inverse-exact-ten-per-row.json",
+      "relationship": "Credited joint forward/inverse chi readout; inverse chi is a different second layer from the pi-conjugated chi proved here."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 Sections 3.2.3-3.2.4 define the pi lane map (x,y) to (y,2x+3y) and the chi row map whose conjugation is analyzed."
+    }
+  ],
+  "research_direction": "Multiplicative (XOR-AND) circuit bounds for Keccak-f[1600] chi layers and their pi-conjugates over the pinned EthLib definitions.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean",
+        "title": "EthLib Keccak step mappings by lane formula (chi_eq, pi_eq)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines chi and pi at the pinned revision; the diagonal pi-conjugated chi bit formula is derived from these.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416 named in the track policy libraries."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the pi and chi step mappings of Keccak-f[1600].",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search on 2026-12-14 across merged keccak-proving submissions (372 in local research clone) and 343 open PR titles: hits for joint chi are forward/inverse, chi/gated, chi/chi2 (open #1014) and chi/complemented (open #1010); no pi-conjugated/diagonal chi joint readout or pi-boundary gate-sharing result was found. Objective check: multiplicative XOR-AND circuit bound over pinned EthLib chi/pi, not a round-helper identity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-pi-conjugate-joint-exact-3200.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 against EthLib@212d502f and Mathlib, then audit PiChiJoint.result; axioms within propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide. Also run pnp format and pnp check on the submission record."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB3e80F177f631a8776a5027E6Cf833612f9e445E",
+    "contributions": "Formalized for linlin116226-blip.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Cost Model A only: XOR-AND straight-line programs over GF(2) with affine wires free; no claim about lookup, R1CS, depth-restricted, or field-arithmetic costs, and no claim about full 24-round Keccak-f[1600] or keccak256 circuit bounds beyond this two-layer joint readout. The pi-conjugated layer is chi moved across one pi step, not a full round (theta/rho/iota are not included)."
+}
