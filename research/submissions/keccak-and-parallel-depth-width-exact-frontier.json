@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] AND-parallel depth-width exact frontier: 24*ceil(320/W) cycles, floor 24 iff W>=320, zero idle iff W|320 (formal)",
+  "claim": "Exact depth-width frontier for layer-synchronous AND-parallel evaluation of the 24 rounds of Keccak-f[1600]. Each round has one chi layer of 320 AND gates (5 per row, 64 rows), the affine theta/rho/pi/iota steps being free in the XOR-AND model, so the AND work is 24 layers of 320 gates, 7680 in total. A schedule assigns every gate a cycle, at most W gates share a cycle, and every gate of layer r+1 is in a strictly later cycle than every gate of layer r (the layer barrier of SIMD/bitsliced evaluation). Proved jointly for every W > 0, with k = (319+W)/W = ceil(320/W): (1) every such schedule uses at least 24k distinct cycles, since the cycle sets of the 24 layers are pairwise disjoint and each layer needs at least k cycles by capacity; (2) the bound is attained by the explicit schedule sending gate j of layer r to cycle r*k + j/W, which respects capacity W (gates in one cycle have distinct residues j mod W), respects the layer barrier, uses exactly 24k cycles and finishes before cycle 24k; (3) the floor 24 cycles is reached iff W >= 320; (4) the idle-slot count 24kW - 7680 is zero iff W divides 320, and 7680 <= 24kW always, so no width beats the work bound either.",
+  "novelty": "AND-parallel scheduling is absent from this track: a title sweep of 907 research PRs on 14 Dec 2026 (newest #978) has no throughput, pipelining, pebbling, depth-width or hardware title, and body searches returned throughput 0, pipelining 0, pebbling 0, layer-synchronous 0 and AND width 0 (depth-width 6 hits are tokenised matches such as chi-shaped width #958 and column-local budgets #654). Nearest records are the fan-in-two formula size/depth census #918, formula depth 6 per round #670, theta parity circuit size #727, chi row multiplicative complexity 5 #687, SIMD permutation packing #608 and SIMD witness columns #592: none bounds the cycle count of a width-limited AND-parallel schedule. The 320 AND gates per chi layer are classical; the new content is the exact joint frontier for all widths in one statement: lower bound for every barrier schedule, an attaining schedule with a capacity injection, the W >= 320 floor dichotomy and the zero-idle iff W divides 320 law. Disjoint from credited affine symmetry #823, active OBDD width #962 and queued KangarooTwelve framing #967.",
+  "prior_art": [
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 defines Keccak-f[1600]: 24 rounds, chi the only nonlinear step with one AND per state bit per round, hence 320 AND gates per chi layer and 7680 in total. No parallel scheduling bound is stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/918",
+      "relationship": "Fan-in-two formula size and depth census of the five Keccak steps per output bit. Unbounded-width formula depth, no width-limited cycle count or idle-slot law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/687",
+      "relationship": "Exact XOR-AND multiplicative complexity five of one chi row, the per-layer gate count used here. Gate count only, no scheduling, capacity or barrier statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/608",
+      "relationship": "SIMD packing of 19 independent Keccak permutations per sum-key word. Throughput across permutations, not the depth-width frontier of one permutation."
+    }
+  ],
+  "research_direction": "Keccak proving/hardware: exact AND-parallel depth-width frontier for SIMD/bitsliced 24-round evaluation.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] with 24 rounds and chi as the nonlinear step, fixing 320 AND gates per layer.",
+        "priority_evidence": "FIPS 202, August 2015; Keccak-f[1600] long predates this formalization."
+      }
+    ],
+    "discovery_basis": "Prior-art refresh on 2026-12-14 over keccak-proving: title sweep of 907 research PRs (newest #978) with no throughput/pipelining/pebbling/depth-width title, body searches throughput 0, pipelining 0, pebbling 0, layer-synchronous 0, AND width 0. The exact joint frontier (24*ceil(320/W) lower bound for every layer-barrier schedule, attaining schedule r*k+j/W with capacity injection, floor 24 iff W>=320, zero idle iff W divides 320), formalized in Lean with Mathlib imports and no self definitions in the statement, is the contribution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-and-parallel-depth-width-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-and-parallel-depth-width-exact-frontier.json --lean. The source also compiles standalone with Lean 4.36 and Mathlib (imports listed in the artifact), sorry and native_decide count 0, axioms propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7C9B4d03Dc58E671E00C0A0ed448b6148078f6A8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact AND-parallel depth-width frontier for 24-round Keccak-f[1600] in Lean: cycle lower bound for every layer-barrier schedule, attaining schedule, width floor dichotomy and zero-idle divisor law. No credited dependency is reused. Prepared with AI assistance."
+  },
+  "limitations": "The model is layer-synchronous AND-parallel evaluation: affine steps are free, at most W AND gates share a cycle, and a full layer barrier separates consecutive chi layers, as in SIMD/bitsliced evaluation. A fine-grained dependency schedule without the barrier, XOR-gate width or depth, memory traffic and prover-specific costs are outside the statement, so 24*ceil(320/W) is exact for this model, not a lower bound on every circuit schedule."
+}
