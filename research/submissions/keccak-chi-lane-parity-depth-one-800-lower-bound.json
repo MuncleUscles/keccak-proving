@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi lane-parity readout needs at least 800 depth-one AND gates, half the full layer; 1600 suffice (formal)",
+  "claim": "KeccakChiLaneParity.lane_parity_depth_one_bounds proves depth-one multiplicative (XOR/AND) bounds for the lane-parity readout of one Keccak-f[1600] chi layer (FIPS 202 Section 3.2.4: chi bit A[x][y][z] xor ((not A[x+1][y][z]) and A[x+2][y][z]), x cyclic mod 5): the 25 lane parities, each the XOR of the 64 chi bits at fixed (x,y). The model is one layer of products of affine forms of the 1600-bit GF(2) state followed by free affine output combinations, the same one-layer-of-products model as the credited penultimate-chi, chi-column-parities and chi row-parity records: a program with g AND gates is a family of g products L_i * R_i of affine forms, each output an affine form plus a GF(2) combination of gate outputs. The theorem proves (1) every such program computing all 25 lane parities has g >= 800, and (2) 1600 gates suffice, one adjacent-monomial gate A[x+1][y][z]*A[x+2][y][z] per position. So 25 lane-parity checksum bits already force at least half the 1600 depth-one AND gates of the full chi layer. Proof of the lower bound: lane parity has ANF affine plus sum_z A[x+1][y][z]*A[x+2][y][z], whose polar form at a direction u is sum_z (u[x+1][y][z] v[x+2][y][z] + v[x+1][y][z] u[x+2][y][z]). If the linear parts of all gate inputs vanish on u, every lane-parity polar form vanishes at u, and testing against single-bit directions forces u = 0; hence the 2g gate-input linear parts separate the 1600-dimensional state space and 2g >= 1600. The exact cost between 800 and 1600 is left open and is not claimed. Proved in Lean 4.36.0 with Mathlib; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked 2026-12-14 against all 377 merged records in research/submissions/ (title+claim grep) and 412 open PR titles on MuncleUscles/keccak-proving (all 5 pages, via gh.py): 'lane parity', 'lane-parity', 'parity of each lane', 'lane checksum' and 'chi lane' have zero hits in both corpora (the only substring hits are 'plane parity' in the column-and-plane parity image record and open PR #1039, a linear-algebra image result, not a circuit bound). 'depth-one' hits only the chi row-parity record / open PR #1139 (row parities and scalar parity, exact 640, a different readout); 'products of affine forms' hits the merged chi-column-parities-lower-bound-20 (20 per slice for column parities, the theta input), penultimate-chi-lower-bound-21, affine-tail and penultimate-round-slice records, none of which treat lane parities. The new step is the derivative-separation lower bound: unlike row parity, whose polar kernel is the 320 row-constant states, the 25 lane-parity polar forms jointly separate all 1600 state directions, forcing 800 depth-one products for 25 output bits. Jackpot milestones (RMFE k64 lower 107, 24-round lower 1621, 64-byte upper 36992, two-block lower 258, indifferentiability) are all already contested or merged, so this uncontested on-territory readout bound was chosen for success rate.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 Section 3.2.4 defines the Keccak-f[1600] chi step whose lane-parity readout cost is bounded here."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "Keccak reference Section 2.3.4 introduces the chi nonlinear layer; this record bounds the depth-one AND cost of its lane-parity readout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/chi-column-parities-lower-bound-20.json",
+      "relationship": "Merged record giving 20 products per slice for column parities after chi in the same one-layer-of-products model; it does not treat lane parities, whose depth-one cost is at least 800 here."
+    }
+  ],
+  "research_direction": "Multiplicative XOR/AND circuit bounds for Keccak-f[1600] chi-layer readouts: depth-one cost of lane-parity checksums via derivative separation",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] state and chi step (Section 3.2.4) whose lane-parity readout is costed here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the chi nonlinear step (Section 2.3.4); this submission formalizes a depth-one AND lower bound for its lane-parity readout in Lean 4.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "Lane parity at (x,y) has ANF affine plus sum_z A[x+1][y][z]*A[x+2][y][z]. Its polar form in direction u, tested against a single-bit direction at (a+1,y,z), isolates u[a][y][z] when x = a-1, so the 25 lane-parity polar forms jointly separate every state direction. In a depth-one program, if all gate-input linear parts vanish on u then every output polar form vanishes at u, forcing u = 0; the 2g linear parts therefore separate the 1600-dimensional state space, giving g >= 800. One adjacent-monomial gate per position gives the 1600 upper bound, both proved directly in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-lane-parity-depth-one-800-lower-bound.json",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-chi-lane-parity-depth-one-800-lower-bound.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89",
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The 800 lower bound and 1600 construction are proved in the depth-one (one layer of products of affine forms, free affine output combinations) XOR-AND model for one chi layer lane-parity readout; the exact depth-one cost between 800 and 1600 is not determined. No unrestricted-depth lower bound, 24-round Keccak-f[1600] or keccak256 circuit bound, or cost for other readouts such as row or column parities is claimed."
+}
