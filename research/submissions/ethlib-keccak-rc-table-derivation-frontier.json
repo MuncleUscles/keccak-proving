@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak round-constant frontier: RC table equals Algorithm 6 derivation, seven-bit support sharp, 255-periodic (formal)",
+  "claim": "Formal Lean 4.36 proof over the pinned EthLib definitions (import EthLib.Cryptography.Hash.Keccak, EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416), not a self-invented model. Contribution.result proves: (1) for every round index ir : Fin ROUNDS, RC[ir] = Internal.roundConstant ir.val, so the hardcoded 24-entry round-constant table is exactly the FIPS 202 Algorithm 6 derivation from the LFSR bit function Internal.rc; (2) every RC[ir] is nonzero and supported on the seven bit positions {0,1,3,7,15,31,63}: RC[ir] &&& ~~~0x800000008000808B = 0 and every bit outside that set is false; (3) the bit at position 2^j-1 of Internal.roundConstant ir.val equals Internal.rc (j + 7*ir.val) for every j : Fin 7; (4) the seven-position support is sharp: each position 2^j-1 is set in some round constant; (5) Internal.roundConstant is 255-periodic in the round index on Fin 255. This closes the gap between the pinned table RC used by iota and its pinned derivation, the exact constant frontier a Keccak-f[1600] circuit or differential proof uses to know which lane-(0,0) bits iota can ever flip. Distinct from the rejected sponge census #1012, rounds/lambda frontier #1113, lane serialization #1170, and the active iotaWith group-action frontier #1144: no sponge, absorb, squeeze, round-composition, serialization, or iotaWith claim is made.",
+  "novelty": "Searched keccak-proving credited filenames (419) and open PR titles (482) on 2026-12-14: roundConstant returns zero credited filenames and zero open PR titles. Closest coverage is credited keccak-lfsr-rc-exact.json (LFSR cycle structure, rc period exactly 255, 128 ones per period; it does not prove the RC table equals the Algorithm 6 derivation, the seven-bit support, or its sharpness), and our rejected #1012/#1113/#1170 and active #1144, whose directions (sponge census, rounds/lambda, lane serialization, iotaWith group action) are not repeated here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-lfsr-rc-exact.json",
+      "relationship": "Credited: LFSR 255-cycle, rc period exactly 255 with 128 ones. It does not state RC[ir] = Internal.roundConstant ir, the seven-bit support mask, sharpness, or roundConstant 255-periodicity proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1144",
+      "relationship": "Our active anchored reserve: iotaWith XOR group action and rho commutation. No iotaWith claim is made here; this is the round-constant table/derivation frontier."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] round constants: exact RC table versus Algorithm 6 derivation, seven-bit support and sharpness over pinned EthLib definitions",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak (pinned)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions RC, Internal.roundConstant, Internal.rc and Internal.lfsrStep that the theorem is stated and proved over.",
+        "priority_evidence": "Policy v7 library pin for keccak-proving (EthLib 212d502)."
+      }
+    ],
+    "discovery_basis": "Indexed 419 credited submission filenames and 482 open PR titles on 2026-12-14; roundConstant coverage was zero while credited LFSR/rc cycle structure was the closest prior art, so the exact RC table versus Algorithm 6 derivation frontier with seven-bit support sharpness was selected."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-rc-table-derivation-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccak-rc-table-derivation-frontier.json --lean with the track-pinned tools (Policy v7). Selected theorem Contribution.result; imports ['EthLib.Cryptography.Hash.Keccak']; locally checked with Lean 4.36.0 --trust=0 -DwarningAsError=true against the pinned EthLib definitions compiled from commit 212d502; no sorry/native_decide/bv_decide; axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x82d261B4bcc82b5145B6a550F05B71Faa62Cf1e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Screened credited and open prior art, formalized the exact statement over pinned EthLib definitions in Lean 4.36, locally verified with --trust=0 and axiom check, packaged submission and artifact."
+  },
+  "limitations": "Exact round-constant table/derivation frontier of the pinned EthLib RC/Internal.roundConstant/Internal.rc definitions. No LFSR cycle structure (credited keccak-lfsr-rc-exact), iotaWith group action (active #1144), sponge, serialization, AND-gate circuit bound, or differential claim is made."
+}

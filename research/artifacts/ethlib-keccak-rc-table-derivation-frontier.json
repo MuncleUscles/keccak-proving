@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak"
+  ],
+  "source": "open EthLib.Cryptography.Hash.Keccak\n\nnamespace Contribution\n\nset_option maxRecDepth 8192 in\n/-- Exact round-constant frontier over the pinned EthLib definitions.\n\nThe 24-entry table `RC` is exactly the FIPS 202 Algorithm 6 derivation\n`Internal.roundConstant` (the LFSR bit function `Internal.rc` placed at bit\npositions `2^j - 1` for `j = 0..6`), every round constant is supported on\nthe seven bit positions `{0, 1, 3, 7, 15, 31, 63}` with mask\n`0x800000008000808B`, each of the seven positions is attained by some round, and the\nderivation is 255-periodic in the round index. -/\ntheorem result :\n    (∀ ir : Fin ROUNDS,\n      RC[ir] = Internal.roundConstant ir.val ∧\n      RC[ir] ≠ 0 ∧\n      RC[ir] &&& ~~~(0x800000008000808B : UInt64) = 0 ∧\n      (∀ z : Fin 64, z.val ∉ [0, 1, 3, 7, 15, 31, 63] →\n        RC[ir].toBitVec.getLsbD z.val = false) ∧\n      (∀ j : Fin 7,\n        (Internal.roundConstant ir.val).toBitVec.getLsbD (2 ^ j.val - 1) =\n          Internal.rc (j.val + 7 * ir.val))) ∧\n    (∀ j : Fin 7, ∃ ir : Fin ROUNDS,\n      RC[ir].toBitVec.getLsbD (2 ^ j.val - 1) = true) ∧\n    (∀ ir : Fin 255,\n      Internal.roundConstant (ir.val + 255) = Internal.roundConstant ir.val) := by\n  refine ⟨by decide, by decide, by decide⟩\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
