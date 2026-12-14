@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Triple readout of Keccak chi, control-gated chi and inverse chi costs exactly fifteen AND gates per row: 4,800 for the full layer",
+  "claim": "T.result proves, in core Lean 4.36.0 with imports [], the exact unrestricted XOR-AND complexity of computing three readouts of the same Keccak chi input simultaneously: the forward chi layer, its control-gated variant (identity at control b=0, chi at b=1), and the inverse chi layer. For n five-bit chi rows sharing one control bit b and every budget m, a circuit whose gates are ANDs of wires in the XOR-span of the affine wires and strictly earlier gates (XOR, NOT, constants, fanout, arbitrary depth and arbitrary sharing across rows and readouts free) computes every forward bit x_i xor ((not x_{i+1}) and x_{i+2}), every gated bit x_i xor (b and (not x_{i+1}) and x_{i+2}), and every inverse-chi bit (the i-th bit of chi^{-1} applied to the row, written here as the forward bit xor (not x_{i+1}) and ((not x_{i+3}) and x_{i+4})) of every row if and only if 15*n <= m. For the 320-row Keccak-f[1600] chi layer the triple readout costs exactly 4,800 AND gates. The construction shares the five chi products per row across all three readouts and adds five control multiplications and five inverse products; the lower bound is tight at every depth, so no deeper circuit and no cross-row sharing can go below fifteen AND gates per row.",
+  "novelty": "The exact joint frontier for the simultaneous forward, control-gated and inverse chi readouts on a common input is not in the credited records. Credited records price pairs and singles: forward plus gated at exactly 10 ANDs per row (keccak-joint-chi-gated-chi-exact-and), forward plus inverse at exactly 10 per row (keccak-chi-joint-forward-inverse-exact-ten-per-row), the inverse layer alone at exactly 6 per row unrestricted (inverse-chi-unrestricted-direct-sum), and the gated layer alone at depth two at 8 per row (keccak-gated-chi-depth-two-exact). None prices all three readouts together, and the triple cost is not implied by the pair costs: a circuit meeting a pair bound need not expose the third readout. Here the fifteen polar (second-difference) forms of the three readouts per row are shown linearly independent -- adjacent-pair evaluations isolate the forward bits, control-pair evaluations isolate the gated bits, and distance-four evaluations isolate the inverse bits, with all cross terms vanishing -- so each of the fifteen directions is forced at arbitrary depth with arbitrary cross-row mixing, while one shared set of fifteen products per row attains it. This prices the conditional-permutation-with-inverse primitive needed when a variable-length keccak256 circuit must read the permuted, unpermuted and inverse-permuted states of the same input, e.g. for duplex-style uncomputation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-joint-chi-gated-chi-exact-and.json",
+      "relationship": "Exact joint forward-plus-gated cost 10 ANDs per row; adding the simultaneous inverse readout raises the exact frontier to 15 per row, settled here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-joint-forward-inverse-exact-ten-per-row.json",
+      "relationship": "Exact joint forward-inverse cost 10 ANDs per row via polar-form independence; the same method is extended here to the triple readout, whose polar forms split into adjacent-pair, control-pair and distance-four blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/inverse-chi-unrestricted-direct-sum.json",
+      "relationship": "Exact unrestricted inverse-chi layer alone at 6 ANDs per row; the triple readout cannot reuse that saving and costs exactly 15 per row."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] XOR-AND multiplicative circuit complexity for conditional and variable-length keccak256",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched the credited submission ledger on the research branch (355 records) and open pull requests for gated/inverse/triple chi readouts before choosing the target; no credited or open record prices the simultaneous forward, control-gated and inverse readout. The construction shares the five chi products per row across the three readouts and adds five control multiplications and five inverse products; the lower bound is a polar-form counting argument formalized from scratch in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-triple-chi-gated-inverse-exact-and.json",
+    "reproduce": "Extract the artifact source and compile with Lean 4.36.0 --trust=0 (imports []); theorem T.result. Then run pnp format on both JSON files and pnp check research/submissions/keccak-triple-chi-gated-inverse-exact-and.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the triple forward/gated/inverse chi frontier after ledger and open-PR deduplication, designed the shared-product construction, proved the polar-form lower bound by an evaluation-matrix counting argument with three isolating evaluation families, and formalized both directions in core Lean 4.36.0 with no imports."
+  },
+  "limitations": "The model counts binary AND gates with XOR, NOT, constants and fanout free, at arbitrary multiplicative depth, for n chi rows sharing one control bit; the gated bit is x_i when b=0 and the chi bit when b=1, and the inverse bit is the i-th bit of the inverse chi row map. The theorem does not price XOR gates, depth, or any single readout alone, and does not claim wall-clock or hardware prover speed. Rows are the five-bit FIPS 202 chi rows; theta/rho/pi/iota are affine or permutations and are not priced here."
+}
