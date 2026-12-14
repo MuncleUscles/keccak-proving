@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact spill storage for fixed-address Keccak witness rows at every write parallelism",
+  "claim": "Let w be the maximum number of whole rows gathered and written together, b the number of fixed spill slots. For a Keccak-f[1600] witness block with theta corrections ready, row y overwrites its old five lane tiles at time t(y). An old tile (x,y) feeds row 2x+3y modulo five. It needs a slot at cut i precisely when t(y) <= i < t(2x+3y). Each source has one assigned address across all cuts. For every old table, every live tile must be readable there. Such a schedule and assignment exist iff w >= 5, or w >= 3 and b >= 4, or w >= 1 and b >= 6. One tile has 64 positions of eight UInt64 words. Thus one or two rows at a time require exactly 24 KiB of spill space, three or four need 16 KiB, and five need none. The same assignment can be reused at every round.",
+  "novelty": "The obstruction is a live set across a write boundary. Every source row sends one lane to each destination row, so exactly s(5-s) tiles survive across any cut after s rows. The first wave reaching one or two completed rows forces the relevant peak. We prove that actual data recovery for all old tables forces distinct live addresses by separating two old tiles. Conversely, a constructive buffer fill and fixed slot tables attain the peaks, even without moving a survivor between slots. The intermediate 1/3/1 schedule avoids both six-tile cuts.",
+  "prior_art": [
+    {
+      "reference": "leanVM daa959283d51d0c63bb85b475db02f271df5ba84, crates/stable_prover/keccak_gkr/src/witness.rs lines 15-16, 119, 126-177 and crates/keccak256/src/positions.rs lines 25-42",
+      "relationship": "run_block uses a 512-instance block and a separate linear output. The position code computes column corrections and routes each source through rho and pi. We price a proposed fixed-address write discipline."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-implementation-3.2.pdf",
+      "relationship": "Sections 2.4 and 2.5 allow output locations to change. Our obstruction depends on keeping physical row addresses fixed between rounds."
+    },
+    {
+      "reference": "keccak-proving #344, #499 and #528",
+      "relationship": "These address fold compaction, trace materialization and whole-state checkpoint caching. Here the resource is old tiles live inside one row pass."
+    },
+    {
+      "reference": "keccak-proving #421, #1121 and #1127",
+      "relationship": "Intra-row temporary bits, individual lane swaps and parallel swap layers use different operations. We count spill slots between atomic row writes."
+    }
+  ],
+  "research_direction": "Keccak GKR witness generation with bounded row parallelism and fixed destination addresses",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+        "title": "FIPS 202, sections 3.2 and 3.3",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Specifies the Keccak step mappings. The forward lane map sends (x,y) to (y,2x+3y) over residues modulo five. The proof uses its second coordinate to identify each consumer row.",
+        "priority_evidence": "The August 2015 standard predates this resource model."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-implementation-3.2.pdf",
+        "title": "Keccak implementation overview v3.2, sections 2.4 and 2.5",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche",
+          "Ronny Van Keer"
+        ],
+        "relationship": "Plane processing and address remapping are established techniques. A remapped output can reuse the locations just read. Our destination rows stay at their canonical physical addresses.",
+        "priority_evidence": "The 2012 overview documents plane scheduling and in-place storage before this proof."
+      }
+    ],
+    "discovery_basis": "Tracked overwritten old lanes across cuts of a row schedule and checked all 3125 time assignments before proving the two implications. Checked the research brief, its pinned witness and position code, credited submissions, open PR titles and descriptions, selected submission diffs and implementation literature. The novelty claim is limited to this exact model in that search. No credited code or theorem is imported."
+  },
+  "limitations": "A local storage theorem for the repeated row pass. Each wave reads its entire input before the write, and the destination row cannot be remapped. Slots hold uncoded whole old tiles at fixed addresses. The theorem specifies buffer contents at cuts. It excludes intra-wave working space, correction storage, trace retention, reused holes in the state, recomputation and access to previous snapshots. It does not prove the Rust implementation, the round logic or a wall-clock speedup.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-fixed-row-spills.json",
+    "reproduce": "Run pnp check research/submissions/keccak-fixed-row-spills.json --lean with the pinned v7 tools. For a local core check, compile the enclosed source after import Init under Lean 4.36.0 and inspect #print axioms fixedRowBudget."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcd9ef000dfb722cb541477c578f1e854f1d35a4e",
+    "contributions": "Developed the resource model, sharp lower bound and attaining layouts, wrote the original core Lean proof, and independently checked the finite cases in Python. AI-assisted with Codex.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    }
+  }
+}
