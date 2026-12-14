@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Keccak-p[1600,n_r] rounds frontier: split/nest with no seam, keccakF = keccakP 24, lambda-linear round derivative independent of round constant (formal)",
+  "claim": "Formal Lean 4.36 proof over the pinned EthLib definitions (imports EthLib.Cryptography.Hash.Keccak.Rounds and EthLib.Cryptography.Hash.Keccak.State, EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416), not a self-invented model. Contribution.result proves: (1) round runs split with no seam, rounds s (n+m) A = rounds (s+n) m (rounds s n A) for all s,n,m,A, saturate exactly, rounds s n A = rounds s (min n (24-s)) A and rounds s n A = A for s >= 24, and rounds s 1 A = round s A; (2) keccakF A = keccakP 24 A, keccakP nr A = rounds (24-nr) nr A (the last nr rounds, so keccakP 12 is rounds 12..23), keccakP (nr+1) A = keccakP nr (round (23-nr) A) for nr < 24, and keccakF A = keccakP nr (rounds 0 (24-nr) A) for every nr <= 24; (3) the linear layer lambda = pi o rho o theta is XOR-linear over the pinned lanewise state XOR, lambda (A xor B) = lambda A xor lambda B; hence a one-round differential depends only on lambda D and not on the round index or round constant: round ir (A xor D) xor round ir A = chi (lambda A xor lambda D) xor chi (lambda A) for every ir, and the same differential at any two round indices ir, jr is equal.",
+  "novelty": "Searched keccak-proving credited filenames (393) and open PR titles (385) on 2026-12-14: keccakP, lambda, and round-derivative searches return zero credited filenames and zero open PR titles; differential coverage is chi-row/chi-layer level (open #624 chi row linear structures, #649 chi layer differential loss, #778 round second derivative, #877 round branch number, #1015 chi differential uniformity, #1063/#1064 chi derivative/truncated differential) and linear-layer coverage is order/fixed spectrum (open #917 pi-rho-theta order 1536, #1029 linear diffusion order), while split coverage is absorbBlocks (#949). No credited filename and no open PR title states the pinned EthLib rounds/keccakP split-nest-saturation frontier, lambda XOR-linearity, round-index independence of the one-round differential, or the exact 25-lane chi derivative formula proved here. This is genuinely different from the rejected Keccak-512 sponge census: it is inside the Keccak-f[1600] round territory, over the pinned rounds/keccakP/lambda/round/chi definitions, with no sponge parameter census and no self-invented model.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/949",
+      "relationship": "Open: EthLib absorbBlocks split frontier (m+n blocks fold with no seam permutation). Sponge absorb splitting; it does not state rounds/keccakP splitting, nesting, saturation, lambda linearity, or any round differential formula."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/778",
+      "relationship": "Open: integral threshold of a Keccak round (second derivative constant, third derivative zero). Higher-derivative vanishing; it does not give the first-derivative exact formula, lambda linearity over pinned definitions, or round-index independence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1063",
+      "relationship": "Open: chi derivative frontier (image sizes by cyclic type). Chi-row derivative image census; it does not state the exact 25-lane chi derivative formula over pinned EthLib chi, nor transport through lambda to a full round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/917",
+      "relationship": "Open: exact order 1536 of pi-rho-theta linear layer. Order of the linear layer; it does not prove lambda XOR-linearity as stated here, rounds/keccakP nesting, or differential independence of the round constant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/877",
+      "relationship": "Open: differential branch number of one full round is four. Weight bound for round differentials; it does not give the exact differential formula or its round-index independence."
+    }
+  ],
+  "research_direction": "Keccak-p[1600,n_r] reduced-round splitting/nesting and lambda-linear one-round differential propagation over pinned EthLib definitions",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak.Rounds (pinned)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions rounds, keccakP, lambda that the theorem is stated and proved over.",
+        "priority_evidence": "Policy v7 library pin for keccak-proving (EthLib 212d502)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak.State (pinned)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned lanewise state XOR (XorOp State), State.get/ofFn used in the differential statements.",
+        "priority_evidence": "Policy v7 library pin for keccak-proving (EthLib 212d502)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak (pinned)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned theta/rho/pi/chi/iota/round/keccakF/RC definitions underlying lambda and round.",
+        "priority_evidence": "Policy v7 library pin for keccak-proving (EthLib 212d502)."
+      }
+    ],
+    "discovery_basis": "Indexed 393 credited submission filenames and 385 open PR titles on 2026-12-14; keccakP/lambda/round-derivative coverage was zero while chi differential and linear-layer order coverage was dense, so the pinned rounds/keccakP frontier with lambda-linear differential propagation was selected."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakp-rounds-lambda-derivative-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccakp-rounds-lambda-derivative-frontier.json --lean with the track-pinned tools (Policy v7). Selected theorem Contribution.result; imports [EthLib.Cryptography.Hash.Keccak.Rounds, EthLib.Cryptography.Hash.Keccak.State]; locally checked with Lean 4.36.0 --trust=0 -DwarningAsError=true against the pinned EthLib definition text; no sorry/native_decide/bv_decide; axioms exactly propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x82d261B4bcc82b5145B6a550F05B71Faa62Cf1e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Screened credited and open prior art, formalized the exact statement over pinned EthLib definitions in Lean 4.36, locally verified with --trust=0 and axiom check, packaged submission and artifact."
+  },
+  "limitations": "Exact structural/differential frontier of the pinned EthLib rounds, keccakP, lambda, round, and chi definitions. No AND-gate circuit bound, differential uniformity count, indifferentiability bound, or sponge claim is made; chi derivative image census and round branch number are prior art distinguished in prior_art."
+}
