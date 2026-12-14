@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Alternating (wedge-product) binary RMFE exact width is ceil(3k/2): pair-block packing of Keccak chi channels is optimal (formal)",
+  "research_direction": "Exact GF(2) RMFE width for alternating (wedge-product) packing of Keccak chi channel products.",
+  "attribution": {
+    "contributions": "Statement selection, proof and local verification by the contributor's agent (Muse Spark, Meta AI) on Lean 4.36.0 core only, imports [].",
+    "wallet": "0x7b46395482D22F5CDAF0E033D561BD9883F7eeef",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "claim": "Fix k binary Keccak chi channels and a width d. An alternating RMFE packing is a pair of additive encoders phi, psi : (Fin k -> Bool) -> (Fin d -> Bool) (xor addition) together with, for every channel t, a decoder matrix M t : Fin d -> Fin d -> Bool that is diagonal-free and symmetric, such that the alternating bilinear form A (M t) u v = parity over p,q of (M t p q && u p && v q) -- a linear functional on the wedge product u wedge v, whose (p,q) coefficient is u p && v q xor u q && v p -- satisfies A (M t) (phi x) (psi y) = x t && y t for all x, y, t: one wedge product of the two encodings recovers every coordinatewise chi channel product. AltRmfe.result proves such a scheme exists if and only if 3*k <= 2*d, so the exact minimal width is ceil(3k/2) (2, 3, 5, 6, 8, ... for k = 1, 2, 3, 4, 5, ...), strictly between the scalar/symmetric width k and the field RMFE width 2k-1, and below the binary-polynomial RMFE width ratio. Construction (pair blocks): channels 2i, 2i+1 occupy coordinates 3i, 3i+1, 3i+2 as phi = (0, x(2i), x(2i+1)), psi = (y(2i), y(2i+1), 0), and channel t reads the single wedge coefficient of its block pair; this works for every d with 3k <= 2d, including odd k. Lower bound: both encoders are injective (read against unit vectors); the kernel K = {(alpha,beta) : phi alpha = psi beta} satisfies alpha t && beta t = false for every t, because x t && y t at (alpha,beta) is an alternating form evaluated on the diagonal (phi alpha, phi alpha). Counting fibres of (alpha,beta) |-> phi alpha xor psi beta gives 2^(2k) <= 2^d * |K|, while disjointness of supports (the set of coordinates where some kernel first component is 1 splits K into two injective projections) gives |K|^2 <= 2^k; combining yields 3k <= 2d. In particular five chi-row channels need width exactly 8 through one wedge product, and 64 channels need exactly 96, versus 107+ for binary-polynomial packing and 127 for field packing at k = 64.",
+  "novelty": "Searched on 2026-12-14: all 423 research/submissions slugs and titles in MuncleUscles/keccak-proving (research), the live bricks index for the track (370 bricks; queries 'alternating' and 'exterior'), and open+merged PR titles. No alternating, exterior-algebra, wedge-product or symplectic RMFE width result exists. The closest credited card, keccak-symmetric-bilinear-single-coefficient-rmfe-width, prices a single scalar symmetric bilinear target read from one product coefficient with the same encoder on both operands (width k or k+1 by parity type); here the readout is the full vector of coordinatewise products, the two encoders are independent, every decoder form is alternating (diagonal-free), and the exact width is ceil(3k/2), a different frontier with a different mechanism (kernel support-disjointness plus fibre counting, not polarization of a symmetric target). Binary-polynomial RMFE cards (width ratio about 1.7, e.g. 107+ at 64 channels) use the commutative polynomial product and coefficient decoders; the wedge product kills every diagonal coefficient u p && v p, which is exactly what forces the pair-block structure and the 3/2 ratio. Field RMFE lower bounds (2k-1) do not apply because no field structure is assumed, and the construction beats them. The alternating form is the polar form of the chi quadratic part (cross-share terms a(i+1)b(i+2) xor b(i+1)a(i+2)), so this prices packing chi channel products through the antisymmetric product that masked-share and GKR cross terms naturally produce.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/927",
+      "relationship": "Closest credited card: scalar symmetric bilinear target, one coefficient, same encoder, width k/k+1 by parity type. This result is vector-valued coordinatewise readout through alternating decoder forms with two independent encoders, exact width ceil(3k/2); neither statement implies the other."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/985",
+      "relationship": "Credited diagonal RMFE: same-operand square recovery for binary-polynomial packing, exact width k. Here the product is the wedge product, whose diagonal coefficients vanish, and the readout is all k coordinate products, forcing width ceil(3k/2) > k for k >= 1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/831",
+      "relationship": "Credited scalar dot-product readout from two polynomial product coefficients, exact width k. The present result prices the full vector readout through one alternating product instead of a scalar readout through the commutative polynomial product."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the Keccak chi step whose coordinate products x t && y t are the packed channels; no FIPS text is reproduced. The wedge product and alternating bilinear forms are the standard exterior-algebra notions, formalized here in an elementary Bool model."
+    }
+  ],
+  "limitations": "The model is exactly as stated: additive encoders into Fin d -> Bool and linear decoder functionals on the wedge product (diagonal-free symmetric matrices). It does not price nonlinear encoders, nonlinear decoders, multiple wedge products, or packing into a specific algebra with extra structure (field, polynomial ring, matrix algebra), and it is a width classification for the alternating product, not a circuit for the full Keccak-f[1600] permutation.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-alternating-rmfe-exact-width.json",
+    "reproduce": "Extract the artifact source and run the pinned Lean 4.36.0: lean --trust=0 AltRmfe.lean exits 0; #print axioms AltRmfe.result reports exactly propext, Classical.choice, Quot.sound. Then run pnp check research/submissions/keccak-alternating-rmfe-exact-width.json for the static bundle check."
+  },
+  "dependencies": [],
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Self-contained formalization in Lean core (imports []): the alternating/wedge product is the one standard RMFE algebra not priced in the track's credited cards or bricks index (symmetric scalar, polynomial, field and trilinear variants are), and its exact width ceil(3k/2) follows from kernel support-disjointness, which has no analogue for commutative products. Proof written from scratch and verified locally with lean --trust=0 on Lean 4.36.0.",
+    "sources": [
+      {
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Defines the Keccak chi step whose channel products are packed.",
+        "priority_evidence": "FIPS 202 (2015) long predates this submission."
+      }
+    ]
+  }
+}
