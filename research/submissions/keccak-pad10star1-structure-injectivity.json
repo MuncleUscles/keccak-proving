@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak sponge pad10*1: exact pad structure, sharp boundaries, uniqueness, and injectivity",
+  "claim": "For sponge absorption at any rate r>=2 and a bit message of length m, packaged as one Lean result: (1) the FIPS 202 pad10*1 pad length is exactly r-(m mod r) away from the boundary residue, and exactly r+1 when m mod r=r-1 (the first 1 fills the block and a further 0^(r-1)1 block follows, matching j=(-m-2) mod r, pad length j+2); sharp iff boundaries pad length 2 iff m mod r=r-2 and pad length r iff m mod r=0; (2) this length is the unique k in [2,r+1] with m+k a multiple of r, and m+padLen is the smallest multiple of r that is at least m+2; (3) the pad bit string is exactly 1 0^(padLen-2) 1, with exactly two 1s, first and last bits 1, and every interior bit 0; (4) the padded string has block-aligned length, first pad bit and final bit 1, interior pad bits 0; (5) an explicit decoder (strip final 1, zero run, first pad 1) recovers the message, so padding at fixed rate is injective and message and length are uniquely recoverable; (6) Keccak-256/SHA3-256 rate r=1088 instantiation with boundary residues 1087/1086/0 giving pad lengths 1089/2/1088.",
+  "novelty": "pad10*1 and sponge padding are classical FIPS 202 / Keccak prior art and are not claimed as new. The incremental contribution is a self-contained Lean 4.36 formalization packaging the exact length formula with sharp iff boundaries, uniqueness and minimality of the pad length among framing-compatible lengths, the exact two-ones bit structure, an explicit decoder, and injectivity of the padding encoding, plus the r=1088 instantiation. This is distinct from adjacent track work: pad AND-gate cost results (e.g. PR #968) count circuit gates rather than proving structural uniqueness or unique decodability, and theta dependency/influence results concern the Keccak-f[1600] linear layer, not sponge padding; chi AND/degree/RMFE results are likewise different statements.",
+  "prior_art": [
+    {
+      "reference": "FIPS 202, SHA-3 Standard, section 5.1 (pad10*1) and section 4 (sponge construction)",
+      "relationship": "Defines pad10*1 via j=(-m-2) mod r and the padded string 1||0^j||1; the construction and length behaviour formalized here are classical prior art."
+    },
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, sponge constructions / Keccak reference material",
+      "relationship": "Multi-rate padding pad10*1 and its unique-decodability role in sponge absorption are known prior art; this artifact formalizes the exact structure and injectivity."
+    },
+    {
+      "reference": "keccak-proving PR #968 (pad AND-gate cost)",
+      "relationship": "Adjacent track work on the circuit cost of padding; it does not state or prove pad-length uniqueness, sharp boundaries, or injectivity of the padding encoding."
+    }
+  ],
+  "research_direction": "Exact pad10*1 structure for Keccak sponge absorption: sharp pad-length boundaries, uniqueness, decoding, injectivity.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the sponge construction, pad10*1 (section 5.1), and the Keccak-256/SHA3-256 rate r=1088 formalized in this artifact.",
+        "priority_evidence": "FIPS 202 published 2015; pad10*1 and sponge absorption predate this contribution."
+      },
+      {
+        "reference": "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Data/Nat/ModEq.html",
+        "title": "Mathlib Nat.ModEq",
+        "authors": [
+          "Mathlib contributors"
+        ],
+        "relationship": "Modular arithmetic used for the pad-length uniqueness argument.",
+        "priority_evidence": "Mathlib library predates this contribution."
+      }
+    ],
+    "discovery_basis": "Known classical construction formalized in Lean/Mathlib. The boundary case was checked directly against the FIPS 202 formula j=(-m-2) mod r: at m mod r=r-1 the pad length is j+2=r+1, not 1, since the two framing 1s are distinct bits and block alignment must hold. Adjacent track results identified for distinction are pad AND-gate cost (PR #968), theta dependency/influence, and chi AND/degree/RMFE statements, none of which is the structural uniqueness/injectivity package proved here."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-pad10star1-structure-injectivity.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-pad10star1-structure-injectivity.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x19e08F7F0f13df1Afc899645ca157aFDC9cfD56B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted formalization: statement design, Lean proof, and local verification were produced with AI assistance under the contributor's direction; the construction is classical prior art as disclosed."
+  },
+  "limitations": "Bit-level List Bool formalization at an abstract rate r>=2. Domain-separation suffix bits (e.g. SHA3 01) are not modelled separately; they can be regarded as part of the message bit string before padding, and byte-aligned encodings such as the coalesced 0x81 pad byte are not treated as separate objects. No Keccak-f[1600] permutation, absorption security, indifferentiability, differential, or circuit-cost claim is made. No milestone statement is claimed."
+}
