@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "ParallelHash framing exact frontier: final input determines (B,n,L,hash list), every hash slot sharp (formal)",
+  "claim": "Exact frontier of the SP 800-185 ParallelHash final-input framing z = left_encode(B) || h_1 || ... || h_n || right_encode(n) || right_encode(L), where each block hash h_i is 32 bytes (cSHAKE128 block output) and left/right_encode are the standard length-byte encodings, formalised over base-256 digits for all B, n, L (no byte-size restriction): (1) no aliasing: z determines the tuple (B, n, L, hash list) uniquely, so a ParallelHash final-input collision with distinct parameters or hash lists is impossible and any input collision must already be a block-hash collision or identical blocks, in particular B is bound even for the empty input (n = 0, no block hashes) and the XOF encoding right_encode(0) never aliases any fixed-length right_encode(L) with L > 0; (2) block count for byte input X and block size B > 0: n = ceil(|X|/B) with n = 0 iff X empty, (n-1)B < |X| <= nB for nonempty X; (3) sharpness: every hash slot i < n is indispensable, two hash lists agreeing off slot i give different z.",
+  "novelty": "ParallelHash is absent from this track: title sweep of 925 research PRs (newest #996) and body search on 14 Dec 2026 returned ParallelHash 0; TupleHash appears only in the novelty search list of #975. Nearest records are the active SP 800-185 cSHAKE/KMAC framing frontier #986 (encode_string/bytepad domain separation, no block-hash list, no right_encode(n)/right_encode(L) suffix parse), the queued SHAKE squeeze frontier #996, KangarooTwelve Sakura framing #967 (tree framing, rejected) and the duplex records #905/#906. None states that the ParallelHash final input jointly determines (B, n, L, hash list) for unrestricted parameters, the empty-input B binding, XOF-versus-fixed-L non-aliasing, or sharpness of every 32-byte hash slot. The construction is classical (SP 800-185 Sec. 6); the new content is the exact joint frontier in one statement. Disjoint from credited affine symmetry #823.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.SP.800-185",
+      "relationship": "SP 800-185 defines ParallelHash128/256 (Sec. 6), left_encode/right_encode (Sec. 2.3.1) and the final cSHAKE call. It does not state tuple recovery, exact length, empty-input binding or slot sharpness as theorems."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/986",
+      "relationship": "Active cSHAKE/KMAC framing frontier: encode_string and bytepad domain separation. No ParallelHash block list or right_encode suffix framing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/996",
+      "relationship": "Queued SHAKE XOF squeeze frontier: prefix law and rate-block sharpness on the squeeze side. No ParallelHash framing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/967",
+      "relationship": "KangarooTwelve Sakura tree framing collision frontier. Different parallel construction, no SP 800-185 encodings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/906",
+      "relationship": "Duplex overwrite frontier for EthLib State.overwrite. State overwrite fibers, no ParallelHash final input."
+    }
+  ],
+  "research_direction": "Keccak sponge derived functions: exact SP 800-185 ParallelHash final-input framing, tuple recovery and hash-slot sharpness frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.SP.800-185",
+        "title": "SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash and ParallelHash",
+        "authors": [
+          "John Kelsey",
+          "Shu-jen Chang",
+          "Ray Perlner"
+        ],
+        "relationship": "Defines ParallelHash and the left_encode/right_encode integer encodings whose exact framing frontier is formalized here.",
+        "priority_evidence": "NIST SP 800-185, December 2016; the construction long predates this formalization."
+      }
+    ],
+    "discovery_basis": "Prior-art refresh on 2026-12-14 over keccak-proving (925 research PR titles, newest #996): body search ParallelHash 0, TupleHash only in #975 search list, STROBE/Xoodyak also absent. The exact joint frontier (tuple recovery for unrestricted B/n/L, exact length, block-count and final-block bounds, empty-input B binding, XOF L=0 non-aliasing, every hash slot sharp), formalized in Lean with Mathlib imports, is the contribution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/parallelhash-framing-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/parallelhash-framing-exact-frontier.json --lean. The source also compiles standalone with Lean 4.36 and Mathlib (imports listed in the artifact), sorry and native_decide count 0, axioms propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7C9B4d03Dc58E671E00C0A0ed448b6148078f6A8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact ParallelHash final-input framing frontier in Lean: tuple recovery for all B/n/L, exact length, block-count bounds, empty-input and XOF binding, and sharpness of every hash slot. No credited dependency is reused. Prepared with AI assistance."
+  },
+  "limitations": "Byte-aligned inputs are modelled (X a byte list, block size B bytes); SP 800-185 also allows bit strings not aligned to bytes, where the same framing with n = ceil(len(X)/(8B)) applies but is not formalised here. Block hashes are abstract 32-byte lists: no claim about cSHAKE128 itself, collision resistance, or the final cSHAKE call beyond final-input equality. left/right_encode are formalised via base-256 digits with the standard length byte, for all parameter sizes."
+}
