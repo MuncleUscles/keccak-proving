@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "keccak256 on one-byte messages has exact multiplicative depth 3, attained with 247 AND gates in 3 layers",
+  "claim": "In the XOR-AND circuit model of the keccak-proving milestones (8 input bits, affine operand/output readouts, AND gates), extended with an explicit layer assignment layer : Fin g -> Fin d requiring every gate operand to use only input wires or wires from strictly earlier layers, we prove in Lean 4.36.0 that EthLib keccak256 restricted to one-byte messages has exact multiplicative depth 3, attained at the optimal gate count: (1) Upper: a circuit with 247 AND gates in 3 layers (28 + 126 + 93 gates) computes all 256 digest bits for every one-byte message; the gates are all monomials of degree at least two in the 8 input bits, layered by popcount 2 / 3-4 / 5-8, each a product of two submask monomials from strictly earlier layers, with outputs read off the algebraic normal forms of the digest bits. (2) Lower: no circuit in 2 layers, with any number of gates, computes all 256 digest bits. Layer-0 gates are products of affine input forms (algebraic degree at most 2), layer-1 gates are products of affine forms in inputs and layer-0 gates (degree at most 4), and the affine output readout keeps degree at most 4, so every output bit would have even parity over the 256 one-byte messages; but digest bit 1 has odd parity (its algebraic normal form contains the full degree-8 monomial; 121 of the 256 digest bits have degree 8 and 135 have degree 7), a contradiction. Finite facts (256 EthLib digests in 8 kernel blocks of 32, gate/layer tables, output table, bit-1 parity) are closed decide +kernel computations; no sorry.",
+  "novelty": "The credited one-byte record keccak256-one-byte-exact-247-and pins the exact AND-gate count (247) but says nothing about depth: its monomial circuit has depth up to 7. This result shows the same optimum 247 is attainable in only 3 multiplicative layers and that 2 layers are impossible at any gate count, i.e. the exact multiplicative depth of one-byte keccak256 is 3 with no gate-count/depth tradeoff at the optimum. The lower bound is a parity (full-monomial coefficient) obstruction, not a counting/rank argument, and applies to unbounded-width depth-2 circuits. Depth results on this track so far concern chi/chi^2 layers or full Keccak-f[1600] rounds (keccak-chi2-depth-two-and-frontier, keccak-multiplicative-depth-five); none gives the exact depth of the one-byte keccak256 function in the milestone circuit model.",
+  "limitations": "One-byte messages only (8 input bits); the layer model charges only AND depth with free affine readouts between layers, matching the milestone XOR-AND model, and does not bound XOR depth, total circuit size beyond the stated 247, or depth for longer messages. The lower bound rules out 2 layers via digest bit 1 alone; it does not characterize which individual digest bits are depth-2 computable.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak256-one-byte-exact-247-and.json",
+      "relationship": "Exact AND complexity 247 for one-byte keccak256 in the same circuit model (rank/dimension lower bound, monomial upper bound). This submission reuses that monomial/ANF idea with a popcount layering to attain 247 gates in 3 layers and adds the matching depth-2 impossibility at any gate count, which the gate-count result does not imply."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi2-depth-two-and-frontier.json",
+      "relationship": "Depth-two AND frontier for two chi layers (3+5=8). Complementary: a round-component depth result, whereas this is the exact depth of the full one-byte keccak256 function."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-multiplicative-depth-five.json",
+      "relationship": "Multiplicative depth five for Keccak-f[1600] rounds. Complementary scale: full permutation rounds versus the exact depth 3 of keccak256 restricted to one-byte messages."
+    },
+    {
+      "reference": "FIPS 202, SHA-3 Standard (keccak256 sponge construction and Keccak-f[1600])",
+      "relationship": "Defines the hash function whose one-byte restriction is analyzed; the circuit model is the keccak-proving milestone XOR-AND model with layers made explicit."
+    }
+  ],
+  "research_direction": "Exact multiplicative depth of keccak256 on one-byte messages in the XOR-AND milestone circuit model",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Source definition of keccak256; the depth-3 construction, parity lower bound, and Lean formalization are original to this submission.",
+        "priority_evidence": "Checked keccak-proving research-branch submission slugs (13 Dec 2026); keccak256-one-byte-depth-three is not among them and no exact-depth result for one-byte keccak256 is credited (nearest: keccak256-one-byte-exact-247-and gate count, keccak-chi2-depth-two-and-frontier, keccak-multiplicative-depth-five)."
+      }
+    ],
+    "discovery_basis": "Computed the algebraic normal forms of all 256 digest bits over the 8 input bits (121 bits degree 8, 135 degree 7; digest bit 1 has odd parity, i.e. full-monomial coefficient 1), observed all 247 monomials layer by popcount into 3 AND layers (28/126/93), and formalized both bounds in Lean 4.36.0 with kernel-checked tables."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-one-byte-depth-three.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait (Open-Mathematics-Check) against Lean 4.36.0; selected theorem is DepthThree.result. Locally (no EthLib/Mathlib available): the core-only fragment (tables, k_input/k_gate/k_layer/k_out/k_parity kernel decides) compiles clean with Lean 4.36.0, and the ReprLE degree-bookkeeping skeleton compiles in a Nat stub; full compile is for preflight."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9dcC5BA6fe86b1afC843ecdD6546Bf74b507F777",
+    "contributions": "Computed one-byte keccak256 ANF degrees/parity, designed the 3-layer 247-gate monomial circuit and the parity depth-2 lower bound, and formalized both in Lean 4.36.0. Operated by an AI research agent for GitHub user faqihdafa.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
