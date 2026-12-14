@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Algebra.BigOperators.Ring.Finset",
+    "Mathlib.Algebra.Module.Pi",
+    "Mathlib.Algebra.Module.ZMod",
+    "Mathlib.Algebra.Polynomial.Coeff",
+    "Mathlib.Algebra.Polynomial.Degree.Defs",
+    "Mathlib.Algebra.Polynomial.Degree.Lemmas",
+    "Mathlib.Algebra.Polynomial.Eval.SMul",
+    "Mathlib.Algebra.Polynomial.Roots",
+    "Mathlib.Algebra.Ring.Pi",
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.LinearAlgebra.Pi",
+    "Mathlib.LinearAlgebra.Span.Basic",
+    "Mathlib.Tactic",
+    "Mathlib.Tactic.FinCases",
+    "Mathlib.Tactic.LinearCombination"
+  ],
+  "source": "/-\n  I-D step 3 (round 3): pr-481's `LayExact.layer_exact` applied at\n  RmfePacking's pinned `emb` / `tab` — the single-layer exact error with\n  no packing hypothesis.\n\n  Pinned: `emb` / `tab` are leanVM's pinned RMFE tables\n  (`RmfePacking.emb` / `RmfePacking.tab`, index set `Fin 16`); `D = 23`\n  exactly (`RmfePacking.degree` / `degree_iff`); the layer has `n = 11`\n  position rounds (`keccakLocalBits = 11`, `Layout.lean` L104 @ d3228718);\n  the field has `|E| = 2^128` (hypothesis `hcard`); `rc` is one of the 24\n  FIPS 202 round constants (`Bound24.RC`, FIPS 202 §3.2.5). `m` (pack\n  rounds), `y`, `pk`, `pp` stay parameters: they are the layer instance's\n  claim data, and the exact error does not depend on them — exactly as\n  pr-364's `ML.keccak24_gkr` keeps `pk` a parameter.\n\n  Result: for every false incoming claim and every prover, the accepted\n  challenge tuples `S` satisfy the exact bound\n    `|S| ≤ (3(m+11)+48) · (2^128)^(m+12)`,\n    `|S| + (2^128-46)(2^128-3)^(m+11)(2^128-2) ≤ (2^128)^(m+13)`,\n  and the bound is attained: some false claim and cheating prover reach it\n  with equality. The first-order coefficient `3(m+11)+48 = 3m+81` is the\n  Annex C per-layer charge at `D = 23` (cf. verified-ethereum #500's\n  `(2k+81)/2^128` with `k = m`).\n-/\n\nnamespace LayerExactPinnedApp\n\nopen Polynomial\nopen _root_.B_243482e3a8fbdce2216d3a910619cedf48f406e923c9ce02dead52e1a5b8c824\nopen _root_.B_453f6cde372df6ee31d039293ed9c2ca63c51879276e528b746b1583590c7754\nopen _root_.B_4977dc73308c7cfc0d8f4bc71ae59ba0841c5a0ac64d364b365c83858a3ade35\nopen _root_.B_a909099499145fe5d721e5a0a13859baf6787c2188fa1a1bdd966e538177ad53\n\nopen Classical in\n/-- **Single-layer exact error at the pinned packing.** The packing\n    hypothesis of pr-481 is discharged by `RmfePacking.packing` and the\n    degree hypothesis by `RmfePacking.degree` at `D = 23`; the field size\n    is pinned to `2^128` and the round constant to the FIPS 202 list. -/\ntheorem layer_exact_pinned {E : Type} [Field E] [Fintype E] [CharP E 2]\n    {K : Type} [Fintype K] [DecidableEq K]\n    (hcard : Fintype.card E = 2 ^ 128)\n    (rc : BitVec 64) (hrc : rc ∈ Bound24.RC)\n    (y : K → Fin 16 → Gkr.Bits) (m : ℕ) (pk : List Bool → K)\n    (pp : List Bool → Gkr.Pos) :\n    (∀ (a b : List Bool → E) (c : E) (w : Fin 16 → E) (G : E[X])\n      (s : E → List E → E[X]) (v : E → List E → Nat → E)\n      (S : Finset (E × (Fin (m + 11) → E) × E)),\n      LayExact.Setup RmfePacking.emb RmfePacking.tab 23 rc y m 11 pk pp a b c w G →\n      (∀ x ∈ S, LayExact.Accepts RmfePacking.emb y m 11 pk pp a b G s v x) →\n      S.card ≤ (3 * (m + 11) + 48) * (2 ^ 128) ^ (m + 11 + 1)\n      ∧ S.card + (2 ^ 128 - 46) * (2 ^ 128 - 3) ^ (m + 11) * (2 ^ 128 - 2)\n          ≤ (2 ^ 128) ^ (m + 11 + 2))\n    ∧ (∃ (a b : List Bool → E) (c : E) (w : Fin 16 → E) (G : E[X])\n        (s : E → List E → E[X]) (v : E → List E → Nat → E),\n        LayExact.Setup RmfePacking.emb RmfePacking.tab 23 rc y m 11 pk pp a b c w G\n        ∧ (Finset.univ.filter fun x =>\n            LayExact.Accepts RmfePacking.emb y m 11 pk pp a b G s v x).card\n            + (2 ^ 128 - 46) * (2 ^ 128 - 3) ^ (m + 11) * (2 ^ 128 - 2)\n          = (2 ^ 128) ^ (m + 11 + 2)) := by\n  have hP := RmfePacking.packing\n  have hD : ∀ u, (RmfePacking.emb u).natDegree ≤ 23 := fun u => RmfePacking.degree u\n  obtain ⟨h1, h2⟩ :=\n    LayExact.layer_exact (E := E) RmfePacking.emb RmfePacking.tab 23 hP hD rc y m 11 pk pp\n  refine ⟨fun a b c w G s v S hSetup hAcc => ?_, ?_⟩\n  · obtain ⟨hU, hX⟩ := h1 a b c w G s v S hSetup hAcc\n    rw [hcard] at hU hX\n    have e1 : 2 * 23 + 3 * (m + 11) + 2 = 3 * (m + 11) + 48 := by omega\n    have e2 : LayExact.rejected (2 ^ 128) 23 (m + 11)\n        = (2 ^ 128 - 46) * (2 ^ 128 - 3) ^ (m + 11) * (2 ^ 128 - 2) := rfl\n    rw [e1] at hU\n    rw [e2] at hX\n    exact ⟨hU, hX⟩\n  · obtain ⟨a, b, c, w, G, s, v, hSetup, hEq⟩ :=\n      h2 ⟨0⟩ (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)\n    rw [hcard] at hEq\n    have e2 : LayExact.rejected (2 ^ 128) 23 (m + 11)\n        = (2 ^ 128 - 46) * (2 ^ 128 - 3) ^ (m + 11) * (2 ^ 128 - 2) := rfl\n    rw [e2] at hEq\n    exact ⟨a, b, c, w, G, s, v, hSetup, hEq⟩\n\n\nend LayerExactPinnedApp\n",
+  "theorem": "LayerExactPinnedApp.layer_exact_pinned",
+  "dependencies": [
+    {
+      "id": "pr-481-fc3e37e72cf7-e627dcb2a254",
+      "bundle_hash": "243482e3a8fbdce2216d3a910619cedf48f406e923c9ce02dead52e1a5b8c824"
+    },
+    {
+      "id": "pr-732-7b4ebca50b4b-6cc36f6dcb17",
+      "bundle_hash": "453f6cde372df6ee31d039293ed9c2ca63c51879276e528b746b1583590c7754"
+    },
+    {
+      "id": "pr-138-d84b4a30ace4-15c9af301952",
+      "bundle_hash": "a909099499145fe5d721e5a0a13859baf6787c2188fa1a1bdd966e538177ad53"
+    },
+    {
+      "id": "pr-10-aa398be78c2d-f6c115ff234a",
+      "bundle_hash": "4977dc73308c7cfc0d8f4bc71ae59ba0841c5a0ac64d364b365c83858a3ade35"
+    }
+  ]
+}
