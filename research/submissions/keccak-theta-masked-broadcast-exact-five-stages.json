@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak theta needs exactly five masked broadcast stages: four common words cannot supply the correction",
+  "claim": "Contribution.result prices the Keccak theta correction in the masked broadcast-stage model: a stage is a fixed mask on the 25 lanes together with one 64-bit word computed by an arbitrary function of the input state, the word is XORed into every masked lane, and a stage list realizes theta when every lane (x, y) receives exactly the theta correction D[x] = C[x-1] xor rot(C[x+1], 1), where C is the column-parity plane (FIPS 202 Section 3.2.1). A stage list realizes theta if and only if it has at least five stages: five suffice (one stage per column x, mask the five lanes of column x, broadcast D[x]), and four never do, for arbitrary masks and arbitrary word functions. The obstruction is a parity relation among the five column corrections that no four masks can match: the four mask patterns seen by the lanes (x, 0) admit a nonzero coefficient vector a in {0,1}^5 orthogonal to every pattern, so the a-weighted XOR of the corrections supplied by four stages vanishes for every input state; but for a state whose only set bit is in column j-1 with a[j] = 1, the a-weighted XOR of the true corrections D[x] is nonzero at bit 0, a contradiction.",
+  "novelty": "Theta has been priced by XOR-gate complexity and by communication across a column partition, and rho by masked common-rotation stages, but the broadcast-stage cost of the theta correction itself is a different resource: how many masked common-word XOR broadcasts, with arbitrary masks and arbitrary word functions of the state, assemble the five column corrections D[x] on all 25 lanes. The exact value five is forced by an orthogonal coefficient vector for the mask patterns of any four stages against a single-bit witness state whose a-weighted correction is nonzero; it is not a gate count, a communication bound, or a restatement of the column structure, since masks need not respect columns and words need not be linear. The five column stages show the frontier is exact on both sides for arbitrary stage lists.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/488",
+      "relationship": "Credited exact cancellation-free XOR complexity of Keccak theta and the cost of depth four. Different resource: fan-in-two XOR gates for the whole theta layer, not masked broadcast stages supplying the correction words; neither bound implies the other, since a broadcast stage computes its word for free but must share it across its mask."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/712",
+      "relationship": "Credited exact deterministic communication complexity of theta diffusion across a column partition. Different model: bits exchanged between two parties holding column shares, not common words broadcast to masked lanes; the obstruction here is an orthogonal coefficient vector for mask patterns, not a fooling set for a partition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1118",
+      "relationship": "Open result that rho needs exactly six masked common-rotation stages. Different step and operation: shared rotation amounts applied to masked lanes for the rho offsets, whereas here a stage broadcasts one arbitrary state-dependent word by XOR to masked lanes to assemble the theta correction; the lower-bound obstructions differ (offset subset sums versus mask-pattern orthogonality against a witness state)."
+    }
+  ],
+  "research_direction": "Exact masked broadcast-stage cost of the Keccak theta correction",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its theta step (Section 3.2.1) whose correction is priced here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Asked for the exact number of masked broadcast stages assembling the theta correction. Five column stages suffice by broadcasting each D[x] to its column; the content is that four never do, for arbitrary masks and arbitrary word functions. Four mask patterns on the lanes (x, 0) have a nonzero common orthogonal coefficient vector a, found by a halving argument on the 32 coefficient vectors, so every a-weighted XOR of stage-supplied corrections vanishes identically. A single set bit in column j-1 with a[j] = 1 makes the a-weighted XOR of the true corrections nonzero at bit 0, since D[x] at bit 0 is then the indicator of x = j. Compared against credited and open track titles for theta costs and masked-stage models; no broadcast-stage pricing of theta exists."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact masked broadcast-stage cost of the Keccak theta correction: the four-stage impossibility via a nonzero coefficient vector orthogonal to all mask patterns (halving argument on 32 coefficient vectors) against a single-bit witness state, and the explicit five column stages, in Lean 4.36.0 core-only with axioms propext, Classical.choice, Quot.sound.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the theta correction alone in the masked broadcast-stage model: each stage has a fixed lane mask and broadcasts one word, computed by an arbitrary function of the input state at no counted cost, XORed into the masked lanes. Computing the correction words themselves (column parities and their XORs), rho, pi, chi, iota, and multi-round composition are not priced here; state-dependent masks and stages that read intermediate lane values are outside the model. The statement is over the 5x5x64 state transcribed from FIPS 202, with no native_decide.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-masked-broadcast-exact-five-stages.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and audit the stated theorem (axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": []
+}
