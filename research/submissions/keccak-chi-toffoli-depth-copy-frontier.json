@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Toffoli-depth / input-copy frontier of the Keccak chi layer: depth 3 free, depth 2 needs one copied input per row, depth 1 needs all 5n copied (formal)",
+  "claim": "For the Keccak chi layer with n>0 rows, fix the standard reversible realization with one Toffoli gate per output (r,c), controls (r,c+1) and (r,c+2), each gate with its own target ancilla, so the gate count is the fixed 5n (1600 at n=320). A schedule assigns the gates to d Toffoli layers; copy(p) counts extra CNOT-fanout copies of input coordinate p usable as controls, and two distinct gates in one layer sharing a control p require copy(p)>=1 (each coordinate controls exactly two gates, so one copy is exactly what lets both run in one layer; with no copy the shared control serializes them, as in quantum circuits where a qubit cannot join two gates at once). The theorem proves the exact depth/copy Pareto frontier: (1) depth 3 with zero copies (320-row layer included); (2) every depth-2 schedule copies at least one input in every row, hence at least n copies in total (320), because a copy-free row would 2-color the odd 5-cycle of shared controls; (3) n copies suffice at depth 2, one per row; (4) every depth-1 schedule copies every one of the 5n inputs (1600), since both gates controlled by each coordinate run in the single layer; (5) 5n copies suffice at depth 1; (6) depth 0 is impossible. So quantum depth for chi is bought only with input fanout ancillas, at the exact exchange rates 3 layers/0 copies, 2 layers/n copies, 1 layer/5n copies, and no schedule beats any point of this frontier. Anchored to the pinned EthLib stack (Policy v7): the root statement also proves, for every EthLib.Cryptography.Hash.Keccak.State A and bit z, that EthLib's chi on row y=0 (lanes a0-a4) read bit by bit in ZMod 2 is exactly the modelled row formula x_c + x_{c+2} + x_{c+1}*x_{c+2} at all five columns, and that EthLib's round is iota (chi (pi (rho (theta A)))), so the frontier is about EthLib's chi step, not a free-standing row map.",
+  "novelty": "Authenticated scan 2026-12-14 of 620 open PR titles, 490 merged PR titles, 425 credited research/submissions slugs on the research branch (tree not truncated), and the bricks index (370 indexed) for keccak-proving: quantum/toffoli/ancilla/copy keyword hits are only open #780 (Toffoli gate count) among open titles and none among merged titles, credited slugs, or bricks queries; the only fanout hit is the credited register-bank diffusion result (merged #584). Nearest neighbours: open PR #780 fixes the Toffoli gate count (five per row, any ancilla) but says nothing about layer depth or input copies; the credited exact AND chi layer and open #1199/#1351 are classical depth-one AND sharing results where fanout is free, so the shared-control serialization obstruction does not exist there; open #1371 is depth-two LUT gate count, #1216 black-pebbling live values, and #991 word-parallel wire width, all different resources. The new step is the two-resource (Toffoli layers, CNOT-fanout input copies) exact Pareto classification for chi, with the odd-cycle shared-control obstruction giving per-row copy lower bounds at depth 2 and the all-coordinates bound at depth 1, matched by explicit layer patterns.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #780 (reversible Keccak chi layer, exactly five Toffoli gates per row, any ancilla)",
+      "relationship": "Fixes the Toffoli gate count of the same realization; it does not classify layer depth against input-copy ancillas, which is the frontier proved here."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving research/submissions/chi-layer-exact-and-bijective.json (credited)",
+      "relationship": "Exact classical AND count for chi; classical fanout is free there, while here shared quantum controls serialize gates unless copied."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #1199 (quadratic parts of chi and theta-chi independent, no depth-one AND sharing)",
+      "relationship": "Depth-one AND sharing independence; no Toffoli layers, no fanout copies, no depth/copy tradeoff."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #1371 (depth-two LUT frontier of the Keccak chi layer)",
+      "relationship": "LUT gate count at circuit depth two; different gate model and resource from Toffoli-layer scheduling with input copies."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #1216 (Keccak chi layer black-pebbling number 5n+2)",
+      "relationship": "Live-value pebbling space for classical evaluation; it does not bound quantum layer depth or control fanout copies."
+    },
+    {
+      "reference": "NIST FIPS PUB 202, Keccak chi step mapping (section 3.2.4)",
+      "relationship": "Source of the chi row function whose product terms are the Toffoli gates scheduled here."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving merged PR #584 (shared register bank and per-register fanout for 24 Keccak diffusion layers, credited)",
+      "relationship": "Classical register fanout for the linear diffusion layers; it does not schedule chi Toffoli gates or count quantum input-control copies against layer depth."
+    }
+  ],
+  "research_direction": "Quantum Toffoli-depth versus input-fanout ancilla frontier for the Keccak chi layer",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "NIST"
+        ],
+        "priority_evidence": "FIPS PUB 202 (August 2015) defines the Keccak chi step mapping; the Toffoli-layer schedule model and depth/copy frontier are introduced in this submission.",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "The chi product term at (r,c) is x(r,c+1)*x(r,c+2) from the FIPS 202 chi step; the depth/copy classification is original to this submission.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "priority_evidence": "Pinned Policy v7 EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416, EthLib/Cryptography/Hash/Keccak.lean: State lanes a0-a24 (lane x+5y), chi, round, ROUNDS; root statement binds the row model to chi/round bit by bit in ZMod 2.",
+        "reference": "https://github.com/ethereum/EthLib/commit/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "title": "EthLib EthLib.Cryptography.Hash.Keccak (pinned Policy v7 commit)",
+        "relationship": "Upstream definition anchored in the root statement: State lanes a0-a24, chi and round; the frontier model is proved to be chi on row y=0 read bit by bit in ZMod 2."
+      }
+    ],
+    "discovery_basis": "Authenticated scan 2026-12-14 of 620 open PR titles, 490 merged PR titles, 425 credited research/submissions slugs on the research branch (tree not truncated), and the bricks index (370 indexed) for keccak-proving: quantum/toffoli/ancilla/copy keyword hits are only open #780 (Toffoli gate count) among open titles and none among merged titles, credited slugs, or bricks queries; the only fanout hit is the credited register-bank diffusion result (merged #584). Nearest records are open #780 (Toffoli count, no depth/copy), credited chi-layer-exact-and-bijective and open #1199 (classical AND sharing, fanout free), open #1371 (LUT depth), #1216 (pebbling), and merged #584 (register fanout for diffusion). The odd-cycle shared-control obstruction and explicit layer patterns are the proof mechanisms."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-toffoli-depth-copy-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-chi-toffoli-depth-copy-frontier.json with tools at the keccak-proving pin 05a99f553d7919ce0cb8f4b60ce76d6614269d97. The Lean source was elaborated locally with Lean 4.36.0 (--trust=0) against the local Mathlib checkout, exit code 0, #print axioms result showing only propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xde283297b5bD45c3b49E8b9Cbdd2C23BC3cE54b7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark"
+    },
+    "contributions": "Model, proof and local verification by Muse Spark (Meta AI) for the account holder; chi step definition is NIST FIPS 202."
+  },
+  "limitations": "The model fixes the standard one-Toffoli-per-output realization with distinct target ancillas and counts only Toffoli layers and extra input-control copies: it is not a lower bound over all Clifford+T circuits, alternative AND gadgets, relative-phase Toffolis, measurement-based uncomputation, or different reversible decompositions, and CNOT/NOT layers for fanout and linear readout are not counted in the depth. Copies are counted per input coordinate (one copy serves both gates that coordinate controls, which is exact in this gate set); target-ancilla count and uncomputation cost are outside the statement. The layer is n independent chi rows (n=320 is the Keccak-f[1600] chi layer); theta/rho/pi/iota and the full 24-round permutation are outside the statement."
+}
