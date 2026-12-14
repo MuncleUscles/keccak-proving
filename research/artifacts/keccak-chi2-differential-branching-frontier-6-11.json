@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic"
+  ],
+  "source": "namespace Contribution\n\n/-- Keccak χ on one 5-bit row packed as a mask (FIPS 202 §3.2.4):\nbit `i` of `chi x` is `xᵢ ⊕ (¬xᵢ₊₁ ∧ xᵢ₊₂)`, indices mod 5. -/\ndef chi (x : ℕ) : ℕ :=\n  Nat.ofBits fun i : Fin 5 =>\n    xor (x.testBit i) ((!(x.testBit ((i + 1) % 5))) && x.testBit ((i + 2) % 5))\n\n/-- Number of distinct output differences of `χ²` at input\ndifference `a`: the differential branching factor of one row. -/\ndef img (a : ℕ) : ℕ :=\n  ((List.range 32).map fun x => chi (chi x) ^^^ chi (chi (x ^^^ a))).dedup.length\n\n/-- Hamming weight of a 5-bit row mask. -/\ndef wt (a : ℕ) : ℕ :=\n  ((List.range 5).filter fun i => a.testBit i).length\n\n/-- Exact differential branching frontier of the second Keccak χ\niterate: every nonzero input difference of a χ² row produces at\nleast `6` and at most `11` distinct output differences (of `32`\npossible); the minimum `6` is attained exactly by the five\nsingle-bit input differences, and the maximum `11` exactly by the\nfull-parity difference `31`.  Hence a differential trail through\n`k` active rows of two χ layers without diffusion branches into\nbetween `6^k` and `11^k` output-difference patterns\n(`6^320` to `11^320` for a full 320-row layer), against the\n`32^k` trivial bound. -/\ntheorem result :\n    ∀ a : Fin 32, a ≠ 0 →\n      6 ≤ img a ∧ img a ≤ 11 ∧ (img a = 6 ↔ wt a = 1) ∧ (img a = 11 ↔ a = 31) := by\n  decide\n\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
