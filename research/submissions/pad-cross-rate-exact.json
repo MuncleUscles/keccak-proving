@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Cross-rate pad10*1 equality frontier: padded streams at rates 136 and 72 coincide exactly on lengths 1224a - t",
+  "claim": "For byte-level pad10*1 (first padding byte 0x01, interior 0x00, final 0x80, merged 0x81 when one byte fits), the artifact proves one committed bundle: (a) for any positive rates r1, r2, pad r1 msg = pad r2 msg iff some common padding length t with 1 <= t <= min r1 r2 makes len + t divisible by both rates; (b) for the Keccak-256 rate 136 and the 72-byte rate, equality holds iff len = 1224a - t for some a >= 1 and 1 <= t <= 72 (including len = 1152 and len = 1223); (c) taxonomy: t = 1 merges into the single byte 0x81, t >= 2 separates 0x01 and 0x80 marks, and unequal padding lengths are separated by total size before any byte comparison; (d) masking: on equality the suffix is byte-identical, the message prefix is unchanged, the padded stream binds no rate at all (separation comes only from the subsequent block splitting in spongeAbsorb), and on the equality length classes the permutation call counts are 9a at rate 136 versus 17a at rate 72. This is the exact domain-separation failure frontier between the two deployed rates: the padded byte stream alone does not distinguish them on those lengths.",
+  "novelty": "Single-rate pad characterizations exist (open pr-619 paddingByte/pad/blockCount, open pr-628 unpad, open pr-1012 Keccak-512 census) and delimited-suffix domain separation is merged (pr-915, suffix dimension). No open or merged PR treats cross-rate equality: searches for cross-rate, 1224, and two-rate padding equality return nothing on this track. The new step is the general two-rate iff, its 136/72 length-class corollary via lcm(136,72) = 1224, and the masking statement that the padded stream carries no rate information, with the 9a vs 17a call-count contrast in the same committed theorem.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving open PR #619 (paddingByte/padding/pad/blockCount characterization)",
+      "relationship": "Single-rate pad structure including the 0x81 merge iff; this bundle adds the two-rate equality frontier, which #619 does not state."
+    },
+    {
+      "reference": "keccak-proving open PR #628 (unpad exact characterization)",
+      "relationship": "Single-rate unpadding inverse; here both rates accept the same padded stream exactly on the 1224a - t length classes."
+    },
+    {
+      "reference": "keccak-proving merged PR #915 (delimited-suffix domain separation)",
+      "relationship": "Domain separation along the suffix dimension; this result is the orthogonal rate dimension, where separation fails on explicit length classes."
+    },
+    {
+      "reference": "EthLib Keccak pad/spongeAbsorb definitions (pinned Policy v7 EthLib)",
+      "relationship": "Entry-point correspondence: pad here is the byte projection of the padding consumed by spongeAbsorb; definitions are restated self-containedly and no EthLib lemma is imported."
+    }
+  ],
+  "research_direction": "pad10*1 sponge domain separation: exact cross-rate equality frontier for keccak256 rates",
+  "provenance": {
+    "discovery_basis": "Searched open (690) and merged (491) keccak-proving PR titles across pad/sponge/rate/capacity/domain-separation keywords plus cross-rate/1224/two-rate queries (zero hits), and checked nearest neighbours #619, #628, #915, #1012. Title-level search; body-level overlap in unmerged PRs remains a residual risk disclosed here.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pad-cross-rate-exact.json",
+    "reproduce": "Run the pinned pnp check research/submissions/pad-cross-rate-exact.json --lean (Lean 4.36.0). Selected theorem PadCrossRateExact.pad_cross_rate_exact. Source also compiles standalone with Lean core only (no imports); local check was core Lean 4.36.0 plus static pnp check, hosted Lean runs after claim submission."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x349a406b43fC8A71e4BB23212806478e45226Ec0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the two-rate equality condition and 136/72 length classes, formalized the byte-level pad model and full bundle proof in Lean core, and ran the prior-art collision search. AI-assisted formalization; statement and proof machine-checked."
+  },
+  "limitations": "Byte-level model of pad10*1: the theorem is about the padded byte stream, not a formalization of EthLib's ByteArray/bit-level sponge or of keccak256 end to end. It proves no circuit bound and no indifferentiability statement; it identifies exactly where rate separation cannot come from the padded stream and must come from block splitting and capacity masking. Message bytes are modelled as naturals; no <256 hypothesis is needed for the frontier."
+}
