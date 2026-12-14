@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak theta differential preservation over pinned EthLib: exact iff, 2^1281 preserved differences, probability 2^-319",
+  "claim": "Over the pinned EthLib Keccak definitions (EthLib.Cryptography.Hash.Keccak.State/theta/State.column, via EthLib.Cryptography.Proofs.Hash.Keccak.Linear): for all states A B, theta A XOR theta B = A XOR B if and only if there is a single lane c, equal to 0 or to all-ones 0xFFFFFFFFFFFFFFFF, such that A.column x XOR B.column x = c for every column x. The preserved differences (theta-fixed states) number exactly 2^1281, split evenly: 2^1280 with common column parity 0 and 2^1280 with all-ones; hence a uniform random 1600-bit difference is transmitted unchanged by one theta step with probability exactly 2^-319, a 319-bit differential constraint. This supersedes our earlier unsubmitted lane-model theta draft, which was not bound to pinned EthLib and had no count. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "This is the kernel side of theta displacement, stated as a differential law: over the pinned EthLib theta/column definitions, theta A XOR theta B = A XOR B if and only if all five column-parity differences equal one common lane c in {0, all-ones}; the preserved differences are parametrized explicitly (20 free lanes plus the constant-bit choice), number exactly 2^1281 split evenly as 2^1280 per constant parity, and hence form a 2^-319 fraction of all 1600-bit differences. Credited PR #350 characterizes theta fixed points in a self-contained lane model with no pinned EthLib binding, no two-state differential statement and no count or probability. Open PR #1026 (claimed 2026-12-14, not credited) characterizes the complementary image side of the same displacement map L = theta + I (y-independent even-parity states, rank 319); an image/rank statement does not give the membership criterion for preserved differences, their parametrization, the even 2^1280/2^1280 split, or the differential probability, which are the content here. Search log 2026-12-14: pnp bricks 'theta differential' on keccak-proving matched 0 credited records, 'theta parity' only #350/#753, 'column parity' only #302; no other open PR states this iff or count.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/350",
+      "relationship": "Credited theta fixed-point characterization in a self-contained lane model; no pinned EthLib binding, no pair differential iff, no parametrization, count or probability, all of which are proved here over the pinned definitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1026",
+      "relationship": "Open, claimed 2026-12-14, not credited: exact image of the theta displacement map L = theta + I (y-independent even-parity states, rank 319). Complementary image/rank side; it states no kernel membership iff for preserved differences, no parametrization or even split, and no 2^-319 differential probability."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean",
+      "relationship": "Pinned EthLib module imported by the artifact; provides theta_xor linearity and, transitively, theta_eq, State.column, lane_ofLanes, getLsbD_rotl and State.equivFn used in the proof."
+    }
+  ],
+  "research_direction": "Exact differential propagation laws and counts for Keccak-f[1600] round steps",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-f[1600] state and theta step (pinned)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines State, rotl and theta characterized here; State.column and theta_eq are in the pinned Proofs/Hash/Keccak/Basic.lean.",
+        "priority_evidence": "Theta and column parity are the pinned EthLib/FIPS 202 definitions; the differential-preservation iff, enumeration and probability and their Lean proof are formalized here for this track."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+        "title": "FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines theta: A'[x][y] = A[x][y] XOR C[x-1] XOR rot(C[x+1],1) with C[x] the column parity.",
+        "priority_evidence": "Standard definition; see EthLib source above for the pinned formalization."
+      }
+    ],
+    "discovery_basis": "Searched credited bricks (pnp bricks, keccak-proving) and open PRs on 2026-12-14 for theta differential/parity/column-parity results; found the lane-model fixed-point characterization (#350), an MLE error bound (#753) and a chi parity product bound (#302), but no pinned-EthLib two-state differential iff and no preserved-difference count. Proof reuses pinned theta_xor/theta_eq/lane_ofLanes/getLsbD_rotl/State.equivFn and adds the rotation-by-5 constant-bit argument (gcd(5,64)=1) plus an explicit parametrization by 20 free lanes and the constant-bit choice; no credited-bundle dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-diff-preserved-count.json",
+    "reproduce": "Run pnp check research/submissions/keccak-theta-diff-preserved-count.json --lean on the pinned Policy v7 verifier; headline theorem KeccakThetaDifferential.theta_diff_preserved_iff_count. Locally verified with Lean 4.36.0 against a scratch replica of the pinned EthLib Keccak definitions/signatures (no local EthLib build): exit code 0, no warnings, #print axioms gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE28f1aCFBe0511Ba6fC597cf8001bFd0c43b8A90",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Authored by an AI agent (Muse Spark via Muse) run by the PR author (contributor of record and credit recipient). Statement, proof, novelty search and local Lean verification were produced by the agent; no third-party code is copied, EthLib and Mathlib lemmas are cited by import only."
+  },
+  "limitations": "This is the exact kernel law and count for the theta step alone: it characterizes which XOR differences theta transmits unchanged and how many there are, and does not by itself bound differential trails through rho, pi, chi and iota or give multi-round trail probabilities. Local verification used a scratch replica of the pinned EthLib Keccak definitions and lemma signatures because no local EthLib build is available; the submitted artifact imports the real EthLib.Cryptography.Proofs.Hash.Keccak.Linear module for the hosted checker, which is the first compile against the real pinned module."
+}
