@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+  ],
+  "source": "\nnamespace Contribution\n\nopen Finset\n\n/-- A Keccak χ row: five bits over GF(2), cyclically indexed. -/\nabbrev Row := Fin 5 → ZMod 2\n\n/-- The χ step on one row (FIPS 202 §3.2.4). -/\ndef chi (x : Row) (i : Fin 5) : ZMod 2 :=\n  x i + (1 + x (i + 1)) * x (i + 2)\n\n/-- Exact row parity of χ: the linear terms cancel in pairs over GF(2),\nleaving exactly the five quadratic terms. -/\ntheorem chi_parity (x : Row) :\n    (∑ i, chi x i) = ∑ i, x (i + 1) * x (i + 2) := by\n  have hshift : (∑ i : Fin 5, x (i + 2)) = ∑ i, x i :=\n    Fintype.sum_equiv (Equiv.addRight (2 : Fin 5)) _ _ (fun i => rfl)\n  simp only [chi]\n  rw [Finset.sum_add_distrib]\n  have hexp : ∀ i : Fin 5, (1 + x (i + 1)) * x (i + 2)\n      = x (i + 2) + x (i + 1) * x (i + 2) := fun i => by ring\n  rw [Finset.sum_congr rfl (fun i _ => hexp i), Finset.sum_add_distrib, hshift]\n  have h2 : ∀ a : ZMod 2, a + a = 0 := by decide\n  rw [← add_assoc, h2, zero_add]\n\ntheorem chi_const_parity (c : ZMod 2) :\n    (∑ i, chi (fun _ => c) i) = c := by\n  rw [chi_parity]\n  have hc : c = 0 ∨ c = 1 := by revert c; decide\n  rcases hc with rfl | rfl <;> decide\n\ntheorem result :\n    (∀ x : Row, (∑ i, chi x i) = ∑ i, x (i + 1) * x (i + 2))\n    ∧ (∀ c : ZMod 2, (∑ i, chi (fun _ => c) i) = c)\n    ∧ chi 0 = 0\n    ∧ chi (fun _ => 1) = (fun _ => 1) := by\n  refine ⟨chi_parity, chi_const_parity, ?_, ?_⟩ <;> funext i <;> simp [chi, show (1 : ZMod 2) + 1 = 0 by decide]\n\nend Contribution\n\n\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
