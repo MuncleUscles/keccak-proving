@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak periodic-pattern cap: 25*gcd(d,64) pattern bits survive theta-rho-pi-chi, iota expels all unless 64|d",
+  "claim": "KeccakPatternCap.result prices periodic-pattern witness compression for Keccak-f[1600] exactly. A state is d-periodic when every lane is invariant under the bit-plane shift by d; such a state carries exactly 25*gcd(d,64) pattern bits (the pattern space has cardinality 2^(25*gcd(d,64)): 800 bits at d = 32, 25 bits at d = 1, the full 1,600 bits exactly when 64 divides d). The theta-rho-pi-chi part of a round preserves d-periodicity at every period d, with no restriction. But iota is the exact obstruction: for a general constant lane c, iota_c after theta-rho-pi-chi expels every d-periodic state from the pattern space if and only if c is not d-periodic, and every pinned round constant RC[r], r = 0..23, has exact bit-plane period 64. Hence every full Keccak round expels every d-periodic state from the pattern space if and only if 64 does not divide d. Periodic-pattern compression therefore cannot persist across a single full round: a pattern-compressed trace must re-expand to the full 1,600-bit state after every iota, and the threshold is sharp at exactly 64.",
+  "novelty": "Checked 2026-12-14 against keccak-proving PRs (open+closed+merged) via GitHub search: 'periodic pattern invariant Keccak subspace', 'bit-plane pattern Keccak round invariant', 'pattern compression Keccak witness', 'invariant subspace iota Keccak', 'round constant period rotation', 'fixed space rotation Keccak state', 'periodic lanes Keccak proving' and 'don't-care pattern Keccak' returned 0 hits for this result (the last returns only the merged chi-row don't-care paper #1082, a different object). No prior merit rejection of this result was found. Neighbours are distinct mechanisms: #1082 prices AND gates of one chi layer under don't-care row patterns, #1060/#1119 classify invariant/coset-preserving subspaces of the chi layer alone, #921 prices diffusion support over rounds, and #862 (closed) censuses iota round-constant weights. None states the period-d pattern space of the full state, its exact 25*gcd(d,64) pattern-bit count, preservation by theta-rho-pi-chi, or expulsion of every pattern state by iota at the sharp threshold 64.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1082 (merged): Keccak chi layer with up to seven don't-care row patterns: exactly five ANDs per row, no savings",
+      "relationship": "Don't-care patterns inside one chi layer and their AND-gate cost. This bundle is a different pattern object: bit-plane periodicity of the whole 1,600-bit state across a full round, priced by pattern bits 25*gcd(d,64) and expulsion by iota, not by chi AND count."
+    },
+    {
+      "reference": "keccak-proving PR #1060 (open): Keccak chi layer has no invariant affine subspace of codimension at most 2, and codimension 3 is sharp",
+      "relationship": "Invariant affine subspaces of the chi layer alone. Here the pattern space is the fixed space of the global bit-plane shift, preserved by theta-rho-pi-chi jointly and expelled by iota; neither statement implies the other."
+    },
+    {
+      "reference": "keccak-proving PR #921 (open): Keccak-f[1600] diffusion threshold exact, semantically sound: full support >=3 rounds, sharp at 2, 33 at 1",
+      "relationship": "Dependency support growth over rounds. This bundle prices exact pattern compression within one round: preservation through theta-rho-pi-chi and total expulsion at iota unless 64 divides d."
+    },
+    {
+      "reference": "FIPS 202, Keccak-f[1600] step definitions and round constants (theta, rho offsets Table 2, pi, chi, iota RC[0..23])",
+      "relationship": "Pinned step definitions, rho offset table and round-constant table used in the formalization; the pattern-cap theorem itself is the new content."
+    }
+  ],
+  "research_direction": "Keccak witness/trace compression: exact cap on periodic-pattern (bit-plane shift-invariant) state compression across one full round",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The four steps theta, rho, pi, chi each commute with the global bit-plane shift (theta's column parities sit at single bit planes, rho lane rotations commute with a global rotation, pi permutes lanes, chi acts plane by plane), so theta-rho-pi-chi preserves every period-d pattern space. Iota XORs RC[r] into lane (0,0) only, so the round image of a pattern state is again a pattern state iff RC[r] is d-periodic; every pinned RC[r] has exact period 64 (checked at the six shifts 1,2,4,8,16,32 via witness bit positions, extended to all d by the gcd/Bézout shift lemma). The pattern space has exactly 2^(25*gcd(d,64)) states by restriction to gcd(d,64) residue positions per lane. Threshold sharp at 64: below it iota expels every pattern state, at 64|d the pattern is the whole state."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-periodic-pattern-cap.json",
+    "reproduce": "pnp check research/submissions/keccak-periodic-pattern-cap.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 and Mathlib.Tactic, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: identification of the exact periodic-pattern cap for Keccak-f[1600] (25*gcd(d,64) pattern bits, theta-rho-pi-chi preservation, iota expulsion threshold 64), Lean formalization, duplicate check."
+  },
+  "limitations": "Pattern cap only: periodicity means invariance of every lane under one global bit-plane shift by d, the pattern a prover could exploit by storing one period per lane. It does not price other compressions (lane-wise independent periods, affine recodings, randomized fingerprinting, or sumcheck/GKR checking of the pattern constraints), nor multi-round pattern re-entry after iota destroys the pattern. The expulsion is exact for the pinned FIPS 202 steps and round constants; a modified round without iota, or with a d-periodic constant lane, preserves the pattern space by part 2 of the theorem."
+}
