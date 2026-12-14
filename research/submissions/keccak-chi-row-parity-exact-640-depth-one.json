@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact depth-one AND cost of Keccak chi row-parity readout is 640: one parity bit costs as much as all 320 (formal)",
+  "claim": "KeccakChiRowParity.row_parity_exact_depth_one proves the exact multiplicative (XOR/AND) cost, in the depth-one model, of the row-parity readout of one Keccak-f[1600] chi layer (FIPS 202 Section 3.2.4: chi bit A[x][y][z] xor ((not A[x+1][y][z]) and A[x+2][y][z]), x cyclic mod 5). The model is one layer of products of affine forms of the 1600-bit GF(2) state followed by free affine output combinations, the same one-layer-of-products model as the credited penultimate-chi and chi-column-parities records: a program with g AND gates is a family of g products L_i * R_i of affine forms, each output an affine form plus a GF(2) combination of gate outputs. The theorem proves both directions for two readouts at once: (1) every such program computing all 320 chi row parities (the XOR of the five chi bits at each fixed (y,z)) has g >= 640, and 640 suffice; (2) every such program computing only the single scalar parity bit of the whole chi layer also has g >= 640, and 640 suffice. So one parity checksum bit costs exactly as much as the full 320-bit row-parity readout. Proof: row parity has pure cyclic-quadratic ANF sum_x A[x]A[x+1] per row, so the layer parity is a quadratic form whose polar form has rank 1280 (kernel exactly the 320 row-constant states); each product of affine forms contributes a polar form of rank at most two, forcing g >= 640 already for the scalar bit. The matching construction uses two products per row, (A0+A2)(A1+A3) and (A3+A4)(A0+A4), plus the affine term A4. Proved in Lean 4.36.0 with Mathlib; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked 2026-12-14 against all 376 merged records in research/submissions/ (title+claim grep) and 409 open PR titles on MuncleUscles/keccak-proving (all 5 pages): 'row parity', 'row-parity', 'parity checksum', 'chi parity readout' and 'depth-one' have zero hits in both corpora. Nearest neighbours: merged chi-column-parities-lower-bound-20 gives 20 products per slice for the five column parities after chi (the theta input of the next round), a different readout with a different exact cost (1280 over the layer, versus 640 here); merged penultimate-chi-lower-bound-21 uses the same one-layer-of-products model for the penultimate diagonal-plus-column-parity readout, not row parities; open PR #1084 gives the ANF, derivative and sensitivity of the scalar chi-layer parity but no circuit cost for it or for the per-row parities; the exact 1600-AND cost of the full chi layer itself is merged and is not reproved. The new step is the polar-rank lower bound showing the scalar parity bit alone already forces 640 depth-one products, matching the two-products-per-row construction for all 320 row parities. Jackpot milestones (RMFE k64 lower 107, 24-round lower 1621, 64-byte upper 36992, two-block lower 258, indifferentiability) are all already contested or merged, so this uncontested exact readout frontier was chosen for success rate.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 Section 3.2.4 defines the Keccak-f[1600] chi step whose row-parity readout cost is determined exactly here."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "Keccak reference Section 2.3.4 introduces the chi nonlinear layer; this record proves the exact depth-one AND cost of its row-parity and scalar-parity readouts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/chi-column-parities-lower-bound-20.json",
+      "relationship": "Merged record giving 20 products per slice for column parities after chi in the same one-layer-of-products model; it does not treat row parities or the scalar parity bit, whose exact cost is 640 here."
+    }
+  ],
+  "research_direction": "Multiplicative XOR/AND circuit bounds for Keccak-f[1600] chi-layer readouts: exact depth-one cost of row-parity and scalar-parity checksums via polar rank",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] state and chi step (Section 3.2.4) whose row-parity readout is costed here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the chi nonlinear step (Section 2.3.4); this submission formalizes its exact depth-one parity-readout cost in Lean 4.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "Summing the five chi bits of a row cancels every linear term, leaving the cyclic quadratic form sum_x A[x]A[x+1]. Over all 320 rows the scalar layer parity is therefore a quadratic form on 1600 variables whose polar form has kernel exactly the row-constant states (dimension 320), hence rank 1280. A product of two affine forms has polar rank at most two, so any depth-one program for even the single scalar parity bit needs at least 640 products; summing the row outputs shows the same bound for the 320 row parities. Two explicit products per row, (A0+A2)(A1+A3) and (A3+A4)(A0+A4) plus affine A4, attain 640, proved directly in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-row-parity-exact-640-depth-one.json",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-chi-row-parity-exact-640-depth-one.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89",
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Exact cost is proved in the depth-one (one layer of products of affine forms, free affine output combinations) XOR-AND model for one chi layer's row-parity and scalar-parity readouts. It does not claim an unrestricted-depth lower bound, a 24-round Keccak-f[1600] or keccak256 circuit bound, or costs for other readouts such as column parities."
+}
