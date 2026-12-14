@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "imports": [],
+  "source": "namespace Deriv\n\ndef chi (x : Nat) : Nat :=\n  Nat.xor x (Nat.land\n    (Nat.xor 31 (Nat.land (Nat.lor (Nat.shiftRight x 1) (Nat.shiftLeft x 4)) 31))\n    (Nat.land (Nat.lor (Nat.shiftRight x 2) (Nat.shiftLeft x 3)) 31))\n\ndef d (a x : Nat) : Nat := Nat.xor (chi x) (chi (Nat.xor x a))\n\ndef imgSize (a : Nat) : Nat :=\n  let mask := (List.range 32).foldl\n    (fun m x => Nat.lor m (Nat.shiftLeft 1 (d a x))) 0\n  (List.range 32).countP fun b => Nat.land mask (Nat.shiftLeft 1 b) != 0\n\ndef kerSize (a : Nat) : Nat :=\n  (List.range 32).countP fun x => d a x == d a 0\n\ndef constCount : Nat :=\n  ((List.range 32).map fun a => (List.range 32).map fun b =>\n    (List.range 32).countP fun x =>\n      Nat.xor (d a x) (d a (Nat.xor x b)) == Nat.xor (d a 0) (d a b)).flatten.sum\n\ndef zeroCount : Nat :=\n  ((List.range 31).map fun a => (List.range 31).countP fun b =>\n    a != b && Nat.xor (d (a + 1) 0) (d (a + 1) (b + 1)) == 0).sum\n\ndef profile : List Nat :=\n  ((List.range 31).map fun a => imgSize (a + 1) * 100 + kerSize (a + 1)) ++\n    [constCount, zeroCount]\n\nset_option maxRecDepth 16384 in\nset_option maxHeartbeats 10000000 in\ntheorem result : profile =\n    [408, 408, 804, 408, 804, 804, 1602, 408, 804, 804, 804, 804, 804,\n     1602, 1602, 408, 804, 804, 1602, 804, 804, 804, 1602, 804, 1602,\n     804, 1602, 1602, 1602, 1602, 1602, 32768, 60] := by\n  decide +kernel\n\nend Deriv\n\n",
+  "theorem": "Deriv.result",
+  "dependencies": []
+}
