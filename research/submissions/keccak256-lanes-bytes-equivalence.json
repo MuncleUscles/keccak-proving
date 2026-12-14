@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Lane-array Keccak-256 equals byte-message Keccak-256 of the little-endian lane serialization",
+  "claim": "Proves keccak256Lanes_eq_keccak256_lanesBytes over pinned EthLib: for every Array UInt64 lanes, keccak256Lanes lanes = keccak256ToLanes of the byte array holding lanesBytes lanes (each lane little-endian), and its digest bytes equal keccak256 of that byte message; consequently hashing concatenated lane arrays equals keccak256 of the concatenated serializations, and the empty lane array hashes as the empty message. This is the missing bridge between EthLib lane-native sponge API (used by circuit/RMFE work that packs witnesses as lanes) and the standard byte-message keccak256, so lane-packed preimages can be checked against ordinary Keccak-256 digests.",
+  "novelty": "EthLib defines keccak256Lanes/keccak256LanesWith and proves monad-morphism and padding lemmas for them, and its Lanes proof module serializes lane strings (lanesBytes, laneAt_lanesBytes), but no library lemma equates the lane-array hash with byte-message keccak256 of the serialization. Screening of keccak-proving research records and PRs (2026-12-14) found no credited or in-flight duplicate: searches for keccak256Lanes returned no PRs; adjacent credited work covers padding exactness, unpad, streaming and absorb superposition, none states this equivalence.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Proofs.Hash.Keccak.Basic and .Lanes (pinned EthLib)",
+      "relationship": "Library proves stateBeforeLastPermutation_congr, lanesBytes length/append and laneAt_lanesBytes; it does not combine them into a lanes-versus-bytes hash equivalence."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited padding/streaming/absorb results (screened 2026-12-14)",
+      "relationship": "Adjacent sponge results on pad10*1 exactness, streaming absorb and superposition; none identifies keccak256Lanes with keccak256 of the serialized bytes."
+    }
+  ],
+  "research_direction": "Keccak sponge API coherence: lane-native hashing interfaces used by circuit and RMFE packing must agree with standard byte-message Keccak-256.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib formal Ethereum library",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Proof developed against pinned EthLib Keccak sponge definitions and proof modules.",
+        "priority_evidence": "Pinned EthLib per keccak-proving Policy v7; Hash/Keccak.lean identical across the track pin and the local checkout used for verification."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak sponge construction, pad10*1 padding and Keccak-f[1600] permutation that EthLib formalizes.",
+        "priority_evidence": "Published 2015; EthLib Keccak module documentation cites FIPS 202 algorithms."
+      }
+    ],
+    "discovery_basis": "Screened keccak-proving research submission records (374) and open/closed PRs for keccak256Lanes, lanesBytes and lane serialization before proving; no duplicate found. Proof written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-lanes-bytes-equivalence.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak256-lanes-bytes-equivalence.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: the two sponge runs share length 8*lanes.size and their lane readers agree at every multiple of 8 by laneAt_lanesBytes, so stateBeforeLastPermutation_congr identifies the absorbed states; append and empty cases follow from lanesBytes_append."
+  },
+  "limitations": "Equivalence is for EthLib keccak256Lanes at rate 136 with pad10*1 as formalized; it does not cover other rates, SHAKE/cSHAKE variants, or a circuit implementation of the serialization."
+}

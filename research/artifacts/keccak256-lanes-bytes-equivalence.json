@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Basic",
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Lanes"
+  ],
+  "source": "open EthLib.Cryptography.Hash.Keccak\n\nset_option maxHeartbeats 2000000\n\ntheorem keccak256Lanes_eq_keccak256_lanesBytes (lanes : Array UInt64) :\n    keccak256Lanes lanes = keccak256ToLanes ⟨(lanesBytes lanes).toArray⟩ ∧\n    (keccak256Lanes lanes).bytes = keccak256 ⟨(lanesBytes lanes).toArray⟩ ∧\n    (∀ a b : Array UInt64,\n      (keccak256Lanes (a ++ b)).bytes =\n        keccak256 ⟨(lanesBytes a ++ lanesBytes b).toArray⟩) ∧\n    (keccak256Lanes #[]).bytes = keccak256 ⟨#[]⟩ := by\n  have key : ∀ l : Array UInt64,\n      keccak256Lanes l = keccak256ToLanes ⟨(lanesBytes l).toArray⟩ ∧\n      (keccak256Lanes l).bytes = keccak256 ⟨(lanesBytes l).toArray⟩ := by\n    intro l\n    have hsize : (⟨(lanesBytes l).toArray⟩ : ByteArray).size = 8 * l.size := by\n      simp [ByteArray.size, length_lanesBytes]\n    have hread : ∀ q, 8 ∣ q →\n        Internal.laneOfArray l q =\n          Internal.laneAt ⟨(lanesBytes l).toArray⟩ q := by\n      rintro q ⟨j, rfl⟩\n      exact (laneAt_lanesBytes l j).symm\n    have hmain : keccak256Lanes l =\n        keccak256ToLanes ⟨(lanesBytes l).toArray⟩ := by\n      unfold keccak256Lanes keccak256ToLanes keccak256LanesWith keccak256ToLanesWith\n        Internal.keccak256Read Internal.spongeAbsorb\n      rw [hsize, stateBeforeLastPermutation_congr _ lanes_rate _ hread]\n    refine ⟨hmain, ?_⟩\n    rw [hmain]\n    rfl\n  refine ⟨(key lanes).1, (key lanes).2, fun a b => ?_, ?_⟩\n  · have h := (key (a ++ b)).2\n    rwa [lanesBytes_append] at h\n  · have h := (key #[]).2\n    simpa [lanesBytes] using h\n",
+  "theorem": "keccak256Lanes_eq_keccak256_lanesBytes",
+  "dependencies": []
+}
