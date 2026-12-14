@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Data.Fintype.Pi"
+  ],
+  "source": "namespace PrivDir\n\ndef chi (x : Fin 5 → Bool) (i : Fin 5) : Bool :=\n  xor (x i) (and (not (x (i + 1))) (x (i + 2)))\n\ndef defect (v x : Fin 5 → Bool) (i : Fin 5) : Bool :=\n  xor (xor (v i) (v (i + 2)))\n    (xor (and (v (i + 1)) (v (i + 2)))\n      (xor (and (v (i + 2)) (x (i + 1))) (and (v (i + 1)) (x (i + 2)))))\n\ndef cnt (v : Fin 5 → Bool) : Nat :=\n  ((List.range 32).map (fun s j =>\n    (List.finRange 5).foldl (fun y i =>\n      xor y (and (decide ((s >>> i.val) &&& 1 = 1))\n        (or (and (decide (j = i + 1)) (v (i + 2)))\n          (and (decide (j = i + 2)) (v (i + 1)))))) false)).dedup.length\n\ndef wt (v : Fin 5 → Bool) : Nat :=\n  ((List.finRange 5).filter (fun i => v i)).length\n\nset_option maxRecDepth 16384 in\nset_option maxHeartbeats 10000000 in\ntheorem result :\n    (∀ v x : Fin 5 → Bool, ∀ i,\n      chi (fun j => xor (x j) (v j)) i = xor (chi x i) (defect v x i)) ∧\n    (∀ v : Fin 5 → Bool, cnt v =\n      if wt v = 0 then 1\n      else if wt v = 1 then 4\n      else if wt v = 2 then 8\n      else if wt v = 3 ∧ ¬∃ i, v i ∧ v (i + 1) ∧ v (i + 2) then 8\n      else 16) := by\n  decide +kernel\n\nend PrivDir\n\n",
+  "theorem": "PrivDir.result",
+  "dependencies": []
+}
