@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Packing all Keccak chi AND products into one bilinear multiplication needs exactly 11 wiring taps per row: 3520 for the full layer, at any operand widths",
+  "claim": "Model: n Keccak chi rows over ZMod 2, prod x r i = x r (i+1) * x r (i+2) is the five cyclic adjacent AND products of row r (FIPS 202 chi: y_i = x_i + (1+x_{i+1})x_{i+2}, so prod is exactly its AND part). A packing is additive encoders P, Q from the 5n-bit state to finite operand coordinate spaces and a bilinear readout B with B (P x) (Q x) = prod x for every state x; this strictly generalizes binary-polynomial RMFE packing, where B is convolution followed by a linear decoder. Wiring counts nonzero coefficients in the fixed state and operand bases: encoder taps are pairs (a,r,i) with P(e_{r,i})_a != 0 and (b,r,i) with Q(e_{r,i})_b != 0, readout taps are (r,i,a,b) with B(e_a,e_b)_{r,i} != 0. ReserveKeccak.result proves for every n and every packing, at any operand widths: total wiring is at least 11n, hence at least 3520 taps for the 320-row Keccak-f[1600] chi layer; and 11n is attained by the operand-width-3-per-row coordinate-selection packing P x r = (x_{r,1},x_{r,2},x_{r,4}), Q x r = (x_{r,0},x_{r,2},x_{r,3}), B u v r = (u0 v1, u1 v2, u2 v2, u2 v0, u0 v0) row-wise. Mechanism: in each row an encoder that never reads two cyclically adjacent positions would put both basis vectors in its kernel, contradicting the polar identity, so each encoder reads at least three of five positions per row and has at least 3n taps; every one of the 5n output components needs a nonzero readout basis coefficient, giving at least 5n readout taps.",
+  "novelty": "Operand-width frontiers price how wide the packed operands must be; this submission prices the total wiring of one packed bilinear multiplication producing all chi AND products at once, summed over both encoders and the readout, with no width restriction. The exact frontier is 11 taps per row: each encoder needs at least 3 taps per row because its unread positions in a row form a cyclically nonadjacent set (two adjacent unread positions would both lie in the encoder kernel and violate the polar identity), and the readout needs at least one tap per output component. The coordinate-selection packing attains all three bounds simultaneously, so there is no width-versus-wiring tradeoff at the optimum: the width-3-per-row packing is also wiring-optimal among packings of every width.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1437 (open, chi adjacent-product bilinear packing operand width exactly 3n, same-encoder 5n)",
+      "relationship": "That result prices operand width for the same adjacent-product packing model. This submission prices a different resource, total nonzero encoder plus readout coefficients, and proves the 11n lower bound for packings of arbitrary operand width, including widths above 3n where the width frontier gives no wiring information. The attaining construction is the same coordinate-selection packing, showing width-optimality and wiring-optimality coincide; the lower-bound mechanism (unread positions are cyclically nonadjacent, plus one readout tap per output) is new."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1801 (open, Keccak chi AND-circuit wiring sparsity exactly 10 taps per row) and PR #1472 (open, wiring frontier of a chi row in the depth-one AND model)",
+      "relationship": "Those count wiring taps of AND-gate circuits computing chi outputs. Here there are no AND gates: one bilinear multiplication with two additive encoders and a bilinear readout produces all adjacent AND products, and wiring counts encoder coefficients plus readout basis coefficients. The frontier 11 per row, the model, and the lower-bound mechanism (encoder kernel versus polar identity) are different from AND-circuit tap counting."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1416 (open, input fan-out frontier of the chi layer: fan-out one impossible, fan-out two attains 5n AND gates) and PR #1719 (open, RMFE encoder sparsity dichotomy for independent channels)",
+      "relationship": "Fan-out and encoder-sparsity results bound how often input bits are read in AND circuits or in channel RMFE packing. This submission bounds the sum of both encoders' taps and the readout taps for the cyclic adjacent products of a single chi state, where the products share variables; the per-encoder 3-per-row floor comes from cyclic adjacency of unread positions, not from channel independence or gate fan-out."
+    },
+    {
+      "reference": "Credited chi-layer-exact-and-bijective and exact-keccak-round-and-complexity (1600 AND gates), diagonal-rmfe-exact-width-k and scalar-dot-product-rmfe-exact-width-k",
+      "relationship": "Circuit multiplicative complexity counts AND gates and RMFE width results price operand width for independent product channels. Neither counts total encoder-plus-readout wiring for packing all 1600 adjacent chi AND products into one bilinear multiplication; 3520 taps is not a gate count and does not contradict the 1600 AND lower bound."
+    }
+  ],
+  "research_direction": "Keccak chi AND-gate cost and GF(2) bilinear/RMFE packing: exact wiring frontier of one packed multiplication",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (Keccak chi step, Section 3.2.4)",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "The chi row formula y_i = x_i xor ((not x_{i+1}) and x_{i+2}) is from FIPS 202; prod here is its AND part x_{i+1}x_{i+2} over ZMod 2. The bilinear packing model, wiring count, frontier and construction are formalized here.",
+        "priority_evidence": "FIPS 202 is the public standard defining Keccak-f[1600]; no priority is claimed for chi itself, only for the exact wiring frontier and its formalization."
+      }
+    ],
+    "discovery_basis": "Checked 2026-12-15: all credited research/submissions slugs on MuncleUscles/keccak-proving research branch via GitHub API git tree (444 submissions at research head 9bf1c26d2b5979647bfc20ffff6f5acb050dd43a), no brick/index file in the repository tree (only artifacts with index in their names), and open+merged PR titles via paginated GitHub API pulls (766 open, 519 merged) plus keyword searches for bilinear packing wiring, wiring taps, total wiring, encoder wiring and readout wiring, all zero. Closest items are disclosed in prior_art. Search was title/slug/keyword level, so an equivalent result inside a larger bundle under unrelated wording cannot be fully excluded."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-bilinear-packing-wiring-11n.json",
+    "reproduce": "Run pnp check research/submissions/keccak-chi-bilinear-packing-wiring-11n.json --lean with the pinned Policy v7 tools; locally the same source checks under Lean 4.36.0 with axioms only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCe7b1e13069F6Fab7a16719e7905b72b15f8115E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Rescanned credited slugs, bricks index and open/merged PR titles, selected the total-wiring frontier for one bilinear multiplication packing all chi adjacent AND products, wrote the self-contained Lean formalization (polar identity, unread-position adjacency argument giving three encoder taps per row, one readout tap per output component via basis expansion, coordinate-selection construction attaining 11n), verified it locally under the pinned toolchain with axioms only propext, Classical.choice, Quot.sound, and prepared this record with prior-art disclosure."
+  },
+  "limitations": "Wiring is the nonzero-coefficient count in the fixed state basis and the chosen operand coordinate bases; it is not an AND-gate count, XOR-gate count, or a basis-independent invariant, and changing operand basis can change the count. The model is one bilinear multiplication with additive encoders and arbitrary bilinear readout over ZMod 2, generalizing polynomial RMFE packing; theta/rho/pi/iota, sponge padding and GKR transcript costs are not modeled. Rows are modeled abstractly as n independent 5-bit chi rows (n=320 is the Keccak-f[1600] chi layer)."
+}
