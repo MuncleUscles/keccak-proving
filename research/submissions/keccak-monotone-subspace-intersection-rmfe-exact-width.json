@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Monotone subspace-intersection GF(2) RMFE exact width n: one-sided monotone subspace encoder packs k Keccak chi AND channels in GF(2)^n iff k <= n (formal)",
+  "research_direction": "Exact width for packing Keccak chi channel ANDs through one intersection of GF(2) subspaces with a one-sided monotone encoder.",
+  "attribution": {
+    "contributions": "Statement selection, proof and local verification by the contributor's agent (Muse Spark, Meta AI) on Lean 4.36.0 with Mathlib ZMod 2; Boolean core proof bridged to the GF(2) root statement.",
+    "wallet": "0x7b46395482D22F5CDAF0E033D561BD9883F7eeef",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "claim": "Fix k binary Keccak chi channels and an ambient GF(2) space of dimension n, all values in Mathlib ZMod 2. A monotone subspace-intersection packing is an encoder phi sending each channel vector x : Fin k -> ZMod 2 to a GF(2) subspace of Fin n -> ZMod 2 (containing 0 and closed under addition in ZMod 2), monotone in x (x t = 0 or x t = x' t for all t implies phi x is contained in phi x'), an arbitrary subset-valued encoder psi on the other side (no linearity, no monotonicity), and an arbitrary decoder Dec that sees only the intersection {v | phi x v and psi y v} and must output the full vector of coordinatewise chi channel products (x t * y t in ZMod 2) for all x, y. SubRmfe.result proves such a scheme exists if and only if k <= n, so the exact width is n channels in GF(2)^n (5 channels in GF(2)^5 for a chi row, 64 in GF(2)^64). Upper bound: along the nested chain of channel masks mask j = first j channels, the subspaces phi (mask j) grow strictly at every step, because the decoder fed with psi (unit j) on the other side outputs 0 for mask j and unit j for mask (j+1); choosing a chain vector v j in phi (mask (j+1)) outside phi (mask j) gives k linearly independent vectors in GF(2)^n (the xor-span of the first j chain vectors lies in phi (mask j) and doubles at every step), so 2^k <= 2^n. Construction saturating the bound: coordinate subspaces supported on the channels with x s = 1, whose intersection is supported exactly on the channels with x s = y s = 1. One-sided monotonicity is the whole obstruction: psi needs no structure at all, and without monotonicity of phi the mask chain need not grow. The root statement SubRmfe.result is stated directly over Mathlib ZMod 2 (GF(2) channels, ambient vectors, subspace zero/addition closure, monotonicity, intersection and coordinatewise output x t * y t), with no custom definitions in the statement. The root statement is anchored to the EthLib Keccak bit model (EthLib.Cryptography.Models.KeccakBits.State/xy/chi, EthLib.Cryptography.Proofs.Models.KeccakBits): the same phi/psi/Dec must pack the EthLib chi AND terms for any EthLib states A B and selected chi positions sel (negated control bits 1 + A (xy (x+1)) y z through phi, data bits B (xy (x+2)) y z through psi, decoder output (!A (xy (x+1)) y z) && B (xy (x+2)) y z), and with B = A the decoded AND term plus A x y z reconstructs the EthLib chi A bits at the selected positions; the exact-width conclusion k <= n is unchanged.",
+  "novelty": "Searched on 2026-12-15: all 423 research/submissions slugs, titles and claims in MuncleUscles/keccak-proving (research), the live bricks index for the track (388 bricks; queries 'monotone subspace', 'subspace intersection', 'monotone encoder', all zero matches), and GitHub open+merged PR titles (searches for 'monotone subspace', 'subspace intersection', 'monotone encoder' subspace, 'intersection' rmfe subspace; no matching result, the only 'subspace intersection' hit is the unrelated merged eight-channel polynomial packing width PR). No monotone subspace-intersection packing width result exists. The closest open PR, monotone Boolean-algebra RMFE (OR-linear packing), restricts encoders to OR-linear maps into a Boolean algebra and reads a product there; here phi is an arbitrary monotone map into the subspace lattice of GF(2)^n, psi is completely arbitrary subset-valued, the readout is lattice meet (intersection), and the exact frontier k = n is forced by strict growth along the mask chain, a mechanism with no analogue in the Boolean-algebra model. Diagonal RMFE (exact width k) reads the entrywise product of two arbitrary encodings in the coordinate algebra; here the encoded objects are subspaces, the readout is their intersection, and monotonicity of one side alone collapses the capacity to the ambient dimension. Affine-function (RM(1,m)) packing reads a pointwise product of degree-one encodings; this is a lattice-theoretic family (subspace meet), not a function-space restriction, and its width parameter is the ambient dimension n with capacity exactly n.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1327 (open)",
+      "relationship": "Closest name collision: monotone Boolean-algebra RMFE with OR-linear encoders into a Boolean algebra. Here monotonicity is one-sided and lattice-theoretic (phi monotone into GF(2) subspaces, psi arbitrary subset-valued), the readout is subspace intersection, and the exact width n comes from strict mask-chain growth; neither statement implies the other."
+    },
+    {
+      "reference": "research/submissions/diagonal-rmfe-exact-width-k.json (credited)",
+      "relationship": "Same-operand square recovery in binary polynomials / entrywise product, exact width k against arbitrary encoder/decoder by injectivity counting. Here the readout is intersection of a monotone subspace encoding with an arbitrary subset encoding; capacity is the ambient dimension n and the bound is linear independence of mask-chain vectors, not encoder injectivity."
+    },
+    {
+      "reference": "research/submissions/keccak-chi-layer-affine-subspace-dimension-2n.json (credited)",
+      "relationship": "Largest affine subspace in the Keccak chi layer graph has dimension exactly 2n. That is a static property of the chi graph; this is an exact packing capacity for chi channel ANDs through subspace intersection with a monotone encoder."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the Keccak chi step whose coordinate products x t && y t are the packed channels; no FIPS text is reproduced."
+    }
+  ],
+  "limitations": "The model is exactly as stated: phi is monotone and subspace-valued, psi is arbitrary subset-valued, the decoder sees only the single intersection, and the output is the full coordinatewise product vector. It does not price non-monotone subspace-intersection packing (where the mask chain need not grow), affine-flat intersection, multiple intersections, or a circuit for the full Keccak-f[1600] permutation; it is the exact width classification for one-sided monotone subspace encodings.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-monotone-subspace-intersection-rmfe-exact-width.json",
+    "reproduce": "Extract the artifact source, prepend the artifact imports (Mathlib.Data.ZMod.Basic and EthLib.Cryptography.Proofs.Models.KeccakBits at the pinned commits), and run the pinned Lean 4.36.0: lean --trust=0 exits 0; #print axioms SubRmfe.result reports exactly propext, Classical.choice, Quot.sound. Locally verified by pinned transcription of ZMod 2 and EthLib KeccakBits State/xy/chi (no local Mathlib/EthLib build), same proof text, lean --trust=0 exit 0, axioms exactly the three. Then run pnp check research/submissions/keccak-monotone-subspace-intersection-rmfe-exact-width.json for the static bundle check."
+  },
+  "dependencies": [],
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Formalization over Mathlib ZMod 2 anchored to EthLib KeccakBits State/xy/chi: monotone subspace-intersection is the one lattice-theoretic packing family not priced in the track's credited cards, bricks index or open PR titles (polynomial, field, bilinear, trilinear, affine-function and Boolean-algebra packings are), and its exact capacity n follows from strict growth of phi along the nested mask chain (decoder against unit vectors) plus the coordinate-subspace construction. Root statement stated directly over ZMod 2 with subspace zero/addition closure and monotonicity inline, plus EthLib chi AND-term packing and chi reconstruction for the same scheme; Boolean core proof bridged by Bool = ZMod 2 identification. Proof written from scratch; locally verified by pinned transcription (ZMod 2, EthLib KeccakBits State/xy/chi) with lean --trust=0 on Lean 4.36.0, axioms exactly propext/Classical.choice/Quot.sound.",
+    "sources": [
+      {
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Defines the Keccak chi step whose channel products are packed.",
+        "priority_evidence": "FIPS 202 (2015) long predates this submission."
+      }
+    ]
+  }
+}
