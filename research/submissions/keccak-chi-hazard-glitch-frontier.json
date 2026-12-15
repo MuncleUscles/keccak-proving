@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact hazard/glitch frontier of Keccak chi: direct NOT-AND-XOR is single-bit hazard-free, XOR-first has exactly 80 hazardous row transitions, classified",
+  "claim": "Selected theorem H.result, anchored to pinned EthLib chi by an explicit bridge conjunct: for every EthLib.Cryptography.Hash.Keccak.State A and x y : Fin 5, z : Fin 64, (chi A).bit (bitIndex x y z) = A.bit (bitIndex x y z) xor ((not A.bit (bitIndex (x+1) y z)) and A.bit (bitIndex (x+2) y z)), proved by explicitly citing the upstream State.getD.eq_1..eq_25 equation lemmas (no open commands, no private declarations, no simp-unfolding of getD). Coordinates k index chi rows of five (N k, M k are the +1, +2 coordinates in the row of k); C x k is the chi output bit; F x j flips input coordinate j. Realization A computes C x k = x k xor P x k with P x k = (not x (N k)) and x (M k) (direct NOT-AND-XOR). Realization B computes the same bit as S x k xor Q x k with S x k = x k xor x (M k) and Q x k = x (N k) and x (M k) (XOR-first). HA/HB x j k are the static-hazard predicates for a single-bit input transition j: the chi output bit is unchanged, yet a transient value attainable under arbitrary gate delays (one reconvergent path switched, the other not) differs from the final value. The theorem proves the exact dichotomy for every state x, flipped coordinate j and output k in the full layer: HA x j k = false always (realization A is single-bit hazard-free at every output), and HB x j k = true iff j = M k and x (N k) = true (the flip is exactly the +2 coordinate of the output and the +1 coordinate is set, so both reconvergent paths S and Q switch while the output stays fixed). Exact row counts over all 32 row assignments, 5 flips and 5 outputs: cntA = 0 and cntB = 80, so the 320-row Keccak chi layer has 0 hazardous single-bit transitions in realization A and 80 per row in realization B, with every hazardous transition classified.",
+  "novelty": "Triple dedup on 2026-12-15: (a) all 444 credited slugs on the keccak-proving research branch listed fresh; none contains hazard, glitch, timing, switching or energy, and the timing-adjacent slugs are arrival/makespan and depth results, not transient-value hazards. (b) No bricks index exists in the 898-entry research tree (0 brick paths). (c) GitHub PR title search (open+merged+closed): hazard 0, glitch 0, timing 0; the nearest open PR is #1789 exact arrival-delay/makespan frontier of the chi row, which prices when outputs settle, not whether a transient wrong value is attainable while the settled output is unchanged. This is a new structural dimension for the track: the exact static-hazard dichotomy between the two canonical AND/XOR realizations of chi, with complete classification of hazardous transitions, rather than an AND-count, ancilla, pebbling, approximation or readout variant of credited results (approximate AND frontier, in-place ancilla update, clean-ancilla pebbling).",
+  "prior_art": [
+    {
+      "reference": "Exact arrival-delay frontier of the EthLib Keccak chi row (open PR #1789, keccak-proving)",
+      "relationship": "Prices makespan under input arrival skew. This result prices attainable transient values under arbitrary gate delays when the settled output is unchanged (static hazard), a different timing property with a different extremal classification."
+    },
+    {
+      "reference": "keccak-chi-approximate-and-frontier (credited, 1200 points); keccak-chi-inplace-ancilla-update-frontier and keccak-chi-clean-ancilla-pebbling-frontier (in flight)",
+      "relationship": "AND-count approximation, ancilla and reversible-pebbling frontiers. None models gate-delay transients or distinguishes the two AND/XOR realizations by hazard behaviour."
+    },
+    {
+      "reference": "Masked Keccak chi cross-term Hamming-weight leakage frontier (closed PR #1025)",
+      "relationship": "Transient leakage weight in masked shares. This is unmasked combinational hazard: exact conditions for a glitch on a settled output, with no masking or leakage model."
+    }
+  ],
+  "research_direction": "Keccak chi circuit realization frontier: exact hazard/glitch behaviour of canonical AND/XOR realizations under gate delays, with transition classification.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Brute-force enumeration of both realizations over all 32 row assignments, 5 single-bit flips and 5 outputs (A: 0 hazards; B: 80, all at flip = +2 coordinate with +1 coordinate set) suggested the exact dichotomy; the Lean proof classifies every transition by the flip position relative to the output row and counts the row spectrum by kernel decide. Triple dedup 2026-12-15 as in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-hazard-glitch-frontier.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/keccak-chi-hazard-glitch-frontier.json with --lean. Locally verified with Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak.State] (pinned EthLib), lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide, no open commands, no private declarations."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted model design, brute-force spectrum check, Lean implementation and verification."
+  },
+  "limitations": "Hazard model: single-bit input transitions and arbitrary positive gate delays abstracted as the two reconvergent-path transient values (one path switched, the other not) for the two named canonical realizations of each chi output bit; it does not price multi-bit transitions, inertial-delay filtering, wire delays, or hazard behaviour of arbitrary synthesized netlists. Within that model the dichotomy, classification and row counts are exact for every output coordinate of the layer."
+}
