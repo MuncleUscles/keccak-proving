@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+  ],
+  "source": "\nnamespace Contribution\n\n/-- (Fin 64 → ZMod 2) rotation by `r` positions (the rho step on one lane, FIPS 202 3.2.2). -/\ndef rot (r : Fin 64) (s : (Fin 64 → ZMod 2)) (z : Fin 64) : ZMod 2 := s (z + r)\n\n/-- Hamming weight of a lane. -/\ndef weight (s : (Fin 64 → ZMod 2)) : ℕ := ∑ z, if s z = 1 then 1 else 0\n\ntheorem weight_rot (r : Fin 64) (s : (Fin 64 → ZMod 2)) : weight (rot r s) = weight s := by\n  unfold weight rot\n  exact Fintype.sum_equiv (Equiv.addRight r) _ _ (fun z => rfl)\n\ntheorem rot_add (r t : Fin 64) (s : (Fin 64 → ZMod 2)) : rot (r + t) s = rot r (rot t s) := by\n  funext z\n  simp [rot, add_assoc]\n\ntheorem rot_const (r : Fin 64) (s : (Fin 64 → ZMod 2)) (c : ZMod 2)\n    (h : ∀ z, s z = c) : rot r s = s := by\n  funext z\n  simp [rot, h]\n\ntheorem result :\n    (∀ (r : Fin 64) (s : (Fin 64 → ZMod 2)), weight (rot r s) = weight s)\n    ∧ (∀ (r t : Fin 64) (s : (Fin 64 → ZMod 2)), rot (r + t) s = rot r (rot t s))\n    ∧ ∀ (r : Fin 64) (s : (Fin 64 → ZMod 2)) (c : ZMod 2), (∀ z, s z = c) → rot r s = s :=\n  ⟨weight_rot, rot_add, rot_const⟩\n\nend Contribution\n\n#print axioms Contribution.result",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
