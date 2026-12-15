@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak theta checking by local constraints: width 11 impossible even for nonlinear tables, width 12 attained with 640 constraints",
+  "claim": "ThetaLocal.theta_local_check_width_frontier proves, over the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.theta, FIPS 202 Algorithm 1), the exact local-checking width of the Keccak-f[1600] theta step. A local constraint is an arbitrary relation (lookup table or custom gate) that depends on at most w of the 3,200 input/output bits; constraints may span columns, tables are arbitrary and nonlinear, and their number is unrestricted. A system checks theta when exactly the graph points (a, theta a) satisfy every constraint, with no auxiliary witness columns. (1) Width 11 is impossible: for every m, no system of m constraints of width at most 11 checks theta. (2) Width 12 is attained: an explicit system of 640 constraints of width at most 12 checks theta exactly (320 ten-bit column constraints 'output xor input is constant along the column' and 320 twelve-bit correction constraints 'output bit (x,0,z) equals EthLib theta of the input'). Proof of (1): the off-graph witness z (all five output bits of column (0,0) set, everything else clear) agrees with some theta graph point on every set of at most 11 coordinates, so no width-11 constraint can reject it. This is shown by GF(2) duality (Mathlib Submodule.exists_dual_map_eq_bot_of_notMem): otherwise a dual vector Y of the graph supported on at most 11 coordinates has odd parity on output column (0,0). Testing Y on unit inputs gives u = v + E(P) column-wise, where v is the output part, P its 320 column parities and E(P)[x][z] = P[x+1][z] + P[x-1][z+1]; hence each column costs 5 coordinates if E = 1 and 2|v_col| otherwise. The weight bound 5|E| + 2#{P = 1, E = 0} >= 12 for P != 0 follows from three facts proved in Lean: |E| is even (E is a sum of two bijective shifts of P), E = 0 forces P to be invariant under (x,z) -> (x+3,z+1) (six distinct nonzero columns), and |E| = 2 cannot cover all nonzero columns of P. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked 2026-12-15 against all keccak-proving PR titles (1,971) and the evidence ledger. Local-constraint checking width/count frontiers are credited only for the chi layer (#881 width 3/4-5/6, #994 width 7); the theta step, the only nonlocal layer of the round and the one whose column parities dominate arithmetization width, had no local-checking result. Theta records on the track price XOR circuits (#488), communication (#712), centralizers (#1518), order (#1076) or branch number (#623, rejected); none bounds the width of lookups/custom gates that check theta without auxiliary witnesses, and none proves the impossibility side against arbitrary nonlinear tables. The width threshold 12 (not the branch number 4) is the new frontier: every dual codeword of the theta graph outside the column-parity kernel has weight at least 12, and nonlinear constraints cannot beat the linear dual.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving #881 (credited): Keccak chi checking by local constraints, width 3 impossible, 4-5 exactly 1,600, 6 exactly 960",
+      "relationship": "Same constraint model (arbitrary local relations, exact graph checking, no auxiliary variables) applied to the chi layer. This submission settles the width threshold for the linear theta layer, whose obstruction is global (column parities propagate across neighbouring columns) and needs a duality plus parity-weight argument instead of row-local exclusion tables."
+    },
+    {
+      "reference": "keccak-proving #994 (credited): width seven buys nothing for Keccak chi local constraints",
+      "relationship": "Extends the chi staircase; says nothing about theta. Here the theta threshold is 12 and the impossibility holds for every system size."
+    },
+    {
+      "reference": "keccak-proving #623 (rejected): branch number 4 of Keccak theta",
+      "relationship": "The branch number is the minimum weight 4 of the dual code, attained inside the column-parity kernel. The checking width is instead governed by the minimum weight 12 of dual codewords outside that kernel, proved here."
+    },
+    {
+      "reference": "keccak-proving #488 (credited): exact cancellation-free XOR complexity of Keccak theta; #712 (credited): theta communication complexity 256",
+      "relationship": "Other cost measures of theta (XOR gates, two-party communication). This submission prices the lookup/custom-gate width needed to check theta in a witness-free arithmetization."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] arithmetization cost: exact lookup/custom-gate width needed to check the theta layer without auxiliary witnesses.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "NIST FIPS 202, SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Theta is transcribed in the pinned EthLib model from FIPS 202 Algorithm 1; the local-checking model, the width-12 threshold and both proofs are new.",
+        "priority_evidence": "FIPS 202 published 2015, predates this submission."
+      }
+    ],
+    "discovery_basis": "Mirrored the credited chi local-constraint model for theta; the threshold 12 comes from the weight 5|E(P)| + 2#{P=1,E=0} of dual codewords with nonzero column parity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-local-constraint-width-frontier.json",
+    "reproduce": "Extract the artifact bundle source and check it with Lean 4.36.0 + Mathlib + EthLib (Policy v7 image feaf5a3f); theorem ThetaLocal.theta_local_check_width_frontier; #print axioms shows only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the theta local-constraint model over the pinned EthLib theta, found the width-12 threshold, proved width-11 impossibility for arbitrary nonlinear constraints via GF(2) duality and a dual-codeword weight bound, and built and verified the explicit 640-constraint width-12 checking system."
+  },
+  "limitations": "Scope is one theta step on the 3,200 input/output bits with no auxiliary witness variables; randomized checking, auxiliary columns and the full round are not priced. The constraint count at width 12 is only bounded above (640 suffice); the exact minimum count at width 12 and the staircase at larger widths are not proved here. rho and pi are bit permutations, so the same threshold transfers to the linear layer by relabelling, which is not claimed as a separate result."
+}
