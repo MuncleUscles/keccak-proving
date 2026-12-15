@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi layer exact active-AND frontier: independent masks, 11^n patterns, distribution (2+20z+10z^2)^n",
+  "claim": "Active AND gates of the Keccak chi layer. One chi row maps a 5-bit input x to chi x (bit i is x_i xor ((not x_{i+1}) and x_{i+2})); andMask x collects the five AND-term bits (not x_{i+1}) and x_{i+2}, i.e. which of the row AND gates are active. A layer of n rows (n = 320 is the full Keccak-f[1600] chi layer with 1,600 AND gates) is a list of n row inputs; totalActive counts active ANDs, countActive n k counts n-row inputs with exactly k active ANDs, patterns n counts attainable active-pattern lists, and fiberList ss counts input lists with active-mask list ss (identified with the explicit filter count in the artifact). ChiActiveFrontier.result proves: (1) every row active mask is an independent set of the 5-cycle (no two cyclically adjacent active ANDs) of weight at most 2, and every independent mask s < 32 occurs with exact fibre 2 if weight 0 or 2 and 4 if weight 1, while non-independent masks have fibre 0; (2) one row has exactly 2, 20, 10 inputs with 0, 1, 2 active ANDs, and for every n, k the exact distribution recurrence countActive (n+1) k = 2 countActive n k + 20 countActive n (k-1) + 10 countActive n (k-2) (negative-index terms omitted), so the generating polynomial is (2 + 20z + 10z^2)^n. Auxiliary theorems in the artifact prove the corollaries: countActive n k > 0 iff k <= 2n, exactly 11^n active patterns are attainable (11^320 for the full layer), the fibre over a pattern list is the product of the row fibres, and at most 2n ANDs are active (640 of 1,600 for the full layer), attained by repeating row input 5. The root statement is anchored to the pinned upstream EthLib Keccak specification (imports [EthLib.Cryptography.Hash.Keccak]): for every upstream EthLib.Cryptography.Hash.Keccak.State A, the first lane of the upstream chi A satisfies (chi A).a0 = A.a0 xor ((not A.a1) and A.a2), whose AND term is the first active-AND bit studied here. Dependencies [].",
+  "novelty": "Adjacent chi work prices other quantities: expected AND activity minimized over depth-one circuits (#1626, open), erasure unique decodability of the chi graph code (#1434, open), list-decoding list sizes (#1779, closed by the open-submission cap), and weight/distance enumerators (#1198, open). None classifies which AND gates can be simultaneously active: the attainable active masks, their exact fibres, the number 11^n of layer patterns, or the exact active-weight distribution (2 + 20z + 10z^2)^n with support exactly k <= 2n. This is the exact active-AND frontier of the standard chi layer itself, for every number of rows. Three-way dedup 2026-12-15: bricks queries active AND distribution chi / independent set chi AND / AND activity chi all 0 matches; GitHub searches \"active AND\" distribution chi, \"independent set\" chi AND, \"active gates\" chi layer weight found no same-statement PR, open or merged.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1626",
+      "relationship": "Open: expected active AND gates minimized over depth-one chi circuits, minimum 5n/4. An expectation over circuit choices; it does not classify attainable active masks, fibres, pattern count, or the exact active-weight distribution of the standard layer proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1434",
+      "relationship": "Open: chi graph-code erasure frontier. Erasure decodability of input/output graph words, not which AND terms are active or their distribution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1779",
+      "relationship": "Closed by open-submission cap: chi graph-code list-decoding frontier at radius at most 3. List sizes around centres, not active-AND patterns or fibres."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the Keccak chi step whose AND terms are studied here; no priority claimed over the definition."
+    }
+  ],
+  "research_direction": "Keccak chi AND-gate activity: exact attainable active-mask classification, fibres, pattern count and active-weight distribution",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the Keccak-f chi step; the AND term (not x_{i+1}) and x_{i+2} formalized here is exactly its nonlinear term.",
+        "priority_evidence": "FIPS 202 published August 2015; chi definition classical, no priority claimed over it, only the kernel-checked active-AND frontier."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1626",
+        "title": "Keccak chi depth-one AND activity exact: expected active gates minimum 5n/4",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Adjacent AND-activity result (expected activity over depth-one circuits); establishes activity as a priced quantity but not the attainable-mask classification or distribution.",
+        "priority_evidence": "PR #1626 open 2026-12-14; bricks and GitHub searches 2026-12-15 for active AND distribution / independent set chi AND found no same-statement PR."
+      }
+    ],
+    "discovery_basis": "Track scan 2026-12-15: chi erasure (#1434, in adjudication) and list-decoding (#1779, cap-closed reserve) families were excluded, as were inverse multiplicative complexity and the contested 1621 lower bound. Offline enumeration of the 32 row inputs showed active masks are exactly the 11 independent sets of the 5-cycle with fibres 2/4/2 by weight and row active-weight counts 2/20/10, giving the layer distribution (2+20z+10z^2)^n, 11^n patterns and max 2n active ANDs by row induction. Three-way dedup (credited ledger via bricks, bricks index, GitHub open/merged search) found no same-statement competition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-active-frontier.json",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib 212d502f): compile the artifact source with lean --trust=0 -DwarningAsError=true; exit 0 and #print axioms ChiActiveFrontier.result gives [propext, Classical.choice, Quot.sound]. Locally verified with a same-signature stub of the upstream State/chi declarations plus pnp format and pnp check (static)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdfcaF7fA80a9565FcCE3AC2F3373BB7a8463211a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The active-AND mask model for the chi layer, the independent-set classification with exact fibres, the pattern count and fibre-product law, the active-weight distribution recurrence and support frontier, and the full Lean formalization were produced for this submission. The chi definition is FIPS 202 prior art."
+  },
+  "limitations": "Standard chi layer only: active patterns of the AND terms (not x_{i+1}) and x_{i+2} for n independent rows; no claim through theta/rho/pi or a full round, where row inputs are correlated, and no claim about activity of alternative AND circuits computing chi. Row inputs are 5-bit words (higher bits ignored by the mask definitions)."
+}
