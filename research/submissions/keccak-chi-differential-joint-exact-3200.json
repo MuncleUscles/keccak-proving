@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Joint EthLib Keccak chi and differential-partner chi costs exactly 3,200 AND gates: no sharing saving",
+  "claim": "Contribution.result proves that computing both the pinned EthLib Keccak chi layer chi(A) and the differential-partner layer chi(A xor B) jointly costs exactly ten AND gates per row in an XOR-AND circuit at arbitrary depth with arbitrary gate sharing: exactly 10R gates for R rows and exactly 3,200 gates for the 320-row Keccak-f[1600] layer. Joint computation saves no gate at all over separate computation, even though the partner input differs from the first input only by the xor difference B and the two layers share the same adjacent-pair structure. The root theorem also identifies the two output layers bit by bit with EthLib.Cryptography.Hash.Keccak.chi applied to a pinned EthLib state A and to the xor A xor B of pinned EthLib states.",
+  "novelty": "Differential computation is a standard implementation pattern for Keccak: evaluating chi on a state and on a xor-shifted copy of it, as in differential cryptanalysis, fault injection and two-instance batching. Whether the shared adjacent-pair structure lets the two layers share AND gates was open; the answer is that it does not, at any depth and with arbitrary sharing. The lower bound is a second-derivative extraction certificate with ten independent combinations per row: five chi monomials extracted at adjacent direction pairs in A, and five partner combinations extracted at adjacent direction pairs in the difference B, whose second-derivative matrix is the identity. This contrasts with the complemented partner at nine gates per row, where exactly one gate is shared, and with the reflected partner at five, where sharing is total. Searches over open, closed and merged PRs for differential partner and joint chi of xor-shifted states found joint complemented, gated, inverse and cross-state costs, but no differential-partner joint cost.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1010: Joint chi and globally complemented chi cost exactly nine AND gates per row: 2,880 for the full layer",
+      "relationship": "Prices joint chi with a complemented partner at nine gates per row, exactly one gate shared. Here the partner is chi of the xor-shifted state chi(A xor B) with an arbitrary difference B, and no gate at all can be shared: ten per row."
+    },
+    {
+      "reference": "keccak-proving PR #961: Joint unconditional and control-gated Keccak chi layers cost exactly ten AND gates per row: 3,200 for the full layer",
+      "relationship": "Also reaches ten gates per row, but for a control-gated partner whose extra cost comes from gating the output. Here the partner is an ungated chi layer on a xor-shifted input, and the obstruction is ten independent second-derivative extractions split between the state and difference coordinates."
+    },
+    {
+      "reference": "keccak-proving PR #1199: All 3,200 quadratic parts of Keccak chi and theta-chi layers are independent: no depth-one AND sharing",
+      "relationship": "Proves no depth-one sharing between chi and theta-chi via quadratic-part independence. Here the partner is the differential chi(A xor B), the model is unrestricted-depth XOR-AND circuits, and the mechanism is second-derivative extraction in state and difference directions."
+    }
+  ],
+  "research_direction": "keccak: exact AND cost of joint EthLib chi and differential-partner chi -- ten per row, 3,200 full layer, no sharing",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Algorithm 4), whose joint AND-gate cost with the differential-partner chi layer is priced here over pinned EthLib states.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Five chi monomial gates and five differential-partner monomial gates per row give the ten-per-row construction. For the lower bound, ten output combinations per row were computed exactly: the five chi monomials, whose second derivatives at adjacent direction pairs in the first state form the identity and vanish at difference direction pairs, and five partner combinations chi(A xor B) xor chi(A) up to affine terms, whose second derivatives vanish at state direction pairs and form the identity at adjacent difference direction pairs. Any XOR-AND circuit factors this extraction matrix through its AND gates, forcing at least ten gates per row at arbitrary depth and sharing. The general row theorem is then identified with pinned EthLib chi of A and of A xor B bit by bit via EthLib's bit_chi and bit_xor lemmas. Formalized in Lean with EthLib and Mathlib imports, no sorry or native_decide, no credited dependencies. Duplication checked against open, closed and merged PRs for differential partner and xor-shifted joint chi formulations; distinct from complemented, gated, inverse, cross-state and theta-chi joint costs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-differential-joint-exact-3200.json",
+    "reproduce": "pnp check research/submissions/keccak-chi-differential-joint-exact-3200.json --lean; locally compiled with Lean 4.36.0 against pinned EthLib and Mathlib (no credited dependencies), theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of PRs, extraction-combination computation over chi row states, second-derivative lower-bound argument, Lean formalization over pinned EthLib chi, submission record drafting."
+  },
+  "limitations": "Scope is the exact AND-gate count for jointly computing EthLib chi(A) and chi(A xor B) in XOR-AND circuits with free XOR at arbitrary depth and sharing, for arbitrary difference B; fixed or known differences, theta/rho/pi/iota steps, masked shares, and the full 24-round permutation cost are not priced here."
+}
