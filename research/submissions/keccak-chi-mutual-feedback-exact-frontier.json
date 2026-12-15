@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Mutual-feedback composition of two Keccak chi layers costs exactly thirty AND gates per row pair, no sharing anywhere (formal)",
+  "claim": "Fb.result proves, in Lean 4.36.0 importing EthLib.Cryptography.Hash.Keccak (pinned EthLib), with the root statement anchored to the EthLib Keccak state parameters LANES and W, the exact unrestricted XOR-AND complexity of the complete mutual-feedback system of two Keccak chi layers: n pairs of five-bit rows (s, t), with all six layers as outputs -- chi(s), chi(t), the first cross-feedback layers chi(s xor chi(t)) and chi(t xor chi(s)), and the second cross-feedback layers chi(s xor chi(t xor chi(s))) and chi(t xor chi(s xor chi(t))), where chi(w)_x = w_x xor ((not w_{x+1}) and w_{x+2}), indices mod 5 -- thirty output bits per row pair. A circuit is a sequence of AND gates whose inputs lie in the XOR-span of affine wires and strictly earlier gates (XOR, NOT, constants, fanout, arbitrary depth and arbitrary sharing across row pairs and layers free), with every one of the 30n output bits in the span of the gates and affine wires. For every budget m, such a circuit exists if and only if n = 0 or 30*n <= m. Thus the system on the 320 row pairs of two Keccak-f[1600] states costs exactly 9,600 AND gates: feeding each chi layer's output back into the other state's next chi, twice in both directions, shares no nonlinear work with the constituent layers or between the two feedback directions, at any depth. The root statement also specializes to the two-state row-pair count LANES * W / 5 = 320 of EthLib Keccak-f[1600], where the exact cost is 9,600 AND gates.",
+  "novelty": "No credited or open record prices feedback composition of chi layers. The priced two-state compositions are of other kinds: XOR-composition (the credited chi XOR-triangle chi(x), chi(y), chi(x xor y) at fifteen per row, and the credited affine-family readout where chi is evaluated on affine translates), sequential axis composition (the two-axis system with both orders at one hundred per slice, open), and same-axis iteration (chi^2 at seven per row, credited). Here the argument of each outer chi is nonlinear in the inputs -- a row XOR the other layer's chi output -- so the first feedback layers have algebraic degree four and the second feedback layers degree eight, outside every affine-family or triangle system, and all six layers are priced jointly and exactly. A priori the feedback layers might reuse the constituent chi products, since their input rows are already computed; the theorem shows every such sharing gain is exactly zero. The lower bound uses second-difference probes at nonzero base points: at chosen base rows the feedback derivative patterns isolate each of the six layers one block at a time, giving a block-triangular probe matrix, and a triangular counting argument then forces 30n gates for arbitrary-depth circuits. This is a feedback-composition frontier, not a readout combination of the parallel layers, a promise or masking variant, a census, or a parameter upgrade.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-xor-triangle-exact-and.json",
+      "relationship": "Credited XOR-triangle: chi(x), chi(y), chi(x xor y) jointly at exactly fifteen AND gates per row -- the third chi argument is affine in the inputs. Here each outer chi argument is a row XOR the other layer's nonlinear chi output (degree-four and degree-eight layers), both feedback directions and two feedback rounds are priced jointly at thirty per row pair."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-affine-family-exact-and-frontier.json",
+      "relationship": "Credited affine-family readout: chi evaluated simultaneously on affine translates of a state. Feedback arguments s xor chi(t) are not affine translates, so this system is outside that family; the exact joint price is thirty per row pair."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1377",
+      "relationship": "Open two-axis sequential system: both chi axes and both sequential compositions at exactly one hundred AND gates per slice. Here a single axis is composed by cross-state feedback across two states, a different composition operation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/844",
+      "relationship": "Open joint forward-and-derivative chi layer at exactly ten AND gates per row. Here the layers are feedback compositions of two independent states, not derivatives of one layer."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] chi multiplicative circuit complexity for mutual-feedback composition of chi layers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched the credited submission ledger on the research branch (442 records; feedback, mutual, cross-coupled, feistel and duplex queries -- no feedback-composition record; the XOR-triangle and affine-family families are credited and the theta-joint, chi-pi-conjugate, directional-torus, chi-plus-chi2, pairwise-AND-readout and differential-partner families are credited or open and were deliberately avoided), the bricks index content via its credited ledger rows (same queries, zero matches; the track .open-math directory contains no separate bricks file), and GitHub open and merged pull requests (762 open titles scanned; targeted searches for feedback chi, mutual chi, cross-coupled chi, feistel chi and chi xor chi exact AND returned no competing record -- the only feedback hit is a closed adaptive-encoder RMFE width result). The base-point second-difference probe method was adapted to this system: at chosen base rows the feedback derivative patterns make the probe matrix block-triangular over the six layers."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-mutual-feedback-exact-frontier.json",
+    "reproduce": "Extract the artifact source, prepend the listed imports (EthLib.Cryptography.Hash.Keccak from the pinned EthLib), and compile with Lean 4.36.0 --trust=0; theorem Fb.result, axioms propext, Classical.choice, Quot.sound only. Then run pnp format on both JSON files and pnp check research/submissions/keccak-chi-mutual-feedback-exact-frontier.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7E8D3b55B4e30C8802E484087e9990BEC76cD4a2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the mutual-feedback chi system after ledger, bricks, and open-PR deduplication, observed that second-difference probes at chosen base rows make the probe matrix block-triangular over the six feedback layers, proved a triangular counting lower bound with arbitrary base points, and formalized the exact frontier in core Lean with a matching thirty-gate-per-row-pair construction."
+  },
+  "limitations": "The model counts AND gates with XOR, NOT, constants and fanout free, at arbitrary multiplicative depth, for n independent pairs of five-bit chi rows; gate inputs and outputs are wires in the XOR-span of affine wires and earlier gates, matching the standard XOR-AND model. The theorem prices the joint six-layer mutual-feedback system, not either feedback direction alone, not theta/rho/pi/iota, and not a full Keccak round or duplex construction."
+}
