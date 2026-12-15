@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EIP-712 typed-data domain-separation frontier over EthLib keccak256: equal signing digests force equal domain, type and fields or a collision",
+  "claim": "EIP-712 typed structured data hashing folds a struct into a signing digest in two keccak256 layers: hashStruct(s) = keccak256(typeHash || enc(field_1) || ... || enc(field_n)) with each encoded field one 32-byte word, and the signing digest is keccak256(0x19 || 0x01 || domainSeparator || hashStruct(s)), with keccak256 the pinned EthLib function named directly in the root statement. The theorem Eip712.result proves the exact domain-separation frontier. First, the encodeData framing is injective at any field count: equal encodings determine the type hash and the whole field-word list, the encoding is exactly 32*(n+1) bytes, and it fits one 136-byte Keccak-256 rate block (blockCount RATE_256 = 1) iff n <= 3. Second, equal hashStruct values force equal type hash and fields, or exhibit two distinct inputs colliding under keccak256. Third, every signing-digest input is exactly 66 bytes starting 0x19 0x01, inside one rate block. Fourth, equal signing digests force equal domain separator, type hash and field words, or a keccak256 collision; in particular cross-domain replay (different domain separators, same digest) yields an explicit collision. Fifth, the domain separator binds its four component words (name hash, version hash, chain id word, verifying contract word) modulo a collision, its encodeData input is exactly 160 bytes over two rate blocks. So EIP-712 domain separation is exactly keccak256 collision resistance, with no structural cross-domain, cross-type or cross-arity collisions at any field count.",
+  "novelty": "This is the first EIP-712 / typed-data result in this track: GitHub search over open and closed keccak-proving PRs returns total 0 for EIP712, eip-712, typed data, hashStruct, encodeData, domainSeparator and signTypedData, the 382 merged submissions/artifacts contain no typed-data result, and the pnp bricks index (388 bricks) matches 0 for eip712, typed-data, hashStruct and domainSeparator. The new content is the exact two-layer reduction classification, not a restatement of the EIP-712 definitions: word-concatenation framing is proved injective by induction at arbitrary arity with the sharp single-rate-block frontier n <= 3, the 0x19 0x01 prefix framing is proved to split uniquely, and the two layers compose to the sharp statement that equal signing digests determine domain separator, type hash and every field word modulo an explicit keccak256 collision witness, with cross-domain replay and the four-word domain binding as corollaries and exact block counts (66-byte digest input one block, 160-byte domain encoding two blocks) pricing what a Keccak-256 prover must absorb per typed-data signature.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1679 ens-namehash-keccak256-collision-reduction-frontier (open, same contributor)",
+      "relationship": "ENS namehash recursion over EthLib keccak256: equal nodes force equal label lists, a collision, or a zero-node preimage. The present result is a different construction with a different frontier: EIP-712 two-layer typed-data hashing, where the framing is a flat type-hash-plus-field-words concatenation at arbitrary arity (not a recursive label fold), the outer layer is the 0x19 0x01 domain-separation prefix, and the classification is cross-domain/cross-type/cross-arity determination with a sharp n <= 3 single-block frontier; there is no zero-node case because both layers are plain keccak256 of framed inputs."
+    },
+    {
+      "reference": "research/submissions/keccak-delimited-suffix-domain-separation-exact.json",
+      "relationship": "Credited delimited-suffix domain separation: pad10*1 encoding with an appended suffix is injective iff the suffix set is suffix-free. The present domain separation is the EIP-712 application-level 0x19 0x01 prefix plus domain separator word, proved to split uniquely by fixed-width framing, not a padding-suffix classification."
+    },
+    {
+      "reference": "research/submissions/keccak-address-derivation.json",
+      "relationship": "Credited Ethereum address derivation: AND-gate cost of the last-20-bytes readout of Keccak-256 for EOA/CREATE/CREATE2. The present result is not a circuit-cost bound and not an address readout; it classifies equal EIP-712 signing digests over EthLib keccak256 at arbitrary field count."
+    },
+    {
+      "reference": "research/submissions/keccak-merkle-multiproof-dag.json",
+      "relationship": "Merged Merkle multi-proof DAG deduplication bound and root equivalence. The present framing is not a Merkle tree or proof system: encodeData is a flat word list whose injectivity and block frontier are proved directly, and the outer digest binds a domain separator rather than a Merkle root."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Cryptography/Hash/Keccak.lean (keccak256, RATE_256, blockCount)",
+      "relationship": "Pinned EthLib Keccak-256: keccak256 is the hash in hashStruct, the domain type hash, the domain separator and the signing digest and in every collision witness; RATE_256 and blockCount give the exact block frontiers. All three are named directly in the root statement, not only in an anchoring comment."
+    }
+  ],
+  "research_direction": "EIP-712 typed data over EthLib keccak256: exact domain-separation frontier and block counts.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-712",
+        "title": "EIP-712: Typed structured data hashing and signing",
+        "authors": [
+          "Remco Bloemen",
+          "Leonid Logvinov",
+          "Jacob Evans"
+        ],
+        "relationship": "Defines encodeData, hashStruct, the EIP712Domain separator and the 0x19 0x01 signing digest; the present result classifies exactly when two typed-data signings can share a digest.",
+        "priority_evidence": "EIP-712, created 2017-09-12, Final status."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-256 (keccak256, RATE_256, blockCount)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the pinned keccak256 used in both EIP-712 layers and in every collision witness, and the rate/blockCount accounting for the encodeData and digest inputs.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy libraries."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines Keccak-p[1600,24] and the sponge behind EthLib keccak256, whose collision resistance EIP-712 domain separation is shown to rest on exactly.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search on 2026-12-15: 382 merged keccak-proving submissions/artifacts grepped for eip712, typed, hashStruct, encodeData, domainSeparator and signTypedData (zero typed-data hits; ENS namehash PR #1679, delimited-suffix domain separation, address derivation and Merkle multi-proof results distinguished in prior_art); GitHub API search over open and closed PRs: EIP712 0, eip-712 0, typed data 0, hashStruct 0, encodeData 0, domainSeparator 0, signTypedData 0; pnp bricks index 388 bricks matched 0 for eip712/typed-data/hashStruct/domainSeparator. Objective check: exact structural classification for a Keccak-256 construction (encodeData framing injectivity at arbitrary arity, sharp n <= 3 single-block frontier, hashStruct and digest determination modulo explicit collision witnesses, cross-domain replay reduction, four-word domain binding, exact 66/160-byte block counts) with the root statement naming pinned EthLib keccak256, RATE_256 and blockCount directly; not a chi/rho/theta variant, not RMFE width, not sponge rate/capacity, not GKR/batch folding, not MQ/XL, not relaxed-R1CS folding, not ZK blinding, not AIR trace geometry, not ENS namehash."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip712-typed-data-domain-separation-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 against EthLib@7e6e4b91, then audit Eip712.result; axioms propext/Classical.choice/Quot.sound only, no sorry/native_decide/bv_decide. Also run pnp format and pnp check on the submission record."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB3e80F177f631a8776a5027E6Cf833612f9e445E",
+    "contributions": "Formalized for linlin116226-blip.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Field words are abstract 32-byte encodings: which Solidity types produce which words (atomic, dynamic and nested struct encoding, encodeType dependency ordering, array hashing) is out of scope, so the classification is about the EIP-712 hashStruct/digest layers given the encoded words, not about type-level injectivity of enc(). The domain separator is the standard four-field EIP712Domain; domains omitting fields change the type string and are not covered. The reduction is deterministic and exact but gives no concrete collision probability: equal digests yield an explicit keccak256 collision witness without bounding the cost of finding one. Signature recovery (ecrecover) and replay protection beyond the domain separator, such as nonces and deadlines inside the struct, are out of scope."
+}
