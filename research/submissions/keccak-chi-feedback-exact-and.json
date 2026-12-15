@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi feedback costs exactly fifteen AND gates per row: chi(x), chi(y) and chi(x xor chi(y)) jointly, 4,800 for the full layer (formal)",
+  "claim": "Contribution.result proves, in Lean 4.36.0 with EthLib (EthLib.Cryptography.Hash.Keccak.State) imports, that the row map chiOf of the model is bit-for-bit EthLib's chi step on a Keccak state: for every EthLib State A and every bit index bitIndex x y z, (chi A).bit (bitIndex x y z) = chiOf (fun _ i => A.bit (bitIndex i y z)) 0 x (so applied to two states it identifies the chi(x) and chi(y) families, and the third family is chi of x xor the chi output of y), and the exact unrestricted XOR-AND complexity of the Keccak chi feedback family. For n five-bit chi rows (n = 320 for a full 1,600-bit Keccak-f[1600] state) and every budget m, a circuit whose gates are ANDs of wires in the XOR-span of the affine wires and strictly earlier gates (XOR, NOT, constants, fanout, arbitrary depth and sharing free) computes every bit of chi(x), chi(y) and chi(x xor chi(y)) for two independent states x, y, where chi(a)_i = a_i xor ((not a_{i+1}) and a_{i+2}), if and only if 15*n <= m. For the full layer the joint cost is exactly 4,800 AND gates: the feedback readout, where one chi output is absorbed into the other state before chi (the duplex-style chaining seam), costs a full extra 5*n on top of the two endpoint chi layers, with zero sharing discount. Lower bound by separating all 15*n polar forms with direction pairs that cancel in the feedback input for the endpoints and a cross-state pair e_x(i+1), e_y(i+4) isolating each feedback bit; upper bound by the explicit 15*n products.",
+  "novelty": "New two-state feedback family {chi(x), chi(y), chi(x xor chi(y))}: a chi output is xored into the other independent state and chi is applied again, the chaining seam of duplex-style Keccak usage. Credited families output chi of affine combinations of inputs (affine family, XOR-triangle/tetrahedron), gated chi, inverse chi, or iterates chi^2 on one state; none feeds a chi output of one independent state into chi of another. The feedback bits have degree four, so separation uses cancelling direction pairs rather than a quadratic-form computation, and the readout is shown to cost a full extra 5*n beyond both endpoint layers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-affine-family-exact-and-frontier.json",
+      "relationship": "Closest credited card: chi on an affine family with unknown differences. It outputs chi of affine combinations of states only; it never outputs a product of two chi layers or chi of a state xored with a chi output, and its frontier does not specialize to this family."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-joint-chi-gated-chi-exact-and.json",
+      "relationship": "Credited joint chi plus control-gated chi on one state, 10*n. One state plus a control bit; no second independent state and no AND-combiner or feedback family."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-joint-forward-inverse-exact-ten-per-row.json",
+      "relationship": "Credited joint forward/inverse chi on one input, 10*n. Inverse family on one state, not a two-state combiner or feedback family."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1280",
+      "relationship": "Companion credited XOR-triangle chi(x), chi(y), chi(x xor y) at exactly 15*n. The third family there is chi of the xor of the inputs; here the third family is a different operation (see novelty), not a specialization or split of the triangle statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-pairwise-and-readout-exact.json",
+      "relationship": "Credited complete pairwise-AND readout of one chi layer: all chi bits plus all within-row pairwise products y_i*y_j (i<j) of a single state at exactly 15*n. One state and within-row output pairs; it does not output the bitwise AND of chi layers of two independent states, nor chi of a state xored with another state's chi output."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1547",
+      "relationship": "Companion XOR-tetrahedron chi(x), chi(y), chi(z), chi(x xor y xor z) at exactly 20*n, currently in judging. Pure xor-of-inputs families only; no product of chi outputs and no chi output fed back into an input."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] chi-layer multiplicative complexity: exact joint AND frontiers for two-state chi families",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary (chi step)",
+        "relationship": "Definition of the Keccak chi step on five-bit rows. The joint AND-combiner/feedback complexity frontier is not stated there.",
+        "priority_evidence": "Specification defines chi only; no two-state joint AND complexity result.",
+        "authors": [
+          "Keccak team"
+        ]
+      }
+    ],
+    "discovery_basis": "Three-gate duplicate check on 2026-12-15: 423 credited slugs, 176 bricks titles, 500 open and 752 closed PR titles scanned locally, plus GitHub search for AND-combiner, bitwise AND chi, feedback chi, nested chi and transpose chi (no competing family found; theta-chi joint quadratic independence PR #1199 is a different family and was avoided). Closest items distinguished in prior_art. Title/slug/index level search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-feedback-exact-and.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-feedback-exact-and.json --lean. Imports EthLib.Cryptography.Hash.Keccak.State (pinned EthLib chi/State.bit/bitIndex) plus Mathlib fin_cases support; proof body otherwise self-contained. Locally verified lean --trust=0 exit 0 with those imports prepended; #print axioms Contribution.result = [propext, Classical.choice, Quot.sound]. No sorry, native_decide or bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E7A105ECFF46912E9f2eDB947c0d16fDe86C54F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the feedback target after the three-gate duplicate check, designed the cancelling separating direction pairs, wrote and locally verified the proof, including the bit-level identification of the row map with EthLib's chi (State.bit/bitIndex)."
+  },
+  "limitations": "Exact gate count in the unrestricted XOR-AND model for the chi layer only (4,800 at n = 320); does not bound 24-round Keccak-f[1600], lookup/R1CS/GKR arithmetizations, masking, or hardware cost. The two states are independent; promised relations between them are different families."
+}
