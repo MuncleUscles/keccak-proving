@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Never-vanishing encoders packing Keccak chi AND channels need width 2|S|+1 (formal)",
+  "claim": "KeccakChiNonvanishingEncoder.never_vanishing_chi_encoder_width_ge proves an exact width frontier for packing Keccak chi AND channels with never-vanishing encoders. Let S be a finite set of bit positions of the Keccak-f[1600] state (a lane index below EthLib LANES together with a bit index below the lane width EthLib W), let K be a field with a GF(2)-algebra structure and GF(2)-dimension d, let E, F : (S -> GF(2)) -> K be arbitrary encoders that never take the value 0, and let D : K -> (S -> GF(2)) be a GF(2)-linear decoder. If D (E x * F y) = (x_i * y_i)_i for all x y (one field multiplication decodes the AND product at every selected state position, the nonlinear term of the chi step), then 2|S|+1 <= d. Forbidding the value 0 in both encoders therefore costs two coefficients over the asymmetric arbitrary-encoder floor 2|S|-1, and one coefficient over the decoder-annihilated floor 2|S|; equivalently, every binary field packing of the selected chi channels of width at most 2|S| has an encoder that vanishes somewhere. Proof: E is injective (decode against the all-ones operand), and D is surjective, so dim ker D = d-|S| and |ker D| = 2^(d-|S|). The 2^|S| zero-operand products E x * F 0 are distinct (cancel the nonzero factor F 0, then use injectivity of E), nonzero, and lie in ker D, so 2^|S| <= 2^(d-|S|)-1, forcing |S| < d-|S|. The bound is sharp through two channels by explicit finite examples, each verified on all operand pairs: one channel in GF(8)=GF(2)[t]/(t^3+t+1) with E=F taking values (1,t) on (0,1) and D reading the t^2 coefficient; two channels in GF(32)=GF(2)[t]/(t^5+t^2+1) with E values (23,19,6,2) and F values (28,16,10,6) as coefficient bitmasks on inputs (00,10,01,11) in bit order, and D sending the basis (1,t,t^2,t^3,t^4) to ((1,1),(0,0),(0,1),(1,0),(0,0)). Proved in Lean 4.36.0 with Mathlib and EthLib.Cryptography.Hash.Keccak (LANES, W); axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked 2026-12-15 against all 384 records in contrib-keccak-proving/research/submissions/ (slugs, titles and claims; the only never-vanishing hit is this project's own unsubmitted local reserve, superseded by this EthLib-anchored statement) and the bricks index (1970 entries, all tracks, titles and theorem names; no never-vanishing/nonvanishing/zero-free encoder record). Credited and open RMFE width results bound width by encoder/decoder type (shared linear 2k+1, asymmetric arbitrary encoders 2k-1, decoder-annihilated 2k, joint AND-XOR 3k-2), prescribe a unit or systematic coefficients, or restrict readouts, algebras, locality, erasures and side information. None forbids the encoders from taking the value 0: the shared-linear 2k+1 floor uses linearity (its encoder vanishes at 0), while here the encoders are arbitrary and asymmetric, the channels are selected bit positions of the EthLib Keccak state (Fin LANES x Fin W), and the same 2|S|+1 floor is forced purely by nonvanishing. This is a new structural family: an exact width frontier for never-vanishing (zero-free) encoders of Keccak chi AND channels, with sharp examples through two channels.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-asymmetric-field-rmfe-width-2k-minus-1.json",
+      "relationship": "Credited record: two arbitrary encoders and a linear decoder need width at least 2|S|-1. This record adds that both encoders never vanish, which puts 2^k distinct nonzero zero-operand products in ker D and raises the exact floor to 2|S|+1; in particular width at most 2|S| forces an encoder to vanish somewhere."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/binary-field-packing-equality.json",
+      "relationship": "Merged record: a shared linear encoder needs width at least 2|S|+1 and this is attainable. Distinct mechanism: there the encoder is linear and vanishes at 0; here the encoders are arbitrary, asymmetric and never vanish, and nonvanishing alone forces the same 2|S|+1 floor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/submissions/keccak-decoder-annihilated-encoder-width-2k.json",
+      "relationship": "Open record: a decoder annihilating the left encoder forces width at least 2|S|. Distinct constraint: no annihilation is assumed here; instead both encoders avoid the value 0, forcing width at least 2|S|+1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/submissions/affine-rmfe-zero-width-gain.json",
+      "relationship": "Merged record: affine offsets in RMFE packings normalize away with zero width gain. Distinct question: offsets there may move encodings through 0 freely; here the value 0 is forbidden for both encoders at every input, which costs two coefficients over the asymmetric floor."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines Keccak-f[1600]; its chi step (Section 3.2.4) is the source of the parallel AND channels that binary RMFE packings encode."
+    }
+  ],
+  "research_direction": "Binary RMFE packing for Keccak chi: never-vanishing encoder width frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] chi step (Section 3.2.4) whose parallel AND channels binary RMFE packings encode.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the chi nonlinear step (Section 2.3.4) whose AND channels binary RMFE packings encode.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "If both encoders never vanish, the 2^|S| zero-operand products E x * F 0 are distinct nonzero elements of ker D: cancelling F 0 and using injectivity of E (decode against all-ones) gives distinctness. Since |ker D| = 2^(d-|S|), this forces 2^|S| <= 2^(d-|S|)-1, i.e. d >= 2|S|+1, two coefficients above the asymmetric floor whose extremal encoders must therefore vanish somewhere. Channels are indexed by selected Keccak state bit positions S subset Fin LANES x Fin W from EthLib.Cryptography.Hash.Keccak."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-never-vanishing-encoder-width-2s-plus-1.json",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-chi-never-vanishing-encoder-width-2s-plus-1.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89",
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Both encoders are assumed never to vanish and the decoder is assumed GF(2)-linear; with only one encoder nonvanishing, or only F 0 and E 0 nonzero, the argument gives the weaker floor 2|S|, which is not formalized here. Sharpness at width 2|S|+1 is exhibited explicitly only through two channels; no general width-(2|S|+1) never-vanishing construction for arbitrary S is claimed, and the standard shared-linear construction at width 2|S|+1 is not reproved (its encoder vanishes at 0, so it does not apply). The argument does not classify extremal encoders or fields at width 2|S|+1. No circuit, prover-cost or width claim is made for encoders that may vanish beyond the cited asymmetric and annihilated floors."
+}
