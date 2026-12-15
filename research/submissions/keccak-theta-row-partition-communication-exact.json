@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak theta row-partition communication is exactly 638, not 640: the all-ones correction kernel saves one bit per direction",
+  "claim": "ThetaRowComm.theta_row_communication_exact proves, over the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.theta, FIPS 202 Algorithm 1), the exact worst-case deterministic two-party communication complexity of the Keccak-f[1600] theta diffusion step under the ROW partition: Alice holds rows y=0,1 of every column, Bob holds rows y=2,3,4, and each party must output its own theta rows. Protocols send one bit at a time in either direction (adaptive), cost = worst-case bits sent = protocol-tree depth. The theorem shows the exact complexity is 638 bits: (1) every correct protocol has depth >= 638, and (2) an explicit protocol of depth <= 638 is correct. The lower bound is a fooling family of 2^638 input pairs: index by (a, b) in (2^319) x (2^319), where a, b are the 319 non-origin column parities of Alice and of Bob (origin column (0,0) fixed to 0). For distinct indices, crossing Bob's input changes Alice's required output when b differs, or crossing Alice's changes Bob's output when a differs; the surfacing is exactly the fact that theta's column-parity correction map Delta |-> ((x,z) |-> Delta(x-1,z) xor Delta(x+1,z+1)) has kernel precisely the constants {0, all-ones}, so a nonzero origin-rooted difference always flips a corrected output bit. The matching 638-bit protocol has each party send its 320 partial column parities relative to the origin column (319 bits), from which the other reconstructs the full column parity up to one global bit the correction map ignores. The sharp value is 2*319, strictly below the naive 2*320=640, precisely because of theta's rank-319 correction kernel. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked 2026-12-15 against all keccak-proving PR titles (1,971) and the ledger. The only credited theta communication result (#712) is the COLUMN partition {0,1}|{2,3,4} with value 256 = 4*64, where only four columns cross the cut and no global-constant ambiguity arises. The row partition is a different object: every one of the 320 columns is split, so all column parities must be exchanged, and the exact value 638 exposes a phenomenon absent from #712 -- theta's correction map annihilates the all-ones constant (rank 319, not 320), so each direction needs 319 not 320 bits. This ties a communication frontier directly to theta's rank-319 structure and is proved in both directions (fooling 2^638 lower bound and an explicit depth-638 protocol), over arbitrary adaptive interactive protocols.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving #712 (credited): exact deterministic communication complexity 256 bits for Keccak theta diffusion across the column partition {0,1}|{2,3,4}",
+      "relationship": "Same cost measure (exact two-way deterministic communication of theta, fooling + matching protocol) but a different partition: #712 splits by columns so only four columns cross and the answer is 256. This submission splits by rows, so all 320 columns cross; the answer 638 is governed by theta's rank-319 correction kernel, a feature that does not appear in #712. The protocol and fooling machinery are structurally analogous but the surfacing argument is new (constant-kernel)."
+    },
+    {
+      "reference": "keccak-proving credited theta rank/kernel results (correction map rank 319, 1280-bit parity kernel, order 192)",
+      "relationship": "Those give the static rank/kernel of theta's linear map. This submission turns the rank-319 fact into an exact two-party communication value (638), connecting the kernel of the correction map to the one-bit-per-direction saving; no prior record states a row-partition communication bound."
+    },
+    {
+      "reference": "keccak-proving #488 (credited): exact XOR-circuit complexity of Keccak theta",
+      "relationship": "A different cost model (fan-in-two XOR gates) for the same theta layer. Communication complexity under a row split is a distinct resource and value."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] theta diffusion cost: exact two-party deterministic communication under the row partition, tied to theta's rank-319 correction kernel.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "NIST FIPS 202, SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Theta is transcribed in the pinned EthLib model from FIPS 202 Algorithm 1; the row-partition communication model, the exact value 638, the fooling lower bound and the protocol are new.",
+        "priority_evidence": "FIPS 202 published 2015, predates this submission."
+      }
+    ],
+    "discovery_basis": "Adapted the two-party protocol / fooling framework from the column-partition theta result to the row partition; the sharp 638 (=2*319) and its surfacing come from theta's correction map having kernel exactly the constants."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-row-partition-communication-exact.json",
+    "reproduce": "Extract the artifact bundle source and check with Lean 4.36.0 + Mathlib + EthLib (Policy v7 image feaf5a3f); theorem ThetaRowComm.theta_row_communication_exact; #print axioms shows only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Set up the row-partition theta communication model over the pinned EthLib theta, proved the exact complexity 638 in both directions (a 2^638 fooling family with surfacing via theta's constant-kernel correction map, and an explicit depth-638 interactive protocol with verified decoders), and identified the 2*319 value as a consequence of theta's rank-319 correction kernel."
+  },
+  "limitations": "Scope is the theta step in isolation under the fixed row partition {y=0,1}|{y=2,3,4}, deterministic protocols, and partitioned output (each party learns only its own theta rows). Randomized protocols, other row/column partitions, and communication for the full round or digest are outside the statement. The upper bound exhibits a depth-638 protocol; the lower bound is 638, so the value is exact, but constant factors for a layered 24-round implementation are not aggregated here."
+}
