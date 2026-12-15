@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Sponge"
+  ],
+  "source": "\nnamespace KeccakBlockNat\n\nopen EthLib.Cryptography.Hash.Keccak\n\ntheorem blockNat_injective : Function.Injective blockNat := by\n  intro B C h\n  unfold blockNat at h\n  have happ : B.2 ++ B.1 = C.2 ++ C.1 := BitVec.eq_of_toNat_eq h\n  obtain ⟨h2, h1⟩ := EthLib.Base.BitVec.append_inj_iff.mp happ\n  exact Prod.ext h1 h2\n\ntheorem blockNat_exact :\n    Function.Injective blockNat ∧\n    (∀ B : BitVec 256 × BitVec 832, blockNat B < 2 ^ 1088) ∧\n    (∀ n : Nat, n < 2 ^ 1088 → ∃! B : BitVec 256 × BitVec 832, blockNat B = n) ∧\n    (∀ B : BitVec 256 × BitVec 832, (blockBytes B).length = 136) ∧\n    (∀ (B : BitVec 256 × BitVec 832) (i t : Nat), t < 8 →\n      (blockNat B).testBit (8 * i + t) = ((blockBytes B).getD i 0).toNat.testBit t) := by\n  refine ⟨blockNat_injective, blockNat_lt, ?_, length_blockBytes, testBit_blockNat⟩\n  intro n hn\n  have hbij : Function.Bijective\n      (fun B : BitVec 256 × BitVec 832 => (⟨blockNat B, blockNat_lt B⟩ : Fin (2 ^ 1088))) := by\n    apply (Fintype.bijective_iff_injective_and_card _).mpr\n    refine ⟨fun a b h => blockNat_injective (Fin.mk.injEq .. |>.mp h), ?_⟩\n    simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_bitVec]\n    rw [← pow_add]\n  obtain ⟨B, hB⟩ := hbij.2 ⟨n, hn⟩\n  refine ⟨B, Fin.mk.injEq .. |>.mp hB, fun B' hB' => ?_⟩\n  exact blockNat_injective (by rw [hB', Fin.mk.injEq .. |>.mp hB])\n\nend KeccakBlockNat\n",
+  "theorem": "KeccakBlockNat.blockNat_exact",
+  "dependencies": []
+}
