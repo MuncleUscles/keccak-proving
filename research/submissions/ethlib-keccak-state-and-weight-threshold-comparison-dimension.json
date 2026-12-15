@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "EthLib Keccak state AND-weight threshold comparison dimension is exactly C(1600,t+1) (formal)",
+  "claim": "For every t and d, there exist two arbitrary encoders phi, psi from the pinned EthLib Keccak State (EthLib.Cryptography.Hash.Keccak.State, state bits read by State.bit) to a product of d chains (coordinates in Nat, no height bound) such that componentwise comparison phi(A) <= psi(B) holds iff the Hamming weight of the bitwise AND of A and B, counted over all 1,600 State.bit positions, is at most t, if and only if 1600 <= t or C(1600,t+1) <= d. Lower bound: when t < 1600, every (t+1)-subset S of state bits is realized by an EthLib state (lane-wise via State.ofFn), and comparison fails for the diagonal pair (S,S) at a private coordinate c(S) with psi(S) < phi(S) there, while for every other (t+1)-subset T the cross pairs (S,T) and (T,S) have AND weight |S cap T| <= t so comparison holds, giving phi(T) <= psi(S) < phi(S) <= psi(T) at c(S); hence the c(S) are pairwise distinct and d >= C(1600,t+1). Upper bound: one coordinate per (t+1)-subset S of state bits, with phi(A)_S = 1 iff every bit of S is set in A and psi(B)_S = 0 iff every bit of S is set in B (else 1), so comparison fails exactly when some (t+1)-subset lies in both supports, i.e. wt(A AND B) > t; when t >= 1600 the zero encoders at d = 0 already work. The exact comparison dimension of the Keccak state AND-weight threshold query is therefore C(1600,t+1) for t < 1600, peaking at the central binomial coefficient.",
+  "novelty": "No credited slug, bricks entry or open/merged PR on this track prices the comparison dimension of an AND-weight threshold query on EthLib Keccak states. The closest results decide different queries or operations in a product of chains: lane-support inclusion (every nonzero lane of A is nonzero in B) has dimension 25 (#1911, open), the subset/dominance query on k abstract channels has dimension k (#1500), and meet packing, where the componentwise meet must determine the full AND, collapses to dimension min(k,2) (#1449, open). Here the query is the threshold wt(A AND B) <= t on the bitwise AND of two pinned EthLib states read through State.bit, the encoders are arbitrary two-sided maps into d chains, and the exact dimension is the binomial coefficient C(1600,t+1), forced by private coordinates for (t+1)-subsets of state bits and attained by subset coordinates. This is a new structural family (state AND-weight threshold comparison dimension), not a parameter step of lane-support inclusion (which is not a fixed AND-weight threshold and sees only 25 lanes, not 1,600 bits) and not meet packing (no operation evaluation and no decoder; only the threshold predicate is decided, yet the dimension is forced up to C(1600,t+1)).",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving#1911 (open): EthLib Keccak lane-support inclusion has exact comparison dimension 25 against arbitrary two-sided chain encoders.",
+      "relationship": "Different query and granularity: inclusion of the 25-lane nonzero support, dimension 25. Here the threshold wt(A AND B) <= t on all 1,600 state bits (State.bit) is decided, and the exact dimension is C(1600,t+1); inclusion is not an AND-weight threshold for any fixed t, and the private-coordinate witnesses here are (t+1)-subsets of bits, not single lanes."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving#1500 (closed): dominance packing of k AND channels into a product of chains has exact comparison dimension k.",
+      "relationship": "Different query: subset inclusion x subset y on abstract channels, dimension k. The AND-weight threshold wt(A AND B) <= t on EthLib states has dimension C(1600,t+1), combinatorial in t and peaking at the central binomial coefficient; neither statement implies the other."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving#1449 (open): meet packing of k AND channels into a product of chains has exact dimension min(k,2).",
+      "relationship": "Different operation: there the componentwise meet of two encodings must determine the full AND vector, and two chains suffice. Here there is no meet and no decoder; two encoders are compared componentwise to decide only whether the AND weight of two EthLib states exceeds t, and the dimension is forced up to C(1600,t+1)."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving#1623 (open): matroid intersection packing capacity C(d,floor(d/2)) in ground-set size d.",
+      "relationship": "Different model and parameter: matroid independent-set families intersecting homomorphically, capacity in ground elements. Here arbitrary encoders into d chains decide an AND-weight threshold on EthLib states by comparison; the binomial coefficient arises from (t+1)-subset private coordinates over state bits, not antichain witnesses in a matroid."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving#1800 (closed, same author): AND-weight threshold comparison dimension C(k,t+1) for abstract k-bit channel vectors; closed by the open-submission cap before any claim, and its abstract statement does not use a pinned upstream declaration.",
+      "relationship": "This submission states and proves the result for the pinned EthLib Keccak State itself: encoders take EthLib states, the weight is counted with State.bit over the 1,600 state bits, every bit pattern is realized as an EthLib state via State.ofFn lane construction, and the exact dimension is C(1600,t+1). The abstract channel statement of #1800 was never claimed or judged; it is disclosed here as the author's own prior draft of the underlying private-coordinate argument."
+    },
+    {
+      "reference": "Credited research slugs on binary RMFE width (field/polynomial packing d*(k) frontier) in the research-branch ledger.",
+      "relationship": "Field and polynomial-ring multiplication recovering all AND channels with dimension/width cost. Here no multiplication or full recovery is involved; the exact product-of-chains comparison dimension for the EthLib state AND-weight threshold query is priced instead."
+    }
+  ],
+  "research_direction": "GF(2) RMFE binary channel packing: exact comparison/query dimensions for AND-weight threshold predicates on EthLib Keccak states in a product of chains",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-way collision check on 2026-12-15: all 454 research-branch submission slugs, the ethpq.org bricks index (generated 2026-12-15T14:49Z, 2,720 bricks; searched for comparison dimension, AND-weight and product of chains, zero hits), and all 1,990 open+closed PR titles (581 open, 530 merged) searched for threshold, comparison, chain, dominance, meet, weight, lane-support, support, overlap, hamming, cancellation and packing. Closest PRs #1911 (lane-support inclusion dimension 25), #1500, #1449 and #1623 are distinguished in prior_art; the author's own closed abstract draft #1800 is disclosed there as well."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-state-and-weight-threshold-comparison-dimension.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-keccak-state-and-weight-threshold-comparison-dimension.json; locally compiled with Lean 4.36.0 (lean --trust=0 -DwarningAsError=true, exit 0) against EthLib.Cryptography.Hash.Keccak.State, axioms exactly propext, Classical.choice, Quot.sound, no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbC480bc18a15f4e3dBf35B923FB731222a536619",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after the three-way collision check, anchored the AND-weight threshold query to the pinned EthLib Keccak State and State.bit, proved every 1,600-bit pattern is realized by an EthLib state (lane-wise State.ofFn construction), proved the C(1600,t+1) lower bound via private coordinates for (t+1)-subsets of state bits, and gave the sharp subset-coordinate construction (zero encoders when t >= 1600). Prepared with AI agent assistance."
+  },
+  "limitations": "The frontier prices product-of-chains comparison dimension for the threshold predicate wt(A AND B) <= t on EthLib Keccak states with arbitrary two-sided encoders and unbounded chain height. It does not price bounded-height chains, recovery of the full AND state (meet packing), lane-support inclusion, or AND-weight equality/parity queries; equality-case classification of extremal encoders beyond sharpness of the dimension is not claimed."
+}
