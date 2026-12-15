@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Lanes"
+  ],
+  "source": "\nnamespace KeccakLanesTwo\n\nopen EthLib.Cryptography.Hash.Keccak\n\ntheorem lanes2_bytes_read_packBytes (d : Vector UInt8 16) :\n    (Lanes2.read (EthLib.Base.packBytes d) 0).bytes = d := by\n  have h : 0 + 16 ≤ (EthLib.Base.packBytes d).size := by simp\n  exact (Lanes2.bytes_read _ 0 h).trans (EthLib.Base.readBytes_packBytes d h)\n\ntheorem lanes2_exact :\n    Function.Bijective Lanes2.bytes ∧\n    Fintype.card Lanes2 = 2 ^ 128 ∧\n    (∀ d : Vector UInt8 16, (Lanes2.read (EthLib.Base.packBytes d) 0).bytes = d) ∧\n    (∀ w : Lanes2, Lanes2.read (EthLib.Base.packBytes w.bytes) 0 = w) ∧\n    (∀ w : Lanes2, Lanes2.toNat w < 2 ^ 128) ∧\n    (∀ n : Nat, n < 2 ^ 128 → ∃! w : Lanes2, Lanes2.toNat w = n) := by\n  refine ⟨⟨Lanes2.bytes_injective, fun d => ⟨_, lanes2_bytes_read_packBytes d⟩⟩,\n    card_lanes2, lanes2_bytes_read_packBytes, ?_, Lanes2.toNat_lt, ?_⟩\n  · intro w\n    exact Lanes2.bytes_injective (lanes2_bytes_read_packBytes w.bytes)\n  · intro n hn\n    have hbij : Function.Bijective\n        (fun w : Lanes2 => (⟨Lanes2.toNat w, Lanes2.toNat_lt w⟩ : Fin (2 ^ 128))) := by\n      apply (Fintype.bijective_iff_injective_and_card _).mpr\n      refine ⟨fun a b h => Lanes2.toNat_injective (Fin.mk.injEq .. |>.mp h), ?_⟩\n      rw [card_lanes2, Fintype.card_fin]\n    obtain ⟨w, hw⟩ := hbij.2 ⟨n, hn⟩\n    refine ⟨w, Fin.mk.injEq .. |>.mp hw, fun w' hw' => ?_⟩\n    exact Lanes2.toNat_injective (by rw [hw', Fin.mk.injEq .. |>.mp hw])\n\nend KeccakLanesTwo\n",
+  "theorem": "KeccakLanesTwo.lanes2_exact",
+  "dependencies": []
+}
