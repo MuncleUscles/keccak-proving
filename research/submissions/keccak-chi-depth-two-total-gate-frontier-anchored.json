@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact depth-two total gate frontier of Keccak chi anchored to EthLib chi: 1,600 AND and 1,600 XOR, no tradeoff",
+  "claim": "Exact depth-two total gate frontier of the Keccak chi layer (theorem ChiDepthTwo.result). For n five-bit chi rows (n = 320 is the full Keccak-f[1600] chi layer), every fan-in-two XOR-AND circuit of depth at most two computing all chi outputs y_j = x_j + (1 + x_{j+1}) x_{j+2} over GF(2) (indices cyclic in each row; literals at the leaves, no negated gate wires, output polarity free) has at least 5n AND gates and at least 5n XOR gates separately, hence at least 10n gates in total (1,600 AND, 1,600 XOR, 3,200 total at n = 320); and both bounds are attained simultaneously by the standard depth-two circuit q_j = (1 + x_{j+1}) x_{j+2} (AND, depth one) and y_j = x_j + q_j (XOR, depth two). There is no tradeoff at depth two: sharing gates across outputs saves nothing in either resource. The Lean theorem is stated for the exact gate-bank abstraction of such a circuit: A indexes the AND-gate functions, each with triple-sum-closed support (Aff: f p = f q = f r = 1 implies f (p+q+r) = 1), which every depth-at-most-two AND gate satisfies X indexes the XOR-gate functions, each satisfying In A (membership in the GF(2)-span of the constant, the inputs and the AND bank), which every XOR gate satisfies by induction on the circuit; and every chi output is an A or X gate function up to polarity (Out A X). Verbatim Lean statement (inside namespace ChiDepthTwo; G := ZMod 2, Idx n := Fin n x Fin 5, V n := Idx n -> G, F n := V n -> G, chi j x = x j + (1 + x (nb j 1)) * x (nb j 2), Aff/In/Out/Big as in the artifact; earlier versions stopped on the statement-size limit, then in PR #1301 under the target rule, both without merit judgement; this anchored resubmission adds the pinned EthLib.Cryptography.Hash.Keccak.chi/State lane equations to the root statement, frontier and proof unchanged):\ntheorem result (n : ℕ) :\n    (∀ {α β : Type*} [Fintype α] [Fintype β] (A : α → F n) (X : β → F n),\n      (∀ t, Aff (A t)) → (∀ t, In A (X t)) → Out A X → Big α n ∧ Big β n)\n    ∧ (∃ A X : Idx n → F n,\n      (∀ t, Aff (A t)) ∧ (∀ t, In A (X t)) ∧ Out A X)\n    ∧ ∀ A : EthLib.Cryptography.Hash.Keccak.State,\n      (EthLib.Cryptography.Hash.Keccak.chi A).a0\n          = A.a0 ^^^ (~~~A.a1 &&& A.a2)\n        ∧ (EthLib.Cryptography.Hash.Keccak.chi A).a1\n          = A.a1 ^^^ (~~~A.a2 &&& A.a3)\n        ∧ (EthLib.Cryptography.Hash.Keccak.chi A).a2\n          = A.a2 ^^^ (~~~A.a3 &&& A.a4)\n        ∧ (EthLib.Cryptography.Hash.Keccak.chi A).a3\n          = A.a3 ^^^ (~~~A.a4 &&& A.a0)\n        ∧ (EthLib.Cryptography.Hash.Keccak.chi A).a4\n          = A.a4 ^^^ (~~~A.a0 &&& A.a1) :=",
+  "novelty": "We price the Keccak chi layer in the depth-two total-gate model and show the AND and XOR resources are separately exact with no tradeoff: at least five AND and five XOR gates per row at depth at most two, both attained by the standard circuit, so sharing across outputs saves nothing in either resource and the depth-two total is exactly 3,200 gates for the full layer. This is not the multiplicative-complexity frontier (AND gates only, XOR free), not the depth-two AND-layer budget frontier (AND gates in two layers, XOR readout free), and not the formula census (two gates per output bit with no sharing between outputs): the new content is the XOR lower bound at depth two, via triple-sum-closed supports of depth-two AND gates, combined with the dimension AND bound in one Pareto frontier for shared depth-two circuits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/882",
+      "relationship": "Open exact depth-two AND frontier of one chi row: AND budgets in two layers feasible iff a+b>=5, with XOR readout free. It does not count XOR gates or bound the total gate count of a shared depth-two XOR-AND circuit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/918",
+      "relationship": "Open fan-in-two formula size/depth census of the five Keccak steps: chi two gates per output bit in a formula forest with no sharing between outputs. It does not price shared depth-two circuits or prove separate AND/XOR lower bounds under sharing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1089",
+      "relationship": "Open arbitrary nonlinear gates cannot beat ANDs on chi: exactly 1,600 nonlinear gates for the layer, XOR free. It gives no XOR-gate lower bound and no depth-two total-gate frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/719",
+      "relationship": "Open exact fan-in-two circuit size 32 for one Keccak round-cut output bit at unrestricted depth; a single-bit result, not the chi layer depth-two AND/XOR Pareto frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/495",
+      "relationship": "Merged inverse chi at depth two: eight AND gates per row with a 20-XOR circuit (upper bound for the inverse); not a lower-bound frontier for forward chi total gates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1809",
+      "relationship": "Open exact AND+XOR total-gate approximate frontier anchored to EthLib chi: depth-one AND gates plus fan-in-two XOR readout wires with Hamming error, min(g,b) caps exact outputs. Approximate readout model, not exact computation by a shared depth-two circuit with separate AND and XOR lower bounds and simultaneous attainment."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1459",
+      "relationship": "Open chi AND-gate exact frontier with Pareto 1600+1600 construction; XOR/total lower bound explicitly not claimed there. The present result proves the missing XOR lower bound and the no-tradeoff total frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1301",
+      "relationship": "Own earlier submission of this frontier; verification stopped without merit judgement (first statement-size limit, then target rule: root statement used no upstream declaration). This is the anchored resubmission with the root statement using EthLib chi/State."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] chi circuit complexity: exact depth-two AND/XOR gate frontier for the full chi layer.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/882",
+        "title": "Exact depth-two AND frontier of one Keccak chi row: budgets (a,b) feasible iff a+b>=5",
+        "authors": [
+          "zonkdani"
+        ],
+        "relationship": "Nearest depth-two result; AND-layer budgets with XOR free, complementary to this total-gate frontier.",
+        "priority_evidence": "Open pull request #882 in MuncleUscles/keccak-proving (checked 2026-12-14)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/918",
+        "title": "Exact fan-in-two formula size and depth census of the five Keccak-f[1600] steps: theta 10/4, chi 2/2, rho/pi/iota 0/0 per output bit",
+        "authors": [
+          "gdhhfxh12-del"
+        ],
+        "relationship": "Nearest total-gate count; formula forest without sharing, complementary to shared depth-two circuits.",
+        "priority_evidence": "Open pull request #918 in MuncleUscles/keccak-proving (checked 2026-12-14)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1089",
+        "title": "Arbitrary nonlinear gates cannot beat ANDs on Keccak chi: exactly 1,600 gates for the full EthLib layer, |S| for any output subset",
+        "authors": [
+          "Evernode1"
+        ],
+        "relationship": "Nearest nonlinear-gate lower bound; XOR free, complementary to the XOR bound here.",
+        "priority_evidence": "Open pull request #1089 in MuncleUscles/keccak-proving (checked 2026-12-14)."
+      }
+    ],
+    "discovery_basis": "Checked 2026-12-14 and rechecked 2026-12-15: all 451 research-branch submission slugs in MuncleUscles/keccak-proving contain no depth-two total-gate / XOR-gate-count / circuit-size chi result (nearest slugs are depth-two AND frontiers for chi2/gated chi and theta depth-XOR minima); all 1,253 PR titles (open+closed+merged) contain no depth-two total gate or XOR gate count chi frontier (nearest #882 depth-two AND budgets, #918 formula census, #1089 arbitrary nonlinear gates, #719 round-bit circuit size, #495 inverse chi depth two). Slug keccak-chi-depth-two-total-gate-frontier-anchored absent from the research branch; GitHub PR search for ChiDepthTwo hits only own #1301, and for the anchored slug/title 0 hits. Nearest newer neighbours #1809 (approximate AND+XOR readout frontier) and #1459 (AND frontier, XOR lower bound not claimed) distinguished in prior_art. Support witnesses and linear independence verified by exhaustive Python enumeration for n=1,2 rows before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-depth-two-total-gate-frontier-anchored.json",
+    "reproduce": "Run the pinned verifier on ChiDepthTwo.result. Canonical theorem+definitions rendering measured locally at 19,652 bytes (limit 32,768; theorem 4,453). Local Lean 4.36.0 compile against pinned Mathlib and the pinned EthLib Keccak module with --trust=0 exits 0; #print axioms ChiDepthTwo.result lists only propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide. Independent Python enumeration checks the triple-sum support witnesses for every chi output and complement and the rank 10n+1 of constant+inputs+outputs for n=1,2."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABE9cf52AC05a873d06f27D75519F7376339274a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and local compile check, with AI assistance."
+  },
+  "limitations": "Depth at most two, fan-in two, literals at the leaves and no negated gate wires (input and output polarity free); the Lean theorem is the gate-bank abstraction stated in the claim (AND bank with triple-sum-closed supports, XOR bank inside the span of constant+inputs+AND bank (In)), which every such depth-two circuit satisfies and the standard circuit attains. Unrestricted-depth total gate complexity of the chi layer is not claimed."
+}
