@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+  ],
+  "source": "\nnamespace Contribution\n\nset_option maxRecDepth 8192\n\n/-- The pi step (FIPS 202 3.2.3): `A'[x][y] = A[y][2x+3y]`. -/\ndef pi (s : (ZMod 5 → ZMod 5 → Fin 64 → ZMod 2)) (x y : ZMod 5) (z : Fin 64) : ZMod 2 := s y (2 * x + 3 * y) z\n\n/-- Hamming weight of the full 1600-bit state. -/\ndef weight (s : (ZMod 5 → ZMod 5 → Fin 64 → ZMod 2)) : ℕ :=\n  ∑ p : ZMod 5 × ZMod 5 × Fin 64, if s p.1 p.2.1 p.2.2 = 1 then 1 else 0\n\ntheorem weight_pi (s : (ZMod 5 → ZMod 5 → Fin 64 → ZMod 2)) : weight (pi s) = weight s := by\n  let e : (ZMod 5 × ZMod 5 × Fin 64) ≃ (ZMod 5 × ZMod 5 × Fin 64) :=\n    ⟨fun p => (p.2.1, 2 * p.1 + 3 * p.2.1, p.2.2),\n     fun p => (p.1 + 3 * p.2.1, p.1, p.2.2),\n     fun p => Prod.ext (by\n       show p.2.1 + 3 * (2 * p.1 + 3 * p.2.1) = p.1\n       rw [show p.2.1 + 3 * (2 * p.1 + 3 * p.2.1) = p.1 + 5 * (p.1 + 2 * p.2.1) from by ring,\n         show (5 : ZMod 5) = 0 from by decide]; simp) (Prod.ext rfl rfl),\n     fun p => Prod.ext rfl (Prod.ext (by\n       show 2 * (p.1 + 3 * p.2.1) + 3 * p.1 = p.2.1\n       rw [show 2 * (p.1 + 3 * p.2.1) + 3 * p.1 = p.2.1 + 5 * (p.1 + p.2.1) from by ring,\n         show (5 : ZMod 5) = 0 from by decide]; simp) rfl)⟩\n  unfold weight pi\n  exact Fintype.sum_equiv e _ _ (fun p => rfl)\n\ntheorem pi_bijective : Function.Bijective pi := by\n  refine Function.bijective_iff_has_inverse.mpr\n    ⟨fun s x y z => s (x + 3 * y) x z, ?_, ?_⟩\n  · intro s\n    funext x y z\n    simp only [pi]\n    show s x (2 * (x + 3 * y) + 3 * x) z = s x y z\n    rw [show 2 * (x + 3 * y) + 3 * x = y + 5 * (x + y) from by ring,\n      show (5 : ZMod 5) = 0 from by decide]\n    simp\n  · intro s\n    funext x y z\n    simp only [pi]\n    show s (y + 3 * (2 * x + 3 * y)) y z = s x y z\n    rw [show y + 3 * (2 * x + 3 * y) = x + 5 * (x + 2 * y) from by ring,\n      show (5 : ZMod 5) = 0 from by decide]\n    simp\n\ntheorem result :\n    (∀ s : (ZMod 5 → ZMod 5 → Fin 64 → ZMod 2), weight (pi s) = weight s) ∧ Function.Bijective pi :=\n  ⟨weight_pi, pi_bijective⟩\n\nend Contribution\n\n#print axioms Contribution.result",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
