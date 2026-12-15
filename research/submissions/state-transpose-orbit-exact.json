@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "In-place Keccak state transpose orbit census: first return times are exactly 1, 2, 10 with unmoved set {0, 533, 1066, 1599}",
+  "claim": "For the flattened Keccak state (25 lanes x 64 bits), converting a lane-major witness buffer (bit z of lane l at flat index 64l+z) to slice-major/bit-sliced layout (flat index 25z+l) in place applies the index permutation T i = 25*(i%64)+i/64 on i<1600. One committed bundle proves: (a) T is a bijection with inverse S j = 64*(j%25)+j/25, and a position is unmoved iff it is 0, 533, 1066, or 1599; (b) first-return taxonomy: iter 10 i = i for every position, iter 2 i = i iff i is a multiple of 41 (exactly the 40 positions 41j, j<40), and for 1<=k<=9 return after k conversions is governed by 533|i for odd k and 41|i for even k, so every position has first return time exactly 1, 2, or 10, and it is 10 iff 41 does not divide i (1560 positions, 156 orbits of length 10, 18 of length 2, 4 fixed, 178 cycles in total); (c) masking/precedence: the endpoint 1599 is fixed and separated from the modular regime i<1599 where iter k i = (25^k * i) % 1599, two conversions restore exactly the multiples of 41 and no other position, so an in-place conversion must move the other 1596 positions and no position returns within nine conversions unless it returns after one or two. This is the exact orbit census an in-place layout conversion (research question Q3) has to schedule around: 1422 swaps by the cycle count.",
+  "novelty": "Layout round-trip preservation is open (pr-783, pack/unpack identity at 25x64), transpose64 bank width is merged (pr-668, 64-instance bitslice index coding), witness transpose word depth is merged (pr-6, 64x64 mask-and-shift stages), and transpose pruning/banking variants are open (pr-1640 partially filled 64-row tile, pr-1642 banked tile diagonals, pr-499 trace-buffer rebuild). None treats the orbit structure of the flattened 25x64 state transpose: searches for orbit transpose, cycle structure layout, 25x64 transpose, rectangular transpose, in-place transpose, and swap layout witness return no matching PR on this track. The new step is the exact first-return census {1,2,10} with the unmoved set {0,533,1066,1599} and the multiples-of-41 two-return set, via multiplication by 25 modulo 1599, in one committed theorem.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving open PR #783 (bit-sliced witness layout round-trip preserves every lane, Q3)",
+      "relationship": "Pack/unpack identity and allocation count for the same layout change; this bundle is the in-place index permutation's orbit structure, which #783 does not state."
+    },
+    {
+      "reference": "keccak-proving merged PR #668 (transpose64 shared-bank width 50,400 bits)",
+      "relationship": "64-instance bitslice index coding lower bound; different transpose (64x64 per lane) and different quantity (bank width, not orbit census)."
+    },
+    {
+      "reference": "keccak-proving merged PR #6 (witness transpose optimal binary word depth, six stages)",
+      "relationship": "Mask-and-shift stage depth for the 64x64 transpose; no flat 25x64 index permutation or first-return analysis."
+    },
+    {
+      "reference": "keccak-proving open PR #1640 (pruning witness input transpose on partially filled 64-row tile) and open PR #1642 (banked transpose tile diagonal layout)",
+      "relationship": "Schedule/banking optimizations for 64-row tiles; neither characterizes fixed positions or orbit periods of the state transpose."
+    },
+    {
+      "reference": "keccak-proving open PR #499 (rebuild stable witness in trace buffer, allocation and transpose savings)",
+      "relationship": "Allocation savings of trace reconstruction; does not claim the in-place conversion orbit census."
+    },
+    {
+      "reference": "EthLib Keccak state / leanVM witness layout (25 lanes x 64 bits, pinned)",
+      "relationship": "Entry-point correspondence: T is the flat-index map between lane-major and slice-major storage of one state; definitions restated self-containedly, no EthLib lemma imported."
+    }
+  ],
+  "research_direction": "Keccak witness layout change (Q3): exact in-place orbit census of the 25x64 state transpose",
+  "provenance": {
+    "discovery_basis": "Searched all 1760 keccak-proving PRs (763 open, 517 merged) by title locally plus GitHub body search for: layout lane, witness packing, transpose cycle, in-place transpose, fixed points transpose, minimum swaps permutation, cycle decomposition layout, orbit transpose, 25x64 transpose, rectangular transpose, in-place layout, swap layout witness (all zero matching hits for the orbit question). Inspected nearest neighbours #783 (diff: pack/unpack rfl identity), #668, #6, #1640, #1642, #499, #281 (x86 transposes) at body/diff level. Residual risk: body-level overlap in PRs not using these keywords.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/state-transpose-orbit-exact.json",
+    "reproduce": "Run the pinned pnp check research/submissions/state-transpose-orbit-exact.json --lean (Lean 4.36.0). Selected theorem StateTransposeOrbit.state_transpose_orbit_exact. Source also compiles standalone with Lean core only (no imports); local check was standalone core Lean 4.36.0 compile only (no pnp check run at draft stage) (about 1.4s, axioms propext and Quot.sound), hosted Lean runs after claim submission."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x349a406b43fC8A71e4BB23212806478e45226Ec0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the rectangular-transpose modular identity at Keccak dimensions (25 mod 1599 has order 10; gcd table for 25^k-1), the period census 4/36/1560, and formalized the full bundle in Lean core; ran the prior-art collision search. AI-assisted formalization; statement and proof machine-checked."
+  },
+  "limitations": "Flat-index model of one 25x64 state: the theorem is about the index permutation of the lane-major to slice-major conversion, not a formalization of leanVM witness.rs, batching over instances, field-word packing, or prover scheduling. The 1422 swap count is read off the proved period census (1600-178 cycles); no swap-sequence lower-bound formalism is included. It proves no allocation or runtime bound."
+}
