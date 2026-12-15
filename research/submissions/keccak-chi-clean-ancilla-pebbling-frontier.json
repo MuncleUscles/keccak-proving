@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact clean-ancilla reversible-pebbling frontier for Keccak chi AND terms: 10n-g evaluations, max(1,g) live wires",
+  "claim": "Q.result determines the exact space-time-garbage frontier for computing the Keccak chi layer by reversible pebbling of its AND terms. Coordinates k=5r+i (row r, position i in 0..4); the AND term of output k is P x k = (1+x_{k+1})&&x_{k+2} within the row, and the chi output is C x k = x k XOR P x k, both proved in the root statement together with the bridge to the pinned upstream EthLib chi step: for every EthLib Keccak state and bit (x,y,z), (chi A).bit (bitIndex x y z) equals A[x,y,z] XOR ((NOT A[x+1,y,z]) AND A[x+2,y,z]). A pebbling schedule is a list of events c k (compute AND term k into a live ancilla wire), e k (emit output k using the live term), u k (uncompute term k, restoring its wire clean). The state machine R tracks live term wires and emitted outputs: c k requires k<5n, k not live, and the live-wire count after the step at most s; e k requires k live and not yet emitted; u k requires k live and already emitted, and frees the wire. A l counts AND evaluations (c and u events; e is a CNOT-class emission, free). D n s g l says the schedule runs from empty live/emitted sets, emits all 5n outputs, and ends with at most g live (garbage, unrestored) term wires. Theorem: for 0<n and g<=5n, (i) every such schedule with at most g garbage wires uses at least 10n-g AND evaluations; (ii) every schedule emitting all outputs and ending with exactly g garbage wires needs live-wire capacity s>=max(1,g); (iii) both bounds are attained simultaneously by an explicit schedule with s=max(1,g), exactly g garbage wires, and exactly 10n-g AND evaluations: clean-compute-emit-uncompute the first 5n-g terms one at a time on a single wire, then compute-emit the last g terms leaving them live. For the Keccak-f[1600] chi layer (n=320): fully clean ancilla restoration costs exactly 3200 AND evaluations with a single live wire, exactly twice the 1600 garbage-allowed count, and each garbage wire left unrestored saves exactly one AND evaluation, with live-wire capacity max(1,g) necessary and sufficient. Lower bound: each emitted term is computed at least once, and each term not left live at the end is uncomputed at least once, summed over all 5n coordinates. Artifact notation (statement-size compression only, same model): V is the event type (c/e/u), T one step, R schedule execution, A the AND-evaluation count, P the AND term, C the chi bit, D schedule validity.",
+  "novelty": "First exact clean-ancilla (reversible-pebbling) space-time-garbage frontier for the Keccak chi layer. The essential new content is pricing clean ancilla restoration: garbage-allowed reversible chi costs 5n Toffoli and black pebbling prices peak live values at 5n+2, but neither counts recomputation/uncomputation or the garbage budget. Here clean restoration exactly doubles the AND-evaluation count to 10n, a single live wire suffices for the fully clean schedule, and the tradeoff is exactly linear: g unrestored garbage wires save exactly g evaluations and force and allow live-wire capacity exactly max(1,g). No prior card determines this three-resource frontier or the max(1,g) capacity threshold.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1216 (open): Keccak chi layer black-pebbling number exactly 5n+2 live values",
+      "relationship": "Black pebbling prices only peak live values in an irreversible DAG schedule; it has no uncomputation, no recomputation count, and no garbage budget. This result is reversible pebbling: terms must be uncomputed to restore wires clean, and the exact AND-evaluation count 10n-g and capacity max(1,g) are new."
+    },
+    {
+      "reference": "keccak-proving PR #780 (open): reversible chi layer exactly five Toffoli per row, garbage allowed in ancilla",
+      "relationship": "Garbage-allowed reversible model: ancilla need not be restored, so 5n Toffoli suffices. It does not price clean restoration. Here restoring every ancilla wire clean exactly doubles the evaluation count to 10n, and partial restoration interpolates exactly as 10n-g."
+    },
+    {
+      "reference": "keccak-proving PR #1532 (open, ours): in-place chi ancilla frontier, 7n updates no temp bit, 5n with one garbage temp bit",
+      "relationship": "Irreversible register-assignment update model where the temp bit is overwritten garbage and never restored; no compute/uncompute events. This result is the reversible-pebbling model with explicit clean uncomputation and a garbage-budget axis absent there."
+    },
+    {
+      "reference": "research slugs keccak-gkr-binomial-checkpointing and keccak-checkpoint-replay (credited): memory-time checkpointing frontiers",
+      "relationship": "Round-level GKR witness checkpointing and prefix-trie replay count whole Keccak permutations/states retained, not chi AND-term live wires, uncomputation evaluations, or garbage term wires within one chi layer."
+    },
+    {
+      "reference": "research slug keccak-chi-approximate-and-frontier (credited, ours): exact approximate AND frontier for chi",
+      "relationship": "Prices approximation error against unrestricted AND count; no live-wire capacity, reversibility, or garbage dimension. The present frontier is exact computation under reversible-pebbling resource constraints."
+    },
+    {
+      "reference": "keccak-proving PR #982 (open): Keccak-f[1600] AND-parallel depth-width frontier 24*ceil(320/W)",
+      "relationship": "Parallel depth under gate-width capacity; no ancilla restoration, garbage, or recomputation accounting. Capacity here is live term wires in a sequential reversible schedule, a different resource."
+    }
+  ],
+  "research_direction": "Determine space-time-garbage tradeoffs for reversible Keccak chi circuits: exact live-wire, uncomputation, and clean-ancilla costs.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the reversible-pebbling event model, per-coordinate compute/uncompute counting lower bound, capacity threshold, and clean-then-garbage construction directly; triple dedup 2026-12-15 against 442 credited research-branch slugs (pebbling/recomputation/live/clean/uncompute: 0 hits; checkpoint slugs are round/trie-level), no bricks index in the research tree, and GitHub open+merged PR search (reversible pebbling 0, white pebbling 0, clean ancilla chi 0, uncompute chi 0; closest #1216 black pebbling, #780 garbage-allowed reversible, #1532 in-place garbage temp)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-clean-ancilla-pebbling-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-clean-ancilla-pebbling-frontier.json --lean. Locally verified with Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak.State] (pinned EthLib 212d502f), lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted model design, combinatorial argument, Lean implementation and verification."
+  },
+  "limitations": "The model prices AND-term compute/uncompute evaluations in a reversible-pebbling schedule where each term occupies one live wire between compute and uncompute, emission is CNOT-class and free, and input bits are available as controls without live-wire charge. It does not price arbitrary reversible circuits that fuse compute and uncompute into shared Toffoli networks, cross-row term sharing, or input/output register retention (the black-pebbling axis); within the stated pebbling model the frontier is exact for every n, s, and g<=5n."
+}
