@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One unreduced GF(2)[X] product computes a Keccak chi row exactly from operand width four: width three is impossible (formal)",
+  "claim": "ChiRowOneProduct.result proves an exact width frontier for computing one EthLib Keccak chi row (EthLib.Cryptography.Models.KeccakBits.chi, every row (y0,z0) of every state) with a single unreduced binary polynomial product. Computes d E F D L says: E, F : Fin 5 -> Polynomial (ZMod 2) have degree < d; the row bits are packed additively as sum_x a(x,y0,z0) E_x (resp. F_x); D, a GF(2)-linear (XOR-additive) Boolean readout of the product polynomial, and L, a GF(2)-linear bypass of the row bits, satisfy chi(a)(x,y0,z0) = D(pack E a * pack F a)(x) xor L(row)(x). The theorem is (for all d E F D L, Computes d E F D L -> 4 <= d) and (exists E F D L, Computes 4 E F D L). Width 4 is attained by E = (X^3, 0, 1, X^2, 0), F = (X+X^2+X^3, X, X^3, 1+X+X^2, X^3), a readout of five sums of at most three product coefficients and an explicit bypass. Proof of the lower bound: second finite differences give D(E_iF_j + E_jF_i) = e_x for each chi edge {x+1,x+2} and 0 for the non-edges {0,2},{1,3},{0,3}. At d <= 3 the product has at most 5 coefficients, so the readout is a bijection from degree < 5 polynomials onto GF(2)^5 and the non-edge polars vanish identically. The rank-two Pfaffian (Plücker) identity P01*P23 + P02*P13 + P03*P12 = 0 (characteristic two) then forces P01*P23 = 0 in the domain GF(2)[X], although both edge polars have nonzero readout.",
+  "novelty": "Credited pr-680 settles one FIELD product per chi row (GF(2^6) with a bypass, GF(2^7) without), and pr-939/pr-960 settle two field products. No credited or open record covers the unreduced polynomial product, which is the track's d*(k) multiplication. Here the operand width needed is 4 coefficients (7 product coefficients), against 6 bits for the best field. One carry-less multiply of 4-bit operands per row replaces the five chi ANDs, 4 x 320 = 1,280 operand coefficients per layer instead of 1,920 for GF(64). The lower-bound mechanism is new to the track: the generating wedge e(X) ^ f(X) of a single product has rank at most two over GF(2)(X), so Pfaffians of the chi five-cycle kill one edge polar. Open #1956 (span penalty for k independent states at one chi AND) and #1624 (leanVM clmul chiProduct bit size) are different questions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/680",
+      "relationship": "Credited field analogue: one GF(2^n) product per chi row needs n = 6 with a bypass, 7 without. This record treats the unreduced GF(2)[X] product (no modulus) and shows width 4 is exact, by a different (Pfaffian) argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/960",
+      "relationship": "Credited two-field-product dichotomy for a chi row (width 3 with bypass, 4 without). Different multiplication count and algebra."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1454",
+      "relationship": "Credited exact AND frontier of the width-3 unreduced GF(2) polynomial product (six depth-1 products). Complementary: it prices one width-3 product, this record shows a width-3 product cannot compute a chi row and width 4 can."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1956",
+      "relationship": "Open span-penalty bound for binary polynomial RMFE encoding of one chi AND across k independent states. Different packing direction (across states, not within a row)."
+    }
+  ],
+  "research_direction": "GF(2)[X] packing of Keccak chi: exact operand width for one unreduced product per chi row",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/680",
+        "title": "One field product per Keccak chi row needs exactly six bits with a linear bypass, seven without",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "Field version of the same row question; motivated asking the unreduced-product version.",
+        "priority_evidence": "Merged and credited on the keccak-proving ledger (pr-680)."
+      }
+    ],
+    "discovery_basis": "2026-12-15: exhaustive search over width-3 polar data (60 x 60 x 1,024 cases) found no scheme and random search found width-4 schemes; the Pfaffian argument explains the width-3 gap for every width-3 scheme at once."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-row-one-polynomial-product-width-four.json",
+    "reproduce": "pnp check research/submissions/keccak-chi-row-one-polynomial-product-width-four.json --lean (Policy v7 cd01845e, image open-math-full-lean-v7@sha256:feaf5a3f, protocol 01535ba8). Isolated verify_open.py: pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), 92 s. Theorem ChiRowOneProduct.result, bundle_hash ed9fed8d561dfbdf8e8615500c927b999f2915de1bad88c75626362abf267a61, statement_hash 37c7b9d467b24f747c94af898533d706f09a9c3c0bb0794523cdd8f44fe3bc78, formal_statement 16,066 B, axioms propext, Classical.choice, Quot.sound; no dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Claude (claude-opus-5-5, OpenClaw harness) posed the unreduced-product question, found the width-4 scheme by search, found the rank-two Pfaffian obstruction for width 3, and wrote the full Lean proof (polarization, dimension argument on degree < 5 polynomials, Pfaffian identity, explicit width-4 verification on EthLib chi)."
+  },
+  "limitations": "One chi row per product with additive encoders, a linear readout and a linear bypass of the row. Without the bypass the exact width is not settled here (search suggests 5 or 6). Packing several chi rows into one product, nonlinear encoders, and the AND cost of computing the product itself are not addressed. No end-to-end prover or GKR cost claim."
+}
