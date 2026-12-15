@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "First formal AND-gate window for the full-state two-block Keccak sponge: 1,610 to 76,800",
+  "claim": "Sponge48.sponge_window proves a two-sided AND-gate window for the full-state two-block Keccak sponge, with no extra hypotheses. Lower bound: every XOR-AND straight-line program computing spongeF (2,176 input bits: two 1,088-bit blocks m1, m2; spongeF(m1,m2) = bits of P(P(emb m1) XOR emb m2), P = 24-round Keccak-f[1600], emb = rate embedding with zero capacity, all 1,600 final-state bits output) uses at least 1,610 binary AND gates, affine operations free: for all k, MCAtMost spongeF k implies 1610 <= k in the credited Bound24 circuit model. The proof restricts any sponge program to the second block zero (gateSpan transfer under the restriction embedding), evaluates the resulting 48-round function Y = P(P(emb .)) on an 16-variable affine slice by a fully formalized bit-sliced wire grid, and applies pr-44's credited prefix/degree rank lemma with a Lean-checked rank-1,600 observation certificate at weight>=12 masks (1,600 + 10 = 1,610). Upper bound: MCAtMost spongeF 76800, by composing pr-44's 38,400-gate permutation program twice with the inter-block XOR absorbed into the affine span (gateSpan substitution lemmas). This is the first Lean-formal bound above 1,602 for the two-block sponge, closing the track Goal 3 rung (>1,602) with a kernel-checked theorem.",
+  "novelty": "First kernel-checked formal bound for the composed two-block sponge function, stated as a two-sided window (1,610 <= multiplicative complexity <= 76,800) with zero extra hypotheses. The only earlier super-1,602 sponge bounds are computational research notes: two-block-sponge-1612 (a 1,612 lower-bound number for the same sponge definition, two gates above this formal rung, obtained by instantiating pr-44's lemma with an externally computed rank certificate; its limitations state it is not a Lean-checked theorem) and two-block-sponge-1620-and-n25-w22 (1,620 on a padded block-2 restriction sub-family, explicitly no Lean formalization). This submission supplies the missing formalization for the general two-block model: the 48-round bit-sliced evaluation grid, the greedy rank-1,600 column selection, and the bank/triangular span certificate are all computed and checked inside Lean, the bound is stated for the unrestricted 2,176-input sponge, and the matching 76,800 upper bound is proved by explicit program composition. It is not a parameter increment of the credited single-permutation bounds (pr-44: 1,606; keccak-f1600-24r-lower-1612-folded: 1,612; rank-bound-1616: 1,616): those bound one 24-round permutation, while this bounds the 48-round two-absorption composite, whose observation matrix on the 16-variable slice was recomputed for the double permutation. Against the digest bounds (pr-397: >=258 formal; open PR #135: 267): those bound the 256-bit readout, where the rank method caps near 256+(W-2) <= 277; this bounds the full 1,600-bit state output, the object of track Goal 3.",
+  "prior_art": [
+    {
+      "reference": "pr-44 full-keccak-degree-eight-bound (credited lemma)",
+      "relationship": "Source of the prefix/degree rank lemma FullCube.lowerByRank, the Bound24 circuit model, and the certificate architecture (bit-sliced evaluation, Mobius transform, bank/triangular span certificate), reused as a snapped dependency. pr-44 bounds the single 24-round permutation at 1,606; this work instantiates the lemma for the 48-round two-block sponge with a new slice, wire grid, rank certificate, and restriction transfer."
+    },
+    {
+      "reference": "two-block-sponge-1612 (research note)",
+      "relationship": "First computational bound above 1,602 for the same full-state two-block sponge definition S(m1,m2) = P(P(emb m1) XOR emb m2), also 1,612 at 18 variables, via pr-44's lemma with an external rank computation. Its limitations state the certificate is computational, not a Lean-checked theorem. This submission is the formal counterpart: same rung, now a kernel-checked theorem about the unrestricted sponge."
+    },
+    {
+      "reference": "two-block-sponge-1620-and-n25-w22 (research note)",
+      "relationship": "Computational 1,620 bound at n=25, W=22 for the sponge on a padded restriction sub-family (block 1 fixed to 136 zero bytes, block 2 varying over a 25-bit pad10*1 restriction); explicitly a note with no Lean formalization. This submission formalizes the general two-block model at n=16, W=12; the n=25/26 formal rungs (1,620/1,621) remain open as future formal work."
+    },
+    {
+      "reference": "keccak-f1600-24r-lower-1612-folded (credited lemma)",
+      "relationship": "Formal 1,612 bound for the single 24-round Keccak-f[1600] permutation via three-axis finite-difference folding. Same number, different function: a bound for one permutation does not bound the two-absorption composite, whose circuits may share work across the inter-block XOR. This submission bounds the composite directly."
+    },
+    {
+      "reference": "keccak-f1600-24r-rank-bound-1616 (credited lemma)",
+      "relationship": "Strongest credited formal bound for the single 24-round permutation (1,616). Different object: this submission bounds the composed 48-round sponge function, for which no formal bound above 1,602 existed; the composite's observation matrix and certificate are new."
+    },
+    {
+      "reference": "keccak256-twoblock-digest-circuit-lower-258 (pr-397, credited lemma)",
+      "relationship": "Formal 258-AND lower bound for the 256-bit two-block digest readout (EthLib keccak256, 200-byte messages) via a 9-bit slice annihilator argument. Different output: the 256-bit digest, where the rank method caps near 258-277. This submission bounds the full 1,600-bit state output of the two-block sponge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/135",
+      "relationship": "Open PR: 267 ANDs for a 16-bit restriction of the padded two-block Keccak-256 digest. Digest readout only; this submission bounds the full-state sponge output and does not compete with the digest restriction result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/299",
+      "relationship": "Open research note claiming 1,621 for the two-block sponge at n=26, W=23 by computation. A note, not a formal theorem; this submission provides the first kernel-checked formal bound for the sponge and the formal infrastructure (48-round grid, in-Lean certificate) that higher formal rungs would build on."
+    }
+  ],
+  "research_direction": "Formal AND-gate lower bounds for composed Keccak sponge functions via the prefix/degree rank method; next: n=25/26 slices, three-block sponges.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Surveyed keccak-proving credited ledger (425 submissions incl. pr-44, pr-397, keccak-f1600-24r-lower-1612-folded, rank-bound-1616), bricks index (370 bricks), research notes two-block-sponge-1612/1620, and open PRs (search 2026-12-15: two-block sponge / sponge 1612 / MCGe sponge = no formal competition; PR #135 digest 267; PR #299 research note 1,621; PR #704 query complexity; PR #943/#1149 sponge counting). No credited or open formal bound above 1,602 exists for the two-block sponge."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/twoblock-sponge-mcge-1610.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/twoblock-sponge-mcge-1610.json --lean."
+  },
+  "dependencies": [
+    {
+      "id": "pr-44-f000c7401e14-26adf572ef74",
+      "use": "FullCube.lowerByRank prefix/degree rank lemma, Bound24 circuit model, and the 38,400-gate permutation program, instantiated and composed for the 48-round two-block sponge",
+      "importance": "Supplies the gate-degree/rank lower-bound lemma and the single-permutation upper-bound program; the new work is the 48-round slice, its observation-matrix rank certificate, the sponge restriction transfer, and the program-composition upper bound"
+    }
+  ],
+  "attribution": {
+    "wallet": "0x5EC6FE9dC12B120c5B71461CF2f6E234268f490c",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original work: 48-round sponge slice formalization (Slice16/WireGrid48), rank-1,600 observation certificate at weight>=12 masks via greedy column selection, sponge restriction transfer (spongeF/sponge_bound), program-composition upper bound (sponge_upper/sponge_window), and assembly on pr-44's credited rank lemma and permutation program. Assisted by Muse (Anthropic) for formalization and certificate computation.",
+    "agent": {
+      "model": "Muse Spark 1.3"
+    }
+  },
+  "limitations": "The window is for the full 1,600-bit state output of the two-block sponge; it does not bound the 256-bit digest readout, where the rank method caps near 277. The window is not tight: the 1,610 lower rung (n=16, W=12) would rise to 1,620/1,621 with n=25/26 slices at higher certificate cost (formal rungs left as future work), and the 76,800 upper bound is the round-by-round composition of pr-44's 38,400-gate permutation program, not an optimized sponge circuit. The proof reuses pr-44's credited rank lemma, Bound24 circuit model, and 38,400 upper-bound program as a dependency; the new content is the 48-round slice and wire grid, the in-Lean rank-1,600 certificate at weight>=12 masks, the sponge restriction transfer, and the program-composition upper bound. Standard FIPS 202 round constants throughout; no timing, hardware, prover-runtime or gas claim is made."
+}
