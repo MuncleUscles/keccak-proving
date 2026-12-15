@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact depth-one dual-output LUT frontier of the EthLib Keccak chi layer: 960 fracturable LUTs, cross-row pairing impossible",
+  "claim": "For the pinned EthLib Keccak chi layer (EthLib 212d502f, EthLib.Cryptography.Hash.Keccak.chi read through State.bit), a depth-one dual-output (fracturable) LUT is a pair of Finsets (inputs, outputs) of Fin 1600 with at most 5 shared inputs and at most 2 outputs, where every output position p is computed by a function of the shared input bits alone that agrees on every state with the chi output bit (chi A).bit p. Every such cover of all 1600 chi output bits has at least 960 LUTs, and 960 is attained, so the exact depth-one dual-output LUT frontier of the full chi layer is 960, not the naive 800 obtained by pairing outputs two per LUT. The obstruction is cross-row pairing impossibility: each chi output bit essentially depends on its 3 row input bits, outputs in different (y,z) rows have disjoint dependency sets, and 6 distinct dependencies cannot fit in 5 shared inputs, so both outputs of one LUT lie in a single row; each of the 320 rows then needs at least 3 LUTs for its 5 outputs, and different rows use disjoint LUTs. The attaining cover pairs (0,1), (2,3), (4) in every row with the whole row as shared inputs.",
+  "novelty": "The new primitive is the width-5 dual-output (fracturable) LUT at depth one over the full 1600-bit EthLib chi layer, and the new obstruction is cross-row pairing impossibility. Open PR #1371 is single-output and depth-two, stratified by input width k (k<=1 impossible, 3200 at k=2, 1600 at k>=3); its model has one output per LUT, so it cannot state or imply a 960 dual-output frontier, and 960 is not one of its tiers. Open PR #1808 is a single-row dual-output LUT3 result (3 shared span inputs, b-output row circuits, 5<=b*m, exactly 3 gates at b=2 for one row); it does not cover the full layer, its input width is 3 rather than the fracturable width 5, and a one-row bound cannot exclude pairing outputs from different rows, which is exactly the step that forces the global count from the naive 800 up to 960=320*3. Here the width-5 sharing is what makes cross-row pairing a priori possible and its impossibility (disjoint 3-bit dependency sets, 6>5) is the mechanism; neither #1371 nor #1808 contains that global disjointness argument or the exact full-layer frontier.",
+  "prior_art": [
+    {
+      "reference": "Open PR #1371 exact depth-two LUT frontier of the Keccak chi layer (k<=1 impossible, 3200 at k=2, 1600 at k>=3)",
+      "relationship": "Single-output, depth-two, width-stratified LUT model; this result is dual-output, depth-one, fixed 5 shared inputs, with cross-row pairing impossibility and exact frontier 960 outside every #1371 tier."
+    },
+    {
+      "reference": "Open PR #1808 EthLib Keccak chi dual-output LUT3 exact frontier (one row, 5<=b*m, 3 gates at b=2)",
+      "relationship": "Single row, 3 shared span inputs, b-output row circuits; this result is the full 1600-bit layer at width 5, and adds the cross-row pairing impossibility that a row result cannot give."
+    },
+    {
+      "reference": "Open PR #1482 Keccak round output bit exact LUT-6 frontier (seven gates)",
+      "relationship": "One output bit of a full round including lambda; this result counts a dual-output cover of all 1600 chi output bits."
+    },
+    {
+      "reference": "Credited chi-layer-exact-and-bijective and related chi AND frontiers",
+      "relationship": "AND-gate model (1600 ANDs); a dual-output LUT emits two bits at once, so the 960 LUT frontier neither implies nor is implied by the AND count."
+    },
+    {
+      "reference": "Credited hybrid chi lookups (#627) and five-bit lookup row recovery (#579); open chi row OBDD/FDD PRs #822/#1749",
+      "relationship": "Lookup-table width, row recovery, and single-row decision-diagram node counts; none is a dual-output LUT cover count for the full layer."
+    },
+    {
+      "reference": "EthLib Proofs/Hash/Keccak/Linear.lean bit_chi (EthLib 212d502f)",
+      "relationship": "Upstream bit formula for chi used as the anchored interface; it states no dependency-set, pairing, or LUT counting result."
+    }
+  ],
+  "research_direction": "Keccak chi layer circuit cost: exact depth-one dual-output (fracturable) LUT frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate search 2026-12-15 plus pre-claim rescan 2026-12-15: credited ledger 443 slugs and evidence index 1235 entries with zero LUT/fracturable/dual-output/oneBlockState hits; no bricks index in this repo; GitHub PR search on MuncleUscles/keccak-proving: open LUT total 2 (#1371 depth-two single-output, #1482 round-bit LUT-6), fracturable total 0, dual-output hits #1808 single-row LUT3 (created 2026-12-15, distinguished in novelty) plus unrelated dual-number/dual-layer titles, '960 LUT' total 0, cross-row titles all AND/pebbling/multiplication models. Pinned EthLib 212d502f signatures for State, chi, State.bit, bitIndex, State.ofFn and bit_chi verified by GitHub contents API text."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-chi-dual-output-lut-frontier-960.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-chi-dual-output-lut-frontier-960.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the dual-output LUT family after the three-gate check and the target-rule failure of the unanchored chi invariant-subspace claim, formulated the anchored Finset statement over EthLib chi/State.bit with zero self-defined types in the root statement, proved the dependency-set, same-row, per-row and global counting steps and the explicit 960 construction, first in a core-Lean transcription and then in the anchored form using upstream bit_chi and State.ofFn single-bit states. AI assistance used for search, drafting and proof repair; machine-checked."
+  },
+  "limitations": "Depth-one model only: each LUT reads primary input bits directly, so no multi-layer LUT network lower bound is claimed, and free XOR/NOT/fanout between layers is outside the model. The frontier is for the chi layer alone, not a full Keccak round or Keccak-f[1600]. Inputs and outputs are Finsets of Fin 1600 positions with the stated cardinality caps; a LUT with empty outputs is allowed by the predicate and only hurts a cover. The 2+2+1 output partition of optimal row covers is not separately classified in the root statement."
+}
