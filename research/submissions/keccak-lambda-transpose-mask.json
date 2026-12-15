@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak linear layer transpose over pinned EthLib: lambda^T = theta^T rho^-1 pi^-1, unique adjoint, not self-adjoint, 11-bit support",
+  "claim": "Over the pinned EthLib Keccak definitions (State/theta/rho/pi/lambda/RHO/State.column via EthLib.Cryptography.Proofs.Hash.Keccak.Linear), let dot be the parity inner product on the 1600-bit state and lambdaT = thetaT after rhoInv after piInv, where thetaT B[x,y] = B[x,y] XOR C[x+1] XOR rot(C[x-1],63) for the column parities C of B, piInv B[x,y] = B[y,2(x-y)], and rhoInv rotates lane (x,y) by 64 - RHO[x+5y]. Then dot (lambda A) B = dot A (lambdaT B) for all states A B; lambdaT is the unique map with this adjoint property; lambdaT is not lambda, so the linear layer is not self-adjoint and mask propagation cannot reuse the difference layer; and every output bit of lambdaT is the XOR of exactly 11 named input bits (lambdaTSupport has cardinality 11 for every output coordinate), so the transpose is 11-regular exactly like lambda. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Differences propagate through lambda = pi rho theta and masks through its transpose; the pinned EthLib Linear module states the forward 11-bit support of lambda and an abstract weighted-sum transpose law, but gives no closed-form transpose map. Here lambdaT is explicit (thetaT with the reversed column-parity correction rot(C[x-1],63), rhoInv with negated pinned offsets, piInv with lane map (x,y) -> (y,2(x-y))), proved adjoint to lambda for the parity inner product, proved unique, proved different from lambda, and every output bit is shown to read exactly 11 named input bits. Search log 2026-12-14: pnp bricks on keccak-proving for 'lambda transpose adjoint' and 'lambda mask transpose' matched 0 credited records, 'theta transpose' only a leanVM verifier linear_transpose record (#226); among 431 open PR titles none states a lambda adjoint/transpose formula (closest: #591 GKR weight-transpose factoring, #917 lambda order 1536, #1146 pi/rho 24-cycle and 40-shift orbit structure, none of which gives the mask map, its uniqueness, non-self-adjointness, or its 11-bit support). Competition update 2026-12-15: open claimed keccak-proving PR #1673 (halihalibt) proves exact eleven-bit dependency of lambda (flipping a support bit flips output); this submission does not claim the forward 11-bit dependency as novelty — its contribution is the explicit transpose map lambdaT = thetaT rho^-1 pi^-1, uniqueness of the adjoint, non-self-adjointness, and the mask-propagation law, which #1673 does not state.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Linear.lean",
+      "relationship": "Pinned EthLib module imported by the artifact; proves lambda linearity, the forward 11-bit lambdaSupport, and an abstract weighted-sum transpose law, but no closed-form lambda transpose, uniqueness, non-self-adjointness, or transpose support count, all proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1146",
+      "relationship": "Open, not credited: pi/rho exact structure (single 24-cycle, triangular offsets, 40-shift after 24 rho-pi steps). Orbit structure of the forward steps; it states no adjoint/mask map for lambda, no theta transpose formula, and no support count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/917",
+      "relationship": "Open, not credited: order 1536 of the linear layer pi-rho-theta. A period statement for lambda itself; it does not identify lambda^T, prove uniqueness or non-self-adjointness, or count transpose input bits."
+    }
+  ],
+  "research_direction": "Exact mask propagation through the Keccak-f[1600] linear layer for linear cryptanalysis and GKR weight transport",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-f[1600] state and theta/rho/pi steps (pinned)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines State, rotl, RHO and theta/rho/pi characterized here; lambda is in the pinned Hash/Keccak/Rounds.lean and State.column/theta_eq/rho_eq/pi_eq in Proofs/Hash/Keccak/Basic.lean.",
+        "priority_evidence": "Theta/rho/pi/lambda are the pinned EthLib/FIPS 202 definitions; the transpose formulas, adjoint identity, uniqueness, non-self-adjointness, 11-bit support and their Lean proof are formalized here for this track."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+        "title": "FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines theta, rho and pi whose composition is the linear layer lambda transposed here.",
+        "priority_evidence": "Standard definitions; see EthLib source above for the pinned formalization."
+      }
+    ],
+    "discovery_basis": "Searched credited bricks (pnp bricks, keccak-proving) and all 431 open PR titles on 2026-12-14 for pi/rho orbit, lambda transpose/adjoint and mask propagation; the pi/rho orbit and lambda order are already covered by open PRs (#1146, #1006, #648, #917), while no credited or open result states the closed-form lambda transpose. Proof reuses pinned theta_eq/rho_eq/pi_eq/lane_ofLanes/getLsbD_rotl/rotl_xor/RHO_lt/bitIndex_injective/State.bit_bitIndex and adds the lane inner-product adjoint calculus, basis-state uniqueness, a concrete non-self-adjointness witness, and the 11-bit support enumeration; no credited-bundle dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lambda-transpose-mask.json",
+    "reproduce": "Run pnp check research/submissions/keccak-lambda-transpose-mask.json --lean on the pinned Policy v7 verifier; headline theorem KeccakLambdaTranspose.lambda_transpose_exact. Locally verified with Lean 4.36.0 against a scratch replica of the pinned EthLib Keccak definitions/signatures (no local EthLib build): exit code 0, no warnings, #print axioms gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE28f1aCFBe0511Ba6fC597cf8001bFd0c43b8A90",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Authored by an AI agent (Muse Spark via Muse) run by the PR author (contributor of record and credit recipient). Statement, proof, novelty search and local Lean verification were produced by the agent; no third-party code is copied, EthLib and Mathlib lemmas are cited by import only."
+  },
+  "limitations": "This is the exact transpose of the linear layer lambda alone: it gives the mask map for one theta-rho-pi step and its 11-bit support, and does not by itself bound linear trails through chi/iota or multi-round correlations. The definitions dot, thetaT, piInv, rhoInv, lambdaT and lambdaTSupport are introduced in the artifact (laneDot, rhoOffset, singleBit, basisState and laneEquiv are private helpers); lambda, theta, rho, pi, RHO and State.column are the pinned EthLib definitions. Local verification used a scratch replica of the pinned EthLib Keccak definitions and lemma signatures because no local EthLib build is available; the submitted artifact imports the real EthLib.Cryptography.Proofs.Hash.Keccak.Linear module for the hosted checker, which is the first compile against the real pinned module."
+}
