@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact cross-library equivalence of Keccak-f[1600]: VCVio array round/f1600 equals EthLib structure round/keccakF lane by lane",
+  "claim": "Over pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 and pinned Verified-zkEVM/VCVio@de1c84d6a948a3f7f6b379d94dd4358904188b34, with lanes A the 25-lane array #[A.a0,...,A.a24] of an EthLib Keccak State (lane x+5y at index x+5y): for every round index ir : Fin ROUNDS and every state A, VCVio.Algorithms.Keccak.round (lanes A) roundConstants[ir.val]! = lanes (EthLib round ir A), and VCVio.Algorithms.Keccak.f1600 (lanes A) = lanes (EthLib keccakF A); both equalities also hold lane by lane at every i : Fin 25 against State.get i, lanes (rounds 0 24 A) = f1600 (lanes A), an array is a lane array of some EthLib state iff its size is exactly 25, and every size-25 array s therefore satisfies f1600 s = lanes (keccakF A) and round s roundConstants[ir.val]! = lanes (round ir A) for its state A. No hypotheses.",
+  "novelty": "New structural family for this track: exact equivalence between the two pinned upstream Keccak-f[1600] implementations themselves, rather than a gate frontier, readout, census, or single-library characterization. The one-round equality is the structural core (theta/rho/pi/chi/iota of the EthLib 25-field State against VCVio's Array C/D/s1/B/s2 construction with rhoLUT/piLUT/roundConstants/rotl64), the 24-round f1600 = keccakF equality is its exact closure, and the size-25 iff classification shows the lane-array conversion is onto exactly the VCVio inputs of the right shape, so every admissible VCVio input is covered. This gives circuit/GKR witness work a proved bridge between the two pinned implementations; no credited or open card states a cross-library EthLib/VCVio Keccak equivalence.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/697",
+      "relationship": "Keccak-f[1600] state serialization conformance: 25-lane/200-byte packing, rate/capacity split, absorb XOR and squeeze within one serialization convention. This card proves two different pinned libraries' round and permutation functions equal on every state; no byte packing or sponge absorb/squeeze is stated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1113",
+      "relationship": "Exact Keccak-p rounds frontier inside EthLib: split/nest, keccakF = keccakP 24, lambda-linear derivative. This card's rounds 0 24 conjunct is only a bridge corollary; the main content is the EthLib round/f1600 versus VCVio round/f1600 equivalence, which #1113 does not mention."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/581",
+      "relationship": "Full-block streaming for array-based Keccak-256 (the VCVio-side sponge). This card is about the permutation layer only and proves it equals EthLib's keccakF; no streaming, absorb, padding, or digest equality is claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1037",
+      "relationship": "Lane-array Keccak-256 equals byte-message Keccak-256 of the little-endian lane serialization, a within-convention sponge identity. Here the two sides are different libraries' permutation implementations (EthLib State structure vs VCVio Array), at round and 24-round level, with no serialization or message layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/497",
+      "relationship": "Batched Keccak-256 sponge conformance and grouped dispatch costs. This card has no sponge, batching, or cost content; it is the exact functional equivalence of the two pinned permutations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/805",
+      "relationship": "EthLib Hasher256 streaming exactness: absorb associativity and digest equals one-shot keccak256. Single-library sponge behaviour; this card instead identifies EthLib's permutation with VCVio's."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/commit/212d502f4cdecf59985e427a7c31e5a623be5416",
+      "relationship": "Upstream EthLib Proofs already prove each step mapping matches FIPS 202 and keccakF is bijective, inside EthLib alone. They do not relate EthLib to VCVio's independent Array implementation; the cross-library round/f1600 equality and size-25 lane-array classification are new."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/commit/de1c84d6a948a3f7f6b379d94dd4358904188b34",
+      "relationship": "Upstream VCVio Keccak module proves only output-size lemmas for its sponge variants. It states no equivalence to EthLib or to any other implementation."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] implementation equivalence: exact EthLib/VCVio round and permutation bridge for circuit and GKR witness anchoring.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Collision checks 2026-12-15: credited ledger research-branch slugs (444) and open PR titles (778) contain no cross-library/VCVio Keccak equivalence (VCVio appears only in #581 streaming and #1629 QROM Fiat-Shamir GKR; slug ethlib-vcvio-keccakf-cross-library-equivalence has zero hits in both lists); bricks keccak entries import VCVio only once (OracleComp, PR #349). Semantic equivalence was verified before formalizing: rho offset tables and round constants are identical literals, VCVio piLUT old-to-new inverts to EthLib's pi lane list, theta/chi formulas and rotl direction agree, and 100 random Python round simulations matched. Pinned sources were fetched read-only via GitHub API at the pinned commits and compiled locally as a stub module chain."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-vcvio-keccakf-cross-library-equivalence.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-vcvio-keccakf-cross-library-equivalence.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5604f765fDc3d72A8AC31AFd53d4cAB741C82C22",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection, three-gate collision checks, semantic equivalence verification of the two pinned implementations, and the Lean formalization over pinned EthLib and VCVio declarations were performed by the contributor's agent pipeline; no credited dependency is used."
+  },
+  "limitations": "Permutation layer only: Keccak-256/512 sponge, padding, absorb/squeeze and digest equality between the libraries are not claimed. VCVio round is identified at the pinned round constants roundConstants[ir] for ir : Fin ROUNDS; arbitrary-constant rounds have no EthLib round counterpart. The lane order is the shared x+5y convention of both libraries."
+}
