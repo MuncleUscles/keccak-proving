@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Joint Keccak chi readout before theta, after theta, and after theta-squared costs exactly 4,800 AND gates",
+  "claim": "For the full 1,600-bit Keccak-f[1600] state, consider jointly reading all three chi layers on the theta orbit of one input state b: chi(b), chi(theta b), and chi(theta^2 b), 4,800 output bits in total, where theta is the FIPS 202 theta step and theta^2 has the closed form (theta^2 b)[x,y,z] = b[x,y,z] xor C[x-2,z] xor C[x+2,z-2] for column parities C. The theorem Contribution.result proves, in core Lean 4.36.0 with imports [], that an unrestricted XOR-AND circuit (XOR, NOT, constants, fanout, arbitrary depth and arbitrary sharing across all three layers free; each AND gate the product of two wires in the XOR-span of the affine wires and strictly earlier gates) computes all 4,800 bits with at most m AND gates if and only if 4800 <= m. So theta mixing buys no AND-gate sharing whatsoever across the three layers: the joint cost is exactly the sum 1,600+1,600+1,600, against arbitrary-depth circuits, not only depth-one circuits. The lower bound isolates every output coefficient by polar (second-difference) probes: the distance-two monomial b[x+2,y,z] b[x+3,y,z-2] is unique to the theta^2-layer bit (x,y,z) among all 4,800 outputs, b[x+1,y,z] b[x+3,y,z-1] is unique to the theta-layer bit, and an adjacent-pair probe then isolates each plain chi coefficient, giving a triangular probe system that forces 4,800 independent gate dimensions.",
+  "novelty": "No credited record prices the joint readout of chi layers along the theta orbit. Credited records price one chi layer (exactly 1,600 ANDs), joint chi with inverse/complemented/gated/masked partners, and two-round intermediate readouts of the full round function. Open PR #1199 proves the 3,200 quadratic parts of chi(b) and chi(theta b) are independent, which bounds only depth-one circuits for the pair of layers; open PR #1093 does the same for the single theta-chi layer. This result is the exact frontier for three layers (adding chi(theta^2 b), whose closed form collapses to an 11-bit stencil) against unrestricted sequential circuits of arbitrary depth and sharing, where intermediate products could a priori be shared between layers (as they are for chi^2, saving one gate per row at depth three). The content is that no such sharing exists across the theta orbit: the exact cost is additive over the three layers, proved by unique-monomial polar certificates for the theta and theta^2 layers plus a counting argument over the coefficient map.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving credited chi-layer-exact-and-bijective (full chi layer exactly 1,600 ANDs)",
+      "relationship": "Single-layer frontier; this result shows three theta-orbit layers cost exactly three times that, with no cross-layer sharing, against arbitrary-depth circuits."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #1199 (3,200 quadratic parts of chi and theta-chi layers independent, depth-one sharing)",
+      "relationship": "Depth-one lower bound for the pair chi(b), chi(theta b) only. This result adds the theta^2 layer and removes the depth restriction: exact iff frontier 4,800 for unrestricted circuits."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #1093 (quadratic independence of the theta-chi layer)",
+      "relationship": "Single theta-chi layer at depth one; subsumed in scope here only as one of three jointly read layers with arbitrary-depth sharing allowed."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited two-round-keccak-intermediate-readouts (final state plus r intermediate measurements at least 1,600+r ANDs)",
+      "relationship": "Prices intermediate readouts across full rounds (chi after the full linear layer lambda). Here the readout is chi before/after theta and theta^2 alone, with an exact 4,800 frontier and explicit unique-monomial certificates."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited keccak-theta-order-192-frontier and theta-fixed-subspace",
+      "relationship": "Theta dynamics background; neither prices AND-gate sharing between chi layers on the theta orbit."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] exact AND frontiers for joint chi readouts across the theta linear layer.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched the credited ledger on the research branch (423 submission slugs) and open PR titles (pages 1-6, plus keyword searches for theta/chi joint AND, chi(theta, sharing) on 2026-12-14. Nearest neighbours are open #1199/#1093 (depth-one quadratic independence for chi+theta-chi) and credited single-layer/joint-partner exact frontiers; no credited or open result states the three-layer theta-orbit exact frontier against unrestricted circuits. The theta^2 closed form and unique-monomial certificates were derived and checked by GF(2) rank computation over the 4,800 quadratic parts before formalizing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-theta-orbit-joint-exact-4800.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (imports []); exit code 0 and #print axioms Contribution.result lists only propext, Classical.choice, Quot.sound. Or run pnp check research/submissions/keccak-chi-theta-orbit-joint-exact-4800.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5865a35F12D555d6C9857d8dA097FECE2384bE6E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the theta-orbit joint readout target from the ledger scan, derived the theta^2 closed form and unique-monomial probe certificates, and wrote and locally verified the core-Lean proof."
+  },
+  "limitations": "Prices the joint readout of chi on b, theta b, and theta^2 b only; it does not bound chi after the full linear layer lambda=pi rho theta, multi-round Keccak-f[1600], or joint readouts of four or more theta-orbit layers, where the unique-monomial certificates used here no longer exist for every layer. The circuit model counts AND gates with XOR/NOT/constants/fanout free, as in the credited exact-frontier records; XOR-gate count, depth, and wire complexity are not priced."
+}
