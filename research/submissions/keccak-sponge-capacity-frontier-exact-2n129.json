@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact sponge capacity frontier: EthLib spongeIndiffBound at 2^n queries is at most 2^-128 iff capacity at least 2n+129 bits",
+  "claim": "Contribution.result proves the exact capacity frontier of the pinned EthLib sponge indifferentiability bound at 128-bit security: for every n <= 735 and every capacity exponent c, EthLib.Cryptography.Sponge.spongeIndiffBound (2^1600) (2^c) (2^n) <= ((2:ENNReal)^128)^-1 if and only if 2*n+129 <= c. The minimum capacity for a 2^n-query adversary is therefore exactly 2n+129 bits, one bit above the naive 2n+128 suggested by the leading term (2^n)^2/2^c: at c = 2n+128 the +N part of the capacity charge (N^2+N)/2^c already pushes the bound over 2^-128, while at c = 2n+129 the capacity charge and the switch charge (2^n).choose 2 / 2^1600 together still fit, using n <= 735 to bound the switch charge by 2^-130. In particular a 2^128-query adversary needs capacity at least 385 bits, not 384, and Keccak-256's 512-bit capacity sits exactly 127 bits above the minimum at that budget. The root theorem literally references EthLib.Cryptography.Sponge.spongeIndiffBound.",
+  "novelty": "The exact 128-bit query threshold at Keccak-256's fixed 512-bit capacity is known (bound at most 2^-128 iff query cost N < 2^192), and the upstream EthLib theorem gives a sufficient condition only. This paper prices the dual design variable: capacity itself, as a function of the query budget exponent n, over the full range n <= 735 where the 1600-bit state switch charge does not dominate. The answer 2n+129 is not the leading-term guess 2n+128; the extra bit is forced by the +N term in the capacity charge, and the matching upper side needs the switch charge bounded against the remaining slack. Searches over open, closed and merged PRs for spongeIndiffBound, capacity frontier sponge, minimum capacity sponge indifferentiability and indifferentiability capacity threshold found only the fixed-capacity query threshold and the original indifferentiability proof; no capacity frontier in n is recorded.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1656: Exact 128-bit threshold for EthLib spongeIndiffBound: bound at most 2^-128 iff query cost N < 2^192",
+      "relationship": "Fixes capacity at 512 bits and prices the query cost N. Here capacity 2^c is the variable and the query cost is 2^n: the exact frontier is c >= 2n+129 for n <= 735, a design-parameter dichotomy the fixed-capacity threshold does not state."
+    },
+    {
+      "reference": "keccak-proving PR #411: Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound: EthLib Keccak256Indifferentiable proved",
+      "relationship": "Proves indifferentiability with the spongeIndiffBound advantage bound. Here the bound term itself is priced exactly in the capacity parameter at 128-bit security."
+    },
+    {
+      "reference": "keccak-proving PR #839: Exact Lemma-5 product sandwich for the Keccak-256 sponge capacity term: quantified deficit below the closed-form charge",
+      "relationship": "Compares the Lemma-5 product form with the closed-form capacity charge at Keccak-256 parameters. Here the closed-form EthLib bound is thresholded exactly over all capacities 2^c and budgets 2^n with n <= 735."
+    }
+  ],
+  "research_direction": "keccak: sponge indifferentiability exact capacity frontier, spongeIndiffBound (2^1600) (2^c) (2^n) <= 2^-128 iff c >= 2n+129 for n <= 735",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/978-3-540-78967-3_9",
+        "title": "On the Indifferentiability of the Sponge Construction",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Sponge indifferentiability bound whose EthLib form spongeIndiffBound has its exact capacity frontier at 128-bit security computed here.",
+        "priority_evidence": "Published at EUROCRYPT 2008."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak sponge parameters (state 1600 bits; Keccak-256 capacity 512 bits) entering spongeIndiffBound.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Multiply the ENNReal bound by 2^(1600+c): spongeIndiffBound (2^1600) (2^c) (2^n) * 2^(1600+c) = (2^n).choose 2 * 2^c + ((2^n)^2+2^n) * 2^1600 exactly, and ((2^128)^-1) * 2^(1600+c) = 2^(1472+c). For c <= 2n+128 the capacity part alone exceeds 2^(1600+2n) >= 2^(1472+c). For c >= 2n+129 and n <= 735, the switch part is at most 2^(1470+c) since (2^n).choose 2 <= 2^(2n) <= 2^1470, and the capacity part is at most 3*2^(1470+c) since 2^(2n+1600)+2^(n+1600) <= 3*2^(2n+1599) <= 3*2^(1470+c) for n >= 1 (n = 0 checked directly); the sum is 2^(1472+c). Root theorem literally references EthLib.Cryptography.Sponge.spongeIndiffBound; no sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-capacity-frontier-exact-2n129.json",
+    "reproduce": "pnp check research/submissions/keccak-sponge-capacity-frontier-exact-2n129.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan, exact frontier arithmetic, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is the exact capacity frontier of the EthLib closed-form bound spongeIndiffBound at state size 2^1600, query budgets 2^n with n <= 735, and security level 2^-128; larger budgets are switch-charge dominated and not priced, and the Lemma-5 product form of the bound is not thresholded here."
+}
