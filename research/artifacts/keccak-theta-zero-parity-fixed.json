@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+  ],
+  "source": "\nnamespace Contribution\n\n/-- Keccak-f[1600] state, lane coordinates in `ZMod 5`. -/\nabbrev State := ZMod 5 → ZMod 5 → Fin 64 → ZMod 2\n\n/-- The theta step (FIPS 202 3.2.1): XOR `D[x] = C[x-1] + rot(C[x+1],1)` into\nevery lane of column `x`, where `C[x]` is the column parity. -/\ndef theta (s : State) (x y : ZMod 5) (z : Fin 64) : ZMod 2 :=\n  s x y z + ((∑ y', s (x - 1) y' z) + ∑ y', s (x + 1) y' (z - 1))\n\ntheorem theta_of_zero_parity (s : State)\n    (h : ∀ (x : ZMod 5) (z : Fin 64), ∑ y, s x y z = 0) : theta s = s := by\n  funext x y z\n  simp [theta, h]\n\ntheorem column_parity_theta (s : State) (x : ZMod 5) (z : Fin 64) :\n    ∑ y, theta s x y z\n      = (∑ y, s x y z) + ((∑ y, s (x - 1) y z) + ∑ y, s (x + 1) y (z - 1)) := by\n  simp only [theta, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, ZMod.card]\n  simp [show ∀ a : ZMod 2, 5 • a = a from by decide]\n\ntheorem result :\n    (∀ s : State, (∀ (x : ZMod 5) (z : Fin 64), ∑ y, s x y z = 0) → theta s = s)\n    ∧ ∀ (s : State) (x : ZMod 5) (z : Fin 64),\n        ∑ y, theta s x y z\n          = (∑ y, s x y z) + ((∑ y, s (x - 1) y z) + ∑ y, s (x + 1) y (z - 1)) :=\n  ⟨theta_of_zero_parity, column_parity_theta⟩\n\nend Contribution\n\n#print axioms Contribution.result",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
