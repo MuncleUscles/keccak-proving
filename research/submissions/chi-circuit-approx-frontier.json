@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Approximate sequential XOR-AND circuits for one Keccak chi row: below five AND gates total error is at least 8, sharp at four, exact at five",
+  "claim": "Contribution.result formalizes the sequential XOR-AND circuit model for one Keccak chi row and proves the exact total-error frontier. A circuit with m gates is a sequence of AND gates, each the product over ZMod 2 of two affine forms in the five inputs and the strictly earlier gates (triangularity is part of the structure), with every one of the five outputs an affine form in the inputs and all gates; XOR, NOT, constants, fanout and arbitrary depth and sharing are free. For every m < 5 and every such circuit, the total Hamming error summed over all 32 inputs and all five outputs is at least 8, and some single output carries at least a fifth share: 8 <= 5 * (that output's error count). The bound is sharp for circuits themselves: an explicit four-gate circuit (every chi product except output 0's, that output read out affinely) attains total error exactly 8, and five gates compute chi exactly. The root theorem also identifies the modelled row with the pinned EthLib chi step at lane level: for every EthLib.Cryptography.Hash.Keccak.State A, (chi A).a0 = A.a0 XOR ((NOT A.a1) AND A.a2) and (chi A).a3 = A.a3 XOR ((NOT A.a4) AND A.a0), the same formula shape including the wraparound lane. Proof: the gate-coefficient map from output masks to gate masks has a nonzero kernel mask when m < 5, so the masked output is affine; the masked chi component plus any affine function is 1 on at least 8 of 32 inputs because a nonzero masked row component is at distance at least 8 of 32 from every affine function (second difference in the two coordinates of a masked product is 1, so each four-point fibre contributes an error), and masked error 1 at an input forces an output error there.",
+  "novelty": "Credited pr-1296 proves the quarter total-error bound for n rows only in gate-span form (outputs affine XOR combinations of arbitrary gate-output functions) and states in its limitations that the reduction from XOR-AND circuits is argued in the claim, not formalized as a circuit datatype, and that error is total, not per-output. This submission closes that stated gap for one chi row: the circuit datatype with triangular sequential AND gates is formalized, the frontier is proved for circuits themselves with sharpness attained by an explicit four-gate circuit and exactness at five, and a per-output consequence (some output carries a fifth share of the bound) is included. The n-row circuit statement is not claimed here. Open #940 formalizes Cost Model A composition laws (affine pre-composition, subadditivity, conjugation) but no approximate-error frontier; open #1809/#1356 price depth-one AND gates plus XOR readout wires under total error, a different two-resource depth-one model, not sequential circuits of arbitrary depth. Credited pr-1313 is the average-error frontier for depth-one quadratic gates. Searches on 2026-12-15 over the track snapshot (credited 443, open 765) and gh open search for approximate chi / per-output / circuit datatype found no sequential-circuit approximate frontier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1296",
+      "relationship": "Credited exact approximate AND frontier in gate-span form: fewer than 5n arbitrary gate functions err at least 2^(5n-2) bits in total, sharp. Its limitations state the XOR-AND circuit reduction is not formalized as a circuit datatype and per-output error is not covered; this submission formalizes the sequential circuit model for one row, proves the frontier and sharpness for circuits, and adds the per-output share consequence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1313",
+      "relationship": "Credited average-error frontier for depth-one quadratic-gate approximators: each missing gate costs a quarter on one more output on average. Different model (depth-one products of affine forms, no sequential gates feeding gates); here gates are sequential ANDs of affine forms in inputs and earlier gates at arbitrary depth."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/940",
+      "relationship": "Open Cost Model A composition laws: affine pre-composition free, sequential/parallel subadditive, conjugation exact. Model-level exact-cost composition, no approximation or error frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1809",
+      "relationship": "Open exact AND+XOR total-gate approximate frontier for depth-one AND gates plus fan-in-2 XOR readout wires anchored to EthLib chi. Two-resource depth-one model; sequential arbitrary-depth XOR-AND circuits are not priced there."
+    }
+  ],
+  "research_direction": "Approximate Keccak chi circuits: exact error frontier for sequential XOR-AND circuits below the five-AND exact cost of one chi row",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak.State at the keccak-proving track pin",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines State and chi used in the lane-level identification of the modelled row with the pinned EthLib chi step.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 is the Policy v7 EthLib revision for the keccak-proving track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1296",
+        "title": "Exact approximate AND frontier of the Keccak chi layer (gate-span form)",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Credited gate-span total-error frontier whose limitations state the circuit-datatype reduction and per-output error are not formalized; this submission formalizes the sequential circuit model for one row and proves the frontier, sharpness and per-output share for circuits.",
+        "priority_evidence": "Credited record pr-1296 in the track ledger snapshot fetched 2026-12-15."
+      }
+    ],
+    "discovery_basis": "Target K2 from track scouting of credited high-score limitations: pr-1296 (1200 pts) states the XOR-AND circuit reduction is argued, not formalized as a circuit datatype, and error is total rather than per-output. The alternative K3 Boolean-cube arithmetic chi target was eliminated on 2026-12-15 anti-collision recheck because open PR #923 already claims exactly five multiplications per row on the Boolean cube. Open #940 was rechecked (still open, composition laws only, no error frontier). Proof route: formalize sequential circuits with triangular gate coefficients, take a nonzero mask in the kernel of the gate-coefficient map, show masked output is affine, bound masked row-component weight by a second-difference fibre argument, and attain sharpness with the drop-one-product circuit."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-circuit-approx-frontier.json",
+    "reproduce": "Run pnp check research/submissions/chi-circuit-approx-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof: sequential XOR-AND circuit structure with triangular gates for one chi row, kernel-mask reduction, masked row-component weight bound via second differences, total-error frontier, per-output share, drop-one-product sharpness circuit, exact five-gate circuit, and EthLib chi lane identification."
+  },
+  "limitations": "One chi row under uniform total Hamming error over all 32 inputs and five outputs, plus the stated per-output share consequence; the n-row circuit frontier, the exact per-output maximum-error frontier (which can distribute masked error across outputs) and multi-round fused-circuit error are not settled. XOR gates, depth and fanout are free; only AND gates are counted. The EthLib identification is at lane level for the first row of lanes including wraparound; theta/rho/pi/iota composition is not priced."
+}
