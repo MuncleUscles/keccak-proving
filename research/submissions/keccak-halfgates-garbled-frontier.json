@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Half-gates garbled Keccak-f[1600] frontier: two ciphertexts per AND, 76800 for 24 rounds, affine layers free",
+  "claim": "KeccakHalfGates.result proves the exact half-gates (free-XOR plus Zahur-Rosulek-Evans) garbling frontier for Keccak-f[1600]. Labels are (kappa+1)-bit strings under pointwise XOR; a wire carrying semantic bit x has label base XOR (x ? Delta : 0) with Delta of least significant bit true, so the label LSB is the point-and-permute bit. For every hash H, every such Delta, and all input base labels and semantic bits, the two half-gates ciphertexts T_G and T_E evaluate, using only the input labels' permute bits, to exactly the output label for x AND y: two ciphertexts per AND gate suffice. Every affine combination of wire labels is free: XORing a list of wire labels gives exactly the parity wire's label with no ciphertext, covering theta, rho, pi, iota and the NOT inside chi (chiBit a b c = a XOR ((not b) AND c), one AND per chi bit). A gate list costs exactly twice its AND-gate count; with 320 chi rows of 5 AND gates per round (1600 per round, 38400 over 24 rounds) garbled Keccak-f[1600] costs exactly 76800 ciphertexts, 1228800 bytes at 128-bit labels, exactly two thirds of the 115200-entry three-entry row-table garbling.",
+  "novelty": "Anti-duplicate search on 2026-12-15: all 771 open keccak-proving PR titles and all 444 research-branch submission slugs were swept for garbled/Yao/half-gates/free-XOR (zero hits), and GitHub body search for garbled/Yao/half-gates returned only the closed row-table PR #1529, which proves three entries per AND in the row-reduction evaluator model and explicitly leaves the half-gates two-entry evaluator form outside its model, plus the VOLE-authenticated frontier #919 (Beaver triples, a different protocol). No half-gates correctness or two-ciphertext accounting result exists in the track. The new step is the machine-checked half-gates evaluator correctness for arbitrary H and label width, the general affine-layer freeness theorem, and the exact 76800-ciphertext census, in core Lean 4.36 with imports [] and dependencies [].",
+  "research_direction": "Garbled-circuit (Yao free-XOR/half-gates) cost of proving/evaluating Keccak-f[1600]: exact ciphertext census.",
+  "prior_art": [
+    {
+      "reference": "S. Zahur, M. Rosulek, D. Evans, Two Halves Make a Whole: Reducing Data Transfer in Garbled Circuits using Half Gates, EUROCRYPT 2015",
+      "relationship": "Defines the half-gates garbling whose evaluator form is formalized and proved correct here for arbitrary hash and label width, then instantiated to the Keccak-f[1600] chi AND census; the paper gives no Keccak census or machine-checked proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1529",
+      "relationship": "Closed PR proving three table entries per AND necessary and sufficient in the free-XOR row-reduction evaluator model (115200 entries for 24 rounds), explicitly excluding the half-gates two-entry evaluator form. This result closes that excluded form: two ciphertexts per AND suffice, 76800 total, exactly two thirds of the row-table count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/919",
+      "relationship": "Open VOLE-authenticated Keccak chi frontier (38400 Beaver triples, affine layers free) in the authenticated-sharing model. Garbled circuits are a different evaluation model with different material (ciphertexts and labels, no triples or MAC key); only the shared chi AND census is common."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2014/756",
+        "title": "Two Halves Make a Whole: Reducing Data Transfer in Garbled Circuits using Half Gates",
+        "authors": [
+          "S. Zahur",
+          "M. Rosulek",
+          "D. Evans"
+        ],
+        "relationship": "Source of the half-gates AND garbling and free-XOR label convention formalized here.",
+        "priority_evidence": "Published EUROCRYPT 2015 (ePrint 2014/756), predating this submission."
+      }
+    ],
+    "discovery_basis": "Track survey found the closed row-table garbling PR #1529 explicitly excluding the half-gates evaluator form; the half-gates equations were re-derived in the free-XOR label algebra (splitting x AND y via the evaluator permute bit) and verified in core Lean for all hashes, offsets, base labels and semantic bits."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-halfgates-garbled-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-halfgates-garbled-frontier.json --lean. Selected theorem: KeccakHalfGates.result. Core Lean 4.36.0, no imports, no sorry, no native_decide; local compile of the artifact source with -DwarningAsError=true took about 3 seconds and #print axioms KeccakHalfGates.result gives exactly propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfd13Da1B33D339cA2f2C0B8CC86acaf742FfCf2E",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Yana directed the research. Muse assisted with the survey, derivation, Lean formalization and independent verification.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Exact accounting inside the free-XOR plus half-gates model only: hash security (correlation robustness), oblivious transfer of input labels, output decoding tables and label transfer are outside the statement, and no lower bound over other garbling shapes is claimed (two ciphertexts per AND is the half-gates construction cost, proved correct and exactly counted, improving the three-entry row-table model). The chi AND census is the standard round circuit; alternative XOR-AND circuits with fewer AND gates would garble proportionally cheaper by the same twice-the-AND-count law. It is not a registered milestone claim."
+}
