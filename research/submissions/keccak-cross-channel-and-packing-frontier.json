@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Cross-channel AND packing for all 38,400 EthLib Keccak chi operands: one exact cross term per packed bit, quarter error per missing term (formal)",
+  "claim": "Contribution.result proves two things. First, the EthLib chi bit identity at the pinned EthLib@212d502f (imported via the bundle imports array as EthLib.Cryptography.Hash.Keccak.State): for every state A, lane (x,y) and bit z, (chi A).bit (bitIndex x y z) = A.bit (bitIndex x y z) XOR ((!A.bit (bitIndex (x+1 mod 5) y z)) AND A.bit (bitIndex (x+2 mod 5) y z)), identifying the two operand vectors of the 1,600 AND correction channels of one chi layer. Second, the exact cross-channel AND packing frontier for those operand vectors across all ROUNDS*1600 = 38,400 channels (24 rounds): for every m <= 38,400^2, every bilinear packing B of the two operand vectors into m packed bits with an additive GF(2)-linear matrix decoder D has total error, summed over all 38,400^2 cross terms u_i AND v_j (diagonal and off-diagonal) and all operand pairs, at least (38,400^2-m)/4 per operand pair (stated multiplied by four), and coordinate packing of any m cross terms attains equality. Two mechanisms: at most m cross terms can be exact, because the cross monomials are linearly independent bilinear forms while exact outputs lie in the span of the m packed forms (a kernel vector of the decoder coefficient map would contradict independence at a unit operand pair); and every inexact cross term errs on at least one quarter of operand pairs, because its error form is a nonzero bilinear form. The general k-by-l frontier is proved as cross_frontier in the same source. Cross terms are what operand folding, instance batching and the chi Jacobian generate from the diagonal AND channels, so this prices approximate packing of the full cross-term matrix in every bilinear packing algebra at once.",
+  "novelty": "Checked 2026-12-16 against keccak-proving PRs (open and closed, GitHub API) and the research tree: the slug is absent from research and no prior record prices approximate cross-channel AND packing. Nearest neighbours differ in model or output family: #1286 (merged) settles exact outer-product readout for binary polynomial RMFE (sum-width frontier k^2+1, same-encoder impossibility at any width) — exact recovery of all k^2 coordinates in one specific algebra, with no approximate/error tradeoff; here the packing is any bilinear packing into m packed bits with an additive GF(2)-linear matrix decoder (algebra-independent), the outputs are all 38,400^2 cross ANDs of the EthLib chi operand vectors, and the result is the exact average-error price (38,400^2-m)/4 per operand pair with an attaining coordinate-packing construction. #1760 (merged, credited 225) is the weighted average-error frontier for the 38,400 diagonal AND channels only, where exact channels are counted by an all-ones fiber argument that does not extend off-diagonal; here exact cross terms are counted by linear independence of the cross monomials against the decoder coefficient kernel. #1883 (open) characterizes exact linear decoding of all pairwise ANDs by difference-unique exponents (Golomb) in a correlation-packing model, again exact rather than approximate; #1852 (open) is exact width for three pairwise products of a triple; #1483 (closed, unmerged) is a relaxed-R1CS cross-term frontier in a different constraint model; #926 (open) is CP rank of the GKR wiring tensor. None gives the exact approximate-packing price, with attaining construction, for all cross ANDs of the EthLib chi operand vectors.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving #1286 (merged): outer-product RMFE exact sum-width frontier k^2+1 and same-encoder impossibility for binary Keccak channel packing",
+      "relationship": "#1286 is exact recovery of all k^2 outer coordinates a_i*b_j from binary polynomial RMFE packing (bounded-width encoders, unreduced product), including impossibility for a shared encoder at any width. This record is the approximate counterpart in a general bilinear model: any bilinear packing into m packed bits with an additive GF(2)-linear matrix decoder, outputs all 38,400^2 cross ANDs of the two EthLib chi operand vectors, exact average error (38,400^2-m)/4 per operand pair, attained by coordinate packing. No exact-width or same-encoder claim is made or needed."
+    },
+    {
+      "reference": "keccak-proving #1760 (merged, credited 225): weighted bilinear RMFE frontier for all 38,400 EthLib Keccak chi AND channels, least-weight sacrifice, exact average error",
+      "relationship": "Same quarter-error phenomenon for the diagonal AND channels with arbitrary channel weights, counted by fixing one operand to all-ones. This record packs the full cross-term matrix u_i AND v_j for all i,j: the fiber argument only bounds exact rows and columns separately, so exact cross terms are instead counted by linear independence of the cross monomials versus the m-dimensional span of packed forms, via a decoder-coefficient kernel vector evaluated at a unit operand pair. Unweighted, but over 38,400^2 outputs instead of 38,400."
+    },
+    {
+      "reference": "keccak-proving #1313 (merged, credited 900): exact average-error frontier for quadratic-gate Keccak chi approximators, each missing gate costs a quarter of the inputs on one more output",
+      "relationship": "#1313 counts shared quadratic AND gates computing chi outputs directly. This record counts packed bits in a bilinear packing with a linear matrix decoder whose outputs are all cross ANDs of the two chi operand vectors, with a matching coordinate-packing construction, so it prices approximate cross-term packing in every bilinear algebra rather than gate approximators for chi itself."
+    },
+    {
+      "reference": "keccak-proving #1852 (open): triple AND packing attains optimal width k iff the decoder sees all three pairwise products; #926 (open): Keccak chi GKR wiring tensor CP rank 1600",
+      "relationship": "#1852 is an exact-width statement for the three pairwise products of one triple and #926 is a tensor-rank statement about the wiring tensor. This record is an approximate-packing frontier for the entire cross-term matrix of two 38,400-bit operand vectors: minimum total error over all cross terms and operand pairs, for every packed width m, attained by coordinate packing."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Hash.Keccak (chi, State.bit, bitIndex, ROUNDS) and EthLib.Cryptography.Hash.Keccak.State, pinned Policy v7 library for keccak-proving",
+      "relationship": "The root theorem is stated directly over the pinned EthLib chi, State.bit, bitIndex and ROUNDS declarations: the chi bit identity identifies the two operand vectors (negated next-lane bits and following-lane bits) whose cross ANDs are packed, and ROUNDS*1600 = 38,400 is the operand length across the 24 rounds of Keccak-f[1600]."
+    }
+  ],
+  "research_direction": "Cross-channel AND packing frontier for EthLib Keccak chi operands: exact-term capacity by monomial independence, quarter error per missing cross term",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Bilinear packing models and the quarter-error cost of a missing diagonal AND channel are known (#1760, #1313). The extension is the full cross-term matrix: cross monomials u_i AND v_j are linearly independent bilinear forms (evaluate at unit operand pairs), exact decoder outputs lie in the span of the m packed forms, so more than m exact cross terms would yield a nonzero kernel vector of the decoder coefficient map contradicting independence; every inexact cross term has a nonzero bilinear error form, hence errs on at least one quarter of operand pairs (half-ones rows, at least half of rows nonzero by pairing with a witness); coordinate packing of m cross terms attains the bound. Instantiated at the 38,400 EthLib chi correction channels with the pinned chi bit identity. Collision scout 2026-12-16 over all 2,041 track PR titles: no cross-channel/cross-AND/outer-product packing result; nearest #1760/#1313 merged, #1852/#926 open, #1483 closed unmerged.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-cross-channel-and-packing-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak-cross-channel-and-packing-frontier.json under Policy v7 (bundle imports [\"EthLib.Cryptography.Hash.Keccak.State\"] from pinned EthLib@212d502f; source has no import lines), then hosted preflight before signing. Locally verified 2026-12-16: assembled source (import Init, the EthLib import, hash-namespace wrapper) compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against a stub of the pinned EthLib Keccak State declarations (State, chi, ROUNDS, laneIndex, State.get/getD/bit, bitIndex copied from EthLib@212d502f), axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: cross-channel AND packing model, exact-term capacity by cross-monomial linear independence and decoder-coefficient kernel counting, quarter-error bilinear form count, coordinate-packing construction, EthLib chi operand identification, core-Lean formalization, and duplicate check against all track PR titles."
+  },
+  "limitations": "The packing model is bilinear packed word plus additive matrix decoder, which covers polynomial/field RMFE coefficient packing but not nonlinear decoders, list decoding, or worst-case error guarantees; operands are independent uniform vectors, as in the standard RMFE channel model, so the average is over operand pairs rather than over Keccak states with correlated chi operands. The bound is stated multiplied by four to avoid fractions, and the construction is stated for m <= 38,400^2. The result is unweighted over cross terms (the weighted diagonal frontier is #1760) and does not settle exact polynomial RMFE width d*(k): it prices approximate packing of the cross-term matrix by packed dimension m alone."
+}
