@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Streaming Keccak sponge memory classification: fooling-set prefixes force s >= k bits, no rate-only EthLib summary (formal)",
+  "claim": "Anchor at the pinned EthLib Keccak state (ethereum/EthLib@212d502f): 25 lanes read by State.get at laneIndex x y and built by State.ofFn, lanes 0 to 16 the 1088-bit Keccak-256 rate and lanes 17 to 24 the 512-bit capacity. Contribution.result proves the exact one-pass streaming memory classification for sponge absorption. (1) If 2^k message prefixes are pairwise distinguishable by some suffix continuation of the digest, any one-pass absorber whose whole memory after the prefix is an s-bit summary and which answers every suffix correctly has injective summary map and k <= s; at s = k the summary map is bijective (no wasted state); and s = k is attainable, so the bound is exact. For k = 1600 distinguishable full-state prefixes this gives 1600 <= s, at least 512 bits beyond the 1088-bit rate. (2) Anchored on EthLib states: a correct summary of the full state distinguishing every pair of distinct states under some suffix is injective on State and cannot factor through the rate lanes alone at any summary size: the State.ofFn zero state and the state differing only in capacity lane laneIndex 2 3 = 17 agree on every rate lane i < 17 yet must receive different summaries. Keeping only the rate part of a streaming Keccak-256 absorber is therefore impossible; the capacity lanes are forced memory.",
+  "novelty": "Fresh three-gate scan on 2026-12-15: credited ledger slugs and artifact bricks contain no fooling, streaming, one-pass or sponge-state result (all zero hits; 444 research submission slugs and 408 artifact bricks at research 9bf1c26d), and GitHub PR title search over open and closed keccak-proving PRs finds no fooling-set streaming memory bound (fooling set: 2 hits, both communication/CNF results distinguished below; streaming state: 6 hits, nearest #989). The mechanism is a fooling-set one-pass memory lower bound with exact attainability and equality-case bijection, anchored on pinned EthLib State.get/State.ofFn/laneIndex with an explicit capacity-lane witness. It is not an AND-gate count, not RMFE packing, not a census/helper/readout combination, and not a parameter variant of a credited family.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #989 (open): streaming check of the Keccak chi layer, input-first order needs 2^1600 states, row-major exactly 33",
+      "relationship": "A checker-order state count for verifying one chi layer in two input orders. Here the model is one-pass sponge absorption against arbitrary suffix continuations: 2^k suffix-distinguishable prefixes force s >= k summary bits for any correct absorber, with bijection at equality and attainability; no chi-layer checking order appears."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1062 (open): Keccak chi layer rectangle cover across the even/odd cut is exactly 9^n, nondeterministic communication",
+      "relationship": "Communication across a fixed input partition via rectangle covers. Here memory is a single one-pass summary of a prefix that must answer all suffixes; the fooling set is suffix-distinguishable prefixes, the bound is summary bits s >= k, and the anchored part separates rate lanes from capacity lane 17 of the EthLib state."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #945 (open): Keccak-256 sponge length-extension, squeezed rate leaves exactly 2^512 states, no rate-only extension",
+      "relationship": "Counts states consistent with squeezed rate output for length extension. Here no output is squeezed and nothing is counted: arbitrary correct one-pass summaries are classified (injective, s >= k, bijective at equality, attainable) and rate-only factoring of the EthLib state summary is impossible at any summary size via an explicit capacity-lane witness."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1149 (open): Keccak sponge rate/capacity exact counting, absorb bijection, capacity invariance, squeeze fibers",
+      "relationship": "Exact counting of absorb/squeeze fibers. The present result is a streaming space lower bound and classification for summaries answering suffix continuations, not a fiber count; the rate/capacity split enters as lanes 0-16 versus capacity lane 17 in the anchored impossibility of rate-only summaries."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1765 (closed): streaming buffer frontier for EthLib Hasher256, pending bytes equal total length mod 136, least buffer 1",
+      "relationship": "Buffer size for the concrete Hasher256 pending-byte state. Here the summary is an arbitrary s-bit one-pass memory for suffix-distinguishable prefixes of sponge absorption in general, with exact bound s >= k and equality-case bijection; no pending-byte buffer or Hasher256 interface appears."
+    }
+  ],
+  "research_direction": "One-pass streaming space for Keccak sponge absorption anchored on pinned EthLib state lanes: fooling-set memory classification and rate/capacity separation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Fresh three-gate anti-collision scan on 2026-12-15 over credited ledger slugs, artifact bricks (444 research submission slugs and 408 bricks at research 9bf1c26d) and GitHub open plus closed PR titles for fooling, streaming, one-pass and sponge-state; zero slug/brick hits and nearest PRs #989/#1062/#945/#1149/#1765 distinguished. The fooling-set bound, equality-case bijection, attainability and EthLib capacity-lane witness were derived for this submission; pinned EthLib laneIndex/State.get/State.ofFn are the anchor, no credited dependency is reused."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-streaming-fooling-set-capacity-classification.json",
+    "reproduce": "Run pnp format on both JSON files, then pnp check on the submission; trigger hosted preflight with an Open-Mathematics-Check PR comment and submit the signed claim for the hosted Lean checker. Locally verified by transcribing the pinned EthLib State/laneIndex/State.get/State.ofFn definitions and upstream State.get_ofFn, then Lean 4.36.0 lean --trust=0 exit 0, axioms exactly propext, Classical.choice, Quot.sound, no sorry/native_decide/bv_decide. Bundle imports [EthLib.Cryptography.Proofs.Hash.Keccak.State]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xBD2e00286459F841Fb2e3989B7cca970f184B939",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored under the user's direction: anti-collision scouting over credited slugs, bricks and PR titles, EthLib-anchored statement design, Lean proof including the core counting lemma, and submission record. No credited dependency is reused."
+  },
+  "limitations": "The bound is for deterministic one-pass absorbers whose entire post-prefix memory is an s-bit summary answering every suffix continuation correctly, over suffix-distinguishable prefix families; the anchored part assumes distinct EthLib states are suffix-distinguishable. It does not classify randomized or two-pass streaming, summaries with oracle access to the prefix, or concrete Hasher256 buffer implementations."
+}
