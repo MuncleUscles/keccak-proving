@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EVM SHA3 gas versus Keccak permutation count: jumps never coincide and 2*gas - 51*perm lies in [9, 69] with exact attainment classes",
+  "claim": "For an L-byte input, EVM SHA3 gas is gas L = 30 + 6*ceil(L/32) while proving keccak256 needs perm L = L/136 + 1 Keccak-f[1600] permutations (one per 136-byte rate block after pad10*1). One committed bundle proves: (a) step iff: gas jumps by exactly 6 on L -> L+1 iff L%32 = 0 and is otherwise flat, perm jumps by exactly 1 iff L%136 = 135 and is otherwise flat; (b) taxonomy/precedence: the two jumps never coincide (mod gcd(32,136)=8 separation, 0 versus 7), so every byte step is gas-only, permutation-only, or neither (17/4/523 per 544-byte joint period), and a permutation jump lands at word offset 7, 15, 23, or 31 where gas is flat; (c) masking: gas determines exactly the 32-byte word count and perm exactly the 136-byte block index, and over the joint period lcm(32,136)=544, gas(L+544)=gas L+102 and perm(L+544)=perm L+4; (d) tight ratio frontier: 9 + 51*perm L <= 2*gas L <= 69 + 51*perm L for all L, lower bound attained iff L%544 = 0, upper iff 129 <= L%544 <= 135. Gas per permutation thus tends to 51/2 with an exactly attained bounded oscillation, quantifying precisely how the two cost models fail to translate.",
+  "novelty": "The qualitative non-translation of EVM gas and AND-gate floors is an open research note (pr-318, SPHINCS call floor; earlier pr-244), and the permutation-count law alone is open (pr-951 blockCount frontier, pr-966 calls equal blockCount). No open or merged PR couples the gas schedule to the permutation count: searches for SHA3 gas, gas per permutation, gas frontier keccak, permutation count gas, 544 bytes keccak, and word boundary permutation jump return no matching PR on this track. The new step is the exact joint frontier: never-coinciding jumps, 17/4/523 step census per 544 bytes, word-offset taxonomy {7,15,23,31}, and tight drift bounds [9,69] with attainment residue classes, in one committed theorem.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving open PR #318 (129-call SPHINCS floor; EVM gas and AND-gate floors do not translate)",
+      "relationship": "Qualitative non-translation claim with the 30+6-per-word schedule noted; this bundle is the exact length-by-length frontier between gas and permutation count, which #318 does not state."
+    },
+    {
+      "reference": "keccak-proving open PR #951 (sponge blockCount frontier: jump iff rate divides len+1)",
+      "relationship": "Permutation/block count law alone at general rate; here it is coupled to the 32-byte gas word schedule, giving the never-coincide taxonomy and drift bounds."
+    },
+    {
+      "reference": "keccak-proving open PR #966 (sponge oracle dependence, calls equal blockCount)",
+      "relationship": "Call count equals block count; no gas schedule or joint-period analysis."
+    },
+    {
+      "reference": "keccak-proving closed PR #265 (first-round AND costs for EVM storage slot derivation) and merged PR #152 (Ethereum address derivation AND costs)",
+      "relationship": "EVM-entry AND-gate costs for fixed-size preimages; neither treats variable-length gas versus permutation count."
+    },
+    {
+      "reference": "EthLib keccak256 / spongeAbsorb at rate 136 and EVM SHA3 gas schedule (30 + 6 per word)",
+      "relationship": "Entry-point correspondence: perm is the EthLib block count at rate 136, gas is the opcode schedule; both restated self-containedly, no EthLib lemma imported."
+    }
+  ],
+  "research_direction": "Keccak proving cost versus EVM SHA3 gas: exact joint length frontier of the 32-byte word and 136-byte rate schedules",
+  "provenance": {
+    "discovery_basis": "Searched all 1760 keccak-proving PRs (763 open, 517 merged) by title locally plus GitHub body search for: gas, EVM, opcode, precompile, SHA3 gas, gas per permutation, 30 + 6, word gas keccak, gas frontier keccak, permutation count gas, 544 bytes keccak, word boundary permutation jump. Only gas hits were #318/#244 (qualitative note) and #1593 (DryGASCON, unrelated); inspected #318, #951, #966, #265, #152 at body level. Residual risk: body-level overlap in PRs not using these keywords.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sha3-gas-permutation-frontier.json",
+    "reproduce": "Run the pinned pnp check research/submissions/sha3-gas-permutation-frontier.json --lean (Lean 4.36.0). Selected theorem Sha3GasPermutation.sha3_gas_permutation_frontier. Source also compiles standalone with Lean core only (no imports); local check was standalone core Lean 4.36.0 compile only (no pnp check run at draft stage) (about 1.4s, standard axioms only), hosted Lean runs after claim submission."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x349a406b43fC8A71e4BB23212806478e45226Ec0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the joint-period (544) step taxonomy, mod-8 jump separation, word-offset classes, and tight drift bounds with attainment classes; formalized the full bundle in Lean core and ran the prior-art collision search. AI-assisted formalization; statement and proof machine-checked."
+  },
+  "limitations": "Cost-model arithmetic only: gas is the EVM SHA3 schedule (30 + 6 per word) and perm is the rate-136 block count; no circuit, AND-gate, or prover-runtime bound is proved, and memory-expansion gas for the SHA3 opcode's memory range is out of scope. The theorem quantifies the length-dependence mismatch between the two schedules, nothing about a particular prover implementation."
+}
