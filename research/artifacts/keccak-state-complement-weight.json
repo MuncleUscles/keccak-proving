@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+  ],
+  "source": "\nnamespace Contribution\n\n/-- Hamming weight of the state. -/\ndef weight (s : (Fin 1600 → ZMod 2)) : ℕ := ∑ i, if s i = 1 then 1 else 0\n\n/-- Bitwise complement of the state. -/\ndef compl (s : (Fin 1600 → ZMod 2)) (i : Fin 1600) : ZMod 2 := 1 + s i\n\ntheorem weight_compl (s : (Fin 1600 → ZMod 2)) : weight (compl s) + weight s = 1600 := by\n  unfold weight\n  rw [← Finset.sum_add_distrib]\n  have h : ∀ i : Fin 1600,\n      (if compl s i = 1 then 1 else 0) + (if s i = 1 then 1 else 0) = 1 := by\n    intro i\n    have h01 : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide\n    rcases h01 (s i) with h | h <;> simp [compl, h]\n  simp [h]\n\ntheorem compl_involutive (s : (Fin 1600 → ZMod 2)) : compl (compl s) = s := by\n  funext i\n  have h2 : ∀ a : ZMod 2, a + a = 0 := by decide\n  simp [compl, ← add_assoc, h2]\n\ntheorem compl_ne_self (s : (Fin 1600 → ZMod 2)) : compl s ≠ s := by\n  intro h\n  have h0 := congrFun h 0\n  have hne : ∀ a : ZMod 2, 1 + a ≠ a := by decide\n  exact hne (s 0) h0\n\ntheorem result :\n    (∀ s : (Fin 1600 → ZMod 2), weight (compl s) + weight s = 1600)\n    ∧ (∀ s : (Fin 1600 → ZMod 2), compl (compl s) = s)\n    ∧ ∀ s : (Fin 1600 → ZMod 2), compl s ≠ s :=\n  ⟨weight_compl, compl_involutive, compl_ne_self⟩\n\nend Contribution\n\n#print axioms Contribution.result",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
