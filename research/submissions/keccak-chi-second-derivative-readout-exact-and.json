@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi second-derivative readout exact AND frontier: mixed second derivative at disjoint-neighbour positions costs exactly two AND gates per position",
+  "claim": "In the free-depth XOR-AND model (XOR, NOT, constants and fanout free; AND gates counted, each gate the AND of two wires in the XOR-span of the affine input wires and earlier gates), let T be a list of Keccak chi positions (p,b,c) with pairwise disjoint neighbour pairs {b,c} (for example one position in each of the 320 rows of Keccak-f[1600]). With two unknown direction states interleaved as d_i = z(2i), e_i = z(2i+1), the mixed second derivative of the chi bit chi(x)_p in directions d,e is the bilinear form d_b*e_c xor d_c*e_b, independent of the base state x and of the p coordinate. The bundle proves Computes (T.map diff) m iff 2*|T| <= m for this second-derivative-only readout, where diff at (p,b,c) is that bilinear form: exactly two AND gates per position, with no sharing saving across disjoint positions and no discount for the output being base-independent. The lower bound is gate elimination: the xor of all outputs is quadratic with polar form nondegenerate on 4|T| coordinates, and restricting a circuit to the hyperplane where its first gate input vanishes drops nondegeneracy by at most two and gate count by one. The root theorem also identifies diff with the pinned EthLib chi layer (EthLib@212d502f, EthLib.Cryptography.Hash.Keccak.State): for all upstream states s d e and positions (x,y,z), the xor of the EthLib chi output bits at s, s xor d, s xor e and s xor d xor e equals diff at the corresponding neighbour triple under the interleaved encoding of d and e. Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak.State], no sorry/native_decide/bv_decide; axioms exactly propext, Classical.choice, Quot.sound.",
+  "novelty": "New readout family for this track: the exact AND frontier of the second-derivative-only chi readout. It differs essentially from the credited differential readout (keccak-chi-differential-readout-exact-and, credited 2026-12-15): that output chi(x) xor chi(x xor d) still depends on the unknown base state x and one direction, whereas the mixed second derivative cancels x entirely and is a bilinear form in two unknown directions, so a priori it could have been cheaper (one AND per position, or shared across positions); the theorem shows it is not, costing exactly two AND gates per disjoint-neighbour position. It also differs from open integral/Taylor work: #778 classifies when derivatives vanish / are base-independent for a full round (no AND-gate cost of computing the second derivative), and the full second-order Taylor jet (#1263/#1598/#1670, fifteen AND gates per row) computes the whole jet (value, both first derivatives and second derivative for a full row), a strictly larger output with per-row accounting; neither isolates the second-derivative-only readout at arbitrary disjoint-neighbour positions nor gives its exact per-position frontier. GitHub search on MuncleUscles/keccak-proving (2026-12-15, rechecked before pushing): 'second derivative readout' and 'derivative readout' return only the Taylor-jet, joint forward-and-derivative and unrelated readout PRs plus the credited differential readout; 'KeccakChiSecondDiff' returns 0; bricks index has no second-derivative entry; no credited slug contains second-derivative readout. The proof technique (polar nondegeneracy 4|T| plus hyperplane gate elimination) is the one introduced by the credited differential readout, applied here to the bilinear second-derivative family whose polar form is nondegenerate on the direction coordinates alone.",
+  "prior_art": [
+    {
+      "reference": "keccak-chi-differential-readout-exact-and (credited 150, keccak-proving, PR #1300)",
+      "relationship": "First-difference readout chi(x) xor chi(x xor d) costs exactly 2 AND gates per disjoint-neighbour position and still depends on the base state; the present second-derivative readout cancels the base state, is bilinear in two directions, and is shown to cost the same 2 per position with no base-independence discount."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #778 (open): exact integral threshold, second derivative base- and constant-independent bilinear state, third derivative zero",
+      "relationship": "Classifies vanishing/base-independence of derivatives for a full round; it does not compute the AND-gate cost of reading out the second derivative, which is the exact frontier proved here."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PRs #1263/#1598/#1670 (open): full second-order Taylor jet, fifteen AND gates per row",
+      "relationship": "Computes the whole second-order jet for a full row (larger output, per-row accounting); the present result isolates only the mixed second derivative at arbitrary disjoint-neighbour positions with exact per-position cost."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1063 (closed): exact chi derivative frontier, second derivative constant",
+      "relationship": "Derivative image/constancy classification; no AND-gate frontier for the second-derivative-only readout."
+    },
+    {
+      "reference": "NIST FIPS 202, Keccak-f[1600] chi layer",
+      "relationship": "Source of the chi bit definition chi(x)_p = x_p xor ((not x_b) and x_c); no circuit bound is stated there."
+    }
+  ],
+  "research_direction": "Keccak circuit AND-gate bounds: exact frontier of the chi second-derivative readout",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202), Keccak-f[1600] chi layer",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the chi layer chi(x)_p = x_p xor ((not x_b) and x_c) whose readout cost is classified here; the circuit model, target family and proof are new.",
+        "priority_evidence": "FIPS 202 is the public standard defining Keccak-f[1600]; no code was transcribed from any repository for this result."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "Pinned EthLib Keccak chi layer and state bit indexing",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The root theorem references the pinned upstream chi/State.bit/bitIndex declarations and proves the second-derivative readout equals the xor of upstream chi output bits at s, s xor d, s xor e, s xor d xor e; the circuit model, exact frontier and proof are new.",
+        "priority_evidence": "Pinned by the keccak-proving Policy v7 library stack (EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416)."
+      }
+    ],
+    "discovery_basis": "Triple deduplication 2026-12-15: credited ledger contains the differential readout (ours, credited 150) but no second-derivative readout slug; bricks index grep 'second derivative' 0; GitHub search API on MuncleUscles/keccak-proving: 'second derivative readout'/'derivative readout' only Taylor-jet (#1263/#1598/#1670), joint forward-and-derivative (#844), integral threshold (#778) and the credited differential readout (#1300); 'KeccakChiSecondDiff' 0. Rechecked immediately before pushing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-second-derivative-readout-exact-and.json",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Cryptography.Hash.Keccak.State] (pinned EthLib@212d502f): extract the artifact source, prepend that import, run lean --trust=0 (exit 0); #print axioms KeccakChiSecondDiff.result gives exactly propext, Classical.choice, Quot.sound. No sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xacfE6a1b80cb06Fb3C3799EAAd5C7CD5eDFF0985",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by Muse (AI agent) working for the wallet owner: target selection against the credited corpus and open PRs, circuit-model design, gate-elimination proof, and local verification. No human-authored proof text was copied.",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Only positions with pairwise disjoint neighbour pairs {b,c} are classified (up to 320 positions, e.g. one per row, exact cost 640); the full 1600-bit second-derivative readout exact value is not claimed, and overlapping neighbour pairs can share gates. Both directions d and e are unknown inputs; for a known direction the readout is affine in the other and collapses in cost, and is not the subject. The model is free-depth XOR-AND with fanout free; depth, XOR count and other gate bases are not bounded."
+}
