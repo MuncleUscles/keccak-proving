@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 sponge capacity query budget: 2^192 queries close at 128-bit, 2^193 exceed the pair term",
+  "claim": "Theorem SpongeQuery.result prices the capacity-collision term of Keccak-256 sponge indifferentiability, stated directly over EthLib.Cryptography.Models.KeccakBits absorb/index/stateBit/squeezeBytes. It proves in one conjunction: (1) absorption at the 1088-bit rate leaves every capacity bit untouched, at every coordinate with linear index at least 1088 the absorbed state equals the original, for every block; (2) squeezing the 32-byte digest reads only the rate, states agreeing on their first 256 state bits squeeze to identical bytes regardless of capacity; (3) quantified query thresholds for every q: q<=2^192 implies q*(q-1)<=2^385, q>=2^193 implies q*(q-1)>2^385, every capacity cap>=512 gives q*(q-1)<=2^(cap-127) for q<=2^192 (Keccak-512 cap=1024 included), q<=2^128 implies q*(q-1)<=2^256, and the pair count 2*choose(q,2)=q*(q-1) with choose(q,2)*2^128<=2^512 for q<=2^192. The 512-bit capacity buys a query budget of 2^192 at the 128-bit level, 64 bits beyond the digest birthday point, and lengthening the output cannot raise it, only widening capacity can.",
+  "novelty": "The capacity-collision term is isolated from the indifferentiability bound and its query cap computed exactly in both directions, bound to the pinned EthLib absorb/squeeze definitions: capacity invariance under absorption and rate-only squeezing identify the hidden 512 bits in the formal model, and the pair count converts them into the sharp power-of-two query threshold 2^192/2^193 at 128 bits, with the Keccak-512 capacity contrast.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/920",
+      "relationship": "Open exact Keccak-256 sponge collision frontier: capacity factor over the random-oracle birthday product. Different quantity: collision-search success, not the indifferentiability capacity-collision query budget with both-sides threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1549",
+      "relationship": "Open adaptive permutation-query collision search against Keccak-256 with exact failing-transcript count. Different bad event: digest collision search adaptivity, not capacity collisions between sponge queries or the 2^192 query cap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1175",
+      "relationship": "Open exact Keccak sponge capacity projection: absorb leaves capacity invariant, message recoverable. Same invariance ingredient, different result: no pair-count term, no query budget, no 128-bit threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/945",
+      "relationship": "Open Keccak-256 sponge length-extension frontier: squeezed rate leaves exactly 2^512 states. Counts hidden states after squeezing; does not price query pairs or the indifferentiability query cap."
+    }
+  ],
+  "research_direction": "Tight sponge indifferentiability terms and exact query budgets for pad10*1 keccak256 at >=128-bit security.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Read the pinned EthLib KeccakBits sponge definitions (absorb, squeezeBytes, keccak256 rate 1088/capacity 512) and the Keccak objective's sponge indifferentiability territory; searched open, closed and merged track PRs by operation names (absorb, squeeze, capacity, query) and title concepts (capacity collision, query budget, birthday, indifferentiability). Nearest neighbours are the open collision frontier #920, adaptive query collision search #1549, capacity projection #1175 and length-extension #945; none states the capacity-collision query cap with both sides.",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines Keccak-f[1600], the chi step and the sponge construction; EthLib KeccakBits is the pinned formal model.",
+        "priority_evidence": "FIPS 202 published 2015, predates this submission."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-sponge-capacity-query-budget.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak256-sponge-capacity-query-budget.json --lean. The selected theorem is in the artifact."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Bound the capacity-collision term to EthLib absorb/squeezeBytes, proved capacity invariance and rate-only squeezing in the pinned model, and computed the exact 128-bit query cap 2^192 (2^193 exceeding) with the Keccak-512 contrast in Lean 4."
+  },
+  "limitations": "This isolates the capacity-collision term of the sponge indifferentiability bound; it does not reprove the full simulator construction or remaining error terms. The threshold is for this pair-counting term: at 2^193 queries a sharper argument than the pair bound would be needed to certify 128-bit indifferentiability."
+}
