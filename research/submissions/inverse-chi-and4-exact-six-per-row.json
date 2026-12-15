@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Inverse Keccak chi needs exactly six four-input AND gates per row: fan-in 2 to 4 gives no saving",
+  "claim": "Exact AND4 frontier for one inverse Keccak chi row (chi^3 on 5 bits), anchored to the pinned EthLib chi declaration. The root theorem is a conjunction: (1) anchor: for every EthLib.Cryptography.Hash.Keccak.State A and lane i, (chi A).get i = A.get i ^^^ (~~~A.lane (i%5+1) (i/5) &&& A.lane (i%5+2) (i/5)) (EthLib get_chi); (2) exact frontier in the standard model where XOR/NOT (affine combinations) and fan-out are free and each gate is a four-input AND of affine combinations of the inputs and earlier gates. Functions are encoded as 32-bit truth-table masks: aB is the affine basis (constant 1 and the five input variables), iT lists the five inverse-chi output masks, Sp is membership in the XOR span, and Bld gs says the gate list gs is buildable gate by gate. (2a) for every buildable gate list gs, if all five inverse-chi outputs lie in Sp(aB ++ gs) then 6 <= gs.length; (2b) there exists a buildable list of exactly 6 gates whose span with aB contains all five outputs. So the inverse chi row costs exactly six AND4 gates: widening fan-in from 2 to 4 saves nothing. The lower bound is a first-gate obstruction: in a 5-gate circuit every gate class lies in the 11-dimensional wire space, so the first gate is a product of four affine forms whose class lies in that space; a meet-in-the-middle finite certificate (1,924 distinct affine triple products times 64 affine forms) shows every such product is itself affine, contradiction.",
+  "novelty": "New point in the fan-in threshold spectrum for the Keccak chi family, with a qualitatively stronger obstruction than the credited AND3 case (own PR #1470, credited 225 points 2026-12-15). Chi attains its exact 5 at binary AND, chi^2 drops from 7 to exact 5 when fan-in widens to 3, but inverse chi does not move at all: exact 6 at AND2, AND3, and now AND4. The AND4 lower bound does not follow from the AND3 result (each AND4 gate is strictly stronger: it simulates AND3/AND2 gates with constant-1 inputs, so a 5-gate AND4 circuit is not excluded by any AND3 lower bound), nor from the credited binary-AND exact 6. The proof needs a new first-gate certificate: products of four affine forms whose class lies in the 11-dimensional wire space are all affine, verified by a meet-in-the-middle enumeration (1,924 affine triple products x 64 affine forms) rather than the ordered-triple enumeration that sufficed at AND3. This is the fan-in threshold completion, not a parameter rerun: the gate model, the obstruction certificate, and the threshold conclusion (zero saving through fan-in 4, against chi^2 improving at fan-in 3) are each new. No credited slug and no open PR on this track states an AND4 exact frontier for inverse chi (rescanned 2026-12-15: 'and4' and 'four-input' zero hits among 596 open PR titles, merged-title search 'and4' zero hits, slug absent from research branch).",
+  "prior_art": [
+    {
+      "reference": "Credited inverse-chi-six-per-row (binary AND exact 6 per row)",
+      "relationship": "Binary gates only; an AND4 gate simulates several binary ANDs, so the binary lower bound does not imply the AND4 lower bound proved here. The upper bound construction is shared in spirit, the lower bound is new."
+    },
+    {
+      "reference": "Credited own PR #1470 (225 points, 2026-12-15): Inverse Keccak chi exactly six three-input AND gates per row",
+      "relationship": "AND3 exact 6, now credited. AND4 gates are strictly stronger than AND3 gates, so #1470 does not imply this result; the first-gate obstruction needs the new meet-in-the-middle four-factor certificate. Together they show fan-in 2->4 gives zero saving for inverse chi."
+    },
+    {
+      "reference": "Open PR #1509: Unbounded fan-in product gates collapse chi^2 to exactly 5R; chi^3 at least 5R",
+      "relationship": "For inverse chi (chi^3) it states only a 5-per-row lower bound at unbounded fan-in, leaving the exact value open. This submission closes the exact value at fan-in 4: exactly 6, so the unbounded-fan-in lower bound 5 is not tight at AND4."
+    },
+    {
+      "reference": "Open PR #1274: Exact fan-in threshold for Keccak chi^2, five AND gates iff fan-in at least three",
+      "relationship": "Chi^2 improves with fan-in (7 to 5); inverse chi provably does not (6 through AND4). The contrast is the threshold-spectrum point; neither result implies the other."
+    },
+    {
+      "reference": "Open PR #1322: Exact fan-in threshold for joint chi and chi^2 readout, ten gates iff fan-in at least three",
+      "relationship": "Joint forward readout, no inverse chi and no AND4 obstruction. Different function set and different gate-strength question."
+    },
+    {
+      "reference": "Open PR #1168: Inverse chi factored lift over any field, 6n polynomial lower bound",
+      "relationship": "Field polynomial-lift model, not Boolean AND4 circuits with free affine combinations. Model and cost measure differ."
+    },
+    {
+      "reference": "Open PR #1124: Inverse Keccak chi at depth two, exactly one second-layer AND per selected output",
+      "relationship": "Depth-2 binary-AND structure result. This submission is a size frontier at fan-in 4 with unrestricted depth; neither implies the other."
+    }
+  ],
+  "research_direction": "Keccak chi circuit complexity: exact AND-gate frontiers across fan-in for chi, chi^2, and inverse chi rows.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Rescanned 2026-12-15 (596 open keccak-proving PR titles, max #1932): 'and4' and 'four-input' zero hits; 'inverse chi' hits #1384 (GF(32) interpolation degree), #1168 (factored lift), #980 (triple readout) - none is an AND4 frontier; 'fan-in' hits #1891 (joint chi/chi^2), #1863 (unbounded fan-in, inverse chi only >=5/row), #918 (fan-in-two census). Credited slugs contain inverse-chi-six-per-row (binary) and no AND4 slug; merged title search 'and4' zero hits; slug file absent on research branch. An earlier unclaimed reserve PR #1554 with the core-Lean version was closed by the per-track open-submission cap before any claim or verdict; this is a fresh anchored submission after own #1470 was credited. Statement and proof derived directly; meet-in-the-middle certificate computed then formalized as chunked decide +kernel checks. Search limits: titles and slugs only, not full PR bodies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/inverse-chi-and4-exact-six-per-row.json",
+    "reproduce": "Bundle imports [EthLib.Cryptography.Proofs.Hash.Keccak.Steps] under Policy v7 pins (Lean 4.36.0, EthLib@212d502). Core part verified locally with lean --trust=0 (exit 0, dominated by the chunked decide +kernel certificate, about 684s and 5.9GB peak for the core version); #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound. No sorry, native_decide, or bv_decide. Anchor conjunct is EthLib's get_chi. Hosted checker reruns the full bundle."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x65B6599f5afa83eaff02f81367F2Cbe01C97fE85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the mask-encoded AND4 circuit model and exact-frontier statement, found the first-gate obstruction and meet-in-the-middle certificate, wrote the complete proof anchored to EthLib get_chi, and verified the core locally with lean --trust=0."
+  },
+  "limitations": "Checker-heavy proof, stated honestly: the lower-bound certificate is a finite enumeration discharged by chunked decide +kernel; local lean --trust=0 for the core version took about 684s and 5.9GB peak, and pnp check on the core version warned kernel-large-decide and verifier-timeout-risk (1100s budget), so external checkers with tighter memory or fuel may struggle even though the proof is kernel-valid. Scope: exactness is proved at fan-in 4 for a single row in the free-affine model; computation suggests the first-gate usable class is empty at AND5 and unbounded fan-in too, but that is not formalized here. The frontier part uses truth-table mask encoding (aB/iT as defined in the source); the anchor conjunct ties the statement to EthLib's chi lane formula."
+}
