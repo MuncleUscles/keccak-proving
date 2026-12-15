@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact in-place Keccak chi ancilla frontier: 7n AND updates with no temp bit, 5n with one garbage temp bit",
+  "claim": "ChiAncilla.result determines the exact ancilla-budget curve for computing the Keccak chi layer in place in the chi-update model. Coordinates are k=5r+i (row r, position i in 0..4). An operation upd r t su sv XORs (1+u)&&v into main bit 5r+t%5, where u is the ancilla bit if su else main bit 5r+(t+1)%5, and v is the ancilla bit if sv else main bit 5r+(t+2)%5; save r copies main bit 5r into the ancilla by assignment, overwriting garbage. The ancilla is never restored: this is an irreversible register-assignment model, not a clean-ancilla or reversible CNOT/Toffoli model. Theorem: for every row count n, (i) with no ancilla (every operation upd r t false false, so controls are the current chi neighbours) any program computing chi on all 5n coordinates for all inputs uses at least 7n updates, and 7n is attained; (ii) with one garbage ancilla bit any program computing chi uses at least 5n updates, and 5n is attained. For the Keccak-f[1600] chi layer n=320 the exact frontier is 2240 updates with no temp bit versus 1600 updates with a single temp bit for the whole layer: one temp bit saves 640 AND updates. The one-ancilla construction saves x0, then updates targets 0,2,4,1,3, using the saved x0 as first control of update 4 and second control of update 3; correctness uses (1+y2)&&x3=(1+x2)&&x3 and (1+y4)&&x0=(1+x4)&&x0, and the next row's save overwrites the garbage ancilla. The zero-ancilla construction repeats the length-7 word 0,2,0,4,1,3,0 per row. Lower bounds: with one ancilla every coordinate must be targeted at least once (an untargeted coordinate keeps its input value, but chi flips it on suitable neighbour bits), giving 5n; with no ancilla operations project to a per-row update word, and an exhaustive truth-table search formalized in Lean (search over all words of length at most 6, checked by decide) shows no word of length at most 6 computes a chi row, so each row needs at least 7 updates, giving 7n. The root statement also proves the bridge to the pinned upstream EthLib chi step: for every EthLib Keccak state and bit (x,y,z), (chi A).bit (bitIndex x y z) equals A[x,y,z] XOR ((NOT A[x+1,y,z]) AND A[x+2,y,z]). Artifact notation (statement-size compression only, same model): O is the operation type (save/upd), W one step, E execution (fold of W), C the chi bit function, U the update count, S the state type.",
+  "novelty": "First exact ancilla-budget tradeoff curve for in-place chi in the update model: the optimum jumps from exactly 7 updates per row with no temp bit to exactly 5 per row with one garbage temp bit, and one temp bit total (not per row) suffices for the whole 320-row layer. This sharpens the two-temporary-bit in-place construction and shows the no-temp in-place cost is exactly 7 per row, strictly above the unrestricted 5-per-row AND count, quantifying the in-place penalty and the exact value of a single temp bit (640 AND updates on the chi layer).",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #421 (open): in-place 5-bit chi using two temporary bits",
+      "relationship": "Construction only, with two temporary bits per row and no lower bound. Here one garbage temp bit total for all rows attains the optimum 5n, and the zero-temp optimum is proved to be exactly 7n."
+    },
+    {
+      "reference": "keccak-proving PR #780 (open): reversible chi layer, five Toffoli per row with any ancilla, two ancilla per row construction, garbage allowed",
+      "relationship": "Different resource model: reversible CNOT/Toffoli registers with ancilla initially zero. It does not price the zero-temp or one-temp in-place update cost; this result is in the irreversible assignment/update model and gives the exact 7n versus 5n curve there."
+    },
+    {
+      "reference": "keccak-proving PR #827 (open): inverse chi row in 7 in-place AND updates",
+      "relationship": "Gives a length-7 update word for inverse chi with no lower bound or optimality claim. Here length 7 is proved optimal for forward chi with no ancilla, and one temp bit is proved to drop the optimum to 5 per row."
+    },
+    {
+      "reference": "research slug chi-layer-exact-and-bijective (credited): chi layer exactly 1600 AND gates unrestricted",
+      "relationship": "Unrestricted AND count with arbitrary auxiliary wires. It does not constrain in-place computation or ancilla budget; the 7n no-temp optimum shows in-place computation without a temp bit costs strictly more than the unrestricted 5n."
+    },
+    {
+      "reference": "research slug inverse-chi-six-per-row (credited): inverse chi exactly 6 AND per row unrestricted",
+      "relationship": "Unrestricted inverse-chi count. The in-place update model here has different optima (7 per row no temp, 5 per row one temp) for forward chi."
+    },
+    {
+      "reference": "keccak-proving PR #1400 (open) Toffoli-depth/input-copy frontier; PR #1416 (open) input fan-out frontier",
+      "relationship": "Adjacent resource tradeoffs (depth, input copies, fan-out) in other models; neither determines the ancilla/temp-bit budget curve for in-place chi updates."
+    }
+  ],
+  "research_direction": "Determine ancilla/register-budget tradeoffs for Keccak chi circuits: exact update, Toffoli, and clean-ancilla costs as a function of available temporary bits.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the update model, one-temp construction order 0,2,4,1,3 with its two control identities, the targeting lower bound, and the truth-table word search directly; triple dedup against the 427 credited research-branch slugs (no ancilla/in-place/temp slug), no bricks index in the research tree, and GitHub open/merged PR search (closest: #421, #780, #827)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-inplace-ancilla-update-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-inplace-ancilla-update-frontier.json --lean. Locally verified with Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak.State] (pinned EthLib 212d502f), lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted model design, combinatorial argument, Lean implementation and verification."
+  },
+  "limitations": "The model is irreversible register assignment: save overwrites the ancilla and its final value is garbage, so this is not a clean-ancilla or reversible CNOT/Toffoli result and does not settle the clean-ancilla Toffoli curve. Updates are restricted to chi-coordinate form: target 5r+t%5 with controls the two chi neighbours or the ancilla; arbitrary affine controls, cross-row controls, and fused multi-round circuits are outside the model. The zero-ancilla lower bound uses a finite exhaustive truth-table search over update words of length at most 6, formalized and checked by decide in Lean."
+}
