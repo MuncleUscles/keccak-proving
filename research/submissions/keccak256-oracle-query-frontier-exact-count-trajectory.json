@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Keccak sponge oracle-query frontier: len/rate+1 queries, sharp rate boundary, and trajectory-determined digest over pinned EthLib",
+  "claim": "For the pinned EthLib sponge oracle forms (Internal.absorbBlocks, Internal.stateBeforeLastPermutation, Internal.spongeAbsorb, keccak256With and keccak256LanesWith, with the permutation supplied as an oracle), one statement proves the exact oracle-query frontier. The sponge absorbing phase makes exactly len/rate+1 queries at every rate, returning the plain-permutation state, and exactly one query iff len < rate or rate = 0. Keccak-256 over a counting oracle returns the plain keccak256 digest with exactly msg.size/136+1 queries (in particular one query iff msg.size < 136, two iff 136 <= msg.size < 272, and so on at each 136-byte boundary); the lane form returns keccak256Lanes with exactly lanes.size/17+1 queries. Oracle dependence is exact: two permutation oracles agreeing on the query inputs of a message (the full-block trajectory plus the final pad10*1 block, msg.size/136+1 inputs in all) give the same Keccak-256 digest, with no query outside that trajectory.",
+  "novelty": "No merged keccak-proving submission mentions keccak256With or keccak256LanesWith at all, spongeAbsorb appears only inside two XOR-AND circuit upper-bound records, the pnp bricks index (399 bricks) matches 0 for spongeAbsorb and absorbBlocks and only the two-call distinguishing-boundary brick for keccak256With, and GitHub track search returns total 0 for keccak256With. The new content is the exact oracle-query classification of the pinned sponge at every rate and length: query counts len/rate+1 (136-byte and 17-lane forms included), the sharp one-query boundary including the degenerate rate zero, value invariance under the counting oracle, and exact trajectory dependence of the digest. This is disjoint from the two-call distinguishing advantage, the indifferentiability bound, absorbBlocks split composition, and prefix-cache scheduling, none of which states the all-length query count or trajectory agreement. The root statement uses the pinned EthLib oracle declarations directly, imports only the Keccak definition module, no EthLib Proofs module and no custom wrapper; the only reachable custom definitions are the counting oracle, the query trajectory list, and the final padded-block query input.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Cryptography/Hash/Keccak.lean Internal.absorbBlocks/stateBeforeLastPermutation/spongeAbsorb, keccak256With/keccak256LanesWith",
+      "relationship": "Pinned sponge definitions with the permutation as a monadic oracle argument; the present result is the exact query-count and trajectory-dependence frontier of those definitions, proved without importing any EthLib Proofs module."
+    },
+    {
+      "reference": "research/submissions/keccak256-two-call-boundary.json (merged) exact two-call construction-only distinguishing boundary",
+      "relationship": "Distinguishing advantage at total padded cost at most two; it does not state the exact query count len/rate+1 for arbitrary lengths and rates, the rate-zero boundary, or trajectory agreement for the digest."
+    },
+    {
+      "reference": "research/submissions/keccak256-indifferentiable-tight.json (merged) sponge indifferentiability with the tight Bertoni et al. bound",
+      "relationship": "Indifferentiability bound in the number of game queries; the present bundle is the exact per-message query count and the exact set of query inputs determining one digest, a disjoint statement."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #949 (closed) Exact EthLib Keccak absorbBlocks split frontier: m+n blocks fold with no seam permutation",
+      "relationship": "Split composition of block absorption; it does not count oracle queries, treat stateBeforeLastPermutation or spongeAbsorb, or classify trajectory dependence."
+    },
+    {
+      "reference": "research/submissions/keccak256-pad10-multiblock-sponge.json (merged) multi-block keccak256 as FIPS 202 sponge on M || pad10*1",
+      "relationship": "Sponge equivalence and permutation count for a transcribed leanVM hash; the present result is over the pinned EthLib oracle declarations themselves, at every rate, with trajectory agreement."
+    }
+  ],
+  "research_direction": "Keccak sponge oracle complexity: exact permutation-query count and trajectory dependence over pinned EthLib",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-256/512 sponge (FIPS 202)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the sponge with the permutation as a monadic oracle argument (absorbBlocks, stateBeforeLastPermutation, spongeAbsorb, keccak256With, keccak256LanesWith) at the pinned revision; the present frontier counts and classifies exactly those oracle queries.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search on 2026-12-15: merged keccak-proving submissions (382) contain no keccak256With or keccak256LanesWith text and spongeAbsorb only in two circuit upper-bound records, artifacts (346) mention keccak256With only inside circuit/indifferentiability bundles; pnp bricks index (399 bricks, keccak-proving) matched 0 for symbol spongeAbsorb and symbol absorbBlocks and 1 (two-call boundary) for symbol keccak256With; GitHub PR search in the track returned total 0 for keccak256With. Nearby occupied families checked and avoided: Hasher256 streaming (open PR #805), pi 24-cycle (open PR #648), unpad characterization (open PR #628), duplex overwrite (open PR #906), Keccak-512 frontier (open PR #1012)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-oracle-query-frontier-exact-count-trajectory.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak256-oracle-query-frontier-exact-count-trajectory.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB3e80F177f631a8776a5027E6Cf833612f9e445E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact Keccak sponge oracle-query frontier over the pinned EthLib oracle declarations (spongeAbsorb len/rate+1 queries with the sharp one-query boundary including rate zero, keccak256With msg.size/136+1 queries, keccak256LanesWith lanes.size/17+1 queries, and trajectory-agreement determination of the Keccak-256 digest), plus anti-duplicate search across merged artifacts, the bricks index and track pull requests. Formalized for linlin116226-blip."
+  },
+  "limitations": "The frontier is the exact query count and trajectory dependence of the pinned EthLib sponge construction: it does not prove indifferentiability, collision or preimage resistance, a lower bound over other sponge implementations, or that every individual query is essential for every message."
+}
