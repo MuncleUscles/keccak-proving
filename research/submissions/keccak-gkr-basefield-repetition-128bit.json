@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Base-field Keccak GKR needs exactly 6 repetitions at 128-bit: 5 fail, 4 grind bits rescue 5",
+  "claim": "Theorem Repeat128.result prices running the 24-round cubic chi GKR/sumcheck reduction over the base field KoalaBear p=2130706433 instead of KoalaBear^5, stated directly over EthLib.Cryptography.Models.KeccakBits.chi. In signed (+-1) encoding the chi gate is x*(1-(1+y)*(1-z)/2), cubic, and the binding conjunct proves that gate equals sgn (chi a x y z) for every state and coordinate over every field of characteristic not two. Within one repetition the 24 cubic rounds charge by union bound: bad sets of size at most 3 per round have union at most 72. Across repetitions the charge multiplies: t independent repetitions with per-repetition bad sets of size at most 72 have at most 72^t accepting tuples, and bad sets of size exactly 72 attain 72^t, so the product law is tight. The exact 128-bit repetition frontier follows in both directions for every t: every t>=6 closes (72^t*2^128<=p^t) and every t<=5 provably does not (p^t<72^t*2^128); five repetitions buy about 124.1 bits and the sixth overshoots to about 148.9. Five repetitions are rescued by exactly 4 grinding bits (72^5*2^128<=p^5*2^4) and 3 grinding bits provably do not suffice, for every grinding count on each side.",
+  "novelty": "The base-field repetition frontier is isolated as an exact both-sides threshold with a tight product law: per-instance KoalaBear^5 error bounds, grinding budgets for a fixed schedule, shared-challenge batch caps and communication frontiers none of them state how many independent base-field repetitions close at 128 bits, that five provably fall short, or that exactly four grinding bits rescue the five-repetition schedule. The union-within/product-across composition and its tightness show the threshold is a real boundary, not union-bound slack.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/754",
+      "relationship": "Credited exact adaptive error for 24 layers of cubic chi sumcheck over KoalaBear^5, per instance. It does not price base-field repetitions or state a repetition threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/796",
+      "relationship": "Open exact adaptive grinding budget for the 24-round GKR schedule over KoalaBear^5. Different quantity: grinding attempts against a fixed quintic schedule, not independent base-field repetitions with a tight product law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/971",
+      "relationship": "Open communication and masking-randomness frontier for cubic chi sumcheck: 3 field elements per round, 72 for 24 layers. Same round shape, different frontier: it does not bound repetition count at 128 bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1659",
+      "relationship": "Open shared-challenge batch cap: how many instances share one KoalaBear^5 challenge set. Different mechanism: union over instances under shared challenges, not product over independent base-field repetitions of one instance."
+    }
+  ],
+  "research_direction": "Exact >=128-bit soundness, repetition and grinding frontiers for Keccak-f[1600] GKR/sumcheck reductions.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Read the pinned EthLib KeccakBits chi model and the Keccak objective's GKR/sumcheck >=128-bit territory; searched open, closed and merged track PRs by operation names (chi, sumcheck, grinding, KoalaBear) and title concepts (repetition, base field, independent repetitions, product bound, grinding rescue). Nearest neighbours are the credited per-instance KoalaBear^5 error bound #754, the open grinding budget #796, the open communication frontier #971 and the open shared-challenge batch cap #1659; none states the base-field repetition threshold with tightness. No prior merit rejection of this result was found.",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines Keccak-f[1600] and the chi step; EthLib KeccakBits is the pinned formal model.",
+        "priority_evidence": "FIPS 202 published 2015, predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/754",
+        "title": "Exact adaptive error for 24 layers of cubic chi sumcheck with EthLib iota bits",
+        "authors": [
+          "keccak-proving contributor"
+        ],
+        "relationship": "Credited per-instance KoalaBear^5 cubic-round error bound; no base-field repetition threshold.",
+        "priority_evidence": "Credited track PR #754 predates this submission."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-basefield-repetition-128bit.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-gkr-basefield-repetition-128bit.json --lean. The selected theorem is in the artifact."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the union-within/product-across repetition law for base-field Keccak GKR, proved its tightness, bound the cubic gate to EthLib chi, and computed the exact 128-bit repetition threshold (6 repetitions, 5 insufficient) and the exact grinding rescue (4 bits, 3 insufficient) in Lean 4."
+  },
+  "limitations": "The per-repetition charge of 72 is the 24-round cubic-round union bound over the base field; adaptive multi-round analyses can charge slightly less per repetition, which does not move the threshold because five repetitions fall short by about 3.9 bits. Repetitions are charged as independent; commitment openings and the Fiat-Shamir instantiation compose on top of this challenge-sampling budget."
+}
