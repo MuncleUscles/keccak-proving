@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact sparse-coefficient batching frontier for Keccak chi constraints: weight-one coefficients accept at most 1/(w+1), equality iff at most two violations",
+  "claim": "For randomized batching of Keccak-f[1600] chi AND constraints with sparse coefficients -- each coefficient drawn uniformly from the weight-at-most-one alphabet {0} union {x^j : j < w} in GF(2)^w, so multiplication is a shift and the alphabet size is capped at w+1 by the RMFE width w -- the acceptance frontier is classified exactly. Let acc(w,e) be the number of sparse-coefficient assignments to e violated chi constraints whose weighted error sum vanishes. The root theorem, stated over the pinned Policy v7 EthLib Keccak chi (EthLib.Cryptography.Hash.Keccak.chi on EthLib.Cryptography.Hash.Keccak.State), proves three things. (1) For e+1 claimed chi outputs B i that all differ from chi (A i) of their inputs, acc(w,e+1) <= (w+1)^e: of the (w+1)^(e+1) assignments at most a 1/(w+1) fraction accept, because the first coefficient is forced by the tail. (2) For width w >= 2 this bound is attained iff e <= 1, i.e. iff at most two chi constraints are violated: one violated constraint admits exactly 1 accepting assignment (the zero coefficient), two admit exactly w+1 (the two coefficients must be equal), and for at least three violated constraints the bound is strict, because the tail (x^0, x^1, 0, ...) has weight-two error sum x^0 + x^1, which no weight-at-most-one coefficient can cancel. (3) The lane equation (chi A).a0 = A.a0 XOR ((NOT A.a1) AND A.a2) identifies the AND constraints being batched. In particular sparse batching at width w has soundness error at most 1/(w+1) per batch and needs alphabet w+1 >= 2^t for 2^-t soundness, i.e. width exponential in the security parameter, unlike parity batching; at the deployed RMFE width w = 52 the cap is 1/53, attained at two violated constraints. Proved in Lean 4.36.0 with axioms propext/Classical.choice/Quot.sound only.",
+  "novelty": "Searched on 2026-12-14: all 424 credited research/submissions slugs on the research branch (sparse appears only in sparse-unit-sixteen-channel-packing), the bricks index (370 indexed; queries 'sparse coefficient batching', 'monomial coefficient batching chi', 'weight-one coefficient', 'SparseCoefficientExact', 'sparse batching soundness' all zero matches), all 565 open plus 690 closed PR titles (424 merged), and GitHub issue search for the theorem name and phrases (zero hits). No sparse/monomial-coefficient batching result exists on this track. The nearest regimes randomize differently: coefficient-alphabet caps (open PR #850) bound acceptance by 1/|S| for an arbitrary coefficient set S in a field, with no sparsity constraint tying |S| to the RMFE width and no classification of when the bound is attained; here the alphabet is exactly the weight-at-most-one vectors, so |S| = w+1 is forced by the width, and the new content is the exact equality classification -- attained iff at most two constraints are violated, strict for w >= 2 and at least three violations via the unreachable weight-two tail sum -- with the width-52 cap 1/53 as a corollary. Parity batching (open PR #990, error 2^-k), sign-only batching (open PR #1106) and fixed-weight parity batching (open PR #1095) use dense or sign coefficients over GF(2)/integers, not shift-only monomial coefficients in GF(2)^w. Monomial-encoder RMFE packing (open PR #1289) classifies encoder exponent sets for channel packing, not checking-coefficient soundness. Subset sampling (open PR #1303) has linear (N-s)/N acceptance; sparse batching keeps every constraint in one combination but caps soundness at 1/(w+1). The pinned EthLib chi definition supplies only the chi step itself; the sparse-coefficient acceptance frontier over violated claimed chi outputs, with its exact equality classification, is proved here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/850",
+      "relationship": "Coefficient alphabet caps on digest-claim batching: exact 1/|S| worst case for an arbitrary coefficient alphabet S, base-field coefficients at 31 bits, adaptivity collapses (open). Different object: S is unconstrained and can be exponentially large in the field; here S is the weight-at-most-one alphabet in GF(2)^w, so |S| = w+1 is capped by the RMFE width, and the exact equality classification by violated count (attained at one and two violations, strict for w >= 2 at three or more, via the weight-two tail obstruction) is not in the alphabet-cap result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/990",
+      "relationship": "Parity batching of all 38,400 Keccak chi AND constraints with error exactly 2^(-k) (open). Dense GF(2) parity coefficients amplify exponentially in the number of batches; sparse monomial coefficients are shift-only but a single batch is capped at exactly 1/(w+1) worst-case acceptance, classified here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1106",
+      "relationship": "Sign-only batching of Keccak chi constraints: odd-weight errors never escape, pairs exactly half, central-binomial frontier (open). Signs are dense integer coefficients; the sparse alphabet {0} union {x^j} in GF(2)^w has a different exact frontier, with equality exactly at one and two violated constraints."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1095",
+      "relationship": "Fixed-weight parity batching of Keccak chi constraints is unsound: even weight always escapes (open). Fixes the weight of the whole coefficient vector over GF(2); here each coefficient individually has weight at most one in GF(2)^w, and acceptance is at most 1/(w+1) with the stated strictness classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1289",
+      "relationship": "Monomial-encoder binary polynomial RMFE packing is exactly AP-free exponent classification (open). Classifies monomial encoders for packing channels; it does not analyze randomized checking coefficients, acceptance counts, or soundness of sparse batching of chi constraints."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1303",
+      "relationship": "Exact subset-sampling frontier for Keccak chi constraint checking: acceptance C(N-e,s)/C(N,s), worst case (N-s)/N (open). Samples which constraints are checked; sparse-coefficient batching checks one combination of all constraints with shift-only coefficients and has the 1/(w+1) frontier proved here."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines Keccak-f[1600] and the chi step whose AND constraints are batched here. The standard contains no randomized checking or batching soundness analysis."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned Policy v7 EthLib Keccak module defining State and chi (the nonlinear AND step of Keccak-f[1600]). It contains no randomized checking, batching, or soundness analysis. Here chi is the upstream object whose claimed outputs are batched: the root theorem states the sparse-coefficient acceptance bound for claimed outputs differing from chi of their inputs, classifies equality exactly (attained iff at most two violated constraints, for width at least two), and proves the first chi lane AND equation."
+    }
+  ],
+  "research_direction": "Soundness-backed Keccak GKR/sumcheck checking regimes: exact acceptance frontiers for sparse-coefficient batching of chi constraints under GF(2) RMFE width caps",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step; the chi AND constraints are the checking instance whose sparse-coefficient batching frontier is classified here.",
+        "priority_evidence": "FIPS 202 published 2015, long before this proof; it contains no batching soundness result."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/850",
+        "title": "Coefficient alphabet caps Keccak digest-claim batching: exact 1/|S| worst case, base-field coefficients at 31 bits, adaptivity collapses",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Closest prior checking regime: arbitrary coefficient alphabets. The weight-at-most-one sparsity constraint, width cap |S| = w+1, equality classification by violated count, and width-52 instantiation are the new step here.",
+        "priority_evidence": "Open PR #850 predates this submission; searched 2026-12-14 among 565 open and 690 closed PR titles, 424 credited slugs, and 370 indexed bricks with zero sparse-coefficient batching matches."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Hash.Keccak (pinned Policy v7 upstream)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines EthLib.Cryptography.Hash.Keccak.State and chi, the pinned upstream declarations the root theorem is stated over; the sparse-coefficient batching frontier is the new step here.",
+        "priority_evidence": "Pinned in .open-math/open-policy.json (Policy v7, EthLib 212d502f4cdecf59985e427a7c31e5a623be5416) before this submission; the module contains no batching soundness result."
+      }
+    ],
+    "discovery_basis": "Searched credited research/submissions slugs (424), bricks index queries for sparse/monomial/weight-one coefficient batching and the theorem name (370 indexed, 0 matches), GitHub open+closed PR titles (565 open, 690 closed, 424 merged) for sparse/monomial/batching/alphabet, and GitHub issue search for SparseCoefficientExact and the phrases 'sparse coefficient batching' / 'monomial coefficient batching' (0 hits) on 2026-12-14. Search limits: PR bodies were title-searched only, so an unmerged PR body could in principle overlap; credited records were slug-searched and bricks were query-searched."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-sparse-coefficient-batching-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-sparse-coefficient-batching-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB9ad71895bd22E280C43d15171D4E4A336a45e2b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the sparse-coefficient batching regime by competition search across credited slugs, bricks, and open/closed PR titles; stated and proved the exact acceptance bound acc(w,e+1) <= (w+1)^e for violated claimed chi outputs and its equality classification (attained iff at most two violated constraints for width at least two, strict beyond via the unreachable weight-two tail sum); anchored the root theorem to the pinned EthLib Keccak chi, proving its first lane AND equation, in Lean 4.36.0, verified locally with lean --trust=0 exit 0 and axioms propext/Classical.choice/Quot.sound only."
+  },
+  "limitations": "The theorem classifies uniform independent weight-at-most-one coefficients in GF(2)^w exactly: acc(w,e+1) <= (w+1)^e for e+1 violated chi constraints, with equality iff e <= 1 when the width w >= 2 (one violated constraint: 1 accepting assignment; two: w+1; three or more: strict). It does not analyze weight-at-most-s coefficients for s >= 2, repeated independent batches, adaptive coefficient choice, or GKR/sumcheck challenge soundness; those regimes have different frontiers and are distinguished in prior_art. The Keccak tie is through the pinned EthLib chi: the bound is stated for claimed outputs differing from chi of their inputs and the root theorem proves the first chi lane AND equation (chi A).a0 = A.a0 XOR ((NOT A.a1) AND A.a2); the remaining lanes and rows are the same cyclic AND pattern, and the frontier classification itself is proved for general width w and violated count."
+}
