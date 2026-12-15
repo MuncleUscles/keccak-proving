@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Batch private-length pad10*1 keccak256 with one shared selector costs exactly 1080B AND gates",
+  "claim": "For a batch of B one-block Keccak-256 messages sharing one private byte length l <= 135, with the 135 unary selector bits t_b = [b < l] as inputs and arbitrary 1080-bit message registers whose bits at or beyond l are unconstrained, the output is the B EthLib pad10*1 padded rate blocks (message bytes below l, then EthLib paddingByte at RATE_256, byte 135 carrying the final pad one). One committed bundle proves: (a) lower bound: every gate family with affine readout computing all B padded blocks has at least 1080*B gates, even if the gates are arbitrary functions, because the second finite difference in the length step b to b+1 and message bit t extracts exactly the masked bit t and kills every affine input form, so the 1080*B identity factors through the gates; sharing one selector across the batch therefore saves no AND gates. (b) attainment: 1080*B masking gates, each the AND of a selector coordinate and a message coordinate, with affine readout, compute the EthLib padded blocks exactly, including the 0x81 last byte at l = 135. (c) zero-register collapse: if register bits at or beyond l are guaranteed zero, the same padded blocks are affine in the selector and message inputs, so zero gates suffice. The masking cost is thus exactly the price of unconstrained register tails, per message, with no batch discount.",
+  "novelty": "The B = 1 case recovers the merged private-length pad10*1 exact 1080 AND result and is not claimed as new. What is new here is the batch frontier with one shared selector across B messages (exact 1080*B, so selector sharing buys input-width compression at zero AND saving and no batch discount), the lower bound against arbitrary gate functions with affine readout rather than only AND gates, the zero-register collapse frontier in the same bundle, and the root statement over EthLib paddingByte/RATE_256 output bits instead of an abstract padded-block model. Merged bit-oriented pad pricing is the single-message rate-r analogue; merged selector-derivation pricing (127 gates from a binary length) is complementary and not reproved here.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving merged keccak-pad10star1-private-length-exact-1080-and (PR #813, exact AND cost of private-length pad10*1 for one-block Keccak-256: 1080 gates iff with a unary length selector)",
+      "relationship": "Closest prior work and the B = 1 case of this bundle: same selector model, masking construction and second-difference extraction idea for one message. This bundle extends to a batch sharing one selector, strengthens the lower bound to arbitrary gate functions, adds the zero-register collapse, and roots the output in EthLib paddingByte/RATE_256; the single-message 1080 result itself is not new."
+    },
+    {
+      "reference": "keccak-proving merged keccak-bit-private-length-pad10star1-exact-and (bit-oriented private-length pad10*1 costs exactly r-2 AND gates at rate r)",
+      "relationship": "Single-message bit-oriented analogue at general rate; no batch, no shared selector, no EthLib paddingByte root statement."
+    },
+    {
+      "reference": "keccak-proving merged binary-length-unary-selector-127-and (deriving the unary length selector from a binary length costs exactly 127 AND gates)",
+      "relationship": "Prices selector derivation, which this bundle takes as input; a batch sharing one length could share that derivation, but the composition is not formalized here."
+    },
+    {
+      "reference": "keccak-proving open PR #843 (exact multi-block private-length pad10*1 and general B-bit selector AND frontiers, composed)",
+      "relationship": "Adjacent open work on multi-block padding and binary-selector composition for one message; this bundle is one-block batch padding with a shared unary selector, a different axis."
+    },
+    {
+      "reference": "keccak-proving merged pad-blocks-free / pad-block-ladder (public-length padding is AND-free, n-permutation ladder 38400*n - 1344)",
+      "relationship": "Public-length padding costs no AND gates; this bundle prices the private-length masking that public length avoids, and the zero-register collapse is the corresponding free case."
+    },
+    {
+      "reference": "keccak-proving merged private-length-selector-validity-defect (invalid selectors prove a strictly longer message)",
+      "relationship": "Selector validity semantics for private-length padding; this bundle assumes valid selector patterns parametrized by l <= 135 and prices gate count, not validity defects."
+    },
+    {
+      "reference": "EthLib pinned EthLib.Cryptography.Hash.Keccak: paddingByte, RATE_256",
+      "relationship": "Upstream declarations used load-bearing in the root statement: output bits are message bits below l and EthLib paddingByte bits at RATE_256 above l, including byte 135."
+    }
+  ],
+  "research_direction": "pad10*1 keccak256 circuit cost: exact AND frontier for batch private-length padding with a shared unary length selector",
+  "provenance": {
+    "discovery_basis": "Searched all 427 merged keccak-proving submissions locally by title/claim (pad, selector, private-length, batch, keccak256 length/frontier) and read the closest merged claims (1080 one-block, r-2 bit-oriented, 127 selector derivation, pad-blocks-free). GitHub PR search (gh, second-account config, open and closed) for: batch private-length pad ([]), shared selector pad ([]), multiple messages private length pad ([]), 1080 batch (only unrelated merged #1080); adjacent open #843 multi-block selector composition inspected at title/body level. An earlier rotation-symmetry candidate was abandoned after collision with open #150 and closed #1378. EthLib paddingByte/RATE_256 signatures read as text from local ethlib-7e6e Hash/Keccak.lean (different commit from keccak pin 212d502f, noted in limitations) and cross-checked against merged artifacts importing EthLib.Cryptography.Hash.Keccak and using RATE_256/paddingByte.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-batch-shared-selector-pad-exact-and.json",
+    "reproduce": "Run the pinned pnp check research/submissions/keccak256-batch-shared-selector-pad-exact-and.json --lean (Lean 4.36.0, Policy v7 imports in meta). Selected theorem KeccakBatchPad.batch_pad_exact. Not locally import-compiled: no local EthLib/Mathlib build was run; a core-Lean replica of the paddingByte bit formula and selector-delta identity compiles standalone with Lean 4.36.0 in about 1.5s. Hosted Lean verification is pending after claim submission."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x349a406b43fC8A71e4BB23212806478e45226Ec0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the batch extraction identity (second finite differences isolate each of the 1080*B masked bits and annihilate affine input forms), the exact 1080*B frontier with shared selector, the masking-gate construction with EthLib paddingByte readout including the l = 135 last byte, and the zero-register collapse; formalized the bundle against EthLib paddingByte/RATE_256; ran merged-corpus and GitHub open/closed collision searches and the core-only auxiliary compile. AI-assisted formalization; statement and proof to be machine-checked by hosted Lean."
+  },
+  "limitations": "One-block messages only (l <= 135) at the Keccak-256 rate; multi-block private-length padding is not priced. The unary selector bits are inputs: deriving them from a binary length is not included in the 1080*B count (merged work prices that derivation at 127 gates for one length, which a batch could share, but that composition is not formalized here). The gate model is affine readout over ZMod 2 in the constant, selector, message and gate bits; the lower bound is proved for arbitrary gate functions in that readout model, and attainment uses depth-one AND gates. Not locally compiled with EthLib/Mathlib imports (no local EthLib build; keccak pin 212d502f declarations paddingByte/RATE_256 checked as text against a local EthLib checkout at a different commit and against merged artifacts importing EthLib.Cryptography.Hash.Keccak); a core-Lean replica of the paddingByte bit formula and selector-delta identity compiles standalone in about 1.5s, and the full bundle awaits hosted Lean verification."
+}
