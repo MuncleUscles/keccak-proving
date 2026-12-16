@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's multilinear::poly_eval: Horner folding equals coefficient-times-power evaluation (polyEval coeffs x = sum_i coeffs[i]*x^i)",
+  "claim": "leanVM's pinned multilinear::poly_eval (crates/stable_prover/primitives/src/multilinear.rs L81-85 at d3228718) evaluates a constant-first coefficient list by a reversed Horner fold, acc*x+c. It is used by the Keccak GKR prover: keccak_gkr/src/layer.rs L44 starts each sumcheck at poly_eval(&product,s) and L148 advances it at poly_eval(&coeffs,challenge); skip.rs L100 folds per-pack polynomials. We transcribe that fold as Poly.polyEval (foldr form) and prove, in every commutative semiring, for every coefficient list and point, that Poly.polyEval coeffs x equals the standard coefficient-times-power sum sum i in range coeffs.length, coeffs.getD i 0 * x^i. The empty list evaluates to 0; coeffSum uses getD 0 past the end, matching the Rust slice semantics. Proof is by list induction with Finset.sum_range_succ' and Finset.mul_sum; verified with Lean 4.36 and pinned Mathlib fc4f59e5, axioms propext/Classical.choice/Quot.sound only.",
+  "novelty": "Checked 2026-12-16 by listing keccak-proving research/artifacts (433 artifacts) and research/submissions and grepping for poly_eval/polyEval/horner: no artifact transcribes or proves the multilinear.rs::poly_eval Horner fold. The two hits named polyEval are unrelated: keccak-gkr-power-basis-eval.json defines a byteSums/evalBits helper over power-basis words, and the middle-state/opening-artifacts define packetPoly; neither is the coefficient Horner fold nor the coeffs[i]*x^i identity. pr-312 proves multilinear::fold (a different routine), pr-311 index_mle, pr-300 dot; none proves poly_eval.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/multilinear.rs",
+      "relationship": "poly_eval transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "Call sites of poly_eval in the Keccak GKR sumcheck (L44, L148), cited for scope only."
+    }
+  ],
+  "research_direction": "Pinned stable-prover multilinear helpers under Keccak GKR sumcheck: poly_eval transcribed and its Horner-vs-coefficient-sum identity proved",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/multilinear.rs",
+        "title": "leanVM stable_prover primitives multilinear.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "poly_eval transcribed and proved; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit d3228718029c792de015f75f469624ba2ac8f080 (the track README leanVM pin) predates this submission; read 2026-12-16."
+      }
+    ],
+    "discovery_basis": "Read the Horner fold every Keccak GKR sumcheck round calls and proved it equals the standard coefficient-times-power evaluation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-poly-eval.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanvm-poly-eval.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x787CdA6Db0ccF2acE7a04c2b2005c3094B99e10E",
+    "contributions": "Target selection, transcription, statement and Lean by calmanzeng with an AI agent; compiled locally with Lean 4.36.0 and pinned Mathlib fc4f59e5, axioms checked.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Generic commutative-semiring statement; the concrete F128 field arithmetic and the sumcheck soundness are proved elsewhere. Does not verify the compiled Rust binary; scope is the pure Lean transcription of poly_eval."
+}
