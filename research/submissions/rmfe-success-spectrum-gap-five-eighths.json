@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "RMFE success spectrum for EthLib chi AND channels: exact, rank-one three-quarter, or at most five-eighths; no success in (5/8, 3/4)",
+  "claim": "RmfeSuccessSpectrum.result proves, in Lean 4.36.0 importing EthLib.Cryptography.Hash.Keccak (EthLib pin 212d502f), the exact success spectrum of binary RMFE packing, instantiated at EthLib's Keccak chi layer. For every channel count k, width d, additive encoders embL/embR landing in d-bit packed words, additive decoder proj, and bilinear packed product mul (GF(2) polynomial RMFE with carry-less convolution is the motivating instance), exactly one of three regimes holds for success over uniform operand pairs u,v < 2^k: (1) the packing is exact on every pair; (2) it succeeds on exactly three quarters of pairs, 4 * successCount = 3 * 2^(2k), and then the error word is rank one, errorWord u v = alpha u * beta v * e for nonzero additive bit-valued forms alpha, beta and a fixed e != 0, so it fails exactly on the quarter of pairs with alpha u = beta v = 1; or (3) it succeeds on at most five eighths of pairs, 8 * successCount <= 5 * 2^(2k). In particular no packing has success fraction in the open interval (5/8, 3/4): the three-quarter threshold is isolated, and every extremal non-exact packing is classified. Conversely every rank-one error word of that shape vanishes on exactly three quarters of pairs. Both tiers are sharp at width 2 for 2 channels by explicit packings succeeding on exactly 12 of 16 pairs (not exact) and exactly 10 of 16 pairs (not exact). At k=64, lane 0 of EthLib.Cryptography.Hash.Keccak.chi is A.a0 xor ((not A.a1) AND A.a2): a packing of those 64 AND channels is exact and reconstructs (chi A).a0 for every EthLib state A, or succeeds on exactly 3/4 of uniform operand pairs with rank-one error, or succeeds on at most 5/8.",
+  "novelty": "Surveyed 2026-12-17 all 2,166 keccak-proving PRs (#1-#2170) by title and body, with thematic searches for success spectrum, five-eighths/5/8, rank-one error, extremal average-case packing, success fraction, agreement gap: no record states a success-spectrum gap or classifies extremal average-case RMFE packings. GitHub phrase searches success spectrum RMFE / five eighths RMFE / average-case RMFE gap / extremal average-case packing / success fraction RMFE all returned 0 PRs; 5/8 hits are the closed width-plateau #1678 and unrelated width records. Closest records: our credited #1981 proved the <=3/4 dichotomy and explicitly left equality cases unclassified; #1678 (closed, unmerged) proved a width plateau for targets in (5/8,3/4] for k+1 versus k channels, without excluding success fractions inside (5/8,3/4) or classifying extremals; #1760 prices weighted average error; #1945 is randomized AND-gate success for chi circuits, not RMFE decoders. New step: perfect rows of the separately additive error word form an xor-closed set, so by a coset dichotomy they occupy at most a quarter of rows or exactly half; in the half case every non-perfect row equals one fixed row, whose kernel again occupies at most a quarter or exactly half, forcing success <=5/8 or exactly 3/4 with rank-one error alpha*beta*e. Converse, sharp 12/16 and 10/16 packings, and the EthLib chi instantiation are included.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1981 (merged, own): Average-case RMFE threshold for EthLib chi AND channels, sharp at 48/64",
+      "relationship": "Proved exact-or-at-most-3/4 and stated equality cases beyond the sharp example are not classified. This bundle closes that gap: success in (5/8,3/4) is impossible and every 3/4 extremal has rank-one error."
+    },
+    {
+      "reference": "keccak-proving PR #1678 (closed): Binary RMFE average-agreement width plateau in (5/8, 3/4]",
+      "relationship": "Width equivalence between k+1 channels at agreement targets in (5/8,3/4] and k exact channels. It does not exclude success fractions in (5/8,3/4), classify extremals, or give the rank-one error form proved here."
+    },
+    {
+      "reference": "keccak-proving PR #1760 (merged): Weighted bilinear RMFE frontier, least-weight sacrifice, exact average error",
+      "relationship": "Weighted per-channel average error frontier. This bundle prices the unweighted all-channels success frequency spectrum and its extremal structure."
+    },
+    {
+      "reference": "keccak-proving PR #1135 (merged): Approximate RMFE width floor with e wrong output channels",
+      "relationship": "Worst-case Hamming-error counting bound; different quantity from uniform-operand success frequency."
+    },
+    {
+      "reference": "keccak-proving PR #1945 (open): Keccak chi randomized AND-gate exact success frontier, at most 3/4 below 5n gates",
+      "relationship": "Randomized circuit approximators for chi in the XOR-AND span model; no RMFE packing, spectrum gap, or rank-one decoder error classification."
+    },
+    {
+      "reference": "keccak-proving PR #1298 (merged): Exact list-decodable binary RMFE frontier, width d forces list 2^(k-d)",
+      "relationship": "List-decoding ambiguity of exact products; different decoder model from single-decoder success frequency."
+    },
+    {
+      "reference": "ethereum/EthLib@212d502f EthLib/Cryptography/Hash/Keccak.lean: State, chi (FIPS 202 Algorithm 4)",
+      "relationship": "Pinned upstream Keccak-f[1600] chi; lane 0 is A.a0 xor ((not A.a1) AND A.a2). The root theorem's final conjunct is stated and proved directly over this chi and State."
+    }
+  ],
+  "research_direction": "GF(2) RMFE binary channel packing of EthLib Keccak chi AND channels: success spectrum gap and extremal classification",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The credited 3/4 threshold left equality unclassified. Rows of the separately additive error word that vanish identically form an xor-closed set of second operands; a coset argument shows such a set occupies at most a quarter of the cube or exactly half with an exclusive coset cover. In the half case all non-perfect rows coincide with one fixed row, and applying the same coset dichotomy to that row's kernel forces success at most 5/8 or exactly 3/4, with the error factoring as alpha u * beta v * e for the two coset indicator forms. Formalized from scratch in core Lean (Nat xor/AND words, list-sum counting, xor-shift permutations of the cube), with converse, explicit width-2 sharp packings at 12/16 and 10/16, and instantiation at k=64 over EthLib.Cryptography.Hash.Keccak.chi/State at pin 212d502f. Duplicate survey over all 2,166 PR titles/bodies to #2170 plus phrase searches; nearest records in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rmfe-success-spectrum-gap-five-eighths.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 -DwarningAsError=true with imports [EthLib.Cryptography.Hash.Keccak] (EthLib pin 212d502f; locally verified in about 7 seconds against that module compiled from the pinned source); zero sorry/admit/native_decide/axiom declarations, and #print axioms RmfeSuccessSpectrum.result reports only propext, Classical.choice, Quot.sound. Theorem: RmfeSuccessSpectrum.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD29C8D9A14baa2139C81fdBc5f458874302858C1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: identification of the RMFE success-spectrum gap below 3/4, coset-dichotomy proof for perfect rows and row kernels, rank-one extremal classification and converse, sharp width-2 examples at both tiers, EthLib chi instantiation, Lean formalization, and full-corpus duplicate survey."
+  },
+  "limitations": "Average case is uniform over operand pairs u,v < 2^k and success means recovering all k AND channels exactly on that pair; per-channel or weighted error, worst-case Hamming error, erasures, list decoding, and non-uniform operand distributions are different quantities priced by other records. Encoders/decoder are additive and the packed product bilinear, modeled abstractly with Nat xor/AND words; GF(2) polynomial convolution instantiates the hypotheses by its defining bilinearity, argued in prose. The forms alpha and beta are classified on the k-bit cube, not extended to all Nat. The EthLib instantiation covers lane 0 of chi (every lane has the same AND form, but only lane 0 is formalized against EthLib's definition). The spectrum does not improve any exact width bound or construction by itself; it shows the 3/4 threshold is isolated and extremal approximations are exactly the rank-one ones."
+}
