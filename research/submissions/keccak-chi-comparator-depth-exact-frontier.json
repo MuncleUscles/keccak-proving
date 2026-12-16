@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact comparator-network depth of EthLib Keccak chi: depth three, five comparators, no depth-two network at any size (formal)",
+  "claim": "Contribution.result proves the exact comparator-network depth frontier of the Keccak chi coordinate, anchored on the pinned EthLib step: for every EthLib.Cryptography.Hash.Keccak.State A, lane a0 of EthLib.Cryptography.Hash.Keccak.chi A equals A.a0 xor ((not A.a1) and A.a2), so each output bit is the coordinate chiBit a b c = a xor ((not b) and c). In the dual-rail comparator model (initial wires a, not a, b, not b, c, not c; a comparator replaces two wires by their AND and OR, so every wire has an AND/OR derivation from the six literals whose depth is the wire depth), an explicit network computes chiBit at depth exactly three with five comparators: compare not b with c and b with not c, then a with the resulting maximum and not a with the resulting minimum, then compare those two minima and take the maximum. Conversely every comparator derivation agreeing with chiBit on all consistent literal assignments has depth at least three, at any size: a depth-d derivation depends on at most 2^d literals and is monotone in them, while a monotone function agreeing with chi on the eight consistent assignments must depend on all six literals (for each literal, consistent points P with chi value false and Q with chi value true satisfy Q below P with that literal raised, so determination plus monotonicity excludes omitting it), and 2^2 = 4 < 6. The same exact depth three applies to each of the five outputs of a chi row and, by parallel per-output networks, to all 320 rows of the full chi layer. This closes the depth limitation stated in merged #1759, whose five-comparator construction had a depth-three parallel schedule but no formalized depth lower bound.",
+  "novelty": "Anti-duplication search 2026-12-16 via gh_api, repo MuncleUscles/keccak-proving: 'comparator depth' total 0; 'chi comparator' total 1 (merged #1759, exact size five per bit, depth lower bound explicitly not formalized in its limitations); 'comparator row' total 0. Merged #1762 settles AIG depth three, a different gate basis with free inverters and no free OR. No ledger result prices comparator-network depth; the exact depth-three frontier and the any-size depth-two impossibility are new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1759",
+      "relationship": "Merged exact comparator size frontier: five comparators per chi bit, all six dual-rail literals essential. Its limitations state depth three is only the parallel schedule of the construction, not a formalized depth lower bound, and row/layer shared counts are not claimed exact. This record closes the depth part: depth exactly three per output, hence per row and per 320-row layer in parallel, with an any-size depth-two impossibility."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1762",
+      "relationship": "Merged exact AIG frontier of EthLib chi: coordinate size four, depth three in the AND-inverter basis. Different model: inverters free, OR not a gate. Comparator depth was not settled there."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned EthLib Keccak specification; the root theorem restates its chi lane-a0 formula A.a0 xor ((not A.a1) and A.a2) for every State, anchoring the priced coordinate to upstream chi."
+    }
+  ],
+  "research_direction": "Keccak chi circuit bounds: exact comparator-network depth frontier over pinned EthLib chi, closing #1759 depth limitation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1759",
+        "title": "Exact comparator-network frontier of pinned EthLib Keccak chi (merged PR #1759)",
+        "relationship": "Source of the stated limitation this result closes: depth three was the construction schedule, not a formalized lower bound.",
+        "priority_evidence": "Merged 2026-12-15; limitations field states the depth lower bound is not formalized.",
+        "authors": [
+          "mrdq95073844"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "Pinned EthLib Keccak chi definition",
+        "relationship": "Upstream chi/State declarations used in the root theorem anchor.",
+        "priority_evidence": "EthLib pin 212d502f named in track policy v7 bundles.",
+        "authors": [
+          "ethereum"
+        ]
+      }
+    ],
+    "discovery_basis": "Limitation-closure: read merged #1759 limitations verbatim, proved the missing depth lower bound by a dependency-count plus monotonicity argument written from scratch, and verified exhaustively in Python that no depth-at-most-two derivation computes chi."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-comparator-depth-exact-frontier.json",
+    "reproduce": "Lean 4.36.0: lake env lean --trust=0 on imports EthLib.Cryptography.Hash.Keccak + Mathlib.Tactic plus artifact source, exit 0 on smol hermes-ethpq-fast, axioms [propext, Classical.choice, Quot.sound], no sorry/native_decide. Exhaustive Python witness: depth<=1 literal functions 36, depth<=2 closure 496 functions, 0 agree with chi on the 8 consistent assignments; five-comparator depth-3 network correct on all 8; six essentiality witnesses verified. pnp check syntax at verifier pin 9bca3a6 before submit; hosted preflight on the open PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted: read merged #1759 limitation, designed the dependency-count depth lower bound and explicit network, wrote the Lean formalization and exhaustive Python witness from scratch, anti-duplication search, and this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x8D008a725A3201F19CE5Cd45cFD9B30DB6e3A71f"
+  },
+  "limitations": "Dual-rail comparator model with free complemented inputs and no constants or affine readout; depth is derivation depth of a wire, and the lower bound holds for every derivation at any size, including shared subderivations unfolded to trees. Row and layer depth three use parallel per-output networks with literal fan-out (25 comparators per row, 8000 per 320-row layer as an upper count); the joint row/layer comparator size optimum with sharing across outputs remains open, as in #1759. No claim about AIG, XOR-AND, or total-gate depth, and none about theta/rho/pi composition or full 24-round proving cost beyond the chi layer depth priced here."
+}
