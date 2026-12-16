@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak overwriteBlock frontier: fiber iff first 17 lanes agree, injective iff k at most 17, onto iff k at least 17, sharp",
+  "claim": "Exact fiber and threshold classification of the pinned EthLib Keccak overwriteBlock (EthLib.Cryptography.Hash.Keccak.overwriteBlock, with rateLastBit, State.overwrite, State.get and spongeEquiv), for every state A and every lane count k with no hypotheses. Overwriting the first k lanes of A by M absorbs the rate block overwriteBlock A k M into the Keccak-256 sponge. The following hold jointly: (1) overwriteBlock A k M = overwriteBlock A k M' if and only if M and M' agree on every lane index below 17, so exactly the first 17 overwritten lanes (the 1088-bit rate) are visible in the absorbed block and every overwritten capacity lane at index 17 or above is invisible; (2) overwriteBlock A k is injective as a function of M if and only if k is at most 17; (3) overwriteBlock A k is onto all 1088-bit rate blocks if and only if k is at least 17; (4) the last rate bit rateLastBit of the absorbed block is forced to false for every M if and only if k is at most 16. Hence 17 is the sharp lane threshold where the absorbed block starts to determine and to realize arbitrary rate data, while 16 is the sharp threshold below which no overwrite can absorb a block whose last rate bit is set, as every final pad10*1 block requires.",
+  "novelty": "New exact-spec for the pinned overwriteBlock map itself, stated over the EthLib declarations overwriteBlock/rateLastBit/State.overwrite/spongeEquiv rather than a transcription. State.overwrite work classifies the overwritten state (its fiber, image, capacity and squeeze behaviour); here the object is the absorbed rate block that the overwrite is equivalent to in the sponge, and the classification is the joint fiber iff (agreement below lane 17) with the two sharp thresholds it forces: injectivity and surjectivity meet exactly at k=17, and the last-rate-bit obstruction is sharp at k=16 versus 17. The converses are the content: a capacity lane overwritten at index 17 or above provably leaves no trace in the absorbed block, every rate block is realized once 17 lanes are overwritten, and at 17 lanes the last rate bit can be set. This is the duplex-overwrite security boundary in block form: overwriting at most 16 lanes can never mimic a final padded block, and overwriting 17 or more lanes gives full control of the absorbed rate block while capacity overwrites stay invisible to it.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #906 exact duplex-overwrite frontier for EthLib Keccak State.overwrite: fiber, image, capacity iff k at most 17, squeeze iff k at least 4",
+      "relationship": "Classifies the overwritten state State.overwrite itself. This bundle classifies the absorbed rate block overwriteBlock: its fiber is agreement on the first 17 lanes, with injectivity iff k at most 17 and surjectivity onto all rate blocks iff k at least 17, which the state fiber/image does not state."
+    },
+    {
+      "reference": "Closed PR #1582 exact duplex-overwrite pad threshold for EthLib Keccak-256: 16 lanes cannot absorb a final pad10*1 block, 17 lanes simulate the one-block hash",
+      "relationship": "Pad-simulation threshold at the hash level. Here the threshold is proved at the pinned overwriteBlock/rateLastBit level for every state and k, jointly with the exact fiber and the injective/onto dichotomy at 17; no hash simulation is claimed."
+    },
+    {
+      "reference": "Closed PR #905 exact duplex absorb entropy-erasure frontier: fiber law, XOR fiber one, overwriting fiber 2^1088",
+      "relationship": "Entropy/fiber counting for duplex absorb. This is a pointwise exact-spec of overwriteBlock with iff fiber characterization and sharp lane thresholds, not a counting or entropy statement."
+    },
+    {
+      "reference": "Open PR #1734 exact lane and bit change budget for EthLib Keccak State.overwrite and xorLane: counts, sharp bounds, equality cases",
+      "relationship": "Counts how many lanes/bits an overwrite changes. This bundle does not count changes; it characterizes when two overwrites absorb the same block and when the absorbed block determines or realizes the overwritten data."
+    },
+    {
+      "reference": "EthLib upstream Proofs.Hash.Keccak.Overwrite: overwriteBlock_injective (k at most 17), rateLastBit_overwriteBlock (k at most 16), pad_ne_append_overwriteBlock, spongeEquiv_overwrite",
+      "relationship": "Upstream proves the two one-directional bounds and that overwriting at most 17 lanes is absorbing a block. The contribution adds the exact fiber iff and all three converses (non-injectivity above 17, surjectivity from 17, last rate bit attainable from 17), turning the upstream bounds into sharp thresholds."
+    },
+    {
+      "reference": "Our closed PR #1942 every nonzero component of one EthLib Keccak round has exact algebraic degree two (jury merit-rejected 2026-12-16, routine consequence of credited second-derivative result); local reserve keccak-round-component-algebraic-immunity-two-exact",
+      "relationship": "Disclosed own work on round components (degree and algebraic immunity). Unrelated object: this bundle is about the sponge overwrite block, with no round-component claim."
+    }
+  ],
+  "research_direction": "Keccak-256 duplex overwrite absorbed-block fiber and lane thresholds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Policy v7 EthLib pin predates this contribution.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned declarations overwriteBlock, rateLastBit, State.overwrite, State.get, spongeEquiv, ofSpongeState and lemmas State.get_overwrite, overwriteBlock_injective, rateLastBit_overwriteBlock, toSpongeState_ofSpongeState that the theorem is stated over and proved from.",
+        "title": "EthLib Cryptography Hash Keccak State.overwrite and Proofs.Hash.Keccak.Overwrite/Sponge (pinned Policy v7 stack)"
+      },
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "priority_evidence": "Public specification predates this contribution.",
+        "reference": "https://keccak.team/files/SpongeDuplex.pdf",
+        "relationship": "Source of the duplex overwrite mode: overwriting rate lanes is absorbing their difference block, and the last rate bit separates overwrites from final padded blocks.",
+        "title": "Duplexing the sponge: overwrite mode (Bertoni, Daemen, Peeters, Van Assche)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks on 2026-12-16. (1) Credited keccak-proving slugs (423 in state/credited-keccak-slugs.txt): no overwrite, overwriteBlock, rateLastBit or duplex-overwrite slug. (2) Bricks index (pnp-tools-05a99f55 public/open/bricks.json, 177 keccak-proving bricks): no brick title or socket mentions overwriteBlock, rateLastBit or overwrite. (3) GitHub search in MuncleUscles/keccak-proving (open and closed): overwriteBlock 0 hits, rateLastBit 0 hits, overwrite 19 hits of which the closest are closed #906 (State.overwrite fiber/image), closed #1582 (pad threshold), closed #905 (duplex absorb entropy) and open #1734 (overwrite change budget), each distinguished in prior_art. No open or merged PR states the overwriteBlock fiber or its injective/onto/last-bit thresholds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-overwrite-block-fiber-thresholds-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-overwrite-block-fiber-thresholds-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the joint exact fiber and sharp 16/17 threshold classification for the pinned EthLib overwriteBlock, proved the rate-part/lane agreement equivalence for spongeEquiv, the fiber iff, and the three threshold converses (capacity-lane invisibility witness, explicit rate-block realization from ofSpongeState, and last-rate-bit witness), anchored to overwriteBlock/rateLastBit/State.overwrite/spongeEquiv."
+  },
+  "limitations": "Keccak-256 rate geometry only (17 rate lanes, 1088-bit block, lane 16 last rate lane), matching the pinned overwriteBlock/rateLastBit declarations; other rates and the full duplex construction with permutations between overwrites are not classified. The fiber statement is about the absorbed block, not about the overwritten state, whose capacity lanes do change when k exceeds 17."
+}
