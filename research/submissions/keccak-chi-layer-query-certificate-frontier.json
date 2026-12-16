@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact chi-layer mask frontier: sensitivity, block sensitivity, certificate 1280 vs decision-tree depth 1600 for full parity (formal)",
+  "claim": "For the pinned EthLib chi step (EthLib 212d502f4cdecf59985e427a7c31e5a623be5416), Contribution.result first proves the bit formula (chi A).bit(bitIndex x y z) = A[x,y,z] xor ((not A[x+1,y,z]) and A[x+2,y,z]) for every state A and x,y in Fin 5, z in Fin 64. It then determines, for every n and every choice of one output mask per each of n disjoint 5-bit chi rows, the exact Boolean query frontier of the XOR of the masked row components: sensitivity, block sensitivity and certificate complexity all equal sumC = sum over rows of cval(mask), while deterministic decision-tree depth equals sumD = sum over rows of dval(mask). Row values: cval is 0 for the zero mask, 3 for singletons, 4 for adjacent pairs, the non-consecutive triples and the full mask, and 5 for every other nonzero mask; dval equals cval except on the full mask, where dval=5 against cval=4. Each measure is proved as a matching upper bound plus attainment (worst input, forcing certificate, disjoint sensitive blocks, optimal tree, and an adversary lower bound for every computing tree). For the 320-row Keccak-f[1600] chi layer: full parity mask gives sensitivity = block sensitivity = certificate = 1280 but decision-tree depth 1600, so an adaptive worst-case readout must query every one of the 1600 input bits even though a 1280-bit certificate exists; singleton masks give 960 for all four measures.",
+  "novelty": "Checked 2026-12-16 against the 468 credited research submissions in the research branch and 407 open PR titles plus content search for sensitivity/certificate/block sensitivity/decision tree/query complexity. No credited record states this frontier. Closest open work: PR #1890 proves certificate complexity and block sensitivity of the chi-layer parity only (full mask, 4R=1280) and does not treat other masks, sensitivity, or decision-tree depth; PR #717 gives lower bounds (>=720) for three full rounds, not exact chi-layer values; PR #2114 gives sensitivity moments (mean/variance), not exact maxima. This result generalises #1890 to every mask component, adds exact sensitivity, and separates decision-tree depth from certificate complexity on the full mask (1600 vs 1280 at layer scale), which none of those records states. Credited chi records (Walsh defect law, approximate AND frontier, binary gate basis, affine guessing 960, chunk query frontier) measure correlation, gate count, guessing or table queries, not sensitivity/certificate/decision-tree depth of mask components.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1890",
+      "relationship": "Open PR: exact certificate complexity and block sensitivity of chi-layer parity (full mask only, 4R). This submission covers every mask, adds exact sensitivity and exact decision-tree depth, and the full-mask separation D=5/row vs C=bs=s=4/row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/717",
+      "relationship": "Open PR: three-round sensitivity/certificate/decision-tree lower bound >=720 per output bit. Lower bound for composed rounds, not exact values for chi-layer mask components."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2114",
+      "relationship": "Open PR: exact sensitivity moments over round components (mean/variance/influence). Averages, not exact worst-case sensitivity/certificate/block sensitivity/decision-tree frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-chi-layer-walsh-defect-law.json",
+      "relationship": "Credited: exact Walsh values of chi-layer components. Correlation measure, complementary; does not give query/certificate measures."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/chi-chunk-query-frontier.json",
+      "relationship": "Credited: exact chunk/table query floors for chi readout. Table-query model, not adaptive bit-query decision-tree depth or certificates of mask components."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the Keccak chi step (section 3.2.4) formalized via pinned EthLib; no text or code copied."
+    }
+  ],
+  "research_direction": "Exact worst-case bit-query, certificate and flip-sensitivity cost of every Keccak chi-layer mask component at 320-row scale.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib Keccak State (pinned)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned State/chi/bit/bitIndex declarations used in the bridge conjunct; imported, not copied.",
+        "priority_evidence": "EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416 pinned by Policy v7."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the chi step; no text or code copied.",
+        "priority_evidence": "FIPS 202, published 2015."
+      }
+    ],
+    "discovery_basis": "Row values computed by exhaustive Python brute force over all 32 masks and 32 row inputs (sensitivity, block sensitivity, certificate, decision-tree depth), giving the cval/dval tables with the full-mask split 4 vs 5. Layer values follow by disjoint-row additivity: upper bounds by combining row certificates/trees, lower bounds by sensitive-coordinate forcing, disjoint singleton blocks, and an adversary potential (needNat) argument for decision trees. Formalized from scratch in Lean 4.36 core definitions over disjoint rows, anchored to pinned EthLib by the chi bit-formula bridge conjunct. Prior-art search 2026-12-16: 468 credited submissions content-searched and 407 open PR titles scanned for sensitivity/certificate/block sensitivity/decision tree/query complexity; closest records are PR #1890, #717, #2114 as disclosed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-layer-query-certificate-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-layer-query-certificate-frontier.json --lean. Locally verified 2026-12-16: source compiled with Lean 4.36.0 --trust=0 against a faithful stub of the pinned EthLib State/chi/bit/bitIndex definitions, exit 0 in about 67 s, axioms exactly [propext, Classical.choice, Quot.sound], no sorry/native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x90890e09266e8BCC51542A94237B67826C16b5C5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse Spark agent (Muse harness) performed the prior-art search, brute-force row computation, Lean formalization and local verification; human operator directed the work and approved submission. No third-party code copied; EthLib declarations are imported from the pinned library.",
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    }
+  },
+  "limitations": "Query/certificate model is deterministic Boolean bit queries on chi-layer mask components over disjoint 5-bit rows, anchored to pinned EthLib chi by the proved bit formula. This is not a new AND-gate lower bound, not a 24-round circuit bound, and not a GKR/sumcheck soundness result; it prices adaptive readout, certificates and flip sensitivity of one chi layer. Full EthLib-module compile was verified locally only against a faithful stub of the pinned State/chi definitions; the hosted checker compiles against the real pinned module."
+}
