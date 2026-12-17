@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact cellular-automaton frontier for pinned EthLib Keccak chi: five homogeneous radius-one steps, unique rule; two time-varying",
+  "claim": "Stated over the pinned EthLib Keccak step mapping chi (FIPS 202 section 3.2.4), with state rows read through EthLib State.bit at bitIndex x y z (FIPS 202 sections 3.1.2-3.1.3): for every EthLib State A and every row (y, z), synchronous radius-one cellular automata (every cell updates by the same Bool rule f(left, self, right), encoded by its eight values) compute the chi row exactly as follows. Contribution.chi_cellular_automaton_exact_frontier proves: (1) five homogeneous steps suffice on every row of every state, by the unique rule f(a,b,c) = a xor c xor (b and c); (2) no other radius-one Bool rule computes chi in five steps on all rows of all states; (3) for one, two, three or four homogeneous steps, every rule fails on some row of some state; (4) two time-varying steps suffice on every row of every state, so the homogeneous optimum exceeds the time-varying optimum by exactly three steps. The bridge row (chi A) y z = chiRow (row A y z) and row surjectivity onto Bool rows are proved inside the artifact, so the frontier is about the pinned EthLib chi itself, not a transcribed copy.",
+  "novelty": "This is a new structural axis for the track: cellular-automaton (local synchronous update) step complexity of chi, rather than AND-gate count, depth, basis, approximation, readout or packing width. The frontier is exact and two-sided with a unique extremal rule, and the homogeneous versus time-varying dichotomy (five steps versus two) is a qualitative separation: the same local hardware must run three extra cycles if the update rule cannot change. Searches found no credited, open or bricks card on cellular automata for chi; the closest cards (streaming state complexity, Toffoli depth, pebbling, area-time) measure different resources and do not imply the step frontier or rule uniqueness. The statement is over the pinned EthLib chi declaration itself (rows via State.bit/bitIndex), with the row bridge proved, rather than over a transcribed row formula.",
+  "prior_art": [
+    {
+      "reference": "Open PR #989: streaming check of the Keccak chi layer, input-first order needs 2^1600 states, row-major order exactly 33 states.",
+      "relationship": "Measures one-pass streaming state count under an input order. Here cells update synchronously in parallel with radius-one neighborhoods and one Bool of state; the resource is the number of homogeneous steps and the identity of the unique optimal rule, which streaming state bounds do not determine."
+    },
+    {
+      "reference": "Open PR #1400: exact Toffoli-depth / input-copy frontier of the Keccak chi layer.",
+      "relationship": "Reversible-circuit depth with copied inputs. No reversibility or Toffoli gates appear here; the model is irreversible local synchronous update and the frontier is steps at fixed radius and state size."
+    },
+    {
+      "reference": "Open PR #1216: Keccak chi layer black-pebbling number exactly 5n+2 live values.",
+      "relationship": "Register/pebbling space for circuit evaluation. Here space is fixed at one Bool per cell and the exact resource is time (steps) under a homogeneous local rule, with a unique extremal rule."
+    },
+    {
+      "reference": "Open PR #1423: exact area-time frontier for time-multiplexed quadratic-gate Keccak chi, m gates over T cycles emit 5n outputs iff mT >= 5n.",
+      "relationship": "Trades shared AND-gate hardware against cycles. Here there is no shared gate pool: every cell updates every step by the same radius-one rule, and five steps are forced even with unlimited parallelism."
+    }
+  ],
+  "research_direction": "Keccak chi circuit complexity: exact frontiers under locality constraints (cellular-automaton steps, radius and state).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched all 427 credited research-branch submission slugs, 700 open PR titles, merged-title search and the bricks index (388 bricks) on keccak-proving on 2026-12-15 for cellular, automaton, systolic, streaming, transducer and serial terms: zero cellular-automaton cards (streaming state PR #989 is the closest, distinguished in prior_art). The unique five-step rule f(a,b,c)=a xor c xor (b and c), the one-to-four-step impossibility for every rule, rule uniqueness, and the two-step time-varying construction were found by exhaustive search over the 256 radius-one Bool rules and then proved in core Lean by finite case analysis with explicit counterexample inputs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-cellular-automaton-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak.State] (pinned EthLib 212d502f; the Keccak.lean and Keccak/State.lean files at that pin are byte-identical to the local checkout used): timeout 180 lake env lean --trust=0 on the artifact source with that import exits 0 in ~28s; #print axioms Contribution.chi_cellular_automaton_exact_frontier gives [propext, Classical.choice, Quot.sound]. No sorry/native_decide/bv_decide; decide only on concrete Bool-tuple equalities after finite case splits."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after three-gate duplicate search, discovered the unique optimal radius-one rule and the homogeneous/time-varying step dichotomy, restated the frontier over the pinned EthLib chi/State.bit/bitIndex declarations with proved row bridge and surjectivity, and wrote the complete Lean proof with local kernel verification."
+  },
+  "limitations": "The automaton model is one chi row of five Bool cells on a ring with synchronous radius-one updates and one Bool of state per cell, applied to every row (y, z) of every pinned EthLib State; larger state alphabets, larger radius, asynchronous updates and wiring that mixes rows are outside the statement. It bounds local synchronous step complexity of the chi layer, not AND-gate count of the full permutation."
+}
