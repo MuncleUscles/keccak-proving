@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Pinned leanVM RMFE tables decode iff characteristic two: exact ring frontier and nonlinear decoder agreement (formal)",
+  "claim": "Limitation closure of merged PR #273 (leanVM pinned RMFE_EMBED / RMFE_PROJECT 16-in-24 packing). Its limitations state verbatim: \"only the GF(2) statement is proved here, and the lift to E, proved upstream, is not restated\" and \"nonlinear decoders are not considered\". Contribution.result closes both. Reading the pinned tables over an arbitrary commutative ring R (embedR: coordinatewise embedding by the 24-bit table entries as polynomials; projectR: output coordinate j is the sum of the 47 product coefficients selected by mask j), DecodesR R holds if and only if (2 : R) = 0. Hence the tables decode coordinatewise products over every characteristic-two commutative ring and field, every extension of GF(2) included, which is the lift the verifier actually uses. Necessity is exact: the integer coefficient table has entries coeffNat 2 0 0 = 16 and coeffNat 7 0 15 = 26 off the diagonal, and 5*16 - 3*26 = 2, so decoding over R forces (2 : R) = 0; no characteristic other than two, and not Z or Z/4, admits the pinned decoder. Sufficiency is the parity of all 4096 integer coefficients being the Kronecker delta, checked in Lean by one packed base-8192 digit computation (digit 46 of spread i * spread k * rev j, no carries since every grouped coefficient is < 8192). Second clause: over GF(2), every decoder D whatsoever, linear or nonlinear, that recovers coordinatewise products from the 47 product coefficients agrees with the mask projection on every attainable product; the sixteen masks are forced not only among linear decoders, as in #273, but among all decoders on attainable products.",
+  "novelty": "Anti-duplication search 2026-12-16 via gh_api, repo MuncleUscles/keccak-proving, PRs only: \"RMFE_PROJECT\" characteristic total 0; \"leanvm-rmfe\" \"characteristic two\" total 0; RMFE tables decode ring total 1 (merged #273 itself); \"masked parity\" RMFE total 0. Open #2031 is multi-shot RMFE packing capacity with arbitrary encoders/decoders, a different model: it does not read the pinned leanVM tables over a general ring, does not prove the characteristic-two iff, and does not prove decoder agreement on attainable products for the pinned embedding. The GKR packing bridge for these tables works over finite characteristic-two domains and does not state necessity or the arbitrary-ring iff. The exact characteristic frontier of the pinned tables and the nonlinear-decoder agreement are new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+      "relationship": "Merged pinned-table result: 16-in-24 packing over GF(2), sixteen masks forced among GF(2)-linear decoders. Its limitations state only the GF(2) statement is proved, the lift to the extension field E is not restated, and nonlinear decoders are not considered. This record closes exactly those two points: decoding over R iff (2:R)=0, and every decoder agrees with mask projection on attainable products over GF(2)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2031",
+      "relationship": "Open multi-shot RMFE exact frontier: s parallel width-d products pack at most s*d channels with arbitrary encoders and decoder. Different model (capacity over GF(2), tables not pinned); it neither proves nor refutes the characteristic-two iff for the pinned leanVM tables."
+    }
+  ],
+  "research_direction": "leanVM RMFE packing: exact characteristic frontier of the pinned RMFE_EMBED/RMFE_PROJECT tables, closing #273 lift and nonlinear-decoder limitations",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/273",
+        "title": "leanVM's pinned RMFE_EMBED and RMFE_PROJECT: a 16-in-24 packing for every input, and the sixteen masks are forced (merged PR #273)",
+        "relationship": "Source of the stated limitations this result closes: GF(2)-only statement with the lift to E not restated, and nonlinear decoders not considered. Table constants are the same pinned transcription as #273.",
+        "priority_evidence": "Merged before 2026-12-16; limitations field states both points verbatim.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Limitation census 2026-12-16 of the merged keccak-proving corpus (468 submissions at research 8073ac4c): leanvm-rmfe-tables (merged #273) limitations leave the extension-field lift unrestated and nonlinear decoders unconsidered. Anti-duplication searches above returned no characteristic-two iff and no nonlinear agreement for the pinned tables. The integer-coefficient-table argument, the 16/26 necessity witnesses, the packed base-8192 parity check and the Lean formalization are original to this bundle; only the two pinned table constants are shared with #273, as they must be."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-rmfe-tables-char-two-exact-frontier.json",
+    "reproduce": "Lean 4.36.0: lake env lean --trust=0 on artifact imports + source, exit 0 on smol hermes-ethpq-fast (mach-b633f942aaaf40c38c5df9b060263628), axioms [propext, Classical.choice, Quot.sound], no sorry/native_decide (decide is kernel decide on the packed base-8192 check). Exhaustive Python witness.py exit 0 locally and on both smol machines (fast mach-b633f942aaaf40c38c5df9b060263628, max mach-b1eb96b7b5d2432abbd48299b7876f1d): all 4096 integer coefficients have delta parity, witnesses 16 and 26, packed extraction equals direct count 4096/4096, GF(2) decoding on all 256 basis pairs and all 65536 a against every basis b, failure over Z/4 and Z at the witness entries."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted: limitation census of the merged keccak-proving corpus, anti-duplication search, integer coefficient table analysis with necessity witnesses 16/26, packed base-8192 parity certificate, Lean formalization, exhaustive Python witness, and this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x8D008a725A3201F19CE5Cd45cFD9B30DB6e3A71f"
+  },
+  "limitations": "The tables are the hand transcription pinned in merged #273 (leanVM crates/verifier/src/keccak.rs RMFE_EMBED/RMFE_PROJECT); this is not a refinement of the Rust verifier and does not re-verify the transcription against upstream. Decoding is coordinatewise product recovery by the mask-sum projection read over R; other decoders over general R are not classified, and nonlinear agreement is stated over GF(2) on attainable products only (off the attainable set a nonlinear decoder can differ). Embedding non-uniqueness, width-24 optimality (pr-24) and the Cost Model B bundled-map reading remain as in #273. No soundness, gas or prover-cost claim follows."
+}
