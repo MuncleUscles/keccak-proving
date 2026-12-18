@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Threshold acceptance for 24-round EthLib Keccak chi sumcheck: any slack collapses soundness to 1, all-pass error exactly min(|S|,2)/|S| (formal)",
+  "claim": "Contribution.result anchors threshold acceptance to the EthLib Keccak-f[1600] model. First conjunct: the EthLib chi step arithmetizes over any field as a quadratic polynomial in the input bits, so each of the 24 round claims carries a discrepancy polynomial of degree at most 2 in the sumcheck challenge. Second conjunct: for a threshold verifier that accepts iff at least t of the 24 rounds pass, with fresh independent uniform challenges from a nonempty finite set S, the exact frontier in accepting challenge-tuple counts out of |S|^24 is: completeness exact (honest family accepts everywhere iff t <= 24, nowhere for t > 24); any slack collapses soundness completely (for every t <= 23 a cheating family with a nonzero degree<=2 error polynomial accepts on all |S|^24 tuples, error exactly 1, attained by one false round and 23 honest rounds); at t = 24 every cheating family accepts on at most 2|S|^23 tuples (error at most 2/|S|) and this is sharp, some cheating family accepts on exactly min(|S|,2)|S|^23 tuples; for a KoalaBear^5-size challenge space |S| = 2130706433^5 the all-pass error is at most 2^-128. A threshold verifier for the 24-round quadratic chi sumcheck has no usable middle ground.",
+  "novelty": "Different acceptance mechanism, proof and conclusion from our own prior submissions, not a parameter variant or split. PR #88 is single-round Schwartz-Zippel exactness (d/|S|), no threshold classification. PR #1480 (rejected on merit) batches many claims into one check by power-RLC; here challenges stay fresh and independent per round and only the acceptance rule varies. PR #1742 (closed at the checker Target rule) and its anchored revision PR #2059 batch round claims by binary inclusion; no threshold rule. PR #1932 is this same threshold frontier stated without any upstream declaration; this revision anchors the root statement to EthLib chi, deriving the degree<=2 discrepancy model from chi's quadratic arithmetization. The new step over all prior work is the exact two-sided frontier over the acceptance threshold t itself, proved by an exact product formula for the all-pass count.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1932, slug keccak24-chi-threshold-verifier-frontier (same wallet)",
+      "relationship": "Same threshold frontier stated with a pure-Mathlib root statement and no upstream declaration; exposed to the checker Target rule that closed PR #1742. This revision anchors the root statement to EthLib.Cryptography.Models.KeccakBits.chi."
+    },
+    {
+      "reference": "keccak-proving PR #88 (credited), single-round sumcheck Schwartz-Zippel exact bound",
+      "relationship": "Supplies the per-round rate d/|S|; no threshold classification."
+    },
+    {
+      "reference": "keccak-proving PR #1480 (rejected on merit), power-RLC batched sumcheck accepting pairs",
+      "relationship": "Random-linear-combination batching of many claims into one check; different acceptance mechanism."
+    },
+    {
+      "reference": "keccak-proving PR #1742 (closed at checker Target rule) and PR #2059 (anchored revision), binary-batched chi sumcheck one-half floor",
+      "relationship": "Binary inclusion batching of round claims; challenges combined, acceptance rule unchanged. Here challenges are independent and only the threshold varies."
+    },
+    {
+      "reference": "keccak-proving PR #364, 24-round Annex C GKR completeness and adaptive soundness",
+      "relationship": "All-checks-pass verifier, adaptive; no slack/threshold analysis."
+    },
+    {
+      "reference": "keccak-proving PR #953/#1632 (open), challenge reuse across rounds",
+      "relationship": "Reuse collapses soundness; here challenges are fresh and the acceptance rule varies."
+    },
+    {
+      "reference": "keccak-proving PR #2023 (open), Byzantine-replicated EthLib chi layer recovery threshold",
+      "relationship": "Fault tolerance of replicated chi evaluation; different object, no sumcheck acceptance rule."
+    },
+    {
+      "reference": "post-quantum-signatures PR #2116, FORS+C RPM risk sandwich",
+      "relationship": "Different track and object."
+    }
+  ],
+  "research_direction": "Keccak GKR/sumcheck verifier design: exact completeness-soundness tradeoffs for the 24-round quadratic chi check",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Anchored revision of PR #1932, prepared 2026-12-16 after PR #1742 was closed at the checker Target rule (root statement must use a declaration from an upstream module outside the standard libraries). Re-searched keccak-proving PR titles for threshold acceptance on 2026-12-16: no equal or stronger threshold-verifier frontier; nearest are #2023 (Byzantine chi recovery) and #1922 (history-dependent challenges), different mechanisms."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak24-ethlib-chi-threshold-verifier-frontier.json",
+    "reproduce": "Check Contribution.result in the attached Lean 4.36 bundle with the policy full Lean verifier; axioms are exactly propext, Classical.choice, Quot.sound. Numeric check 2^129 <= 2130706433^5 is inside the proof."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x87DDE335765476125C0baeB8F3016A4e001d83C4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted prior-art search, statement design, Lean proof, tightness construction and local verification (Lean 4.36.0, pinned Mathlib and EthLib)."
+  },
+  "limitations": "Non-adaptive error-polynomial model: the discrepancy polynomials are fixed before challenges are drawn, so this does not reprove adaptive GKR soundness (see PR #364) and does not model transcript binding, Fiat-Shamir, or the eq-weight factor that can raise a concrete leanVM round polynomial to degree 3; the degree bound 2 is the quadratic chi check itself, derived here from the EthLib chi arithmetization identity. No full keccak_gkr witness-table arithmetization is constructed. Counts are exact for uniform independent challenges from S; probability statements are the counts divided by |S|^24."
+}
