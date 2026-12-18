@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact triple-modular-redundancy frontier of the EthLib Keccak chi row: fault masking costs exactly 15 AND gates per row, no sharing (formal)",
+  "claim": "Exact triple-modular-redundancy (TMR) frontier for one Keccak chi row, anchored to the pinned EthLib chi: the circuit must compute, for every row assignment x<32 and output i<5, bit 0 of lane i of EthLib.Cryptography.Hash.Keccak.chi applied to the state whose first five lanes carry the row bits. The circuit has m AND gates, each the AND of two affine forms in the five row bits (affine preprocessing free). Each output is read out through a fault-free three-input majority voter: voter input k is the output of a selected AND gate, optionally complemented, and the voter output is xor-ed with an affine form. A single-gate fault flips the output of one AND gate wherever it feeds a voter (this also covers stuck-at faults, which either flip the gate output or leave it unchanged at each input). Theorem ChiTmr.result: every such circuit that is exact and masks every single-gate fault at every input has m>=15, and 15 is attained by triplicating the standard five chi gates, one majority voter per output. No sharing, distinct-gate cleverness, or polarity choice beats triplication: masking forces the three voter inputs of each output to be three distinct gates computing the identical function, and gates serving different outputs are distinct by the quadratic-coefficient identity. Applied row-wise, the 320-row chi layer costs exactly 4,800 AND gates under single-gate fault masking.",
+  "novelty": "Fault tolerance for Keccak chi has been priced as test length, checksum detection, share masking and whole-layer Byzantine replication, but never as gate-level redundancy: this is the first exact triple-modular-redundancy frontier for a Keccak chi circuit. Searches of open and merged PRs for triple modular, majority voter, voter, fault tolerant, fault masking and redundancy return no hits. The result is not a gate-count variant: the unmasked exact frontier is 5 AND gates per row, affine readout cannot mask any single-gate fault at all (flipping a used gate flips its output), and the majority voter rescues masking at exactly three times the unmasked cost, with a proof that no gate sharing across outputs, no distinct-gate voter triple and no polarity assignment can do better. The lower bound combines a voter-forcing lemma (masking at every input forces three distinct gates with identical voter-input functions) with the quadratic-coefficient identity separating the five outputs, and the standard triplicated circuit shows sharpness at every input and every fault.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving research: keccak-chi-layer-exact-and-bijective, exact-keccak-round-and-complexity",
+      "relationship": "Credited exact AND-count frontier (5 per row) with no fault model. It does not price redundancy; this result shows single-gate fault masking under majority-voter readout costs exactly 15 per row and that sharing cannot beat triplication."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #734: exact AND-XOR Pareto frontier and single-fault impossibility for masked Keccak chi readout",
+      "relationship": "Share-masked readout Pareto frontier and single-fault impossibility in that readout model. The present result uses triple-modular-redundancy majority voters, where masking is possible, and fixes its exact AND cost at 15 per row with no sharing."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #1694: Byzantine-replicated EthLib Keccak chi layer recovers the input iff n > 2t",
+      "relationship": "Whole-layer replica threshold for Byzantine faults and input recovery. It counts replicas of the entire layer, not AND gates; this result is gate-level, single-gate transient/stuck-at masking inside one row, and proves triplication of the five gates is necessary and sufficient."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #779: exact single stuck-at-fault test length of a Keccak chi layer",
+      "relationship": "Fault detection by test patterns (three patterns per layer). Testing detects faults offline; this result masks a fault online at every input so the output stays correct, and prices the redundant gates exactly."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #998: single-bit fault detection for a Keccak chi layer needs exactly three linear checksum bits",
+      "relationship": "Linear checksum syndrome for detecting a flipped input bit. Detection is not masking, and checksum bits are not AND gates; here the output itself remains correct under a flipped gate output, at an exact cost of 15 AND gates per row."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #703: exact share threshold for non-complete masked Keccak chi layer, three shares iff",
+      "relationship": "Probing-security share threshold for masked implementations. Shares protect against leakage, not gate faults; this result concerns fault masking by majority voters and its exact gate redundancy."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving merged PR #835: non-complete three-share masked Keccak chi layer costs exactly 15 field multiplications per row",
+      "relationship": "Masked-implementation multiplication count under probing security; the number 15 there counts share cross-terms, not redundant gates. This result counts AND gates needed to mask a single gate fault with majority voters, a different resource with a different lower-bound argument (voter forcing plus quadratic coefficients)."
+    }
+  ],
+  "research_direction": "Keccak chi circuit fault tolerance: exact triple-modular-redundancy (single-gate fault masking) AND frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative Keccak-f[1600] chi step whose five-bit row is studied here.",
+        "priority_evidence": "FIPS 202, chi step definition."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib: Ethereum specification library in Lean",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned upstream library (commit 212d502f in the track policy) whose EthLib.Cryptography.Hash.Keccak.chi and State declarations anchor the root statement.",
+        "priority_evidence": "Track open-policy.json libraries entry for EthLib."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving",
+        "title": "Keccak Proving track: Keccak-f[1600] circuits, GF(2) RMFE packing and Keccak GKR",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Track territory and credited prior frontiers distinguished in prior_art.",
+        "priority_evidence": "Research branch credited slugs."
+      },
+      {
+        "reference": "https://en.wikipedia.org/wiki/Triple_modular_redundancy",
+        "title": "Triple modular redundancy",
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "relationship": "Standard fault-tolerance scheme (three copies plus majority voter) whose exact AND-gate cost for the chi row is determined here.",
+        "priority_evidence": "TMR definition: triplicated modules with majority voting mask a single fault."
+      }
+    ],
+    "discovery_basis": "Open and merged PR searches on 2026-12-15 for triple modular, majority voter, voter, fault tolerant, fault masking and redundancy returned no hits; fault hits concern stuck-at test length (#779), checksum detection (#998, #1203, #1746), share-masked readout single-fault impossibility (#734) and whole-layer Byzantine replication (#1694), all distinguished in prior_art. Masking, share, probing, Toffoli, streaming, symmetry, communication, nonlinearity and DNF families were found occupied by open PRs and abandoned. The root statement is anchored to the pinned EthLib chi declaration after the previous imports-[] submission was rejected by the verifier target rule."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-triple-modular-redundancy-frontier.json",
+    "reproduce": "Run `pnp check research/submissions/keccak-chi-triple-modular-redundancy-frontier.json --lean`; selected theorem is `ChiTmr.result`. Imports [EthLib.Cryptography.Hash.Keccak] from the pinned EthLib; verified locally with Lean 4.36.0, lean --trust=0 -DwarningAsError=true, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the unoccupied fault-masking redundancy frontier, wrote the Lean proof and drafted this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "One chi row in the quadratic depth-two model with free affine preprocessing and affine xor after the voter; the majority voter itself is fault-free (the standard TMR assumption), and the fault is a single AND-gate output flip (covering stuck-at). Arbitrary readout functions beyond three-input majority voters, multi-gate faults and voter faults are outside the model. The 320-row layer figure 4,800 is the row-wise application and is not claimed as a separate theorem."
+}
