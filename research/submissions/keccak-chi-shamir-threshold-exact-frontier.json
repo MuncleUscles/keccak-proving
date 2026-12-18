@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Shamir-shared Keccak chi exact frontier: secret chi bit reconstructible iff parties exceed twice the share degree, sharp first failure",
+  "claim": "Shamir.result gives the exact reconstruction frontier for polynomial (Shamir) sharing of a Keccak chi row, anchored to the pinned EthLib KeccakBits chi step. Each of the five row bits is the constant term of a share polynomial P_i over the rationals of degree at most t, with P_i(0) in {0,1}; n parties hold values at distinct nonzero points pts j. The chi formula evaluated on the shares, Q(P,i) = P_i + (1 - P_{i+1}) * P_{i+2} (indices mod 5), is a polynomial of degree at most 2t, and the secret chi bit B(P,i) is literally EthLib.Cryptography.Models.KeccakBits.chi applied to the state holding the secret bits in row y=0, lane bit z=0 (a final conjunct identifies the chi coordinate formula x_i xor ((not x_{i+1}) and x_{i+2}) with the pinned chi for every state, row, position and lane bit). The theorem proves the dichotomy: 2t < n if and only if, for every two degree-t sharings with bit secrets, agreement of all party values of Q(P,i) forces equality of the secret chi bits B(P,i), for every position i. So reconstruction of every chi output bit from party chi-share values is possible exactly when the party count exceeds twice the share degree. The bound is sharp with an explicit first failure at every n <= 2t: splitting the party points into two sets of size at most t and taking p, q the products of (1 - X/pts_j) over the two sets, the sharing P_1 = 1 - p, P_2 = q, other P_i = 0 has secret bits (0,0,1,0,0) and party chi values Q(P,0) = p*q vanishing at every party point, exactly matching the all-zero sharing, yet its secret chi bit at position 0 is true while the zero sharing gives false. Degree doubling is therefore not an artifact of interpolation: below the threshold the party data provably does not determine the chi bit at all.",
+  "novelty": "First Shamir/polynomial-sharing result on this track: credited slugs, bricks and PR search contain no Shamir, polynomial-sharing or threshold-reconstruction treatment of chi (Shamir hits are Fiat-Shamir only). Prior sharing work is additive XOR sharing and threshold-implementation masking, where the resource is the number of additive shares and non-completeness, not polynomial degree versus party count. Here the exact frontier is the dichotomy 2t < n iff party chi-share values determine the secret EthLib chi bit, with degree doubling Q(P,i) of degree at most 2t on one side and an explicit two-set product counterexample attaining first failure at every n <= 2t on the other; the counterexample sharings agree on all party data yet differ in the secret chi bit, so no reconstruction procedure of any kind can beat the threshold. This prices distributed/MPC evaluation of the Keccak chi AND term: one chi layer exactly doubles the Shamir degree budget, and the party count must exceed twice the share degree.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1813 additive secret sharing of EthLib Keccak chi: share-local iff affine",
+      "relationship": "Two-party additive XOR sharing with zero communication; resource is share-local computability, no polynomial shares, party points, degree or reconstruction threshold. The present result is Shamir polynomial sharing with exact party-count versus degree dichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/878 periodic share threshold for unrefreshed chi iterates: 2,3,4,4 shares",
+      "relationship": "Threshold-implementation non-complete additive masking of chi^k; threshold counts additive shares as a function of algebraic degree. Here shares are values of degree-t polynomials at party points and the frontier is n > 2t for reconstruction, with a product-polynomial first-failure counterexample."
+    },
+    {
+      "reference": "keccak-proving credited masked chi complexity (5 vs 15 multiplications per row, d-share masked chi)",
+      "relationship": "Prices masked chi circuits by multiplication count under additive masking. No party points, interpolation or determination of the secret bit from party values; the present theorem is an information-theoretic reconstruction dichotomy, not a gate count."
+    },
+    {
+      "reference": "keccak-proving credited chi over any field: exactly five multiplications per row",
+      "relationship": "Arithmetic circuit cost of chi over a field. The share polynomials here live over the rationals only as an interpolation medium; the result is the exact threshold at which party evaluations determine the pinned EthLib chi bit, not a multiplication count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/924 MPC-in-the-head Keccak exact frontier",
+      "relationship": "Soundness/repetition pricing of MPC-in-the-head proving. No Shamir sharing of chi inputs, degree doubling, or reconstruction threshold; distinct protocol resource."
+    }
+  ],
+  "research_direction": "keccak: Shamir polynomial sharing of chi rows, exact reconstruction threshold n > 2t, degree doubling and sharp first failure",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Algorithm 4), whose Shamir-shared row reconstruction threshold is classified here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "2026-12-16 three-gate check: credited research submissions 423 slugs (shamir/secret/mpc/threshold/share grep: no Shamir or polynomial-sharing slug; only masked-chi and shared-theta/rho slugs); bricks.json grep shamir only Fiat-Shamir false positives, secret sharing/threshold MPC none; GitHub search API full phrases Shamir (Fiat-Shamir/MPC-in-the-head only), secret sharing (additive #1813/#1536, masked), polynomial sharing chi, threshold reconstruction chi (0), degree doubling chi (round-degree notes), share degree chi, party values chi polynomial (0). No collision; closest prior distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-shamir-threshold-exact-frontier.json",
+    "reproduce": "Run the pinned verifier on Shamir.result; locally Lean 4.36.0 lean --trust=0 exits 0 with axioms propext/Classical.choice/Quot.sound only, no sorry/native_decide/bv_decide. Imports Mathlib polynomial roots/big-operators/tactic plus pinned EthLib KeccakBits. pnp check syntax-pass with estimatedStatementBytes at most 12000 (see REPORT)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7de76c3407C7f6Cc84D608Ef08e036635946FfC2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement design, exact Shamir reconstruction dichotomy with sharp first-failure construction, Lean proof and local verification, with AI assistance."
+  },
+  "limitations": "One chi row (five share polynomials) over the rationals as interpolation field; party points are distinct and nonzero and secret constant terms are bits. The 320-row layer applies row-wise with the same threshold. Refresh/resharing protocols, Byzantine parties, and finite-field share encodings are not formalized; within the stated model the dichotomy is exact for every t and n, including the boundary n = 2t."
+}
