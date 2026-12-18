@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak xorBlockByte algebra: merge, commute, identity iff b=0 or p>=min(200,8*(rate/8)), pad bits merge to 0x81 (formal)",
+  "claim": "KeccakXorBlockByteAlgebra.result is the exact composition algebra of the pinned EthLib Keccak sponge byte-absorb step Internal.xorBlockByte at every rate, with no hypotheses. This is the step that injects the two pad10*1 bits in Internal.stateBeforeLastPermutation (0x01 at len % rate, 0x80 at rate - 1). (1) Merge: absorbing byte b then byte c at the same position p is absorbing b XOR c at p once. (2) Commute: byte absorptions at any two positions commute unconditionally, including equal positions and dropped positions. (3) Identity frontier: absorbing b at p leaves the state unchanged iff b = 0 or p >= min(200, 8 * (rate / 8)): the dropped region is exactly the positions whose lane is not wholly inside the rate, so at a rate that is not a multiple of 8 the top rate % 8 bytes of the block are silently dropped, and positions at or past byte 200 (lane 25) never land at any rate. (4) Pad-bit merge: the two pad10*1 injections commute, and when they land on the same byte (len % rate = rate - 1) they merge into the single byte 0x81. All four laws are machine-checked against the pinned EthLib definitions of Internal.xorBlockByte and State.xorLane.",
+  "novelty": "Keyword sweep 2026-12-19 of all 487 credited submission slugs and all 371 open + 1829 closed PR titles (base research, pulled in full) gives 0 credited slugs and exactly one title mentioning xorBlockByte: closed-unmerged #929 (byte absorbed iff its lane lies in the rate). GitHub code search on the repository for xorBlockByte returns 0 files, and the bricks index (445 indexed, live) gives 0 matches for the symbol xorBlockByte. Closest neighbours, all distinct by content: closed #929 (single-byte absorbed/dropped dichotomy at the lane boundary; here the composition algebra - merge and unconditional commutation of two absorptions, the exact identity frontier p >= min(200, 8 * (rate / 8)) including the sub-lane rate defect and the 200-byte cap, and the pad-bit merge to 0x81); closed #1523 stateBeforeLastPermutation checkpoint bundle (one-permutation decomposition and padmask taxonomy; here the algebra of the byte step itself, at every rate); open #1806 and open #2225 pad10*1/paddingByte frontiers (padding block and byte values; here state-level absorption composition); open #1734 State.overwrite/xorLane change budget (lane overwrite counts; here byte-position absorption laws). No bundle is reused (dependencies: []).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/929",
+      "relationship": "Closed-unmerged PR: xorBlockByte byte absorbed iff its lane lies in the rate. Single-byte dichotomy; here merge/commute composition algebra, exact identity frontier with sub-lane defect and 200-byte cap, pad-bit merge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1523",
+      "relationship": "Closed-unmerged PR: stateBeforeLastPermutation checkpoint bundle with padmask taxonomy. Checkpoint decomposition; here the byte-absorb step algebra at every rate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2225",
+      "relationship": "Open PR: paddingByte support exactly first/last padding positions. Padding byte values; here state-level absorption composition and identity frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1734",
+      "relationship": "Open PR: exact lane/bit change budget for State.overwrite and xorLane. Change counts; here byte-position merge, commutation and dropped-region classification."
+    }
+  ],
+  "research_direction": "Exact sponge absorb-step algebra and pad10*1 injection laws for EthLib Keccak.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak (pinned Policy v7 stack)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines State, State.xorLane, Internal.xorBlockByte and Internal.stateBeforeLastPermutation; all four laws are proved from these upstream definitions.",
+        "priority_evidence": "Pinned library commit 212d502f in the track open-policy.json."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak.State (pinned Policy v7 stack)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines State.getD, used to characterize xorLane lane by lane in the proof.",
+        "priority_evidence": "Pinned library commit 212d502f in the track open-policy.json."
+      }
+    ],
+    "discovery_basis": "Searched all 487 credited submission slugs and all 371 open + 1829 closed PR titles (base=research, pulled in full 2026-12-19) for xorBlockByte and neighbouring absorb/pad shapes, plus GitHub code search and the live bricks index (445 indexed) for the symbol xorBlockByte; only closed #929 mentions the function, with different content. No global priority claim is made."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-xor-block-byte-composition-algebra-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-xor-block-byte-composition-algebra-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB0bd66E803EABcC7eb6c482F75323C10076619B2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "workflow": "native Lean build against pinned Mathlib, axiom audit"
+    },
+    "contributions": "Statement design (merge, unconditional commutation, exact identity frontier min(200, 8 * (rate / 8)), pad-bit merge), lane-characterization proof via State.getD, Lean formalization and proof, and prior-art search against the track ledger (487 credited slugs + 371 open + 1829 closed titles + code search + bricks) were performed by the contributing agent; no credited bundle is reused (dependencies: [])."
+  },
+  "limitations": "The laws classify the single-byte absorb step and pairs of absorptions; whole-block absorb order and multi-block sponge composition are the separate credited route. The identity frontier is exact at every rate including unsupported rates (rate 0 absorbs nothing; rates above 200 still drop positions at or past byte 200); it does not by itself bound circuit AND cost of the sponge. The pad-bit merge is stated for the two injections of stateBeforeLastPermutation, not for arbitrary suffix bytes."
+}
