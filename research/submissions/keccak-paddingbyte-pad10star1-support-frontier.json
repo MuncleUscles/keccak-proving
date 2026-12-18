@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib pad10*1 paddingByte support is exactly the first and last padding positions: 0x81 iff sole byte, 0x01/0x80 iff first/last of at least two, 0 elsewhere",
+  "claim": "For every positive rate, message length len and padding index i, with padding length k = rate - len % rate (so 1 <= k <= rate), the pinned EthLib declaration EthLib.Cryptography.Hash.Keccak.paddingByte rate len i satisfies four exact iff laws: it equals 0x81 iff i = 0 and k = 1 (both pad10*1 bits land in the sole padding byte); it equals 0x01 iff i = 0 and 1 < k (first of at least two padding bytes); it equals 0x80 iff i + 1 = k and 1 < k (last of at least two); and it equals 0 iff i != 0 and i + 1 != k (neither first nor last padding position). Hence the nonzero padding bytes are exactly the first and last padding positions, coinciding exactly when k = 1. This is the sharp support law of the pad10*1 padding underneath the sponge rates used by keccak256 (rate 136) and keccak512 (rate 72), stated directly over the pinned EthLib paddingByte with no candidate definitions. Canonical theorem rendering measured 3,670 bytes (leanexport + official full_lean/export.py semantics, EthLib stub replicating the pinned paddingByte definition verbatim); root triviality 0/4 parts closable by rfl/decide/simp/simp [paddingByte].",
+  "novelty": "First exact value-and-support classification of the pinned EthLib paddingByte itself: all four byte values 0x81/0x01/0x80/0 are characterized by iff conditions on the padding position for arbitrary positive rate and length, so the nonzero support is exactly {first, last} and the sole-byte coincidence case k = 1 is sharp. Prior pad work prices padding length/block count or AND-gate cost of padding circuits; none states which positions of paddingByte are nonzero or the exact byte at each position.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1806 (closed, pad10*1 frontier)",
+      "relationship": "That work characterizes blockCount/padding length. Here the object is the paddingByte value at each position: the 0x81/0x01/0x80/0 iff classification and exact nonzero support, for arbitrary rate and length."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1986 (open, batch private-length pad10*1 keccak256 AND frontier 1080B)",
+      "relationship": "That work prices AND gates for batch padding circuits over paddingByte/RATE_256. This submission proves no gate bound; it classifies the byte values and support of paddingByte itself, the spec law such circuits must realize."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1729 (open, trailingPaddingSize/unpad taxonomy)",
+      "relationship": "That work concerns trailingPaddingSize and unpadding, a different function. Here paddingByte is characterized directly; no unpad or trailing-size claim is made."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1860 (closed 2026-12-18, chi bilinear wiring 11n, triviality 1/3 terminal)",
+      "relationship": "Same contributor's previous keccak submission, a chi AND-product wiring frontier in a different family; it was rejected on triviality before merit. This pad10*1 support classification shares no statement or mechanism with it."
+    }
+  ],
+  "research_direction": "Keccak pad10*1 sponge padding: exact support law of the pinned EthLib paddingByte",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak: EthLib.Cryptography.Hash.Keccak.paddingByte (pad10*1 padding byte)",
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib@212d502f definition of paddingByte; the exact four-value iff classification and support law are formalized here in Lean.",
+        "priority_evidence": "Upstream definition is pinned and claimed only as the object characterized; no priority for EthLib or pad10*1 itself is claimed."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (pad10*1 padding)",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "pad10*1 is the FIPS 202 sponge padding rule; paddingByte is its EthLib byte-level realization. The support classification is formalized here.",
+        "priority_evidence": "FIPS 202 is the public standard defining pad10*1; no priority is claimed for the padding rule, only for the exact classification formalization."
+      }
+    ],
+    "discovery_basis": "Reserve queue priority 1 prepared 2026-12-16 after three-way dedup: research tree 946 paths / 468 credited submission files, paddingByte 0 credited slugs and 0 PR titles at preparation, theorem name KeccakPaddingByteFrontier 0, no brick/index path. Refreshed 2026-12-18 before claim: slug absent from research (404), GitHub issue search paddingByte in keccak-proving PRs returns only #1986 (open, AND-gate frontier, distinct), #1806 (closed, padding length) and #619 (closed); KeccakPaddingByteFrontier 0 hits. Root has four substantive iff parts, 0/4 closable by fixed tactics including simp [paddingByte]; canonical rendering measured 3,670 bytes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-paddingbyte-pad10star1-support-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-paddingbyte-pad10star1-support-frontier.json --lean with the pinned Policy v7 tools; locally the same source checks under Lean 4.36.0 with axioms only propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCe7b1e13069F6Fab7a16719e7905b72b15f8115E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Selected the uncovered pinned EthLib paddingByte exact-spec family from the local reserve queue after PR #1860 terminal triviality verdict; refreshed three-way dedup, Lean 4.36 formalization of the four-value support classification, canonical-size and triviality measurement, and submission packaging."
+  },
+  "limitations": "The statement classifies paddingByte values and support for positive rate; it does not claim sponge indifferentiability, AND-gate cost, or security of keccak256/keccak512, and indices beyond the padding length fall under the neither-first-nor-last case returning 0 by the pinned definition."
+}
