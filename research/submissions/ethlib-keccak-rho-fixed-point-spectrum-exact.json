@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact fixed-point spectrum of EthLib Keccak rho powers: lane period gcd(t*RHO[i],64), free bits 120 to 1600 (formal)",
+  "claim": "Over the pinned EthLib Keccak declarations (EthLib@212d502f, EthLib.Cryptography.Hash.Keccak: rho, RHO, State, rotl, and State.get from EthLib.Cryptography.Hash.Keccak.State), let rhoPow t be the t-fold iterate of the rho step. Contribution.main proves the exact fixed-point frontier for every t and every state A: rhoPow t A = A if and only if, for every lane i and every bit index z < 64, bit z of lane i equals bit (z mod gcd (t * RHO[i]) 64) of lane i, where RHO[i] is read as a natural number. Thus lane i of a rho^t-fixed state is exactly a repetition of a pattern of length gcd (t * RHO[i]) 64, with no smaller period forced and no larger period allowed. The total number of free bits, the sum over the 25 lanes of gcd (t * RHO[i]) 64, is exactly 1600 when t % 64 = 0, 120 when t is odd, 176 when t % 4 = 2, 288 when t % 8 = 4, 512 when t % 16 = 8, 832 when t % 32 = 16, and 1216 when t % 64 = 32. In particular rho itself (t = 1) fixes exactly the states with 120 free bits: lane 0 arbitrary, the two lanes rotated by 8 or 56 contributing 8 bits each, and every other lane contributing gcd (RHO[i]) 64 bits. The spectrum depends only on the 2-adic valuation of t, so no power rho^t with 64 not dividing t fixes more than 1216 free bits, and the jump to the full 1600 occurs exactly at multiples of 64.",
+  "novelty": "Swept the 475 research slugs, all 423 open keccak-proving PR titles (base research), and the bricks index (437 bricks; queries rho fixed, fixed-point spectrum, rhoPow, gcd RHO) on 2026-12-18: no slug, open title, or brick states the fixed-point classification or free-bit spectrum of rho powers. Fixed-point results in the ledger cover chi (x-constant sector), theta (column-parity sector), lambda (Q-pattern family, open #2142), and the pi lane orbit (open #1935); rho is the missing step. Open rho work prices the offset table itself (distinct amounts summing to 680, #2206; unique source lane and rotation amount, #2128) and the order-64 periodicity of rho bundled into #1992/#2006, none of which classifies rho^t-fixed states or counts their free bits. The uniform d-periodic pattern cap (closed #1128) forces one common period d on all 25 lanes and counts 25*gcd(d,64) pattern bits; here each lane has its own period gcd (t * RHO[i]) 64 forced by its own rotation amount, and the exact total is a 2-adic spectrum in t, not a single-period cap. New here is the per-lane gcd period classification for every power rho^t together with the exact free-bit spectrum 120/176/288/512/832/1216/1600. The root statement uses the pinned rho, RHO, State and State.get declarations directly.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2142",
+      "relationship": "Open PR: exact fixed-point pattern of EthLib Keccak lambda (the Q-pattern family). Lambda is pi after rho after theta; its fixed states are a different family from rho^t-fixed states, and it gives no per-lane gcd period or free-bit spectrum for rho powers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2206",
+      "relationship": "Open PR: exact EthLib Keccak rho offset frontier (25 distinct rotation amounts, unique unrotated lane, amounts sum to 680). It prices the RHO table; it does not classify states fixed by rho or its powers, nor count free bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2128",
+      "relationship": "Open PR: for EthLib rho, lane i is the unique source lane and RHO[i] the unique rotation amount for output lane i. Wiring uniqueness for one rho application, not the fixed-point classification of rho^t or its spectrum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1128",
+      "relationship": "Closed PR: uniform d-periodic pattern cap, 25*gcd(d,64) pattern bits surviving theta-rho-pi-chi with iota expelling them. One common period d across all lanes; here the period is per-lane, gcd (t * RHO[i]) 64, forced by each lane's own RHO offset under rho^t."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream source defining rho, RHO, rotl and State (FIPS 202 section 3.2.2 rotation offsets). It defines the step; the fixed-point classification and spectrum proved here are not stated upstream."
+    }
+  ],
+  "research_direction": "Exact fixed-point classification and free-bit spectrum of powers of the EthLib Keccak rho step.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 475 research slugs, 423 open PR titles and 437 bricks on 2026-12-18 for rho fixed, fixed-point spectrum, rhoPow and gcd RHO: no hit states rho^t-fixed states. Fixed sectors are known for chi, theta, lambda (open #2142) and the pi orbit (open #1935), while rho work covers the offset table (#2206, #2128) and order-64 periodicity bundled in #1992/#2006. Lane i of rho^t rotates by t*RHO[i], so a fixed lane is invariant under that rotation and hence under rotation by gcd (t*RHO[i]) 64, giving a per-lane period; summing the 25 gcd values gives a spectrum depending only on the 2-adic valuation of t. The proof formalizes the lane formula for rhoPow, the bit formula for rotl, shift invariance versus gcd period, and evaluates the 64-residue spectrum."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-rho-fixed-point-spectrum-exact.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 with imports [EthLib.Cryptography.Hash.Keccak, EthLib.Cryptography.Hash.Keccak.State] (EthLib@212d502f) prepended and audit Contribution.main; axioms are propext, Classical.choice, Quot.sound. No sorry, native_decide or bv_decide, and no import line inside the source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf5F4DbcaE8e8d95730D2e87df789DA8eb61018da",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact fixed-point frontier of EthLib Keccak rho powers: rho^t-fixed iff every lane bit depends only on its index modulo gcd (t * RHO[i]) 64, with total free bits exactly 120/176/288/512/832/1216/1600 by the 2-adic valuation of t, over the pinned EthLib rho/RHO/State declarations in core Lean."
+  },
+  "limitations": "The classification is for the rho step and its powers alone, not for a full Keccak round: theta, pi, chi and iota move fixed states of rho, so the 120 free bits at t = 1 are not round-fixed states. Free bits means the sum of per-lane pattern lengths gcd (t * RHO[i]) 64, i.e. the dimension of the fixed space; the theorem states the per-lane period classification and the exact sum, not a separate cardinal count of fixed states. Periods are exact as forced periods: a particular fixed lane may of course have a smaller period than gcd (t * RHO[i]) 64."
+}
