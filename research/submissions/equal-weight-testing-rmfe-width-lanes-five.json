@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Equal-weight testing by one binary polynomial product: width at least log2(k+2), exactly 5 at LANES=25 (formal)",
+  "claim": "For k binary channels with arbitrary, possibly different, left and right encoders of widths d and e into GF(2)[t] and an arbitrary decoder reading only the unreduced convolution product (imports EthLib.Cryptography.Hash.Keccak; root anchored at the pinned EthLib declaration LANES), the artifact proves: (1) for every k>=1, any scheme whose decoder decides equal Hamming weight wt(x)=wt(y) from the single product E(x)F(y) satisfies k+2<=2^d and k+2<=2^e, i.e. both widths are at least log2(k+2): the encoder values at the k+1 weights are pairwise distinct and nonzero, since a zero or repeated value at two weights collides against a fixed partner of one of those weights; (2) at LANES=25 width 5 on both sides is attained: with alpha=t in GF(32)=GF(2)[t]/(t^5+t^2+1), of order 31, E(x)=alpha^(wt x) and F(y)=alpha^(-wt y) have support below 5 and their product reduces modulo t^5+t^2+1 to 1 iff wt(x)=wt(y), because |wt(x)-wt(y)|<=25<31; (3) hence every equal-weight scheme at LANES=25 has both widths at least 5, and 5 is exact. Equal-weight testing is therefore logarithmic-width, against width 26 for first-difference/equality testing and the AND-packing width at 25 channels.",
+  "novelty": "The equal-weight (Hamming-weight equality) axis for binary polynomial RMFE has zero hits: on 2026-12-17, all 411 open and 1750 closed keccak-proving PR titles contain no equal-weight/weight-equality/same-weight RMFE entry, GitHub issue search for those phrases returns only leanVM/GKR items, the credited slug list has no weight-equality slug, and the research-branch slug file for this submission is 404. The logarithmic exact width at LANES=25 (5, via GF(32) order 31) is distinct from the linear first-difference/equality width k+1, the AND-packing width, scalar dot-product readout, and weight-preserving/threshold classifications.",
+  "prior_art": [
+    {
+      "reference": "local keccak reserve first-difference-equality-testing-rmfe-width-k-plus-1 (unsubmitted)",
+      "relationship": "Decoder recovers the first differing coordinate, resp. equality of the inputs themselves, exact width k+1 both sides. Here the decoder only decides equality of Hamming weights, a global statistic with logarithmic width; at LANES=25 the widths are 5 against 26, and neither statement implies the other."
+    },
+    {
+      "reference": "credited slug scalar-dot-product-rmfe-exact-width-k",
+      "relationship": "One coefficient readout recovers the dot product (parity of the AND weight) at width k. Here the whole product decides exact weight equality, not a parity, at width 5 for 25 channels; the lower bound is a distinct-nonzero-values count over the k+1 weights."
+    },
+    {
+      "reference": "keccak-proving PR #2107 weight-preserving binary RMFE exact width k (open)",
+      "relationship": "Encoders constrained to preserve Hamming weight while packing AND channels. Here encoders are arbitrary and the target is weight equality itself; no AND channel is recovered and no weight-preservation constraint is imposed."
+    },
+    {
+      "reference": "keccak-proving PR #1995 EthLib Keccak state AND-weight threshold comparison dimension C(1600,t+1) (open)",
+      "relationship": "Threshold comparison dimension for AND weight under product-of-chains encoders. Here the model is one GF(2)[t] product with arbitrary encoders and the target is exact equality of the two input weights, with a logarithmic width frontier."
+    },
+    {
+      "reference": "local keccak reserves: truncated-polynomial RMFE width floor, zero-fiber privacy leakage floor, single-coefficient flip detection",
+      "relationship": "Those axes are AND width in a truncated ring, product privacy leakage, and single-coefficient tamper detection. This reserve is a different target function (weight equality) with a different mechanism (finite-field order-31 encoding) and a logarithmic, not linear, width."
+    }
+  ],
+  "research_direction": "Global statistics decidable from one Keccak RMFE product at logarithmic width, beyond AND width, readout, privacy and first-difference axes.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "title": "EthLib pinned commit (EthLib.Cryptography.Hash.Keccak, LANES)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned EthLib 212d502f4cdecf59985e427a7c31e5a623be5416 supplies LANES=25, the declaration the root is anchored at; the equal-weight width frontier is proved here, not upstream material.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 in the keccak-proving Policy v7 stack (open-policy.json libraries); LANES declaration verified against that pin."
+      }
+    ],
+    "discovery_basis": "Original exact frontier: encoder values at the k+1 Hamming weights must be pairwise distinct and nonzero, giving width at least log2(k+2) on each side for arbitrary encoders and decoder; at LANES=25 the bound is 5 and is attained by alpha^(wt x), alpha^(-wt y) in GF(32) with alpha=t modulo t^5+t^2+1 of order 31, since weight differences are at most 25<31. Construction verified exhaustively in Python over all 26x26 weight pairs before formalization; prior-art scan 2026-12-17 over 411 open + 1750 closed PR titles, phrase search, credited slugs and research-branch slug files found zero hits for the axis."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/equal-weight-testing-rmfe-width-lanes-five.json",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib): compile EthLib.Base.Bytes then EthLib.Cryptography.Hash.Keccak to oleans from the local EthLib tree, then lean --trust=0 on the bundle source with that import exits 0; axioms of Contribution.result are exactly propext, Classical.choice, Quot.sound. proof_gate PASS locally. Also run the Open-Mathematics-Check preflight on this PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x064155D1fAAb3c353B975bAFB5CC8a6012F2ce23",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the uncovered equal-weight target after scanning open/closed PR titles and rejecting saturated padding/LFSR/round-constant/xorLane/rotl/sparse axes, proved the logarithmic lower bound by distinct-nonzero encoder values over the k+1 weights, found the GF(32) order-31 construction attaining width 5 at LANES=25, formalized and compiled it anchored at pinned EthLib LANES, and packaged the submission. AI agent work under human direction; no dependencies on credited bundles."
+  },
+  "limitations": "Exactness is at LANES=25 (width 5 both sides) together with the general lower bound k+2<=2^d, k+2<=2^e for k>=1; a matching general construction at width ceil(log2(k+2)) via a primitive element of GF(2^d) is not formalized here. The decoder decides weight equality only; it does not recover the weight, the inputs, or any AND channel. k=0 is excluded (width 0 trivially decides the single weight)."
+}
