@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Pi conjugation rotates Keccak theta to row parities, permutes rho offsets, fixes iota: linear-plus-iota round part is pi-conjugation invariant in shape",
+  "claim": "KeccakPiConjugation.ethlib_pi_conjugation_exact. For a Keccak-f[1600] state A[x][y][z] over ZMod 2 (Fin 5 -> Fin 5 -> Fin 64 -> ZMod 2), with piStep A[x][y][z] = A[y][2x+3y][z] and its inverse piInv A[x][y][z] = A[x+3y][x][z] (both inverse laws proved), conjugation by pi has exact closed forms: (1) piStep (theta (piInv A)) = rowTheta A, where rowTheta is theta with the parity direction rotated from columns to rows: correction R[y-1][z] + R[y+1][z-1] for the row parities R[y][z] = sum_x A[x][y][z], instead of the column parities C[x][z] = sum_y A[x][y][z] theta reads; the key identity is colParity (piInv A) a z = rowParity A a z because piInv sends the column {(a,b)} to the row {(a+3b,a)} and b |-> a+3b permutes Fin 5. (2) piStep (rho (piInv A)) = rhoPi A, rho with the FIPS 202 offset table permuted by pi, rhoOffPi x y = rhoOff y (2x+3y), genuinely different from rhoOff (rhoOffPi 1 0 = 3, rhoOff 1 0 = 1). (3) piStep (iota c (piInv A)) = iota c A for every round-constant lane c, since pi fixes lane (0,0); in fact pi and iota commute. (4) Hence, as the bundled companion pi_conjugation_linear_iota in the same source, pi (iota c (pi (rho (theta (piInv A))))) = iota c (pi (rhoPi (rowTheta A))): the linear-plus-iota part iota o pi o rho o theta of a Keccak round is invariant in shape under pi conjugation, with row-direction theta and pi-permuted rho offsets. Companion rowTheta_fixed_iff: rowTheta A = A iff the row-parity correction R[y-1][z] + R[y+1][z-1] vanishes for all y, z.",
+  "novelty": "Theta is usually presented as reading column parities and rho as carrying a fixed offset table; pi is presented as a bare lane permutation. This result makes pi's structural role exact: conjugating by pi rotates theta's parity direction from columns to rows, permutes the rho offset table by the same lane permutation, and leaves iota unchanged, so the whole linear-plus-iota part of the round is mapped to a round of the same shape with row-theta and permuted offsets. This is the symmetry behind viewing consecutive Keccak rounds in alternating parity directions, and it transfers every theta/rho fact (fixed spaces, order, branch number) to its row-direction counterpart for free. The chi analogue (pi-conjugate chi is diagonal chi) is a separate open submission on this track (PR 1035); the present result covers theta, rho and iota and their composition, which that submission does not.",
+  "prior_art": [
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, Keccak specification / FIPS 202 SHA-3 standard: theta, rho, pi, iota step definitions and rho offsets",
+      "relationship": "Defines the steps and offsets analysed here; the pi-conjugation closed forms are proved from first principles."
+    },
+    {
+      "reference": "keccak-chi-pi-conjugate-joint-exact-3200 (this track, open PR 1035)",
+      "relationship": "Pi-conjugate of the chi step (diagonal chi). The present result is the pi-conjugate of theta (row-direction theta), rho (pi-permuted offsets) and iota (fixed), and of their round composition iota o pi o rho o theta; no chi statement is claimed."
+    },
+    {
+      "reference": "Exact order 1536 of the Keccak-f[1600] linear layer pi-rho-theta (this track, open PR 917); exact order 192 of rho-pi (open PRs 465/886); theta order 192 (closed PR 790)",
+      "relationship": "Orders of the linear steps and their compositions. The present result is the conjugation action of pi on theta/rho/iota, which implies the row-direction counterparts have the same orders, but does not itself compute any order."
+    },
+    {
+      "reference": "Formal lemma: iota does not commute with theta or chi, exact defect formulas (this track, open PR 567); rho commutes with iota (closed PR 340)",
+      "relationship": "Commutation defects of iota with theta/chi and rho-iota commutation. The present result adds pi-iota commutation as one clause of the full pi-conjugation picture for theta and rho; the theta/rho conjugation formulas are new."
+    },
+    {
+      "reference": "Exact fixed-point subspace of Keccak theta (credited on this track); joint theta-chi fixed subspace dimension 257 (prepared candidate)",
+      "relationship": "Fixed states of column-direction theta (and jointly chi). The companion here characterises fixed states of the row-direction theta obtained by pi conjugation; different operator, and the main claim is the conjugation law itself."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-pi-conjugation-theta-rho-iota.json",
+    "reproduce": "Run pnp check research/submissions/keccak-pi-conjugation-theta-rho-iota.json --lean under Policy v7. Select KeccakPiConjugation.ethlib_pi_conjugation_exact. Same source proves pi_conjugation_linear_iota, piInv_piStep, piStep_piInv, colParity_piInv, piStep_theta_piInv, piStep_rho_piInv, rhoOffPi_ne_rhoOff, piStep_iota_commute, piStep_iota_piInv and rowTheta_fixed_iff. Locally verified Lean 4.36.0 + pinned Mathlib (lake env lean check.lean in work/lean-env): exit 0, #print axioms is [propext, Classical.choice, Quot.sound] for pi_conjugation_linear_iota and rowTheta_fixed_iff, no sorry/native_decide/bv_decide."
+  },
+  "limitations": "This conjugates theta, rho and iota by pi; it does not re-derive the chi conjugation (diagonal chi, open PR 1035 on this track), so the full round including chi is not claimed here. Iota is stated for an arbitrary round-constant lane c : Fin 64 -> ZMod 2 rather than the 24 FIPS 202 constants individually. No order, dimension, branch-number or trail-weight value is computed; the rowTheta fixed-state companion is a vanishing-correction characterisation, not a dimension count.",
+  "research_direction": "Keccak pi conjugation: theta rotates to row parities, rho offsets permute by pi, iota fixed, linear-plus-iota round shape invariant",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Lean formalization of pi conjugation of the Keccak linear steps (State/colParity/theta/rhoOff/rho/piStep/piInv/rowParity/rowTheta/rhoOffPi/rhoPi/iota definitions, lane index identities by decide, pi inverse laws, colParity_piInv via the b |-> a+3b reindexing of Fin 5, theta/rho/iota conjugation closed forms, pi-iota commutation from pi fixing lane (0,0), the bundled linear-plus-iota round conjugation, and the rowTheta fixed-state characterisation)."
+  },
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Searched this track (repo MuncleUscles/keccak-proving, open and closed PRs, 2026-12-14): chi order/inverse is covered by open PRs 620/1173/868 and closed PR 898/480, so that target was dropped; rho-pi fixed sector dimension 72 is open PR 902; theta image/correction image are open PRs 1026/1107; linear layer order 1536 is open PR 917; chi linear structures open PR 624; chi-pi conjugate open PR 1035. For the chosen result: conjugat in title 0 hits, 'permuted offsets' 0, 'pi conjugates theta' 0, 'conjugate of theta' 0, 'theta conjugate' 0, row theta in title 3 hits (theta width fiber PR 840, row-shift commutation PR 329 closed, theta adjoint PR 797 closed; none is pi conjugation of theta). No pi-conjugation formula for theta/rho/iota found.",
+    "sources": [
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "title": "Keccak specification / FIPS 202 SHA-3 standard",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Defines the Keccak-f[1600] steps and rho offsets analysed here; the pi-conjugation laws are proved from first principles.",
+        "priority_evidence": "Standard definition of the Keccak steps; no priority claimed for Keccak itself."
+      }
+    ]
+  }
+}
