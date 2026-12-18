@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One AND product decides disjointness and subset iff width k, equality needs more: exact Keccak AND-channel decision packing",
+  "claim": "AndProductDecision.result proves, anchored to the pinned EthLib step mapping (imports [EthLib.Cryptography.Proofs.Hash.Keccak.Steps, Mathlib.Data.Fintype.BigOperators]): (0) for every EthLib Keccak State A and lane (x,y), (chi A).lane x y = A.lane x y xor ((not A.lane (x+1) y) and A.lane (x+2) y), the FIPS 202 chi row of the upstream declaration EthLib.Cryptography.Hash.Keccak.chi, whose ANDs are the channels packed below. A scheme packs k channels at width d when arbitrary encoders phi, psi from Fin k -> Bool to Fin d -> Bool and an arbitrary decoder seeing only the coordinatewise AND phi x and psi y recover the target for all x, y, with no linearity, monotonicity, or algebraic hypothesis. Then, for all k and d: (1) disjointness (forall j, x j = false or y j = false) is packable iff k <= d; (2) subset (forall j, x j = true -> y j = true) is packable iff k <= d; (3) full AND recovery (fun j => x j and y j) is packable iff k <= d; (4) equality (x = y) is separated from all three: packable only if k = 0 or k < d, because at width exactly k a left encoder forced injective by separation is surjective, some left input encodes to the zero word, and its product vanishes against every right input; (5) width 2k always suffices for equality, recording both x and not-y and not-x and y, whose joint vanishing is exactly the diagonal. In particular at one channel disjointness, subset, and AND recovery cost exactly width 1 while equality costs exactly width 2. The lower bounds are one left-separation argument: some right input distinguishes any two left inputs, so the left encoder is injective and 2^k <= 2^d. This is the exact decision-packing frontier for one AND product over Keccak AND channels: decision targets on the channels cannot be compressed below the channel count, and equality is strictly harder than disjointness, subset, and AND recovery itself.",
+  "novelty": "Three-gate search on 2026-12-18: the research tree via GitHub API (475 submission slugs, 439 artifacts, not truncated; no bricks file anywhere in the tree), the local submission index, and GitHub PR searches for disjointness, decision packing, predicate AND product, equality packing, subset query, communication complexity, and comparability packing. No slug or PR states a one-AND-product decision-packing frontier. Closest neighbours, distinguished in prior_art: dominance packing (PR 1500) decides the subset query from a coordinatewise comparison of chain encodings, a different observation than the AND product seen here; meet packing (PR 1449) recovers the AND vector from meets in a product of chains and finds two chains suffice, again a different channel; monotone Boolean-algebra capacity (PR 1327) restricts to OR-linear encoders and decoder; scalar-dot-product and diagonal RMFE exact width k are polynomial-product readouts, not decision targets from a coordinate AND product; interval-intersection capacity two (open PR 2158) is a geometric channel. None proves that disjointness, subset, and AND recovery share the exact width-k frontier against arbitrary encoders and decoder, or that equality is separated from all three by the zero-word surjectivity obstruction with a sharp one-channel cost of exactly 2. The classification is the decision analogue of the AND/RMFE packing frontier: it prices what one AND product over Keccak AND channels can decide, not only what it can recover.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1500",
+      "relationship": "Dominance packing: subset query decided from coordinatewise comparison phi x <= psi y of encodings into a product of chains, exact comparison dimension k. Different observation (comparison, not the AND product) and no disjointness/equality classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1449",
+      "relationship": "Meet packing into a product of chains: two chains suffice to recover the AND vector at every k, one chain impossible for k>=2. Chain-meet channel, not a single coordinatewise AND product of width d deciding predicates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1327",
+      "relationship": "Monotone Boolean-algebra RMFE capacity exactly the width, for OR-linear encoders and decoder. Linearity restriction absent here; target is AND recovery only, no decision predicates or equality separation."
+    },
+    {
+      "reference": "research/artifacts/scalar-dot-product-rmfe-exact-width-k.json",
+      "relationship": "Merged bundle: exact scalar-readout RMFE width k, dot product from two polynomial product coefficients. Polynomial-product readout of one bit, not decision packing from a coordinate AND product."
+    },
+    {
+      "reference": "research/artifacts/diagonal-rmfe-exact-width-k.json",
+      "relationship": "Merged bundle: exact diagonal RMFE width k, same-operand square recovery against arbitrary encoder and decoder. Recovery target in the polynomial model; no disjointness/subset/equality decision frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2158",
+      "relationship": "Open PR: interval-intersection packing capacity exactly two. Geometric intersection channel; the AND-product decision frontier here is width k with equality separated above it."
+    },
+    {
+      "reference": "research/artifacts/keccak-chi-gate-quadratic-rigidity-ethlib.json",
+      "relationship": "Merged own bundle anchoring the same EthLib chi lane formula and classifying gate quadratic parts in one chi row. Gate shapes inside the row span, not what one AND product over the channels can decide."
+    }
+  ],
+  "research_direction": "Exact packing frontiers for Keccak AND channels: what one AND product of arbitrary encodings can recover or decide, and at what width",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions, chi step definition",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the chi row y_i = x_i xor ((not x_{i+1}) and x_{i+2}) whose ANDs are the channels packed and decided over here.",
+        "priority_evidence": "Chi formula as quoted in the merged chi gate rigidity bundle (FIPS 202 Section 3.2.4, x cyclic mod 5); the AND channels are those of the pinned EthLib chi step."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Steps.lean",
+        "title": "EthLib Proofs Hash Keccak Steps: get_chi lane characterization of chi",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream declaration EthLib.Cryptography.Hash.Keccak.chi and its lane formula chi_eq/get_chi, restated as the first conjunct of the root theorem.",
+        "priority_evidence": "Policy v7 libraries pin EthLib@212d502f for keccak-proving; get_chi states (chi A).get i = A.get i xor ((not A.lane (x+1) y) and A.lane (x+2) y)."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-18: research tree via GitHub API (960 entries, not truncated, 475 submission slugs, 439 artifacts, no bricks file in the tree), local submission index (423 records), and GitHub PR title/body searches for disjointness, decision packing, predicate AND product decoder, equality packing, subset query product, communication complexity packing, comparability packing, meet/join packing, and order-statistic packing. Keyword families over research slugs: disjoint, subset, equality, decision, predicate, dominance, comparability all return no decision-packing slug (only byte-bank saturating subsets and binary-field packing equality, both unrelated). The decision-packing family was selected after rejecting joint AND-XOR packing (open PR 1215, closed PR 1340), min/max channels (covered by meet packing PR 1449), padding exact-spec (closed PRs 619/1806), and the readout/constant-weight RMFE reserves. The exact iff statements and the equality separation were proved directly; no finite enumeration is used."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-and-product-decision-packing-exact-width.json",
+    "reproduce": "pnp check research/submissions/keccak-and-product-decision-packing-exact-width.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x020b7adDD03cB13Fee5EE2C8Fe900D2963b02701",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Muse Spark (Meta AI) ran the three-gate collision search over the current research tree, the absent bricks index, and GitHub PR searches; rejected occupied families (joint AND-XOR, min/max meet channels, padding exact-spec, readout RMFE); selected one-AND-product decision packing as a new structural family; proved the exact width-k iff frontier for disjointness, subset, and AND recovery plus the equality separation and width-2k construction in Lean 4.36 anchored to the pinned EthLib chi lane formula; and verified compilation with lean --trust=0 and the standard three axioms."
+  },
+  "limitations": "Coordinate-AND product model: width counts the product coordinates the decoder sees, not polynomial RMFE coefficient width, so the width-k AND-recovery clause is the coordinate baseline against which the decision predicates are priced, not a polynomial packing bound. Equality is separated but its exact width for general k is not determined here: the bundle proves k < d is necessary for k >= 1 and 2k sufficient, exact at k = 1 (width 2); closing the gap between k+1 and 2k is left open. Encoders and decoder are arbitrary functions with no linearity or monotonicity hypothesis, and the decoder sees only the product, never the encodings separately; side information, interaction, and approximate or list decoding are outside the model. The EthLib chi anchor identifies the AND channels; the packing frontier itself is channel-count exact for every k, including the 1600 chi AND channels of a full Keccak-f[1600] layer."
+}
