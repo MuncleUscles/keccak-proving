@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact private-retrieval frontier for pinned EthLib Keccak chi: two servers answer one bit each, one server needs 32 symbols, deterministic two-server impossible",
+  "claim": "Stated over the pinned EthLib Keccak step mapping chi (FIPS 202 section 3.2.4), with rows read through EthLib State.bit at bitIndex x y z (FIPS 202 sections 3.1.2-3.1.3): two non-colluding servers hold a row of a state A and the client must recover output bit i of row (chi A) y z without either server learning i, privacy being seed-relabeling invariance of each query (for a uniform finite seed, the query distribution seen by one server is independent of i). Contribution.chi_private_retrieval_exact_frontier proves the exact answer frontier. (1) Two servers answering one bit each are sufficient: with a uniform mask seed r, server one is queried with r and server two with r toggled at i; each answers the parity of the chi output bits selected by its mask, and the xor of the two answer bits is the requested bit. Each query alone is uniform over the 32 masks, while pooling both queries recovers i exactly, so the non-collusion threshold is sharp. (2) One server is sufficient with a 32-symbol answer, by sending the whole chi row. (3) Fewer than 32 answer values never suffice for a private query, whatever the seed and query types: one server answering one bit, a 31-symbol answer, and a two-server scheme in which only one server answers one bit are all impossible. The answer frontier is therefore exact: 32 symbols for one server against one bit each for two servers. (4) Deterministic two-server schemes with one-bit answers are impossible, so the seed randomness in (1) is necessary. The bridge row (chi A) y z = chiRow (row A y z) and row surjectivity onto Bool rows are proved inside the artifact, so the frontier is about the pinned EthLib chi itself, not a transcribed copy.",
+  "novelty": "This is a new structural axis for the track: private information retrieval of a chi output bit from replicated servers, rather than gate count, depth, basis, approximation, readout, packing width or broadcast alphabet. The frontier is exact and two-sided in the number of servers (one server: 32 answer symbols necessary and sufficient; two servers: one answer bit each necessary and sufficient), with two sharpness dichotomies: deterministic two-server schemes are impossible, so randomness is necessary, and pooling the two queries recovers the requested position exactly, so non-collusion is necessary. Searches found no credited, open, closed or bricks card on private retrieval, PIR, servers or collusion for chi; the closest cards (multiparty broadcast, secret sharing, Byzantine replication, lane-bank index coding) measure different resources and do not imply the answer frontier. The statement is over the pinned EthLib chi declaration itself (rows via State.bit/bitIndex), with the row bridge proved, rather than over a transcribed row formula.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #1880 (pinned-code version of #1374): exact multiparty broadcast frontier for Keccak chi, five parties holding one bit each need five broadcast bits.",
+      "relationship": "There each party holds one input bit and all parties must learn the whole row, with no privacy requirement. Here both servers hold the whole row, only the client learns one requested output bit, and each server must learn nothing about which bit was requested; the exact resource is answer alphabet size as a function of server count (32 for one server, one bit each for two)."
+    },
+    {
+      "reference": "Open PR #1813: additive secret sharing of EthLib Keccak chi, share-local computation iff affine.",
+      "relationship": "Secret sharing asks what each share alone can compute. Here the servers hold identical copies of the row and the constraint is query privacy against each server individually; no share-locality or privacy of the row itself is imposed, and the frontier is the exact answer size and the necessity of randomness and non-collusion."
+    },
+    {
+      "reference": "Open PR #2023: Byzantine-replicated EthLib Keccak chi layer recovers the input iff n > 2t, exact fault-tolerance threshold.",
+      "relationship": "Byzantine replication tolerates faulty replicas and recovers the whole input. Here both servers are honest but curious: correctness is for one requested output bit, the threshold is in answer alphabet size between one and two servers, and collusion of the two servers is shown to reveal the requested position exactly."
+    },
+    {
+      "reference": "Credited rho-pi lane-bank index coding (PR #669) and transpose64 shared-bank index coding (PR #668): exact shared-bank widths over 24 cuts.",
+      "relationship": "Index coding there is shared witness-bank width for lane transposition with receiver side information. Here there is no side information and no shared bank; a single client privately retrieves one chi output bit, and privacy of the query, not bank width, forces the 32-versus-two-bits answer dichotomy."
+    }
+  ],
+  "research_direction": "Keccak chi private information retrieval: exact answer-alphabet frontier in the number of non-colluding servers.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched all 470 credited research-branch submission slugs, 408 open and 1,748 closed PR titles, and the 177 keccak-proving bricks in the local bricks index on 2026-12-16 for PIR, private retrieval, server, colluding and retrieval terms: zero hits on every term (multiparty broadcast, secret sharing, Byzantine replication and lane-bank index-coding cards are the closest, distinguished in prior_art). The two-server mask-parity scheme, the 32-symbol single-server scheme, the fewer-than-32 impossibility for arbitrary seed and query types, and the deterministic impossibility were then proved in core Lean over the pinned EthLib chi rows."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-private-retrieval-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak.State] (pinned EthLib 212d502f): timeout 180 lean --trust=0 on the artifact source with that import exits 0; #print axioms Contribution.chi_private_retrieval_exact_frontier gives [propext, Classical.choice, Quot.sound]. No sorry/native_decide/bv_decide; decide only on concrete Bool-row equalities and duplicate-free list checks after finite case splits."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after three-gate duplicate search, discovered the exact private-retrieval answer frontier for a chi row (32 symbols for one server, one bit each for two servers, randomness and non-collusion both necessary), restated the frontier over the pinned EthLib chi/State.bit/bitIndex declarations with proved row bridge and surjectivity, and wrote the complete Lean proof with local kernel verification."
+  },
+  "limitations": "One chi row, servers holding identical copies of the row, fixed answer alphabets, and privacy in the seed-relabeling sense (query distribution invariant for a uniform finite seed). Query size is not optimized (the scheme uses five-bit mask queries) and no lower bound on query alphabet or seed size beyond determinism impossibility is claimed; the 320-row layer scaling is not asserted."
+}
