@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Random linear fingerprinting of EthLib Keccak chi: exact 1/p soundness, t-fingerprint p^-t, deterministic frontier (formal)",
+  "claim": "Contribution.result proves the EthLib chi bit identity at the pinned EthLib@212d502f (bundle imports [\"EthLib.Cryptography.Hash.Keccak.State\", \"Mathlib.Tactic\"]): (chi A).bit (bitIndex x y z) = A.bit (bitIndex x y z) XOR ((!A.bit (bitIndex (x+1) y z)) AND A.bit (bitIndex (x+2) y z)), identifying the AND correction channels. It then proves the exact random-linear-fingerprint (Freivalds-style) frontier for batch-verifying claimed chi outputs: for prime p, k >= 1 channels and any nonzero error vector e over ZMod p, exactly p^(k-1) of the p^k coefficient vectors r satisfy sum_i r_i*e_i = s (every prescribed value s), so one uniform random linear check accepts a wrong claim with probability exactly 1/p; t independent fingerprints accept for exactly p^(t*(k-1)) coefficient matrices (soundness error exactly p^-t); and any t < k deterministic linear checks admit a nonzero undetectable error, so coefficients must be drawn after the claim is fixed. Instantiated: a wrong claimed EthLib chi output (1,600 bits) is accepted by exactly p^1599 coefficient vectors, so one field element of verifier communication replaces rechecking every bit, at exact soundness 1/p per fingerprint. Root statement uses baseline terms only (fingerprint sum and bit embedding inlined), slimmed 2026-12-19 under the 32,768-byte canonical pilot limit after the hosted size stop on this PR.",
+  "novelty": "Checked 2026-12-16 against all 2,000 keccak-proving PR titles (open and closed, gh pagination): no Freivalds, fingerprint, random linear check, or batch-verification soundness result exists (zero hits for 'freivalds' and 'fingerprint'). Nearest neighbours differ in model: #1918 is deterministic parity-check families (five per row, no randomness or field coefficients); #1760 (credited 225, ours) is weighted bilinear RMFE packing average error, a packing-width resource, not verifier soundness; GKR sumcheck soundness records (#88, #155, #328) bound challenge error inside specific prover schedules, not the exact acceptance count and deterministic impossibility of linear fingerprinting of claimed chi outputs; #1536/#1813 secret-sharing locality and #919 VOLE triples are MPC preprocessing, not public-coin batch verification. None gives the exact p^(k-1) count, the t<k deterministic kernel obstruction.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving #1918 (open): exact AND frontier of sound Keccak chi parity-check families, five per row, 1600 per layer",
+      "relationship": "Deterministic GF(2) parity checks. This record is the randomized field-coefficient counterpart: one ZMod p fingerprint has exact soundness 1/p, t fingerprints p^-t, and any t<k deterministic linear checks (over any ZMod p) have a nonzero undetectable error."
+    },
+    {
+      "reference": "keccak-proving #1760 (credited 225, merged): weighted bilinear RMFE frontier for all 38,400 EthLib Keccak chi AND channels",
+      "relationship": "Same EthLib chi AND channels, different resource: #1760 prices approximate bilinear packing by packed dimension and channel weights. This record prices batch verification of a claimed chi output by verifier communication and soundness: one field element, exact acceptance count p^1599 of p^1600 coefficient vectors for any wrong claimed output, and the general exact p^(k-1) / p^(t*(k-1)) counts for k channels."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Hash.Keccak (chi, State.bit, bitIndex) and EthLib.Cryptography.Hash.Keccak.State, pinned Policy v7 library for keccak-proving",
+      "relationship": "The root theorem is stated directly over the pinned EthLib chi, State.bit and bitIndex declarations: the chi bit identity identifies the AND correction channels and the 1,600-bit instantiation is over (chi A).bit."
+    }
+  ],
+  "research_direction": "Random linear fingerprinting of Keccak chi outputs: exact 1/p soundness, t-fingerprint p^-t, deterministic obstruction",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Freivalds-style randomized linear checking is classical; the contribution is the exact, fully quantified frontier bound to the pinned EthLib chi channels: fiber counting by translation plus surjectivity (scale a coordinate vector where the error is nonzero) gives exactly p^(k-1) accepting coefficient vectors for every prescribed fingerprint value; the pi-type structure gives p^(t*(k-1)) for t independent fingerprints; pigeonhole on the check map (p^t < p^k outputs) gives a nonzero undetectable error for any t<k deterministic linear checks. Instantiated at the 1,600 EthLib chi output bits via the pinned chi bit identity. Collision scout 2026-12-16 over all 2,000 track PR titles: no fingerprint/Freivalds result; nearest #1918 deterministic parity checks, #1760 RMFE packing, GKR schedule soundness records.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-random-linear-fingerprint-exact-soundness-optimality.json",
+    "reproduce": "pnp check research/submissions/keccak-chi-random-linear-fingerprint-exact-soundness-optimality.json under Policy v7 (bundle imports [\"EthLib.Cryptography.Hash.Keccak.State\", \"Mathlib.Tactic\"] from pinned EthLib@212d502f; source has no import lines), then hosted preflight before signing. Locally verified 2026-12-19 (slimmed root): assembled source (the two imports plus bundle source) compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against a faithful stub of the pinned EthLib Keccak declarations and Mathlib, axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: fingerprint model for claimed chi outputs, exact fiber count by translation and surjectivity, t-fingerprint pi-type count, deterministic pigeonhole obstruction, EthLib chi channel identification and instantiation, Lean formalization, canonical-size slimming of the root statement, and duplicate check against all track PR titles."
+  },
+  "limitations": "The fingerprint is a public-coin linear check: coefficients must be drawn after the claimed output/trace is fixed, since the deterministic-obstruction part shows an error chosen after seeing t<k checks can always evade them. Soundness is exactly 1/p per fingerprint over ZMod p for prime p, so cryptographic soundness needs a large field or several independent fingerprints (p^-t, proved); the check verifies a claimed output/trace against the true chi channels but does not by itself prove the channels were computed from a committed state, which remains the surrounding GKR/sumcheck or commitment layer's job. Counts are exact cardinalities; probabilities are the corresponding ratios."
+}
