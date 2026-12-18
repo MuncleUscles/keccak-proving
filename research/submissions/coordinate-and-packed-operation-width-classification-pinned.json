@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Coordinate AND-packed Boolean operation widths on pinned EthLib Keccak state bits: XOR/XNOR exactly 2k, other nonconstant k, constants 0 (formal)",
+  "claim": "Coordinate AND-packing model with affine encoders (vanishing second difference, constant offsets allowed, the standard RMFE encoder class) and an arbitrary decoder: two encoders pack k binary channels into width d, the decoder sees only the coordinatewise AND of the two packings and must recover the pointwise Boolean operation f on all k channels. One theorem classifies the exact width w for all sixteen operations f and every k: w = k+k for XOR and XNOR, w = 0 for the two constant operations, and w = k for every other operation (AND, NAND, OR, NOR, both differences, both implications, and the four literals), with a lower bound w <= d for every affine packing and a construction attaining w. The root statement binds this to the pinned EthLib Keccak-f[1600] state: for any selection of k bit positions and any two pinned EthLib.Cryptography.Hash.Keccak.State values A and B, the attaining affine packing of width w computes f pointwise on the selected State.bit channels of A and B from the coordinatewise AND of the two packings, so XOR/XNOR of Keccak state-bit channels cost exactly double width in this model while every other nonconstant operation costs exactly k. Lower bounds hold against every affine encoder pair and every decoder. The XOR/XNOR bound splits coordinates into X (first encoder nonconstant, second constant true), Y (second nonconstant, first constant true) and Z (both nonconstant); averaging over one operand switches on at most half of Z, injectivity in the other operand forces k <= |X| + |Z|/2 and symmetrically k <= |Y| + |Z|/2, and |X|+|Y|+|Z| <= d.",
+  "novelty": "Resubmission after validation stops, no merit judgment in either predecessor: PR #1340 stopped because the canonical theorem+definitions exceeded 32768 bytes (fixed by stating the width existentially once), and PR #2062 stopped 2026-12-19 as intake-target invalid because the root statement used no upstream declaration outside the standard libraries (tracker explicitly invited fixing and resubmitting in a new PR). This version fixes that target rule substantively: the root statement now quantifies over pinned EthLib.Cryptography.Hash.Keccak.State values and State.bit channels (EthLib pinned at 212d502f in the track policy), and proves the attaining width-w packing computes f on any selected Keccak state bits, alongside the full sixteen-operation exact classification. Collision rescan 2026-12-19: local novelty index (coordinate-and-packed hits only the two invalid predecessor bundles; State.bit zero hits), GitHub PR title search (only #2062/#1340 closed unmerged plus unrelated open #2140/#2220; State.bit packing #1950/#1995 closed unmerged, different results), and the prior 2026-12-14 ledger/bricks scan (500+79 open titles, 488 merged titles, 423 research slugs, 177-brick index). Nearest record #1266 classifies Boolean operations for bilinear RMFE packing, where quadratic operations inherit the AND width d*(k) and affine operations are only shown incomparable; it gives no exact absolute width for XOR, projections or constants. The present model is coordinatewise AND of two affine packings with an arbitrary decoder, exact width k+k for XOR/XNOR, k for every other nonconstant operation, 0 for constants, realized on pinned Keccak state bits. Prior families price one target at a time: AND itself (affine-rmfe-zero-width-gain), joint AND+XOR (#1215), integer-carry (#1255), cyclic convolution (#1243), diagonal square (#985). This is the first operation-by-operation frontier in the coordinate model.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2062 and PR #1340: same classification, validation-stopped (intake-target: no upstream declaration in root statement; canonical size over 32768 bytes), no merit judgment, tracker invited fix and resubmission",
+      "relationship": "Direct invalid predecessors by the same wallet. This PR is the invited repair: existential width (size fix from #1340) plus a root statement substantively quantifying over pinned EthLib Keccak State/State.bit channels with the attaining packing realized on selected state bits (target-rule fix from #2062). New slug because the old slug is occupied by #2062."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1266: Exact Boolean-operation RMFE classification, quadratic ops at AND width, affine ops separate, projections impossible if commutative",
+      "relationship": "Closest prior work and the reason for the coordinate-model framing: #1266 works in bilinear RMFE packing, where one packed-algebra multiplication must carry the operation, quadratic operations pack affinely at width d iff AND packs additively at width d, affine operations form an incomparable regime, and same-encoder commutative packing makes projections impossible at any width. The present result is the coordinatewise-AND model with two (possibly different) affine encoders and an arbitrary decoder: there projections and constants have exact widths k and 0, every nonconstant non-XOR operation has exact width k, and XOR/XNOR have exact width k+k. No statement here is implied by #1266, whose widths are relative to the AND frontier d*(k) rather than absolute."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1215: Joint AND-XOR binary field RMFE needs width at least 3k-2, arbitrary encoders, linear decoder",
+      "relationship": "Closest XOR-adjacent prior work, but it recovers AND and XOR jointly from one binary-field multiplication with a linear decoder and proves only a lower bound. The present result recovers a single operation from coordinatewise AND with affine encoders and an arbitrary decoder, and is exact in all sixteen cases; XOR alone is 2k here, not a joint 3k-2 floor."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1255: Integer-carry channel RMFE exact classification, width k for k<=2, impossible for k>=3",
+      "relationship": "Also an exact classification with affine encoders, but for the integer-multiplication carry channel over GF(2) polynomials with an affine decoder. The present classification is over the sixteen pointwise Boolean operations in the coordinate AND model with an arbitrary decoder; no carry channel is priced."
+    },
+    {
+      "reference": "keccak-proving research slug affine-rmfe-zero-width-gain: affine RMFE packings normalize to additive packings at every k and d",
+      "relationship": "Shows constant offsets buy no width for the AND target in bilinear packing models. The present result uses the same affine encoder class but varies the target operation: offsets are exactly what make the width-k literal factorizations and the width-2k XOR construction work, and the lower bound shows they cannot do better for XOR/XNOR."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1243: Cyclic-convolution RMFE even-width floor d >= 2k; PR #985: exact diagonal RMFE width k",
+      "relationship": "Both are single-target width laws in polynomial models (convolution channel, same-operand square). Neither varies the pointwise Boolean operation or separates XOR/XNOR from the other fourteen operations in the coordinate AND model."
+    }
+  ],
+  "research_direction": "GF(2) RMFE binary channel packing: exact width by target Boolean operation (leanVM#721/#529)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Collision scans 2026-12-14 (open/merged PR titles, research slugs, bricks index) and rescan 2026-12-19 (local novelty index, GitHub PR title search for coordinate packed width and State.bit packing); closest prior art #2062/#1340 (invalid predecessors), #1266/#1215/#1255/#1243/#985 and slug affine-rmfe-zero-width-gain read and disclosed. EthLib declaration EthLib.Cryptography.Hash.Keccak.State.bit verified present at policy pin 212d502f via GitHub contents API. Limits: PR bodies read for close neighbours only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/coordinate-and-packed-operation-width-classification-pinned.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/coordinate-and-packed-operation-width-classification-pinned.json --lean; locally the bundle source with the listed imports (EthLib.Cryptography.Hash.Keccak.State plus Mathlib) compiles in assembled form under Lean 4.36.0 --trust=0 exit 0, axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6679808c50B2a38aD56226e453c9875f49Edb991",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof, local compilation and prior-art scan by the submitting agent (Muse) for wallet 0x6679808c50B2a38aD56226e453c9875f49Edb991; no external code copied."
+  },
+  "limitations": "Encoders are affine (constant offsets allowed); fully nonlinear encoders are not classified, and no claim is made that XOR needs width 2k against arbitrary nonlinear encoders. The model is coordinatewise AND of the two packings, not polynomial or field multiplication, so this does not change polynomial RMFE widths d*(k), the k=32 window, or any milestone bound. The lower bound is proved for channel vectors in general (hence for any packing that must work on all inputs); the pinned-State conjunct proves the attaining packing realizes f on any selected EthLib Keccak state bits at width w. The decoder is arbitrary, so the lower bounds are not decoder-restriction artifacts, but the classification is about exact width only and says nothing about decoder complexity or gate counts for Keccak-f[1600] itself."
+}
