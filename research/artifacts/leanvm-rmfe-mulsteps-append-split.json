@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "imports": [],
+  "source": "/-! # Pinned carryless product append split\n\nThe credited `leanvm-rmfe-tables` bundle (dependency\n`pr-273-c45483b3c4b4-d7b87b5e047d`) defines `mulSteps x y n`, the\nschoolbook carryless product of the low `n` bits of the 24-coefficient\nbinary polynomial `x` with `y`, accumulated as shifted XORs into 47\ncoefficients. This bundle proves the exact append law for that\naccumulation: for every `x y` and every split point `m` and batch\nwidth `n`, running `m + n` steps equals the XOR of the first `m`\nsteps with the remaining `n` steps of the shifted multiplier\n`x >>> m`, shifted back by `m`. No hypothesis on `m` or `n`. This is\nthe batching interface for the carryless product behind the pinned\nRMFE decoding: consecutive step batches XOR to the same 47-coefficient\nproduct, so the product can be accumulated in groups.\n-/\n\nopen _root_.B_8ea73dbb76bf6d5bafd7c657bcb1c1d3d2566111fae1632f8c6f058d06ccf50e.LeanVmRmfe\n\nnamespace RmfeMulStepsAppend\n\n/-- XOR distributes over a left shift of 47-coefficient words. -/\ntheorem shift_xor (a b : BitVec 47) (m : Nat) :\n    ((a ^^^ b) <<< m) = (a <<< m) ^^^ (b <<< m) := by\n  ext i hi\n  simp only [BitVec.getElem_shiftLeft, BitVec.getElem_xor]\n  by_cases h : i < m <;> simp [h]\n\ntheorem result (x y : BitVec 24) (m n : Nat) :\n    mulSteps x y (m + n) =\n      mulSteps x y m ^^^ (mulSteps (x >>> m) y n <<< m) := by\n  induction n with\n  | zero => simp [mulSteps]\n  | succ n ih =>\n    have h1 : m + (n + 1) = (m + n) + 1 := by omega\n    rw [h1]\n    show (if x.getLsbD (m + n) then mulSteps x y (m + n) ^^^ (y.setWidth 47 <<< (m + n))\n          else mulSteps x y (m + n)) =\n        mulSteps x y m ^^^\n          ((if (x >>> m).getLsbD n then mulSteps (x >>> m) y n ^^^ (y.setWidth 47 <<< n)\n            else mulSteps (x >>> m) y n) <<< m)\n    rw [ih]\n    have hbit : (x >>> m).getLsbD n = x.getLsbD (m + n) := by\n      simp\n    rw [hbit]\n    split\n    · rw [shift_xor]\n      have hshift : ((y.setWidth 47 <<< n) <<< m) = y.setWidth 47 <<< (m + n) := by\n        rw [← BitVec.shiftLeft_add, Nat.add_comm]\n      rw [hshift]\n      ac_rfl\n    · rfl\n\nend RmfeMulStepsAppend\n",
+  "theorem": "RmfeMulStepsAppend.result",
+  "dependencies": [
+    {
+      "id": "pr-273-c45483b3c4b4-d7b87b5e047d",
+      "bundle_hash": "8ea73dbb76bf6d5bafd7c657bcb1c1d3d2566111fae1632f8c6f058d06ccf50e"
+    }
+  ]
+}
