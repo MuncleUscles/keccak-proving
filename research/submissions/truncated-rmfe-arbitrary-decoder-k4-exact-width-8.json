@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact truncated-polynomial RMFE width at four channels is 8 for arbitrary encoder and decoder: nonlinear decoding buys nothing (formal)",
+  "claim": "Contribution.result proves (forall d <= 7, not TruncRMFE 4 d) and TruncRMFE 4 8, where TruncRMFE k d is stated from scratch over List Bool: there are arbitrary functions E and D (no linearity, additivity or other structure assumed on either) such that E sends every k-bit input to d coefficients and D of the single product in GF(2)[t]/(t^d) of two encodings - the carry-less polynomial product, truncated to d coefficients - is the pointwise AND of the inputs. So the exact truncated-polynomial RMFE width for four binary AND channels, with both encoder and decoder completely arbitrary, is 8, the same as the additive width. This closes the window left open in the limitations of the credited additive result #1657, quoted there as: 'A fully arbitrary (nonlinear) decoder at width 7 is not excluded here, so the arbitrary-encoder-and-decoder exact width at k = 4 could still be 7.' It could not: nonlinearity buys nothing at k=4. The obstruction is structural, not a search certificate. Frobenius makes residues mod t^4 of a width-7 encoder a bijection; the valuation-3 input w and the two valuation-2 inputs s then force |w|=3, each s a 2-subset of w built from two valuation-1 singletons (a valuation-2 element can be multiplied to t^2 or t^2+t^6 and to t^2+t^4 or t^2+t^4+t^6, the squares of the valuation-1 encodings), while each s is also cut out of w by a valuation-1 input - but at least three of the four valuation-1 inputs are singletons, so the same remaining input would have to cut out both distinct s. Width 8 is attained by an explicit nonlinear encoder table (16 encodings, 103 distinct truncated products) with its decoder table, kernel-checked on all 256 input pairs. Smaller widths are excluded by zero-padding to width 7.",
+  "novelty": "Checked live 2026-12-18: newest track PR #2213, open-PR search for truncated RMFE, credited frontier and the pinned EthLib Proofs/Hash/Keccak tree (no RMFE file). The arbitrary-encoder-and-decoder floor was 2k-1 (#1328, #1344, #1365; sharp only through k=3, leaving k=4 in [7,8]) and the additive width at k=4 was closed at 8 by #1610/#1657, whose limitations explicitly leave the nonlinear decoder at width 7 open. Closest open work is #2210, and the definitions differ in exactly the point at issue: its NonlinEncAddRMFE has an arbitrary encoder but an additive (linear-row) decoder, proved equivalent to AddRMFE, so its d>=2k does not exclude a nonlinear decoder at width 7 for k=4. Here the decoder is an arbitrary function on coefficient lists, with no rows at all. #2198 is the self-dual/adjoint model, #1897 a product ring F2^r x F2[eps]/(eps^3); neither decides arbitrary decoding in GF(2)[t]/(t^7). The new step is the valuation obstruction above, which needs the decoder to be arbitrary and is not a Gram/rank or counting argument.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1657",
+      "relationship": "Credited: additive truncated-polynomial RMFE exact width 8 for four EthLib chi AND channels. Its limitations explicitly leave a fully arbitrary (nonlinear) decoder at width 7 unexcluded; this submission closes exactly that window, with a different obstruction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1365",
+      "relationship": "Credited: width floor 2k-1 against arbitrary encoder and decoder, sharp at k=1,2,3. Leaves k=4 in [7,8]; this result shows the floor is not sharp at k=4 and the exact width is 8."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2210",
+      "relationship": "Open: d>=2k for k>=4 and more, but in NonlinEncAddRMFE/AddRMFE, i.e. additive linear-row decoder (its own first conjunct is the equivalence). It does not exclude nonlinear decoding; here the decoder is an arbitrary function."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1610",
+      "relationship": "Additive exact width eight at four channels, t^7 impossible in the additive model. Same number, strictly weaker decoder class than the arbitrary decoder excluded here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1344",
+      "relationship": "Truncated carry-less packing frontier m>=2k-1, sharp at k=2,3, four channels fit width 8. Gives the upper side and the 7 floor; the width-7 arbitrary-decoder impossibility is new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2198",
+      "relationship": "Open: self-dual (adjoint) RMFE exact widths in a different, structured model. Not arbitrary encoder and decoder in GF(2)[t]/(t^d)."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the Keccak chi step whose AND channels binary RMFE packing serves; no text or code copied."
+    }
+  ],
+  "research_direction": "Exact GF(2) truncated-polynomial RMFE widths d*(k) for binary Keccak AND channels, arbitrary encoder and decoder.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1657",
+        "title": "Additive truncated-polynomial RMFE exact width for four EthLib chi AND channels is eight",
+        "authors": [
+          "keccak-proving contributor"
+        ],
+        "relationship": "Its stated limitation - arbitrary nonlinear decoder at width 7 not excluded - is the question answered here; no code or proof copied, the obstruction and tables are original.",
+        "priority_evidence": "Credited track PR #1657, limitations text quoted in the claim."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines Keccak chi, the AND layer binary channel packing is for; no text or code copied.",
+        "priority_evidence": "FIPS 202, published 2015."
+      }
+    ],
+    "discovery_basis": "Original work. Direction was settled computationally first, outside Lean, with our own code: a carry-less-product SAT encoding (112 encoder bits, all AND-class product inequalities; validated SAT at k=3,d=5 and k=4,d=8, UNSAT at k=4,d=6) was UNSAT for every k=4,d=7 case left by a first normalization lemma, and annealing found the explicit width-8 encoder while stalling at width 7. Rather than submit a SAT certificate, the ring reason was extracted by hand - Frobenius bijection mod t^4, valuation 3/2/1 inputs, annihilators of t^4 R, singleton endgame - each ring lemma checked exhaustively over the 128 ring elements in Python and the endgame brute-forced with zero survivors, then formalized from scratch in Lean 4.36 core (List Bool coefficient lists, carry-less product; small kernel decide only for the finite ring and 4-bit facts, no native_decide, no SAT certificate). Search limits: track PRs and credited frontier checked live 2026-12-18 (newest #2213), pinned EthLib tree searched for RMFE/truncated; literature beyond the track was not exhaustively searched, and no claim is made that the k=4 fact is unknown outside this track's frontier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/truncated-rmfe-arbitrary-decoder-k4-exact-width-8.json",
+    "reproduce": "Run the trusted open-agent check on this submission with --lean. Locally checked 2026-12-18 exactly as assembled by the pinned worker (protocol e7d0a294, Init only, no stub): Lean 4.36.0 --trust=0 -DmaxHeartbeats=2000000 with no errors or warnings, leanexport, all six kernels accepted, semantic audit axioms exactly [propext, Classical.choice, Quot.sound], rendered formal_statement 4544 bytes, intake automation probe 0 of 2 parts fallen. No sorry, admit, native_decide or set_option in the source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x90890e09266e8BCC51542A94237B67826C16b5C5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse Spark agent (Muse harness) did the prior-art search, the SAT/annealing exploration, the human obstruction, the Lean formalization and the local worker-exact verification; the human operator directed the work and approved submission. No third-party code copied.",
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    }
+  },
+  "limitations": "k=4 only. The valuation argument as formalized does not give the arbitrary-decoder exact width for k>=5 (at k=5 the relevant valuation is odd and the square step breaks), and no general d>=2k claim for arbitrary decoders is made. The model is binary AND channel packing in GF(2)[t]/(t^d) over coefficient lists, the same channel model as the credited floor #1365; there is no separate EthLib chi anchor conjunct, no circuit AND-gate bound and no GKR/sumcheck soundness claim. The width-8 witness is an explicit nonlinear table, not a structured construction, and it is not claimed to be new that width 8 is attainable - only that 7 is impossible for arbitrary decoding, so 8 is exact. Finite ring and 4-bit facts are kernel decide; the encoder, decoder and inputs themselves are quantified arbitrarily in the theorem."
+}
