@@ -1,0 +1,56 @@
+{
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "claim": "For EthLib Keccak-256 (rate 136 bytes, 17 rate lanes, 8 capacity lanes) and its duplex overwrite operation State.overwrite, which replaces the first k lanes of a state, 16 is the exact threshold for absorbing a final pad10*1 block. Define finalAbsorb A msg as EthLib's last-block absorb relative to an incoming state A: absorbBlock at rate 136 of the final rate block of msg, then XOR the first pad10*1 bit at byte msg.size % 136 and the final pad bit at byte 135. Then (1) for every state A, every message msg, every k <= 16 and every replacement M, A.overwrite k M is never finalAbsorb A msg, because the final absorb flips bit 63 of lane 16 (the last rate bit, bit 1087) while a k <= 16 overwrite keeps lane 16; (2) at k = 17, for every A and msg there is a unique M with A.overwrite 17 M = finalAbsorb A msg, so every final padded block is absorbable by a 17-lane duplex overwrite from every state; (3) consequently a 17-lane overwrite of the zero state, followed by Keccak-f[1600] and squeeze256, equals keccak256 msg for every one-block message (msg.size < 136): the 17-lane duplex call simulates the one-block hash, while no overwrite of at most 16 lanes can even reach its pre-permutation state; and (4) at every message length, a 17-lane overwrite of the prefix state (the state after absorbing every non-final block), followed by Keccak-f[1600] and squeeze256, equals keccak256 msg, so the final-block threshold is the whole remaining hash at any length.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-duplex-overwrite-pad-threshold-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-duplex-overwrite-pad-threshold-frontier.json (no dependencies)."
+  },
+  "kind": "lemma",
+  "limitations": "The threshold is for EthLib's lane-overwrite duplex discipline at the Keccak-256 rate and for final pad10*1 blocks; non-final blocks, bit-level (non-byte-aligned) messages, other rates, and the indifferentiability bound itself are not reproved. The zero-state simulation is stated for msg.size < 136 and the all-length simulation from the prefix state; the 17-lane reachability of the final absorb is for every message length and every incoming state. No claim is made that a 16-lane overwrite cannot produce the same digest by a different pre-permutation state.",
+  "novelty": "EthLib's duplexing discipline for Keccak-256 allows overwriting at most 16 lanes precisely so that no duplex call absorbs the last block of a padding, and EthLib proves that safety direction; the sharpness of the bound is not stated there. This bundle proves the exact threshold: 16 is the largest safe width, and at 17 lanes the discipline collapses completely, with a unique overwrite absorbing every final pad10*1 block from every state and simulating keccak256 on every one-block message (and at every length from the prefix state). Repaired resubmission of own #1582 (terminal invalid on a private match-equation declaration, merit unjudged): the two locally re-proved lane lemmas are replaced by EthLib upstream State.get_overwrite/State.get_xorLane. Track neighbours price overwrite fiber/image census (#906 closed) and lane/bit change budgets (#1734 open), not the pad-absorption threshold or hash-simulation consequence.",
+  "prior_art": [
+    {
+      "reference": "Own closed PR #1582 (same slug/topic, terminal invalid, merit unjudged)",
+      "relationship": "Predecessor manuscript of this exact threshold statement; verification stopped before merit review because locally re-proved get_overwrite/get_xorLane lemmas generated an untrusted private match-equation declaration outside the bundle namespace. This repaired bundle deletes those re-proofs and uses EthLib's upstream State.get_overwrite / State.get_xorLane lemmas instead; statement and remaining proof unchanged in substance."
+    },
+    {
+      "reference": "Open track PR #1734: Exact lane and bit change budget for EthLib Keccak State.overwrite and xorLane",
+      "relationship": "Counts/bounds how many lanes/bits an overwrite can change; the pad10*1 final-block absorption threshold at 16 vs 17 lanes and hash simulation are not treated there."
+    },
+    {
+      "reference": "Closed track PR #906: Exact duplex-overwrite frontier for EthLib Keccak State.overwrite",
+      "relationship": "Fiber/image census of State.overwrite with capacity preservation iff k <= 17; pad final-block threshold and simulation not treated there."
+    },
+    {
+      "reference": "EthLib pinned Keccak duplex proofs (IsDuplexCall256, overwriting at most 16 lanes; Proofs/Hash/Keccak/Overwrite.lean)",
+      "relationship": "Defines the 16-lane duplex discipline and proves such calls keep lane 16 / absorb no final padded block; sharpness at 17 lanes, unique reachability and one-block/all-length hash simulation are not stated there. Upstream get_overwrite/get_xorLane lemmas are reused."
+    },
+    {
+      "reference": "Credited: Exact delimited-suffix domain-separation frontier for Keccak",
+      "relationship": "Suffix-free domain separation in padded encoding; duplex overwrite width is a different mechanism."
+    },
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, Duplexing the sponge (SAC 2011), overwrite mode",
+      "relationship": "Introduces duplex overwriting; no exact 16-vs-17 threshold for Keccak-256 final-block absorption."
+    },
+    {
+      "reference": "FIPS 202, pad10*1 and sponge construction",
+      "relationship": "Defines padding whose final rate bit drives threshold; no duplex-overwrite statement."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Final pad10*1 absorb flips bit 63 of lane 16; k<=16 overwrite keeps lane 16; at k=17 replacement lanes forced, capacity agrees, existence+uniqueness, simulation follows. Double collision 2026-12-16: gh 'duplex overwrite' open only #1734 change-budget (distinct), slug absent research 404, credited corpus no duplex-overwrite threshold. Repair vs #1582: delete local get_overwrite/get_xorLane (interval_cases re-proofs generated _private Candidate State.getD match eq_25, terminal invalid) and use upstream State.get_xorLane (Proofs.Hash.Keccak.State) and get_overwrite via State.get_ofFn simp; capacity absorb lane via upstream Internal.absorbBlock_lane. Olean strings contain no getD/match_1/eq_25 private names. Local Lean 4.36 --trust=0 compile, axioms standard three (verified in review.json)."
+  },
+  "research_direction": "Exact sponge, duplex and padding frontiers for Keccak-256",
+  "schema_version": 3,
+  "title": "Exact duplex-overwrite pad threshold for EthLib Keccak-256: 16 lanes cannot absorb a final pad10*1 block, 17 lanes simulate the one-block hash"
+}
