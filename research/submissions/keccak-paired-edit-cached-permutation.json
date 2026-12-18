@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Recompute a full EthLib Keccak permutation after a parity-preserving paired bit edit",
+  "claim": "Starting from the first three layers of chi products from an arbitrary 1,600-bit base state, C55.result reconstructs the native EthLib keccakF output when bit 0 of both lanes 6 and 16 is toggled. The public mask schedule allocates 35,083 fresh two-input AND gates, compared with 38,400 for a separate full permutation on the edited state. The full 1,600-bit output is covered. The cached layers contain 4,800 product bits and can be prepared during the baseline permutation.",
+  "novelty": "This is an incremental cache construction for pairs that leave the first theta column parities unchanged. It omits the initial theta expansion of the support mask, then propagates conservative masks and replaces only the affected chi products for three rounds. A separate finite replay of the 50 lane pairs found that optimizing the first two rounds alone selects a different pair. The selected Lean statement checks the native full output and full-permutation gate count for one concrete edit.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/533",
+      "relationship": "Joint full-permutation circuits for affine public tag families. C55 starts from already cached products and specializes the coordinate choice to a pair in the column parity kernel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/542",
+      "relationship": "A closed proposal used wire-specific monomial support and interpolation for the 256 possible values of one public suffix byte. This work uses operand equality outside a static mask for a different edit family."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2241",
+      "relationship": "The Lab's earlier lane-rotation batch shares nonlinear work using round conjugacy. C55 reuses unchanged bit products after editing two lanes of the same column."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "Supplies the standard theta column-parity kernel and round functions that motivate the mask construction."
+    }
+  ],
+  "research_direction": "Incremental Keccak-f[1600] circuit construction with reusable nonlinear witness bits",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/533",
+        "title": "Joint 24-round EthLib Keccak circuits over arbitrary affine public tag families",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Closest credited full-permutation batch comparator. No proof dependency is imported.",
+        "priority_evidence": "Credited report pr-533-6d43b3e65590-42006eeecdaf."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2241",
+        "title": "Keccak lane-rotation batch",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "The lane extensionality proof follows the coordinate argument in this earlier Lab contribution. Its rotation construction is independent of the update scheme.",
+        "priority_evidence": "The official public PR and preserved local artifact precede this contribution."
+      }
+    ],
+    "discovery_basis": "Compared the public evidence index, open and closed PR searches and published Keccak design references. Screened all pairs of distinct lanes in one column using deterministic public masks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-paired-edit-cached-permutation.json",
+    "reproduce": "Run the pinned Policy v7 independent verifier on C55.result with EthLib 212d502f4cdecf59985e427a7c31e5a623be5416. The certificate counts the first three public product masks by popcount, then adds 21 complete chi layers of 1,600 AND gates each."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "alaminvyn directed the research with Codex assistance. The upstream round specification and comparative research are attributed above."
+  },
+  "limitations": "This is a static XOR/AND count for a public edit mask and a correct baseline cache. XOR, constants and wiring are free, and the first baseline permutation is paid separately. The reusable 600-byte product cache excludes state and scratch storage. Global circuit optimality, wall-clock speedup, verifier integration and dynamic-mask gate charges are outside the result."
+}
