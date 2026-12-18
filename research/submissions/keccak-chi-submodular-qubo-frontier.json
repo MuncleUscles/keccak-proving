@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact submodular-QUBO frontier of EthLib Keccak chi row: ferromagnetic energy cannot encode chi at any auxiliary width, unrestricted QUBO can (formal)",
+  "claim": "Exact sign-class frontier for quadratic pseudo-Boolean (QUBO / Ising) ground-state encodings of one Keccak chi row, anchored to the pinned EthLib chi: bits 0..4 of an assignment are the input row x<32, bits 5..9 must be bit 0 of lanes 0..4 of EthLib.Cryptography.Hash.Keccak.chi applied to the state whose first five lanes carry the row bits, and the remaining a bits are auxiliaries. An energy is a finite list of integer terms (c,i,j) contributing c*bit_i*bit_j (linear terms have i=j); it encodes chi when its minimum is 0, every ground state has output bits equal to chi of its input bits, and every input row has a ground state. The energy is submodular (ferromagnetic) when every pair coupling c with i!=j is nonpositive. Theorem ChiQubo.result: (1) no submodular energy encodes the chi row at any auxiliary width a; (2) an unrestricted quadratic energy with a=10 auxiliaries per row does encode it, by two auxiliaries per output (the AND product q_i=(not x_{i+1})*x_{i+2} and x_i*q_i) with Rosenberg quadratization penalties and the squared affine xor equation. The impossibility is the lattice obstruction: submodular ground states are closed under bitwise meet, but chi is not (rows 16 and 24 meet to row 16 while their chi outputs meet to a row whose bit 2 is 0, not chi(16) bit 2 = 1), so auxiliary bits cannot rescue a ferromagnetic encoding. Applied row-wise, the construction gives a 3,200-auxiliary QUBO encoding of the full 320-row chi layer.",
+  "novelty": "Keccak chi has been priced as AND gates, R1CS constraints, CNF clauses, checking equations, advice bits and McCormick LP relaxation, but never as a QUBO/Ising ground-state encoding, and the sign pattern of the couplings has never been classified. Searches of open and merged PRs on 2026-12-18 for QUBO, Ising, submodular, supermodular, annealing, quadratization, pseudo-Boolean, ground state and energy gap return no encoding hits (submodular, QUBO and Ising return zero). The result is an exact dichotomy, not a parameter variant: ferromagnetic (submodular, all pair couplings nonpositive) quadratic energy is impossible at every auxiliary width, with a proof that auxiliaries cannot help because ground states would be meet-closed while chi is not; dropping the sign restriction, ten auxiliaries per row suffice by explicit quadratization penalties. This separates the graph-cut/submodular minimization class, where chi is not representable at all, from general QUBO/annealer encodings of Keccak, where it is.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving merged PR #1789: keccak-chi-arrival-delay-frontier (credited)",
+      "relationship": "Exact arrival-delay/makespan frontier for AND circuits computing chi. Timing of a circuit is a different resource from ground-state encoding: here there is no circuit or delay, only a quadratic energy whose minimizers must project to the chi graph, and the classification is by coupling sign."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2218: keccak-chi-triple-modular-redundancy-frontier",
+      "relationship": "Exact TMR fault-masking AND frontier (15 gates per row) with majority voters. Fault masking in a circuit does not address energy minimization; this result shows ferromagnetic QUBO cannot encode chi with any auxiliaries, while unrestricted QUBO can with ten per row."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving research: keccak-chi-layer-exact-and-bijective, exact-keccak-round-and-complexity",
+      "relationship": "Credited exact AND-count frontier (5 per row). AND gates compute chi in depth two; a QUBO encoding instead asks minimizers of a quadratic pseudo-Boolean energy to be exactly the chi graph, and the submodular sign restriction makes that impossible despite the 5-gate circuit."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2065: exact McCormick integrality-gap frontier of one EthLib chi row",
+      "relationship": "LP relaxation integrality gap for the chi row polytope. McCormick envelopes bound a linear relaxation; this result is about exact ground-state representability by quadratic energy and proves a sign-class impossibility for all auxiliary widths, not a relaxation gap."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PRs #631 and #1483: binary R1CS / relaxed R1CS cross-term frontiers for Keccak chi",
+      "relationship": "Rank-1 constraint counts for arithmetization. R1CS constraints are equations over a field checked by a verifier; QUBO ground states are minimizers of a real/integer quadratic energy, and the ferromagnetic sign restriction has no R1CS analogue."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #1005: Keccak chi layer CNF frontier, 8,320 clauses and width 4, no 3-CNF encoding",
+      "relationship": "Clause-width frontier for SAT encodings without the energy-minimization semantics. A submodular QUBO is not a CNF: pair couplings are weighted real terms, ground states are minimizers rather than satisfying assignments, and the meet-closure obstruction applies at every auxiliary width."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #1091: four quadratic GF(2) equations check a Keccak chi row and three cannot",
+      "relationship": "Quadratic equations over GF(2) whose solutions check chi. Checking equations are algebraic identities over GF(2); here the energy is an integer quadratic pseudo-Boolean function and the question is which coupling sign patterns can have the chi graph as ground states."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #2071: noisy Keccak chi AND gates, redundancy never helps",
+      "relationship": "Reliability of noisy AND gates under redundancy. Noise in gates is unrelated to ferromagnetic coupling signs; this result is noiseless and shows submodular energy cannot encode chi even with unlimited auxiliaries, while unrestricted QUBO can."
+    }
+  ],
+  "research_direction": "Keccak chi QUBO/Ising ground-state encoding: exact submodular (ferromagnetic) impossibility at any auxiliary width versus unrestricted quadratization",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative Keccak-f[1600] chi step whose five-bit row is encoded here.",
+        "priority_evidence": "FIPS 202, chi step definition."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib: Ethereum specification library in Lean (pinned Keccak module)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned upstream library whose EthLib.Cryptography.Hash.Keccak.chi and State declarations anchor the root statement.",
+        "priority_evidence": "Track open-policy.json libraries entry for EthLib at commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      },
+      {
+        "reference": "https://en.wikipedia.org/wiki/Quadratic_unconstrained_binary_optimization",
+        "title": "Quadratic unconstrained binary optimization",
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "relationship": "QUBO model: minimizing a quadratic pseudo-Boolean energy over binary variables, here with auxiliary variables and ground states projecting to the chi graph.",
+        "priority_evidence": "QUBO definition as quadratic pseudo-Boolean minimization."
+      },
+      {
+        "reference": "https://en.wikipedia.org/wiki/Submodular_set_function",
+        "title": "Submodular set function",
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "relationship": "Submodularity inequality E(A)+E(B) >= E(A meet B)+E(A join B); for quadratic pseudo-Boolean energy this is equivalent to nonpositive pair couplings and gives meet-closure of ground states.",
+        "priority_evidence": "Submodular inequality and its quadratic pseudo-Boolean characterization."
+      }
+    ],
+    "discovery_basis": "Open and merged PR searches on 2026-12-18 for QUBO, Ising, submodular, supermodular, annealing, quadratization, pseudo-Boolean, ground state, energy gap, frustration, belief propagation, PRAM, DPLL, SDP and determinantal returned no chi-encoding hits (QUBO, Ising and submodular zero); occupied families avoided include switching, wiring, approximate AND, arrival-delay (#1789 credited), TMR (#2218 in flight), masking shares, Toffoli, streaming, symmetry, communication, nonlinearity, DNF, sensitivity, differential uniformity, algebraic immunity, fan-out, formula, NAND, majority, OBDD, pebbling, stuck-at and layout. Bricks index keyword search for qubo/ising/submodular/annealing/quadratization returned no relevant brick. The root statement is anchored to the pinned EthLib chi declaration with nonempty imports."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-submodular-qubo-frontier.json",
+    "reproduce": "Run `pnp check research/submissions/keccak-chi-submodular-qubo-frontier.json --lean`; selected theorem is `ChiQubo.result`. Imports [EthLib.Cryptography.Hash.Keccak] from the pinned EthLib; verified locally with Lean 4.36.0, lean --trust=0 -DwarningAsError=true, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the unoccupied submodular-QUBO sign-class frontier, wrote the Lean proof and drafted this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "One chi row; integer coefficients (rational QUBO energies scale to integers, so this is without loss for exact ground-state encoding). The exactness is the sign-class dichotomy: submodular impossibility holds at every auxiliary width, while the unrestricted construction uses ten auxiliaries per row and is not claimed auxiliary-optimal among unrestricted QUBO encodings. The 3,200-auxiliary layer figure is the row-wise application of the construction and is not claimed as a separate theorem."
+}
