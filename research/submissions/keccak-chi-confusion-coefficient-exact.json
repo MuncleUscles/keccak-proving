@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "dependencies": [],
+  "research_direction": "Keccak chi side-channel security: exact confusion coefficient (differential power analysis key-distinguishing variance) of the chi row, anchored to EthLib chi.",
+  "title": "Exact confusion coefficient of the Keccak chi row: 2 iff single-bit key difference, 3 iff exactly one distance-two pair, else 5/2 (formal)",
+  "claim": "Exact confusion-coefficient spectrum of the Keccak chi row, anchored to the pinned EthLib chi declaration. Root theorem conjunction: (1) anchor: for every EthLib.Cryptography.Hash.Keccak.State A, chi A = State.ofLanes (fun x y => A.lane x y ^^^ (~~~A.lane (x+1) y &&& A.lane (x+2) y)) (EthLib chi_eq); then, with ch the 5-bit Bool row map, hw Hamming weight, X bitwise xor, and kap d = sum over all 32 inputs x of (hw (ch x) - hw (ch (X x d)))^2 (sd in source), so kap d is 32 times the confusion coefficient kappa(d) = Var_x(HW(chi x) - HW(chi (x xor d))) once the mean weight difference vanishes: (2) for every nonzero key difference d, kap d is 64, 80, or 96, i.e. kappa(d) is 2, 5/2, or 3; (3) kap d = 64 iff hw d = 1: the minimum confusion, hence the hardest wrong-key distinction under Hamming-weight leakage, occurs exactly at single-bit key differences; (4) kap d = 96 iff p2 d = 1, where p2 d counts cyclic distance-two pairs (i, i+2 mod 5) both set in d: the maximum confusion, 3/2 times the minimum, occurs exactly when d contains precisely one such pair; (5) tot d = tot 0 for every d, where tot d is the total output Hamming weight over all inputs shifted by d, so the mean Hamming-weight difference is zero and kap d / 32 is exactly the variance defining the confusion coefficient.",
+  "novelty": "New axis for this track: the confusion coefficient, the standard differential-power-analysis measure of how well Hamming-weight leakage distinguishes a wrong key guess from the correct one, applied to the Keccak chi row. Rescanned 2026-12-17: 'confusion', 'leakage', and 'side-channel' zero hits among open keccak-proving PR titles (ledger table 20261215c), credited slugs, and bricks; merged-title search zero hits for all three; slug absent on research branch (404). The spectrum is three-valued with both extremes classified by iff criteria on the key difference: minimum 2 exactly at single-bit differences, maximum 3 exactly at differences containing precisely one cyclic distance-two pair, and 5/2 otherwise. Nearest prior work fixes other chi parameters (transparency order, autocorrelation, switching energy, differential/avalanche census); none determines the Hamming-weight-difference variance or its extremal key differences.",
+  "prior_art": [
+    {
+      "reference": "Open PR #1292: Exact transparency order of the Keccak chi row: maximum 135/31 uniquely at the full mask, cyclic-interval dichotomy 768 vs 832",
+      "relationship": "Transparency order is a related side-channel parameter built from absolute derivative weights per output mask. It does not give the confusion coefficient (variance of the total Hamming-weight difference per key difference) or its extremal classification."
+    },
+    {
+      "reference": "Open PR #900: Exact autocorrelation census of the Keccak chi row: values only -32/0/+32, counts 4/4/24 for single and adjacent masks, 1/1/30 otherwise",
+      "relationship": "Component autocorrelation by output mask. The confusion coefficient aggregates all five output bits into a Hamming-weight variance by key difference; the three-valued spectrum and distance-two-pair maximum criterion are not determined by the autocorrelation census statement."
+    },
+    {
+      "reference": "Open PR #1820: Exact switching-energy frontier of the Keccak chi layer: 7/8 expected transitions per output bit, 1400 per layer, invariant over all one-AND realizations",
+      "relationship": "Mean switching activity of the layer. Confusion is a second-moment (variance) key-distinguishing quantity for one row, with extremal key differences classified; mean activity does not determine it."
+    },
+    {
+      "reference": "Open PR #928: Exact differential spectrum and avalanche weight census of the Keccak chi row by input-difference weight (formal)",
+      "relationship": "Output-difference weight distribution by input-difference weight. Confusion depends on the joint Hamming weights before and after the shift, not only on the output difference, and its maximum is not a function of input-difference weight alone (weight-two and weight-three differences split between 5/2 and 3)."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Rescanned 2026-12-17: 'confusion'/'leakage'/'side-channel' zero hits in open-title ledger (keccak-proving-open-prs-20261215c), credited slugs, and bricks; merged-title search zero hits for 'confusion', 'leakage', 'side-channel' ('hamming' one unrelated merged hit, approximate AND frontier); slug files absent on research branch (404 for submissions and artifacts). Spectrum found by direct enumeration over the 31 nonzero key differences, then the extremal classes were identified as hw d = 1 (minimum) and p2 d = 1 (maximum) and formalized as iff conjuncts. Statement and proof derived directly. Search limits: titles and slugs only, not full PR bodies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-confusion-coefficient-exact.json",
+    "reproduce": "Bundle imports [EthLib.Cryptography.Proofs.Hash.Keccak.Steps] under Policy v7 pins (Lean 4.36.0, EthLib@212d502). Core part verified locally with lean --trust=0 (exit 0, about 3s; anchor conjunct replaced by True for the local core compile, core fully compiled); #print axioms Contribution.result reports only propext. No sorry, native_decide, or bv_decide. Anchor conjunct is EthLib's chi_eq (short lane form; rendering-slimmed 2026-12-18). Hosted checker reruns the full bundle."
+  },
+  "attribution": {
+    "wallet": "0x65B6599f5afa83eaff02f81367F2Cbe01C97fE85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found the three-valued confusion-coefficient spectrum and the extremal classifications (minimum iff single-bit key difference, maximum iff exactly one cyclic distance-two pair), wrote the complete proof anchored to EthLib chi_eq, and verified the core locally with lean --trust=0."
+  },
+  "limitations": "Scope: confusion coefficient of a single 5-bit chi row under Hamming-weight leakage of the row output, as a function of the 5-bit key difference d; full-layer (320-row) leakage, other leakage models (e.g. Hamming distance, per-bit), and masked implementations are not claimed. The frontier part encodes the row directly on Bool^5 (ch/hw/kap/tot/p2 as defined in source); the anchor conjunct ties the statement to EthLib's chi lane formula, but no formal bridge between the Bool^5 row model and EthLib lanes is proved. The classification is kernel decide over the 32 key differences after case split on the five bits."
+}
