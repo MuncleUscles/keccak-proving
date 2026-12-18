@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact dual-rate absorb frontier of EthLib Keccak: rate-72 vs rate-136 absorbBlock differ exactly on lanes 9..16",
+  "claim": "For every state S, lane reader read and block start, the pinned EthLib Internal.absorbBlock at the Keccak-512 rate 72 and at the Keccak-256 rate 136 agree exactly outside lanes 9..16: lanes 0..8 absorb identically at both rates, lanes 17..24 are capacity lanes left unchanged at both rates, and on each lane i with 9 <= i < 17 the rate-136 output lane is the rate-72 output lane XOR read (start + 8*i). Consequently the two absorbed states are equal iff all eight read lanes read (start + 8*i), 9 <= i < 17, vanish, and every one of those eight lanes is essential: for each such i some reader makes the two outputs differ at lane i. Zero hypotheses; the statement references only pinned EthLib declarations Internal.absorbBlock, State.getD and State.zero, with no self-defined definitions.",
+  "novelty": "Single-rate absorb results count how many lanes one rate reads. This is the two-rate comparison frontier between the two deployed Keccak rates: the exact lane set where Keccak-512-rate and Keccak-256-rate absorption can differ, an iff equality criterion in terms of the eight intervening read lanes, and sharpness of every intervening lane. No credited slug (468 scanned), brick (xorBlockByte, blockLane, absorbBlock, laneOfArray, dual rate queries), open PR title (391 scanned) or merged PR title search was found for a dual-rate absorbBlock equality frontier (searched 2026-12-16).",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #510 absorbBlock fiber: exactly min(25, rate/8) lanes read (closed)",
+      "relationship": "Single-rate read-lane count and fiber. No comparison of two rates, no equality iff between rate-72 and rate-136 absorption, no per-lane essentiality across the rate gap."
+    },
+    {
+      "reference": "keccak-proving PR #929 xorBlockByte absorb frontier (closed)",
+      "relationship": "Byte-level absorb condition for xorBlockByte. Different function and granularity; here whole-lane absorbBlock at the two deployed rates."
+    },
+    {
+      "reference": "keccak-proving PR #1012 Keccak-512 sponge exact frontier, rate-72 pad census and 9/16 lane split (closed)",
+      "relationship": "Rate-72 sponge census alone. No rate-136 comparison, no equality criterion, no sharpness of lanes 9..16."
+    },
+    {
+      "reference": "keccak-proving PR #516 pad10*1 defect: dropped block bytes, defect 0 iff 8|rate<=200 (open)",
+      "relationship": "Padding-byte dropping at non-multiple-of-8 rates. Both rates here are multiples of 8; the frontier is which lanes the two rates absorb differently."
+    },
+    {
+      "reference": "keccak-capacity-diameter (credited, this track)",
+      "relationship": "Capacity geometry of the sponge. No absorbBlock lane formula and no two-rate equality classification."
+    }
+  ],
+  "research_direction": "Exact lane-level frontier of EthLib Keccak sponge absorption across the Keccak-256 and Keccak-512 rates",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-16: credited ledger slug scan, bricks, open+merged PR title/theorem search; nearest distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-dual-rate-absorbblock-exact-frontier.json",
+    "reproduce": "Bundle imports EthLib.Cryptography.Hash.Keccak(+State); theorem Contribution.result, zero hypotheses. Locally verified Lean 4.36.0 lean --trust=0 exit 0 against pinned declarations."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8904c297421c32d38B3035061a5aC55d69a866ca",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Dual-rate absorbBlock exact frontier: lane agreement outside 9..16, XOR difference on lanes 9..16, equality iff the eight intervening read lanes vanish, and essentiality of each intervening lane, over pinned EthLib declarations with zero self-defined definitions in the statement."
+  },
+  "limitations": "Exact-spec classification of the absorb step only; it prices no AND gates and does not bound the permutation or the full sponge. Rates are the two deployed values 72 and 136, not arbitrary rate pairs. Local verification used verbatim mirrors of the pinned EthLib State, State.zero, State.getD, Internal.blockLane and Internal.absorbBlock definitions (EthLib 212d502f); the bundle imports the pinned modules instead."
+}
