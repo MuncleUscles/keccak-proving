@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Jolt's Keccak-f[1600] inline is sound for EthLib keccakF: every witness accepted by its lookup-checked rows stores keccakF",
+  "claim": "K.result is about the deployed Keccak-f[1600] inline of the Jolt zkVM (a16z/jolt@120f7431, jolt-inlines/keccak256/src/sequence_builder.rs, Keccak256Permutation). The rows are transcribed as the builder emits them: theta_rho_and_pi (five column parities into c[x]; per column VirtualXORROTL1 d = c[x-1] xor rotl(c[x+1],1) into the shared scratch; per lane XOR with d then rotl64, or the fused VirtualXORROT63/61/2 for rho = 1, 3, 62; pi as register renaming permuted[5py+px] = a[5y+x], no data moves), chi (ANDN into scratch, t3 = c[0], t4 = c[1] computed before b0, b1 are overwritten, then XORs) and iota (XORI with the round constant). rotl64/rotr64 are expand/inline.rs:393-413 (VirtualROTRI with bitmask immediate ((1<<(64-k))-1)<<k). Each row is checked against its kind's lookup table, transcribed from crates/jolt-lookup-tables: XorTable, AndnTable, VirtualXORROTL1Table, VirtualXORROTTable<64,R> and VirtualROTRTable (the u64 first_sum/second_sum loop with u128 prod_one_plus_y), at index interleave_bits(rs1 value, rs2 value or immediate) (interleave.rs, traits.rs:105). accept R P W: the committed values W are accepted iff each equals its row's table entry at the interleaved operands, and each is written to rd. Statement constants: ROUND_CONSTANTS and ROTATION_OFFSETS are EthLib RC and RHO, and the interleave masks are (2^128-1)/(2^s+1); the bundle proves Jolt's literal tables equal them (jolt_round_constants, jolt_rotation_offsets, jolt_masks, decide). Theorem: for every allocation g of the 31 virtual registers to distinct registers (a[i] = g i, c[k] = g(25+k), scratch g 30), every state M and every register file R holding M in a (load_state): every witness accepted on the 24 rounds' rows leaves EthLib Keccak.keccakF M in a (store_state; the 24 pi renamings compose to the identity). Proof: (i) uninterleave(interleave x y) = (x,y), via OR-homomorphism of the spread/compact stages plus a kernel check on the 128 basis bits; (ii) each used table entry equals the tracer exec value; for VirtualROTRTable this is a 64-step invariant showing first_sum = x >> k and second_sum = (x mod 2^k) << (64-k) with no u64 overflow, so the arithmetic encoding computes rotate_right(x, k) for every mask; (iii) a reflective symbolic run of each round's rows (decide +kernel) equals EthLib's verbatim round on symbolic lanes, which settles register reuse (parities live through theta, t3/t4 before b0/b1 are overwritten, scratch reuse) and the renaming; (iv) a renaming lemma lifts slot registers to every injective allocation. Imports: EthLib Proofs.Hash.Keccak.Rounds, Mathlib.Tactic. Dependencies []. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "New, Jolt-specific: (a) pi is applied by register renaming (permuted[5py+px] = a[5y+x], no data moves); the theorem holds for every injective allocation of the 31 virtual registers, and the 24 renamings are proved to compose to the identity; (b) register reuse: column parities double as chi temporaries (t3 = c[0], t4 = c[1] computed before b0, b1 are overwritten) and one scratch register carries both theta d and ANDN outputs, settled by a reflective symbolic run of each round's rows against EthLib's verbatim round; (c) VirtualROTRTable's arithmetic encoding (u64 first_sum/second_sum loop, u128 prod_one_plus_y) equals rotate_right for every contiguous mask with no u64 overflow, alongside the fused VirtualXORROT63/61/2 and VirtualXORROTL1 tables; (d) the target is the pinned EthLib Keccak.keccakF, with Jolt's literal round constants, rotation offsets and masks proved equal to EthLib's in the bundle. Prior work: LayerZero's jolt-qed (Lean, HEAD 40b42a12) proves Jolt's per-row constraints against Sail RISC-V for its SourceInstruction type; JoltConstraints/documentation/model_review.md:40 puts opcodes 0x0B/0x2B, 'including the SHA-256 and Keccak inlines', outside that type, and JoltBytecode/JoltISA/Instruction.lean:115-116 omits VirtualXORROT2/61 because 'Jolt's Keccak inline (jolt-inlines/keccak256) needs them, and inlines are out of scope'. zkLean / ePrint 2024/1841 verify lookup-table MLEs. Neither covers the Keccak inline sequence; interleave and XOR/ANDN table identities are not claimed new. A separate pending record by the same author covers Plonky3's keccak-air, an AIR with no shared lemmas. Searched 2,201 KP PR titles and gh search (jolt, inline, lasso, zkvm, risc, scroll, polygon, packed_multi, sparse): none on Jolt or any zkVM inline; #2151 is a self-designed LogUp.",
+  "prior_art": [
+    {
+      "reference": "LayerZero-Labs/jolt-qed (Lean, HEAD 40b42a12, Jolt pin 504dd78a2): JoltConstraints/documentation/model_review.md:40; JoltBytecode/JoltISA/Instruction.lean:115-116",
+      "relationship": "Proves Jolt constraints sound/complete vs Sail RISC-V for the RISC-V instruction type, incl. interleave facts and XOR-rotation lookup rows; model_review.md:40 puts the inline/precompile opcodes incl. the Keccak inline outside its type, and Instruction.lean:115-116 omits VirtualXORROT2/61 because the Keccak inline needs them and inlines are out of scope. This record covers that inline vs EthLib keccakF; table/interleave lemmas here are independent re-proofs, not claimed new."
+    },
+    {
+      "reference": "GaloisInc zkLean; 'Verifying Jolt zkVM Lookup Semantics', IACR ePrint 2024/1841",
+      "relationship": "Lookup-table MLE vs bitvector semantics for Jolt instructions; no inline sequence or Keccak statement."
+    },
+    {
+      "reference": "A separate pending keccak-proving record by the same author on Plonky3 keccak-air (plonky3-keccak-air-sound-complete)",
+      "relationship": "Same author's conformance record for the Plonky3 keccak-air AIR. Different object and design; no shared lemmas or dependency."
+    },
+    {
+      "reference": "Formal Land Garden (Rocq), Garden/Plonky3/keccak/proofs/air.v; openvm-org/openvm-fv",
+      "relationship": "Deployed-AIR Keccak verification for Plonky3/OpenVM (soundness only; Garden states completeness open). Not Jolt."
+    },
+    {
+      "reference": "keccak-proving #735, #364, #159, #322 (credited)",
+      "relationship": "Idealized/leanVM Keccak proof-system records over self-designed or leanVM layouts; none on a zkVM instruction sequence."
+    }
+  ],
+  "research_direction": "Conformance of deployed Keccak-f[1600] arithmetizations to pinned EthLib keccakF: soundness and completeness of production constraint systems.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/a16z/jolt/blob/120f74312d025a9e41253344cbacd03f8569b691/jolt-inlines/keccak256/src/sequence_builder.rs",
+        "title": "Jolt Keccak-f[1600] inline sequence builder, commit 120f7431",
+        "authors": [
+          "a16z Jolt contributors"
+        ],
+        "relationship": "The row sequence transcribed (theta_rho_and_pi, chi, iota); rotl64/rotr64 expansion from crates/jolt-program/src/expand/inline.rs:393-413 at the same commit.",
+        "priority_evidence": "Upstream a16z/jolt source at commit 120f74312d025a9e41253344cbacd03f8569b691; transcribed line ranges are cited in the claim."
+      },
+      {
+        "reference": "https://github.com/a16z/jolt/blob/120f74312d025a9e41253344cbacd03f8569b691/crates/jolt-lookup-tables/src/tables",
+        "title": "Jolt lookup tables (xor, andn, virtual_rotr, virtual_xor_rot, virtual_xor_rotl1) and interleave.rs",
+        "authors": [
+          "a16z Jolt contributors"
+        ],
+        "relationship": "Per-row check transcribed (materialize_entry, interleave_bits).",
+        "priority_evidence": "Upstream a16z/jolt source at commit 120f7431: materialize_entry of each table and interleave_bits (interleave.rs, traits.rs:105)."
+      },
+      {
+        "reference": "https://github.com/LayerZero-Labs/jolt-qed/blob/40b42a12/JoltConstraints/documentation/model_review.md",
+        "title": "jolt-qed: Formal verification of the Jolt zkVM (model_review.md)",
+        "authors": [
+          "LayerZero Labs"
+        ],
+        "relationship": "Prior art; model_review.md:40 and JoltBytecode/JoltISA/Instruction.lean:115-116 exclude inlines.",
+        "priority_evidence": "jolt-qed HEAD 40b42a12 (2026-12-14): model_review.md:40 and JoltBytecode/JoltISA/Instruction.lean:115-116 put the Keccak inline out of scope."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2024/1841",
+        "title": "Verifying Jolt zkVM Lookup Semantics",
+        "authors": [
+          "Galois"
+        ],
+        "relationship": "Prior art on lookup semantics.",
+        "priority_evidence": "IACR ePrint 2024/1841 (2024): lookup-table MLE semantics for Jolt instructions; no inline sequences."
+      }
+    ],
+    "discovery_basis": "Read a16z/jolt@120f7431 jolt-inlines/keccak256/src/sequence_builder.rs, crates/jolt-program/src/expand/inline.rs and the five crates/jolt-lookup-tables tables (xor, andn, virtual_rotr, virtual_xor_rot, virtual_xor_rotl1) plus interleave.rs; read jolt-qed at 40b42a12 (model_review.md, JoltISA/Instruction.lean) and ePrint 2024/1841. Searched all 2,201 keccak-proving PR titles (max #2205) and gh search for jolt, inline, lasso, zkvm, risc, scroll, polygon, packed_multi and sparse; grepped pinned EthLib for zkVM transcriptions. Search limits: GitHub/ePrint and the track's PRs only; Formal Land Garden and openvm-fv (deployed-AIR line) are cited in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/jolt-keccak-inline-sound-complete.json",
+    "reproduce": "Extract the artifact bundle source and check it with Lean 4.36.0, Mathlib and EthLib@212d502f (Policy v7 image feaf5a3f, policy cd01845e); theorem K.result. #print axioms shows only propext, Classical.choice and Quot.sound. Local verify_open (protocol e7d0a294) PASS, production_verified, isolated, 116 s; statement_hash c850a7eb190443ffff096512e92461e35595a54b3bc9da75ebb10588106db5a9; bundle_hash b76531f3d478f68a3fa30400985766d23b5b155bcb3b6c2de9b6aaae08e6c357; formal_statement 31,593 B."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Transcribed Jolt's Keccak-f[1600] inline rows and the five lookup tables that check them. Proved soundness (every accepted witness stores EthLib keccakF) for every injective register allocation: VirtualROTRTable arithmetic-encoding lemma, reflective per-round symbolic check vs EthLib's round, register-renaming lift, interleave round trip."
+  },
+  "limitations": "Soundness only: each row's check is deterministic (the accepted value is the table entry at the current operands), so existence and uniqueness of the accepted witness are immediate and not claimed. Row-check level only: a row is accepted iff its committed value equals its lookup table's materialize_entry at interleave_bits of its operands, and registers update functionally. The Shout/Twist sumchecks, R1CS, commitments and Fiat-Shamir are not modeled, and no proof-system soundness error is claimed (jolt-qed covers Jolt's constraint layer for RISC-V instructions). load_state/store_state are the theorem's boundary (R holds M in a; output read from a), not modeled as RAM rows. Only Keccak256Permutation (funct3 for the plain permutation) is covered, not the absorb variant or the keccak256 sponge/SDK. Faithfulness choices: the 24-round loop is written as a flatMap over r with the lane map permute^[r] a (the same rows as the Rust loop's self.a updates); rho = 1/3/62 dispatch is written as VirtualXORROT(64 - rho); constants and masks are EthLib RC/RHO and (2^128-1)/(2^s+1), each proved equal to Jolt's literals in the bundle."
+}
