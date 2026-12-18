@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact TR-gate frontier of pinned EthLib Keccak chi: one gate, exactly two placements",
+  "claim": "In the TR-gate network model on eight wires initially a, not a, b, not b, c, not c, false, true, where a gate on distinct wires i, j, k below 8 keeps wire i, replaces wire j by wire i xor wire j, and replaces wire k by (wire i and not wire j) xor wire k, and cost is the number of gates, the pinned EthLib Keccak chi bit a xor ((not b) and c) has exact TR-gate cost one: (1) any network computing bit z of lane 0 of the pinned chi step, (chi A).a0, from bit z of A.a0, A.a1, A.a2 for every state A and every z below 64 uses at least one gate, since no initial wire is the chi bit; (2) one TR gate on wires not-b, not-c, a puts the chi bit on the a wire, because ((not b) and c) xor a equals the chi bit; (3) among all placements of a single TR gate on the eight initial wires, exactly two compute the chi bit on the third wire, namely (not-b, not-c, a) and (c, b, a), classified by an if-and-only-if over all wire triples below 8.",
+  "novelty": "First exact TR-gate frontier for Keccak chi, stated directly on the pinned EthLib chi step (tr-gate: issue search returns no relevant PR and code search totals 0 in MuncleUscles/keccak-proving on 2026-12-19, no credited slug or brick for the TR gate): the chi bit costs exactly one TR gate and the achieving placements are classified exactly, only two of the ordered distinct wire triples, both forced to put a on the third wire with the AND term (not b) and c.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2287 Miller-gate frontier (open)",
+      "relationship": "Miller keeps both controls and negates the AND term, exact cost 1 with target not-a. The TR gate also rewrites its second wire by xor with the first and uses (i and not j) xor k, a different reversible semantics with target a and different forced placements."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2105 Peres-gate frontier (merged)",
+      "relationship": "Peres writes (x and y) xor z on the third wire. TR writes (x and not y) xor z and x xor y on the second wire; the negated second control changes the placement classification."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2047 Fredkin-gate frontier (merged, credited)",
+      "relationship": "Fredkin controlled-swap costs exactly 2 gates per chi bit. TR is a different reversible gate with exact cost 1 and an exact two-placement classification."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2284 Feynman-gate frontier (open)",
+      "relationship": "Feynman/CNOT reachable wires are exactly affine, so chi is impossible. The TR gate has a nonlinear AND term and computes chi in exactly one gate."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #780 reversible Toffoli frontier (closed)",
+      "relationship": "Toffoli flips a target under two controls, chi layer exactly 5 per row. TR additionally xors the second wire and negates it in the AND term; per-bit exact cost and placements are new."
+    }
+  ],
+  "research_direction": "Keccak chi circuit bounds in new gate families: exact TR-gate frontier over pinned EthLib chi",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/978-3-642-40350-3_1",
+        "title": "The Keccak reference / Keccak-f[1600] chi step definition",
+        "relationship": "Defines the chi step whose lane formula a0 xor ((not a1) and a2) is analyzed here.",
+        "priority_evidence": "Keccak reference defines chi as the only nonlinear step of Keccak-f[1600].",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michael Peeters",
+          "Gilles Van Assche"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "Pinned EthLib Keccak chi and State declarations",
+        "relationship": "Root theorem quantifies the pinned chi/State declarations (chi at Keccak.lean:353, State at :51); the impossibility conclusion is an equality statement for pinned chi output bits.",
+        "priority_evidence": "Pinned version from keccak open-policy.json; lane formula A'[x,y] = A[x,y] xor ((not A[(x+1)%5,y]) and A[(x+2)%5,y]).",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Collision rescan 2026-12-19: GitHub issue search for tr-gate in MuncleUscles/keccak-proving returned no relevant PR, code search for tr-gate/hng/kerntopf/margolus total 0, covering open, merged, and closed PRs. TR model boundary: eight wires (six dual-rail literals plus false/true ancillae), a gate on distinct wires i, j, k below 8 keeps wire i, replaces wire j by wire i xor wire j, and wire k by (wire i and not wire j) xor wire k, cost is gate count."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-chi-tr-gate-frontier.json",
+    "reproduce": "ELAN_HOME=~/workspace/ethpq/.elan flock state/lean.lock env LEAN_PATH=/tmp/ethlib-keccak/src lean --trust=0 proofs/ethlib-keccak-chi-tr-gate-frontier.lean exits 0 (Lean 4.36.0, pinned EthLib Keccak olean), axioms only propext, Classical.choice, Quot.sound; pnp check syntax-pass with estimatedStatementBytes at most 12000."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x065C68ad5d9265A53d6C6F41588B9571AAF8dE35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the TR reversible-gate family after collision rescan, proved the chi bit needs at least one gate, constructed the one-gate placement on wires not-b, not-c, a, classified all single-gate placements exactly by exhaustive wire-triple analysis, anchored the root theorem on pinned EthLib chi/State, and wrote the self-contained Lean proof."
+  },
+  "limitations": "Per-output-bit exact cost for lane 0 of the pinned EthLib chi step in the eight-wire TR model with free dual-rail literals and false/true ancilla wires, gates on distinct wires below 8; the placement classification covers single gates on the initial wires and the chi bit read on the third wire. Other lanes have the identical lane formula but are not separately formalized, and shared multi-bit or multi-row networks and additional ancillae are not claimed."
+}
