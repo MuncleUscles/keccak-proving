@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND frontier for Keccak chi correction-term XORs by offset: adjacent corrections cost one gate, distance-two cost two, identical cost zero",
+  "claim": "Contribution.result proves the exact total multiplicative (AND-gate, affine/XOR free, counted from the raw row input x) complexity of the XOR of two Keccak chi correction terms corr_i(x) + corr_{i+d}(x) over GF(2), where corr_i(x) = (1+x_{i+1})*x_{i+2} is the output of the single AND gate of chi output i, anchored to the pinned EthLib Keccak chi step by its a0 equation. In the statement O is affine (zero gates), P is affine plus one product of affine forms (at most one gate), and Q is a one-gate function followed by one further gate with output affine in the input, the first gate and the second gate (at most two gates). Offset 0 is identically zero (O). Offset 1 costs exactly one gate: corr_i + corr_{i+1} = x_{i+2}*(x_{i+1}+x_{i+3}) + x_{i+2} + x_{i+3} attains P, and the quadratic ANF coefficient at {i+1,i+2} is 1 while every affine function has vanishing quadratic coefficients, so it is not O. Offset 2 costs exactly two gates: the two correction gates attain Q, and the quadratic ANF part x_{i+1}x_{i+2} + x_{i+3}x_{i+4} has pair coefficients 1 on the two disjoint pairs and 0 on all cross pairs, violating the Pluecker relations a_p b_q + a_q b_p of any one-gate circuit, so it is not P. Offsets 3 and 4 repeat offsets 2 and 1 by reindexing i, giving the offset profile 0,1,2,2,1 for every position i on the 5-cycle; per row of the 320-row layer one such XOR costs at most 320 AND gates at adjacent offsets and at most 640 at distance-two offsets.",
+  "novelty": "Prior chi AND work prices the full row/layer, mask (linear) readouts of the outputs, output-output pair products, input-output cross products, correction flip-count indicators and the correction sparsity census. The XOR of exactly two correction terms, i.e. of two AND-gate outputs inside the chi row, priced in total gates from the raw input by cyclic offset, was not priced: it is the simplest readout coupling two gate outputs of the row, as arises when a checker or GKR round XORs two correction witnesses, and its exact cost has the non-monotone profile 0,1,2,2,1 because adjacent correction terms share the factor x_{i+2} and collapse to one gate while distance-two terms have disjoint quadratic support of symplectic rank four. Searches for correction-xor, two-correction, xor-offset and correction-term terms across credited slugs (423), the bricks index (427 submissions) and GitHub PR titles (2127 PRs to #2131, refreshed 2026-12-16) found no such result.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1441: Exact AND classification of every Keccak chi component: multiplicative complexity 0, 1, or 2 decided by the distance-two support obstruction",
+      "relationship": "Classifies mask components (linear combinations of chi outputs). Here the functions are XORs of two correction terms corr_i + corr_{i+d}, which differ from mask components by the linear part x_i + x_{i+d}; no component classification states this offset profile 0,1,2,2,1 for gate-output XORs."
+    },
+    {
+      "reference": "keccak-proving PR #650: Exact Keccak chi correction sparsity: at most 2 flips per row, census 2/20/10, sharp 640 per state",
+      "relationship": "Counts how many correction terms are nonzero per row. Here a specific pair of correction terms is XORed and priced in AND gates by offset; the census states no gate cost for any pair."
+    },
+    {
+      "reference": "keccak-proving open PR #2074: Exact AND frontier for Keccak chi pair-product readouts: adjacent output pairs cost two AND gates, distance-two pairs cost three",
+      "relationship": "Prices products chi(x)_i*chi(x)_j of output bits. Here the readout is the XOR (sum over GF(2)) of two correction terms, with profile 0,1,2,2,1; no pair-product result states these costs."
+    },
+    {
+      "reference": "keccak-chi-correction-flip-count-and-frontier (local queue candidate, same pipeline): exact AND frontier for correction flip-count indicators",
+      "relationship": "Prices the indicators of exactly one flip, exactly two flips and no flip, symmetric functions of all five correction terms. Here exactly two named correction terms are XORed and priced by their cyclic offset."
+    }
+  ],
+  "research_direction": "keccak: exact AND-gate frontier of XORs of two chi correction terms, by cyclic offset.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Algorithm 4), whose correction terms are priced here; the Lean statement anchors to the pinned EthLib Keccak chi step by its a0 equation.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "ANF computation over the 32 row inputs showed corr_i + corr_{i+1} has quadratic part x_{i+1}x_{i+2} + x_{i+2}x_{i+3} sharing the factor x_{i+2} (symplectic rank two, one gate) while corr_i + corr_{i+2} has quadratic part x_{i+1}x_{i+2} + x_{i+3}x_{i+4} on disjoint supports (rank four, two gates, Pluecker obstruction). Formalized in Lean over ZMod 2 with the pinned EthLib Keccak chi anchor; finite checks are only over the 32 row inputs and 5 positions. Duplication checked against credited slugs, the bricks index and open/closed/merged PR titles; distinct from mask components, correction census, pair products and flip-count indicators."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-correction-xor-offset-and-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed imports (Mathlib + EthLib.Cryptography.Hash.Keccak), lean --trust=0; audit Contribution.result axioms: propext, Classical.choice, Quot.sound only; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x117287C246f2Db1dE3c521F6675f8c6268cE1aA6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of credited slugs, bricks index and PR titles; ANF computation; exact offset classification; Lean formalization with ANF-coefficient lower bounds; submission record drafting."
+  },
+  "limitations": "One XOR of two correction terms of a single chi row at a time, total gates from the raw input with affine/XOR free. Joint readout of several correction XORs, XORs of three or more correction terms, and cross-row correction XORs are not priced here."
+}
