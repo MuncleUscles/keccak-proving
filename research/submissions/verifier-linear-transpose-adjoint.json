@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's verifier linear_transpose: the three loops are the weight adjoint of theta, rho and pi, at the pinned tables",
+  "claim": "leanVM's crates/verifier/src/keccak.rs at the track's pinned commit daa95928: linear_transpose (L90-108), the weight transport the verifier calls with a claimed round's weights. Its first loop is transcribed verbatim over the naturals as g[j] = w[64*PI[lane j] + (bit j + RHO[lane j]) % 64], with the KECCAK_PI and KECCAK_RHO tables of crates/keccak256 (k_lib.rs L74-87, PI generated there by y + 5*((2x + 3y) % 5)); its second and third loops are the column sums columns[c, z] = sum over the five lanes of column c of g, and the output g[j] + columns[(x+1)%5, z] + columns[(x+4)%5, (z+1)%64]. The file transcribes theta, rho and pi in pr-10's bit form (thetaW zeroWire, rhoW, and pr-10's src inverse) and proves the selected theorem Ktr.transpose: for every weight vector w and every state x over ZMod 2, <w, Lin x> = <Lin^T w, x>, where Lin = theta after (rho, pi)^-1 and Lin^T is exactly the verifier's three expressions; positions are the naturals 0 .. 1599, lane p/64, slice p%64, and <,> is the 1600-term sum. Auxiliary results show the second loop is the rho/pi transport (<w, Lin x> = <g, theta x> with g the first loop's output), that the (i+4) theta column is the (u+1) transpose column over an explicit bijection of lane pairs, and that the (i+1) theta column at slice z-1 is the (u+4) transpose column at slice z+1 over the slice rotation, so the loops' index arithmetic is the adjoint's column bookkeeping.",
+  "novelty": "Checked on 2026-12-07 by listing every PR title on keccak-proving (all 73 open; the 100 most recent merged) and on leanVM (the 200 most recent), and searching the research records for transpose, adjoint, Lin^T, linear_transpose and weight: no record computes linear_transpose. Credited #138 defines Lin^T abstractly as the matrix transpose, linT pw j = dot pw (fun j' => em (lin (unit j) j')), and proves the adjoint for that definition (its linT_spec); it never states the verifier's own three loops, and the later records say so: #189 and #190 write that linear_transpose is 'taken as pr-138's Lin^T'. Open #224 (this contributor's) proves the first loop's position map along is pr-10's near/wire; it does not touch the column sums or the adjoint. #221 is the bit-sliced lane layout, #143 Keccak-f's bijection, #216 the round schedule. None proves that the code's g loop, column sums and (x+1)/(x+4) reindexing compute the adjoint of theta, rho and pi.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+      "relationship": "linear_transpose (L90-108) transcribed line by line; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/keccak256/src/lib.rs",
+      "relationship": "The KECCAK_PI and KECCAK_RHO tables (generated there by the FIPS formulas) the loops read; upstream's, unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Credited. Defines Lin^T as the matrix transpose and proves its adjoint abstractly; does not compute the verifier's loops."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/189",
+      "relationship": "Merged. Takes linear_transpose as pr-138's Lin^T; the code expression is left on faith."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/190",
+      "relationship": "Open. Also takes linear_transpose as pr-138's Lin^T."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/224",
+      "relationship": "Open, this contributor's. The first loop's shift (along); no column sums or adjoint."
+    }
+  ],
+  "research_direction": "Ladder 4: the verifier's weight transport — the code whose adjoint #189/#190 take on faith",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+        "title": "leanVM crates/verifier/src/keccak.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "linear_transpose transcribed and refined; code and licence remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Read crates/verifier/src/keccak.rs while modelling the layer's claim transport; linear_transpose is the one verifier routine several credited/open records cite as defined elsewhere, and no record computes its loops."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/verifier-linear-transpose-adjoint.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/verifier-linear-transpose-adjoint.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Target, transcription, statement and Lean by the wallet's agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Hand transcription with line citations, over ZMod 2: positions are the naturals 0 .. 1599 (lane p/64, slice p%64; the 1600-term sum never reads anything else), the lane map is pr-10's bit transcription restated, and theta is its thetaW zeroWire (the affine part of the round). The chi step, the round schedule, the embedding and the verifier's field arithmetic are not modelled, and no cost is claimed: a structural identity between the pinned code's loops and the adjoint of Lin."
+}

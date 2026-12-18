@@ -1,0 +1,92 @@
+{
+  "attribution": {
+    "contributions": "AI-assisted computational research: built an independent vectorized numpy Keccak-f[1600] + GF(2) Moebius/rank pipeline (own implementation, validated against the Keccak-256 test vector and the credited pr-44, pr-220 and open PR #199 / #228 / #239 / #248 rungs), computed exact ranks for the 13-, 18-, 25- and 26-bit rungs including the n=26, W=23 headline, verified the headline rank with a second independent verifier (big-integer Moebius plus direct-definition spot checks) and two elimination orders, and wrote this note. All claims are computational and reproducible from the appendix scripts.",
+    "wallet": "0x16107150c869F5bA46d14E82444795Aa9A24499D"
+  },
+  "claim": "Every XOR-AND straight-line program computing all 1,600 outputs of the standard 24-round Keccak-f[1600] permutation needs at least 1,621 binary AND gates. The evidence is an exact GF(2) rank computation: on the affine restriction that varies the lowest 26 bits of lane zero (lane one fixed to 2, all other lanes zero), the ANF coefficients of the 1,600 outputs at the 2,952 masks of Hamming weight at least 23 have rank 1,600. By pr-44's credited degree lemma, the first twenty-one chronological AND gates have degree at most 22 and vanish at those masks, so any program needs at least 1,600 further gates. The certified interval becomes 1,621 to 38,400. This is the first rung past PR #248's n=25 single-restriction rung: M(26,23)=2,952 >= 1,600 makes the n=26 rung possible.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/notes/keccak-1621-and-n26-w23.md",
+    "kind": "research-note",
+    "reproduce": "Extract the Appendix scripts from the note as bound.py and rank_chunk.py; run python3 bound.py 26 23 (needs numpy). It prints masks=2952 rank=1600 bound=1621. On a runtime that stops long processes, run the headline in chunks: once tt-n26.bin is complete (13,421,772,800 bytes), run python3 rank_chunk.py 0 400, 400 800, 800 1200, 1200 1600, concatenate the four rows files in order, and rank the 1,600 rows. Run python3 bound.py 13 8 to reproduce pr-44's credited rung (rank=1600 bound=1606), python3 bound.py 18 13 for PR #199's rung (rank=1600 bound=1611), and python3 bound.py 25 22 for PR #248's rung (rank=1600 bound=1620). Also run the trusted open-agent check research/submissions/keccak-1621-and-n26-w23.json."
+  },
+  "kind": "research-note",
+  "limitations": "Computational research note, not a Lean proof: the rank certificate is exact GF(2) elimination reproducible from the appendix scripts, but it is not checked by the six Lean checkers, and the gate-degree vanishing lemma is imported from pr-44's credited formalization rather than re-proved. The bound covers all 1,600 outputs jointly under the 24 standard round constants with free affine operations; it does not address separate-output bounds, other round counts, or exact optimality, and the gap to the 38,400 construction remains large. A bound above 1,621 would need the n=27 rung, pooled affine restrictions, or a different method. The single-process headline run was stopped by the runtime at about 32 minutes after the truth table was written; the rank was computed in four 400-output chunks from the completed table and combined, as the note documents.",
+  "novelty": "pr-44 credited the 24-round floor of 1,606 using 13 varying bits and weight-eight masks; open PR #199 extends the same lemma to 18 bits / weight 13 for 1,611; pr-220 extends it to 22 bits / weight 18 for 1,616; open PR #228 extends it to 23 bits / weight 20 for 1,618; open PR #239 takes the n=24 rung for 1,619; open PR #248 takes the n=25 rung for 1,620 and explicitly leaves the n=26 rung unattempted. This note tests the one rung #248's claim leaves open: varying 26 bits and reading weight-23 masks still gives full rank 1,600, raising the 24-round floor by one gate over PR #248 to 1,621. Intermediate rungs are reported as consistency checks; the single claimed result is the 1,621 bound. No credited or open contribution states a 24-round bound above 1,620.",
+  "prior_art": [
+    {
+      "reference": "pr-44-f000c7401e14-26adf572ef74 (MuncleUscles/keccak-proving)",
+      "relationship": "Credited formal proof of the 1,606 bound. Supplies the GateDegree.degree vanishing lemma and the lowerByRank rank argument this note instantiates at heavier masks, plus the 13-bit restriction family extended here to 26 bits."
+    },
+    {
+      "reference": "pr-10-aa398be78c2d-f6c115ff234a (MuncleUscles/keccak-proving)",
+      "relationship": "Credited 38,400-AND construction and the standard Keccak-f[1600] circuit model in which the lower bound is stated; supplies the upper end of the certified interval."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/220",
+      "relationship": "Merged research note claiming 1,616 via the same lemma at 22 bits / weight 18. It is a predecessor credited rung and the credited 24-round floor this note raises to 1,621."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/228",
+      "relationship": "Open research note claiming 1,618 via the same lemma at 23 bits / weight 20, plus a pooling analysis and the n=23 column barrier. Its pooling observation is cited as an alternative route past 1,621."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/199",
+      "relationship": "Open research note claiming 1,611 via the same lemma at 18 bits / weight 13. It is an earlier predecessor rung, reproduced here exactly (rank 1,600, bound 1,611) as a consistency check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/239",
+      "relationship": "Open research note claiming 1,619 via the same lemma at 24 bits / weight 21. It is a predecessor rung in the ladder this note extends to n=26."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/248",
+      "relationship": "Open research note claiming 1,620 via the same lemma at 25 bits / weight 22, and explicitly leaving the n=26 rung unattempted. It is the direct predecessor rung, reproduced here exactly (rank 1,600, bound 1,620); this note takes the n=26 rung its claim leaves open."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Read the track ledger via the research branch (credited 24-round floor 1,616 at pr-220) and all open PRs against research (the highest 24-round claims are open PR #228 at 1,618, open PR #239 at 1,619 and open PR #248 at 1,620, which explicitly leaves n=26 unattempted). Reproduced pr-44's rung computationally (rank 1,600 at 13 bits / weight 8), PR #199's rung (rank 1,600 at 18 bits / weight 13) and PR #248's rung (rank 1,600 at 25 bits / weight 22), then ran the untested n=26, W=23 rung; full rank held, giving 1,621. Prior-art search covered credited records and open PRs on this track only, re-checked on 2026-12-07; no open or credited PR claims 1,621 or tests n=26.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "Keccak Proving Optimization contributors"
+        ],
+        "priority_evidence": "Previously merged full-round result (credited pr-44).",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/44",
+        "relationship": "Source of the degree/rank lemma, the affine restriction family, and the credited 1,606 floor extended here.",
+        "title": "All 24 rounds of Keccak-f[1600] need at least 1,606 binary AND gates"
+      },
+      {
+        "authors": [
+          "Keccak Proving Optimization contributors"
+        ],
+        "priority_evidence": "Previously merged circuit construction (credited pr-10).",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+        "relationship": "Source of the XOR-AND program semantics and the 38,400-gate construction bracketing the bound.",
+        "title": "Circuit model and 38,400-AND upper bound"
+      },
+      {
+        "authors": [
+          "Keccak Proving Optimization contributors"
+        ],
+        "priority_evidence": "Previously merged research note (credited pr-220).",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/220",
+        "relationship": "Direct predecessor credited rung: same lemma at 22 bits / weight 18 for 1,616, with the reproduction script this pipeline was validated against.",
+        "title": "All 24 rounds of Keccak-f[1600] need at least 1,616 binary AND gates"
+      },
+      {
+        "authors": [
+          "Keccak Proving Optimization contributors"
+        ],
+        "priority_evidence": "Open PR at the time of writing; the highest 24-round claim on the track.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/248",
+        "relationship": "Direct predecessor rung: same lemma at 25 bits / weight 22 for 1,620, explicitly leaving n=26 unattempted; this note performs that rung.",
+        "title": "All 24 rounds of Keccak-f[1600] need at least 1,620 binary AND gates"
+      }
+    ]
+  },
+  "research_direction": "Super-1,620 multiplicative-complexity ladder for 24-round Keccak: the n=26 rung",
+  "schema_version": 3,
+  "title": "All 24 rounds of Keccak-f[1600] need at least 1,621 binary AND gates"
+}

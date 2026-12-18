@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "research-note",
+  "title": "Exact duplex and proof-stream cost of the pinned leanVM Keccak GKR verifier",
+  "claim": "For the pinned leanVM verify_keccak call, the exact number of transcript permutations is s+5+g*[r=4]+D*(24+q)+m+4+(1+m)*L+15, with s=ceil(log2(24/D)), q=log_steps-4+s, L=ceil(log2(25*(24/D))), m=[D<24], g=[s+5>8], and entry buffer occupancy r. Proof stream use is g+D*(84+2*q)+72+2*(1+m)*L+2*m elements. The exit buffer has occupancy four. This counts the complete Keccak GKR transcript call for every segment depth dividing 24.",
+  "novelty": "The schedule count explicitly handles the shared permutation for nonce and challenge, the first layer overflow from the committed output value, the slot-based terminal openings, and the four buffered values handed to the next protocol stage. Prior layer work establishes completeness and soundness bounds rather than the complete transcript resource count.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Layer completeness for the same pinned round. This note counts calls in the whole verifier schedule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/142",
+      "relationship": "Soundness of the product and beta challenges. This note leaves the challenge protocol unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/96",
+      "relationship": "Normalized cofactor error bound for paired layers, distinct from duplex permutation count."
+    }
+  ],
+  "research_direction": "Derive exact transcript resource bounds from the deployed verifier schedule, including the interaction of segment depth with the four-scalar duplex buffer.",
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs",
+        "title": "Pinned leanVM Keccak verifier",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Provides the exact call schedule, shape and coefficient counts.",
+        "priority_evidence": "Public pinned revision d3228718. No priority claim over verifier design."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/transcript.rs",
+        "title": "Pinned leanVM transcript",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Provides the buffer and nonce rules used by the cost model.",
+        "priority_evidence": "Public pinned revision d3228718. No priority claim over the duplex construction."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/keccak-gkr-transcript-count.md",
+    "reproduce": "Run the Python snippet in the note. It compares an append-and-challenge event trace with the derived formulas at eight segment depths, 29 batch widths, and all five buffer occupancies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xDb7D208F5Dac454A019A26356755E6F434f4a938",
+    "contributions": "Codex derived the cost formula from the pinned source, wrote the proof argument and cross-checked it with the event model on behalf of the contributor."
+  },
+  "limitations": "This is a source-level cost argument with a runnable event-trace cross-check. It does not establish end-to-end prover costs, equivalence of Rust and Lean implementations, Fiat-Shamir security, or a tighter AND circuit for Keccak. It counts only calls during verify_keccak and assumes entry without a saved challenge."
+}

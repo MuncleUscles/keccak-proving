@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "research-note",
+  "title": "Exact AND-gate cost bounds for arbitrary-depth Keccak-256 prefix tries",
+  "claim": "Extending PR #31 (pad10*1 multi-block sponge), PR #133 (two-block shared-prefix round-0 gate sharing), and PR #163 (arbitrary-depth prefix-cache scheduling with U distinct nonempty 136-byte prefixes), let a Keccak-256 prefix forest T have r depth-1 roots, U_int internal prefix nodes, and U_leaf = U - U_int pure leaves with fixed non-root extension blocks. Sharing each parent's 1,600 round-0 chi products across its children yields an exact XOR-AND circuit size of 38,400*U_int + 35,456*U_leaf + 1,600*r, strictly generalizing PR #133 (40,000 + 35,456k) and PR #75 (38,400L - 1,344). Against permutation-level caching alone (PR #163 + PR #57 leaf readout: 38,400*U_int + 37,056*U_leaf), internal-node terms cancel identically and the exact extra saving is 1,600*(U_leaf - r), independent of U_int and depth. Any prefix that is both a terminal 136d-byte padded message ending in 0x81/0x80 and an internal block of a longer message is counted once in U_int with zero extra digest ANDs. Conversely, if non-root child blocks are witnessed variables rather than fixed constants, expanding (1 xor a xor u)(b xor v) requires 4,800 variable products per child versus 1,600 direct, giving zero round-0 sharing gain. Finally, we reconcile this linear Cost Model A saving with leanVM packed GKR (PRs #164, #155, #146, #94), where power-of-two batch padding yields step-function gains only across 2^k thresholds above 512.",
+  "novelty": "Closes PR #163's explicit open limitation (AND-gate accounting for arbitrary-depth prefix schedules) and lifts PR #133 from depth-1 single-root splits (r=1, U_int=1) to arbitrary multi-root, multi-depth, mixed-terminal tries, proving the exact 1,600*(U_leaf - r) saving invariant, the mixed terminal-internal prefix collision rule under PR #31 pad10*1, and the variable-branch separation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+      "relationship": "Formalizes the duplicate-free arbitrary-depth prefix-cache schedule of size U while leaving AND-gate costs out of scope; this note proves the exact XOR-AND cost over that trace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/133",
+      "relationship": "Shares round-0 chi products for one shared first block and k fixed two-block suffixes (40,000 + 35,456k); this note generalizes the identity to arbitrary-depth multi-root tries and separates fixed vs. variable branches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/31",
+      "relationship": "Proves pad10*1 multi-block sponge equivalence and stream injectivity; this note accounts for prefix collisions between padded terminal blocks and longer messages' internal blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "Provides the 256-AND final-round readout used on every pure leaf in U_leaf."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/75",
+      "relationship": "Establishes the 38,400L - 1,344 unshared single-chain block ladder recovered as r=1, U_int=L-1, U_leaf=1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/164",
+      "relationship": "Composes PR #155 and PR #146 adaptive Keccak GKR soundness across D|24 layers; contrasted here against linear Cost Model A deduplication under power-of-two batch padding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/94",
+      "relationship": "Derives exact weighted sumcheck product composition; noted as the batch-level soundness complement across distinct trie nodes."
+    }
+  ],
+  "research_direction": "Wave 2 Target 3: multi-block pad10*1 Keccak-256 prefix-trie XOR-AND circuit bounds",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+        "title": "Exact prefix-cache scheduling for Keccak-256 batches",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "Defines the duplicate-free prefix trace U whose Cost Model A gate count is derived here.",
+        "priority_evidence": "Merged and credited on MuncleUscles/keccak-proving research branch."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/133",
+        "title": "Shared-prefix two-block Keccak-256 digests save an extra 1,600 ANDs at the split",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "Introduces the round-0 bilinear product-sharing identity specialized to r=1, U_int=1.",
+        "priority_evidence": "Merged and credited on MuncleUscles/keccak-proving research branch."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/31",
+        "title": "Multi-block keccak256 sponge equivalence, pad10*1 injectivity and permutation count",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Fixes the pad10*1 136-byte block decomposition and sponge semantics.",
+        "priority_evidence": "Merged and credited on MuncleUscles/keccak-proving research branch."
+      }
+    ],
+    "discovery_basis": "Reviewed credited PRs #31, #57, #75, #94, #133, #146, #155, #163, #164 and open PRs on keccak-proving; confirmed no existing note or open PR proves the exact arbitrary-depth prefix-trie AND bound 38,400*U_int + 35,456*U_leaf + 1,600*r."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/keccak-prefix-trie-and-bounds.md",
+    "reproduce": "Run the embedded verify_trie.cjs script with Node.js >= 22 and viem@2.45.1; it asserts exact AND-count equality 38400*uInt + 35456*uLeaf + 1600*r and bit-for-bit agreement with viem keccak256 across 1- to 4-block, multi-root, unary, PR #133, and terminal-internal collision inputs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "contributions": "Derived the exact multi-depth prefix-trie AND-gate formula, cancellation proof, mixed terminal-internal prefix case, and variable-branch barrier, and implemented and ran the viem verification script."
+  },
+  "limitations": "Establishes a Cost Model A (XOR-AND over GF(2), affine gates free) upper bound assuming non-root extension blocks are fixed circuit parameters; does not prove global AND-gate lower bounds or optimality, does not cover witnessed variable non-root blocks without low-rank structure, and does not provide a Lean 4 formalization or wall-clock prover benchmark."
+}

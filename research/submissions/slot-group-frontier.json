@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact binary slot-group frontier for the Keccak GKR witness table: grouped tables commit exactly S*N words with peak P*N/2",
+  "claim": "Contribution.result proves, for every Keccak GKR depth D dividing 24 with S=25*(24/D) slots and pinned power-of-two slot count P, the exact minimum total slot-rows over layouts split into t=1,2,3,4 power-of-two slot-group tables (D=1: 1024,640,608,600; D=2: 512,320,304,300; D=3: 256,256,200,200; D=4: 256,160,152,150; D=6: 128,128,100,100; D=8: 128,80,76,75; D=12: 64,64,50,50; D=24: 32,32,25,25), with attaining exponents and an explicit binary group list of length c in {3,4} totalling exactly S, the dichotomy that two tables improve on the pinned table iff 24/D is not a power of two, and the general per-table fee crossover: a c-table layout totalling S beats the pinned layout iff (c-1)*F < (P-S)*N. Grouped tables therefore commit exactly S*N words instead of P*N, removing all (P-S)*N slot-padding words (424N at D=1 down to 7N at D=24) at the cost of c-1 extra tables.",
+  "novelty": "The credited shape ledger counts the pinned table's spare slots (P-S)*N but gives no grouped layout, no t-table frontier, no two-table dichotomy, and no fee crossover. This is the first exact frontier for splitting the witness slot dimension into power-of-two group tables, proved optimal via a popcount lower bound (a sum of t powers of two has popcount at most t, and every integer in [S,b_t) has larger popcount). It is distinct from fee-aware batch partitioning over instances/proofs: here the partition is over slot groups within one commitment.",
+  "prior_art": [
+    {
+      "reference": "keccak-gkr-shape-ledger (MuncleUscles/keccak-proving PR 238)",
+      "relationship": "Defines S(D)=25*(24/D), P, N and counts spare slots (P-S)N in the pinned single table; no grouped layout or frontier. Sizes are re-stated and checked inside each row here; no proof dependency is declared."
+    },
+    {
+      "reference": "leanVM stable prover Shape (pinned daa95928)",
+      "relationship": "Source of the slot counts S(D) and the single power-of-two committed table layout being improved."
+    }
+  ],
+  "research_direction": "Witness-table layout optimization for the Keccak GKR prover: exact committed-word frontier over power-of-two slot-group tables versus the pinned single table.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving",
+        "title": "Keccak Proving Optimization track repository",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Track repository; merged shape-ledger submission gives S(D), P and spare-slot counts.",
+        "priority_evidence": "Merged research/submissions/keccak-gkr-shape-ledger.json on research branch."
+      }
+    ],
+    "discovery_basis": "Searched merged submissions and open PRs for slot grouping/popcount/frontier work (none found; nearest neighbours are witness reconstruction, instance-padding broadcast, and fee-aware batch partition over instances, all different axes). Frontier numbers were computed by exhaustive DP over power-of-two partitions and then proved optimal in Lean via popcount subadditivity plus finite interval checks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slot-group-frontier.json",
+    "reproduce": "Run the pinned pnp check research/submissions/slot-group-frontier.json, and pnp check --lean with the trusted image for isolated Lean verification."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb4587232ea73deeb3634a4b4be5a4dc3760a33b9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the slot-group layout and frontier, computed and verified the exact t-table minima, and formalized the popcount optimality bound, lane bijection, dichotomy and fee crossover in Lean 4.36. AI-assisted research."
+  },
+  "limitations": "Layout proposal only: the pinned prover does not implement grouped slot tables, and this result does not prove grouped tables are committable as-is in the GKR stack, nor any soundness, proof-size or runtime claim. The per-table fee F is a model parameter; the crossover is exact within that model. Instance padding (N versus real batch size) is unchanged."
+}

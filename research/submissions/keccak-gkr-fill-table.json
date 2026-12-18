@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, the table after the skip: fill's PackFold rows are the skip-folded packs and its values open step 3",
+  "claim": "Composes the credited pr-170 (Kb.polynomial, clause 2: ByteMap::new and map_bytes send a byte to the sum of the images of its set bits), pr-176 (Ke.eq_tables, clause 1: eq_table fills eq(r, .)) and pr-166 (Kt.tail_rounds: each table round after the skip sends the honest polynomial) into the step between the skip and the table rounds of a leanVM Keccak GKR layer, table.rs at the track's pinned leanVM daa95928. PackFold::new (L67-74) gives byte t of a group's position the images eq_table(challenges)[t / 2] mu[8 (t mod 2) + c] of its eight bits, PackFold::rows (L77-97) folds each of a block's two groups through field_map and map_sums, and fill (L102-150) writes the rows of every block (row 2 p + h for group h of block p) and returns the first table round's values, each pair of rows weighed by eq_table(point[SKIP + 1..]). Over any field of characteristic two, the selected theorem Kf.fill_spec states, for the four skip challenges: (1) every row fill writes is, at each position, the skip-folded packs of its group, sum over q < 16 of eq(challenges, q) times the sum of mu[i] over the set bits i of pack 16 h + q, the byte t of a group's position being byte t mod 2 of pack 16 h + t / 2; (2) the values fill returns are pr-166's first-round values vals on that table; (3) from a true claim on the table, the first table round sends the honest polynomial and leaves a true claim on the table folded at its challenge. So step 3 starts from the table the skip's challenges define, with the values the code computes.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum. pr-166 takes the table R as given and pr-170 models ByteMap inside product.rs' block sums; neither models PackFold, fill's rows or its returned values. No credited record connects the skip's challenges to the table step 3 folds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+      "relationship": "PackFold::new, PackFold::rows and fill; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Credited. Completeness of the layer's equations; no prover routine."
+    }
+  ],
+  "research_direction": "Ladder 4: completeness of the pinned stable prover's Keccak GKR layer, the table between the skip and the table rounds",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+        "title": "leanVM stable_prover keccak_gkr table.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read PackFold and fill after the credited pr-170, pr-176 and pr-166, and composed them into the table step 3 starts from."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-fill-table.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-fill-table.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-170-7bd063d850ee-9033cd43d7b6",
+      "use": "Definitions Kb.mapByte, Kb.byteAt. Selected theorem Kb.polynomial, clause 2: map_bytes through ByteMap::new sends a byte to the sum of the images of its set bits.",
+      "importance": "PackFold's per-byte field maps; without it the nibble tables would be re-proved."
+    },
+    {
+      "id": "pr-176-7098d9fc14a9-fecb7499cdf2",
+      "use": "Definitions Ke.serial, Ke.eqv. Selected theorem Ke.eq_tables, clause 1: eq_table(challenges) and eq_table(point[SKIP + 1..]) entries are eq.",
+      "importance": "Turns PackFold's and fill's tables into the equality polynomial."
+    },
+    {
+      "id": "pr-166-6d46411fcb61-b88c467a78ba",
+      "use": "Definitions Kt.pair, Kt.vals, Kt.claimv, Kt.sent, Kt.hround, Kt.fold, Kt.eqv. Selected theorem Kt.tail_rounds, clause 1: from a true claim the table round sends the honest polynomial and leaves a true folded claim.",
+      "importance": "The rounds fill's table and values feed; this record supplies that table and those values."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "transpose_bytes is not modelled: the byte layout of a group's position (byte t is byte t mod 2 of pack 16 h + t / 2, as PackFold's doc states) is the model's input. The padding rows (a copy of the padding block's) and the zero rows of absent segments are taken as part of the block index. Completeness only."
+}

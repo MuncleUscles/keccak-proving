@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Share the neighbor tables in the Keccak GKR position sumcheck",
+  "claim": "In the stable leanVM Keccak GKR bit-position sumcheck, shifting a chi neighbor inside a lane row commutes with binding each of the six low slice variables. The prover can fold one state table through those six adaptive rounds, using neighbor views for the cubic coefficients. Materializing the two shifted tables after binding the slice leaves exactly the original three tables for the five remaining lane rounds. This removes 4032 field multiplications per layer and two initial 2048-element F128 tables, a 65536-byte reduction in initial table payload.",
+  "novelty": "The Rust optimization exploits the separation between low slice variables and high lane variables in Step 4. It performs each low-variable fold once, gathers neighboring lanes before the cubic's inner loop, and creates the shifted views as actual 32-entry tables at the lane boundary. The Lean certificate proves the exchange law and equality of an arbitrary deterministic adaptive transcript driver and continuation. The Rust replay compares serialized proof bytes, the challenge point, all three terminal evaluations and the next challenge against the original routine.",
+  "research_direction": "I-D. Reduce the stable Keccak GKR bit-position sumcheck work after the pack and segment folds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L155-L199",
+      "relationship": "The pinned Step 4 implementation creates three full state tables and folds them in little-endian order, with a 2048-position cube and seven padded lanes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/175",
+      "relationship": "Credited formal specification of the original bit-position cubic and its zero-padded tables. The new contribution changes the placement and number of the folds while preserving those cubic inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/189",
+      "relationship": "Proves the final triple's connection to the next layer claim. The replay checks the exact triple equality at the boundary used by that result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/622",
+      "relationship": "Proves conformance of the existing dense Rust iteration to the pinned Lean implementation. The new contribution supplies and verifies an optimized Rust schedule for that iteration."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L155-L199",
+        "relationship": "Pins the dense prove_positions and position_round functions used as the portable semantics and exact Rust comparison baseline.",
+        "title": "Pinned leanVM Keccak GKR bit-position sumcheck",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Immutable upstream file at the pinned leanVM revision, with the same three-table Step 4 schedule observed on upstream main."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/175",
+        "relationship": "Establishes the original cubic semantics, which the optimized schedule preserves by supplying identical pairs in every round.",
+        "title": "The honest cubic for the leanVM Keccak bit-position sumcheck",
+        "authors": [
+          "Keccak proving PR 175 contributors"
+        ],
+        "priority_evidence": "Merged, credited theorem Kq.position_rounds in pr-175-c3d92bc5e6b8-4fd793be23f1."
+      }
+    ],
+    "discovery_basis": "Each chi neighbor changes the lane coordinate while keeping the six low slice bits fixed. Little-endian linear interpolation reads the adjacent pair inside a single lane, so exchanging the lane permutation with the slice fold preserves every element. Iterate this identity over adaptive challenges and materialize the three lane tables at the boundary."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-position-shift.json",
+    "reproduce": "Run pnp check research/submissions/keccak-position-shift.json --lean. Apply https://github.com/JspIIV/keccak-proving/blob/88cbaaa09881737da90169be66dd939826436659/research/reproduction/keccak-position-shift.patch to leanVM@d3228718029c792de015f75f469624ba2ac8f080. Run cargo test --release -p stable_keccak_gkr --lib, then the ignored layer::position_replay::profile_position_shift test by itself."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6133087733DB7893829A3cc36636eDc55CD39159",
+    "contributions": "JspIIV contributes the shared-table scheduling, adaptive equality proof, Rust patch and replay measurements. The original bit-position cubic, framing and fold are from the pinned leanVM source.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The Lean theorem proves the table transformation and adaptive equality with the existing deterministic cubic and transcript driver as a parameter. The companion Rust replay tests the concrete integration. The byte count concerns the two initial state tables. Timing covers Step 4 on a single host."
+}

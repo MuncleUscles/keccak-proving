@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's GF(2)-linear byte and field maps: the portable, NEON and GFNI tables of ByteMap and Linear16 compute the map for every input",
+  "claim": "leanVM's stable prover moves Keccak GKR data through two GF(2)-linear maps, at the track's pinned leanVM d3228718 (primitives/src/field/lanes.rs and lanes/*.rs; identical at daa95928): ByteMap, a byte to the XOR of images[c] over its set bits c, which kernels.rs field_map builds per byte of an F128 for map_sums (product.rs block_sums, table.rs rows), and Linear16, a 16-bit field to 32 bits, which kernels.rs embed_run uses for the RMFE embedding. Each backend builds its own tables: portable ByteMap::new fills nibbles[c / 4][v] (portable.rs L157-189), NEON looks them up with vqtbl1q_u8 (neon.rs L201-217), GFNI packs the map into a 64-bit matrix for gf2p8affine (x86.rs L226-255), and Linear16::new fills byte tables for apply and per-output-byte nibble tables for x86 map_fields (lanes.rs L76-113, x86.rs L256-284). leanVM's own test (lanes.rs L282-300) holds them to the specification on 200 random inputs. The selected theorem Lm.byte_maps_exact proves it for every images and every input: (1) portable nibbles[0][b & 15] ^ nibbles[1][b >> 4] is the image of every byte b; (2) the NEON lookups give the same, their indices never passing 15; (3) bit i of the GFNI affine product, the parity of matrix.byte[7 - i] AND b, is bit i of the image of b; (4) Linear16::apply's bytes[0][x & 0xff] ^ bytes[1][x >> 8] is the image of every 16-bit x; (5) x86 map_fields' (t[0][lo] ^ t[1][hi]) ^ (t[2][lo'] ^ t[3][hi']), t = nibbles[o], is byte o of the image of every 16-bit field.",
+  "novelty": "Checked on 2026-12-07 by listing every PR title on keccak-proving (274) and the files they cite. pr-170 uses ByteMap and map_sums as a linear map inside block_sums and pr-191 uses embed_run; neither transcribes how any backend builds its tables. No PR models ByteMap::new's nibble tables, the GFNI matrix and gf2p8affine's bit order, the NEON lookups, or Linear16::new's byte and nibble tables, and none replaces lanes.rs' random test with a proof over every input.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/portable.rs",
+      "relationship": "ByteMap::new and map_bytes, the portable body that defines each operation; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/x86.rs",
+      "relationship": "The GFNI ByteMap matrix, map_bytes by gf2p8affine and map_fields by nibble lookups; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/neon.rs",
+      "relationship": "map_bytes by vqtbl1q_u8 lookups of the portable tables; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes.rs",
+      "relationship": "Linear16::new and apply, and the test byte_operations_match_their_definitions whose specification is transcribed here; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html",
+      "relationship": "Intel SDM, GF2P8AFFINEQB: output bit i is the parity of the matrix's byte 7 - i AND the source byte, XOR bit i of the immediate (0 here)."
+    }
+  ],
+  "research_direction": "Pinned stable prover primitives under the Keccak GKR passes: the GF(2)-linear byte and field maps of every backend, proved for every input",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes.rs",
+        "title": "leanVM stable_prover primitives field lanes.rs, portable.rs, neon.rs and x86.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and proved; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit d3228718029c792de015f75f469624ba2ac8f080 (the track README's leanVM pin; the lanes files are identical at daa95928) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Read how each backend builds the tables behind map_bytes and map_fields, which the Keccak GKR passes use through field_map and embed_run, and replaced lanes.rs' random test with a proof over every input."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-gf2-byte-maps.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanvm-gf2-byte-maps.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Each backend is modelled per byte or per 16-bit field: the SIMD register layout, the transmutes, x86's unpacking that gathers the four bytes of each image, and the 64-bit word packing of map_bytes are not modelled. GF2P8AFFINEQB is taken from the Intel SDM's definition, not from silicon. kernels.rs field_map's assembly of sixteen ByteMaps into an F128 and the RMFE constants themselves are not covered."
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact DAG-deduplicated Keccak-256 Merkle multi-proof permutation bound, attainability, and collision soundness",
+  "claim": "PROVED IN THIS SUBMISSION: Formalizes DAG-deduplicated binary Merkle multi-proof verification directly over the pinned 24-round FIPS 202 Keccak-f[1600] specification (pr-10, bundle_hash 4977dc73308c7cfc0d8f4bc71ae59ba0841c5a0ac64d364b365c83858a3ade35) with exact Ethereum keccak256 64-byte pad10*1 padding (rate 1088 bits, capacity 512 bits, domain byte 0x01 at lane 8, final bit 0x80 at lane 16, 256-bit digest output). Proves five machine-checked properties in KeccakMerkleMultiProof.result: (1) exact root equivalence for every valid leaf query in any batch Q of height-h proofs; (2) an exact Nodup evaluation trace containing precisely the distinct ancestor internal nodes of Q; (3) the sharp worst-case permutation cap |trace| <= octopusCap h Q.length = sum_{d < h} min(|Q|, 2^d) (saving at least k*2^k - (2^k - 1) full 24-round Keccak-f[1600] permutations, or 38,400*(k*2^k - 2^k + 1) AND gates under pr-10, for 2^k queries versus naive m*h verification); (4) the exact closed form octopusCap h (2^k) = (2^k - 1) + (h - k)*2^k and constructive attainability by evenly spaced leaf indices for every k <= h; and (5) collision-resistance soundness reduction: any distinct leaf assignment yielding the same Merkle root produces an explicit collision in the pinned 64-byte merkleCompress function. Scope limit: certifies exact permutation count and collision soundness in the algebraic specification; does not bound wall-clock proving time, memory bandwidth, or hardware execution.",
+  "novelty": "Prior credited pr-163 (keccak-batch-prefix-cache) proved linear byte-stream prefix deduplication for variable-length sponges over an abstract permutation f without Keccak-f[1600] pinning, worst-case combinatorial bounds, attainability, or soundness. This contribution addresses the 2D binary Merkle multi-proof DAG used in Ethereum state proofs and WHIR/FRI/leanPCS query openings, pins directly to pr-4's 24-round Keccak.keccakF with exact Ethereum 64-byte pad10*1 padding, proves the sharp sum_{d < h} min(m, 2^d) Octopus/multi-proof permutation cap together with constructive attainability for all power-of-two query counts 2^k <= 2^h, and certifies collision-resistance soundness.",
+  "prior_art": [
+    {
+      "reference": "pr-4-94ab9246414e-04a509a78cfb (keccak-arithmetization-goals, bundle_hash 8a00c8dfd27b18a1eb8d080ebb362bae321c16104fb26f43678faa2e6e214f53)",
+      "relationship": "Supplies the pinned FIPS 202 24-round Keccak.keccakF specification, State/Lane types, and XKCP zero-state KAT theorem Keccak.result reused directly here."
+    },
+    {
+      "reference": "pr-10-aa398be78c2d-f6c115ff234a (keccak-f1600-and-circuit)",
+      "relationship": "Certifies the 38,400-AND upper bound per 24-round Keccak-f[1600] permutation, translating our exact permutation cap into Cost Model A AND-gate savings."
+    },
+    {
+      "reference": "pr-163 (keccak-batch-prefix-cache, research/submissions/keccak-batch-prefix-cache.json)",
+      "relationship": "Formalizes linear prefix-cache deduplication for variable-length sponge batches over an abstract permutation; our work instead formalizes 2D binary Merkle multi-proof DAGs pinned to Keccak.keccakF with tight combinatorial bounds, attainability, and collision soundness."
+    },
+    {
+      "reference": "NIST FIPS PUB 202 (August 2015) and Ethereum Yellow Paper (keccak256 domain byte 0x01)",
+      "relationship": "Defines the 24-round Keccak-f[1600] permutation and pad10*1 padding rule instantiated in pad64Block and merkleCompress."
+    }
+  ],
+  "research_direction": "Exact permutation-count bounds and soundness for batched Ethereum Keccak-256 Merkle multi-proofs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4",
+        "title": "Keccak-f[1600] Specification, Zero-State KAT, Cost Models, and Tiered Open Goals",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Supplies the pinned 24-round FIPS 202 Keccak.keccakF specification, State/Lane types, and Keccak.result theorem imported directly here.",
+        "priority_evidence": "Credited Season 1 anchor bundle 8a00c8df."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+        "title": "Construct a 38,400-AND straight-line circuit for the full Keccak-f[1600] permutation",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Establishes the 38,400-AND Cost Model A upper bound per 24-round Keccak-f[1600] permutation.",
+        "priority_evidence": "Credited PR #10, bundle 4977dc73."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+        "title": "Correct and exact prefix-cache scheduling for variable-length Keccak-256 batches",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "Formalizes linear byte-stream prefix deduplication for variable-length sponges over an abstract permutation; our work formalizes 2D binary Merkle multi-proof DAGs pinned to Keccak.keccakF with tight combinatorial bounds, attainability, and collision soundness.",
+        "priority_evidence": "Credited PR #163 on MuncleUscles/keccak-proving:research."
+      }
+    ],
+    "discovery_basis": "Checked all 72 merged submissions on MuncleUscles/keccak-proving:research and all 49 open PRs on 2026-12-06. No existing merged or open PR formalizes binary Merkle multi-proof DAG deduplication, the sharp sum_{d<h} min(m, 2^d) permutation cap with constructive attainability, or Merkle collision soundness over the pinned 24-round Keccak.keccakF specification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-merkle-multiproof-dag.json",
+    "reproduce": "Run pnp check research/submissions/keccak-merkle-multiproof-dag.json --lean or hosted pnp preflight PR_NUMBER --wait."
+  },
+  "dependencies": [
+    {
+      "id": "pr-10-aa398be78c2d-f6c115ff234a",
+      "use": "Imports Bound24.Lane, Bound24.State, Bound24.keccakF, and pairs the main theorem with Bound24.published_result (MCLe keccakF 38400) to pin merkleCompress to the verified 24-round FIPS 202 permutation and its 38,400-AND cost.",
+      "importance": "Essential anchor ensuring the 2-to-1 Merkle compression function is the exact 24-round Keccak-f[1600] permutation with certified 38,400-AND Cost Model A upper bound."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xc4fe284a18fe66c17864f9ee9b879278a61b7fc2",
+    "contributions": "Designed and authored the Lean 4.36 formalization of Ethereum keccak256 64-byte Merkle compression, DAG-deduplicated multi-proof scheduler, sharp Octopus permutation cap, constructive attainability proof, and collision-resistance soundness reduction."
+  },
+  "limitations": "Proves exact permutation counts, tight worst-case bounds, attainability for power-of-two batch sizes 2^k <= 2^h, and collision-resistance reduction for 64-byte binary Merkle trees using the pinned 24-round Keccak-f[1600] specification. Does not prove sub-38,400 AND circuits for a single Keccak-f[1600] permutation, does not formalize general non-binary Merkle-Patricia tries or variable-length leaf hashing, and does not certify hardware prover runtime, memory bandwidth, or Rust/AVX2 implementation equivalence."
+}

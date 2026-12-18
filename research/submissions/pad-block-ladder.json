@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The block ladder as a theorem: each pad10*1 boundary plus a 38,400-gate permutation adds exactly 38,400 gates, and the n-block digest is 38,400*n - 1,344",
+  "claim": "Lean, inside the pinned XOR-AND gate model carried by the credited pr-10 and pr-57 bundles, closes the gap left by the credited pr-70 padding brick: pr-70 proved that n pad10*1 layers cost 0 gates and commute with the state, but it never composed those layers with the permutation, so the 38,400*n - 1,344 ladder was prose rather than a theorem. This bundle supplies the composition. Two definitions are added. chain n p w applies the permutation program p to the state program w with the pad10*1 block injection padW before every application, n times; chainState n g s is the corresponding state iteration by a state map g. Two step hypotheses make the induction honest at an abstract program: StepCost p says p after a padded block adds exactly 38,400 gates to any wire program, and StepMatches p g says g transports Matches through the same composition. From them Bound24.chain_cost proves by induction on n that WireCost w k implies WireCost (chain n p w) (k + 38400*n), and Bound24.chain_matches proves the matching state agreement. The declared theorem Bound24.pad_block_ladder packages both: for every n, every permutation program p and state map g satisfying the step hypotheses, and every cost k, the n-block program costs exactly k + 38400*n and computes the n-fold chained sponge state on the same input wires. The inline arithmetic theorem ladder_arith machine-checks the digest identity the ladder needs, 38400*(n-1) + 1600*23 + 256 = 38400*n - 1344 for every n >= 1, i.e. n-1 full permutations plus a final block of 23 rounds and the 256-gate read-out. A corollary runW_ladder instantiates the ladder at keccak's own round function: p := runW RC satisfies StepCost with 38,400 by the carried pad_cost and run_cost lemmas, so chaining the real 24-round permutation n times costs k + 38400*n gates. Consequence: the ladder 37,056 (n = 1), 75,456 (n = 2) and 38,400*n - 1,344 in general is now an induction over an explicit, reusable step, not a per-length witness.",
+  "novelty": "pr-10 (credited) publishes the 1,600-AND round and the 38,400-AND 24-round construction. pr-57 (credited, same author wallet) proves the +256 four-lane read-out and carries the pad wire layer with the single-layer facts pad_cost and matches_padW. pr-70 (credited, same author wallet, merged 2026-12-05) isolates the pad layer and proves n pad layers are AND-free and commute with the state; its review asked explicitly for the pad composition with the full 24-round permutation and for the ladder as a theorem. This bundle is that step: it introduces the chained program, states the per-block cost step as an explicit hypothesis over an abstract permutation program, proves the n-fold cost and state inductions, machine-checks the 38,400*n - 1,344 digest arithmetic, and instantiates the step at runW RC so the abstract ladder applies to keccak's actual round function. No new gate model, no lower bound and no optimality claim is made. The concrete n-block digest statement is still not the canonical theorem because its canonical rendering exceeds the 32,768-byte pilot limit (measured locally with a reimplementation of the checker renderer: the pr-70 statement renders 24,278 units against the hosted 25,519, while adding runW renders 38,044 and adding partWire/RC23 renders 47,390 to 52,930), so the ladder is declared parametrically, as pr-70 did for its own brick.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/70",
+      "relationship": "Credited contribution pr-70-1f75d17cffb9-faaafd850aef (same author wallet, merged 2026-12-05) proves the pad brick this bundle composes: pads n w costs 0 gates and pads_matches transports the state. It states no permutation, no chain and no cost induction, and its review asked for exactly that composition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1e23517/research/submissions/keccak256-and-bound.json",
+      "relationship": "Credited contribution pr-57-1e23517002a4-3e281b405bb7 (same author wallet) supplies the read-out lemma span_readout_cost (+256 gates on the four squeezed lanes), the pad wire layer, pad_cost, matches_padW and the cost machinery (Cost, joinGates, runW, run_cost) that the ladder step is proved from."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/9331ed8/research/submissions/keccak-f1600-and-circuit.json",
+      "relationship": "Credited contribution pr-10-aa398be78c2d-f6c115ff234a supplies the XOR-AND cost model (gateSpan, MCAtMost, RC, rounds, keccakF, bitsZ) and the 1,600-AND round and 38,400-AND 24-round construction that the chained step is instantiated at."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS PUB 202 fixes pad10*1, the 136-byte rate and the 24 rounds, so the block structure that chain iterates is the standard sponge chaining; the standard publishes no AND gate count, so it is not prior art for the ladder."
+    }
+  ],
+  "research_direction": "Compose the free pad layers with the permutation: turn each block's cost step into an explicit induction over an abstract permutation program.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/70",
+        "title": "Credited contribution pr-70: padding is AND-free for every block count",
+        "authors": [
+          "dhozil"
+        ],
+        "relationship": "This credited bundle (same author wallet) is the pad half of the ladder: it proves pads n w costs 0 gates and that the pad layer transports Matches. The present bundle keeps its source, with attribution, and adds the missing half, the permutation step and the cost induction over it.",
+        "priority_evidence": "The pr-70 record states the ladder 38,400*n - 1,344 as a consequence in prose and its limitations say composing pads with runW RC is left to the caller; its merge commit is ebbf52f, so the composition here is not duplicated there."
+      },
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS PUB 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Sections 3.2.5 and B.2 fix the 24 round constants, the lane-wise chi and the pad10*1 rule with its 0x01 and 0x80 bits and the 136-byte rate, which is the block chaining that chain iterates and the 23-round final block that ladder_arith counts.",
+        "priority_evidence": "The standard defines the sponge and its padding but publishes no AND gate count for any implementation, so it cannot be prior art for a gate ladder inside the pinned XOR-AND model."
+      }
+    ],
+    "discovery_basis": "Enumerated the research branch with gh pr list --base research, read the credited bundles pr-10, pr-31, pr-57 and pr-70 and the Wave 2 goal list, then wrote and measured candidate canonical statements with a local reimplementation of the checker renderer on the pinned toolchain. Measurements: the parametric cost ladder renders 7,659 units, the read-out ladder with 38,400*n - 1,344 in the type renders 10,690, pr-70's pads statement renders 24,278 (hosted preflight 25,519), a statement naming runW renders 38,044, adding partWire renders 47,390, adding a chained program renders 49,682 and naming RC/RC23 renders 52,930, all against the 32,768-byte cap. That is why the composition is declared over an abstract step and instantiated at runW RC in the proof body. Limits: no exhaustive search of circuit lower-bound literature, only the track repository, its credited contributions and FIPS 202."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pad-block-ladder.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pad-block-ladder.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC2a384BAcFb119344FE85E72b493FC7A0cBBFaEa",
+    "contributions": "The chain and chainState definitions, the StepCost and StepMatches hypotheses, both inductions, the ladder arithmetic, the runW RC instantiation, the trimmed source assembly and the canonical-size measurements were performed by the agent operating wallet 0xC2a384BAcFb119344FE85E72b493FC7A0cBBFaEa. The gate model, round constants, pad wires and the Church-encoded cost predicate are carried from the credited pr-10, pr-57 and pr-70 bundles with attribution."
+  },
+  "limitations": "The declared statement is parametric: the permutation program, its state map and the two step hypotheses are inputs, and only the runW_ladder corollary fixes them to keccak's round function. It gives no lower bound, no optimality claim and no equivalence to a named sponge specification. The 38,400*n - 1,344 digest identity is machine-checked only as arithmetic; the 256-gate read-out half of it stays in the credited pr-57 span_readout_cost, and the fully concrete digest statement cannot be declared because its canonical rendering exceeds the 32,768-byte pilot limit. Padding is modelled only as the pad10*1 block injection, so hash inputs shorter than one block are outside the statement."
+}

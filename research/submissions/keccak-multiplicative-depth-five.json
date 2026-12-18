@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Every XOR-AND circuit for 24-round EthLib Keccak-f[1600] needs multiplicative depth 5; any run of n >= 3 rounds needs depth min(n, 5)",
+  "claim": "KeccakDepthFive.result, over EthLib's own keccakF and rounds start n (212d502f), in the enrolled keccakF_xor_and_circuit_ge_1621 circuit model (XOR, NOT and constants free; gate i is the AND of two affine forms of the 1,600 input bits and earlier gates; outputs affine in all wires) with one addition: a level map level : Fin g -> Fin depth such that whenever gate i's a- or b-operand reads gate j, level j < level i. (1) If such a circuit computes all 1,600 output bits of 24-round Keccak-f[1600] on every state, then 5 <= depth. (2) For every start and n with 3 <= n and start + n <= 24, a circuit computing rounds start n has min n 5 <= depth. So three consecutive rounds need multiplicative depth 3, four need 4, and five or more (including the full permutation) need 5. The standard round-by-round circuit has depth n, so the bound is exact for n = 3, 4, 5.\n\nProof, all kernel-checked. On any cube, a level-l gate has algebraic degree at most 2^(l+1) (induction over the levels, degree span adapted from pr-435), so every output has degree at most 2^depth. Fix the cube spanned by bit 0 of lanes 0..16, all other bits 0. For every run (start, n), some output bit has a nonzero coefficient on the monomial of the first m = min(17, 2^(n-1)+1) variables. That coefficient is the XOR of the output over the 2^m cube states, so degree >= m > 2^(min n 5 - 1). A bitsliced evaluator runs 2^14 states at once on 1,048,576-bit naturals (bit 16384 z + t = lane bit z of instance t). It is proved equal to EthLib's theta, rho, pi, chi and iota lane by lane, and to rounds start n by induction on the round list. The 17-dimensional cube is split into 8 pieces. Each of 192 decide +kernel checks (one per start round and piece, peak 1.6 GB) records the parities of output bits 0..8 after every round, and a final check on that table covers all 252 runs.",
+  "novelty": "First formal multiplicative-depth lower bound for Keccak-f[1600], and for runs of three or more rounds. Earlier credited results bound the AND count, in unrestricted circuits (formally 1,606 in pr-44 for 24 rounds; research notes reach 1,621) or at a fixed depth (pr-125, pr-435, pr-444). None bounds the depth itself. Depth is the number of multiplicative layers that a layered GKR/sumcheck prover such as leanVM's Keccak GKR must run. This result shows that one layer per round is depth-optimal for every run of 3, 4 or 5 rounds. No arithmetization of the full permutation in this cost model can use fewer than 5 layers. The bitsliced evaluator for EthLib's own step functions is new (pr-44's evaluated the anchor Keccak), as is its lane-by-lane equivalence proof. So is the pieced 17-variable cube certificate, which covers 2^17 states with the kernel's memory kept under the verifier's 8 GB cap. The run-uniform cube certificate, valid for all 252 runs (start, n), is also new. The level-induction degree argument is classical (Schnorr 1988, Boyar-Peralta-Pochuev).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/44",
+      "relationship": "Credited (full-keccak-degree-eight-bound, 1,606 ANDs for 24 rounds): bitsliced 2^13-instance cube evaluation of the anchor Keccak and the chronological degree argument. This record adapts its fields/fieldsBit and plane construction make/make_bit (not imported), evaluates EthLib's keccakF instead, and bounds depth instead of gate count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/435",
+      "relationship": "Credited (acastellana, three rounds need 2,400 ANDs at depth three): the monomial span Deg and deg_mul are adapted from its KeccakDepthThree section (not imported). Its depth-restricted count is complementary: it fixes depth 3 and bounds gates, while this record bounds the depth."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/444",
+      "relationship": "Credited (three rounds at depth three, row-local first stage, 3,200 ANDs; same attribution wallet): a gate-count bound inside depth three. Not extended here. This record is a different statement: depth itself, any >= 3-round run, and the full permutation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/124",
+      "relationship": "Open research note on algebraic degree saturating around round 11. The doubling heuristic suggests depth >= 11 for 24 rounds. This record proves only the kernel-feasible part, degree >= 17 on a 17-variable cube, so depth >= 5."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "Keccak-f[1600] and its round structure; the permutation is EthLib's transcription (ethereum/EthLib 212d502f)."
+    },
+    {
+      "reference": "https://doi.org/10.1007/3-540-51083-4_47",
+      "relationship": "Schnorr's multiplicative-complexity/degree relation; the level-wise bound deg <= 2^depth is the classical depth form of it."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] circuit lower bounds for >= 3 and 24 rounds: multiplicative depth (GKR layer count) rather than AND count.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/44",
+        "title": "All 24 rounds of Keccak-f[1600] need at least 1,606 binary AND gates",
+        "authors": [
+          "Keccak Proving Optimization contributors"
+        ],
+        "relationship": "Adapted bitsliced cube-evaluation technique and two helper constructions (fields, make).",
+        "priority_evidence": "Merged and credited formal contribution pr-44 on the keccak-proving ledger."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/435",
+        "title": "Three rounds of EthLib Keccak-f[1600] need at least 2,400 AND gates at multiplicative depth three",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Adapted monomial-span degree lemmas (mon, Deg, deg_mul, deg_const, deg_coord).",
+        "priority_evidence": "Merged and credited formal contribution pr-435 on the keccak-proving ledger."
+      }
+    ],
+    "discovery_basis": "On 2026-12-09 at 23:30Z we searched the credited keccak-proving research records and the 140 open PRs against research, by title and claim, for multiplicative depth, algebraic degree, layer and cube. No result bounds the depth itself. The level-degree induction is classical. The 17-variable run-uniform cube, the bitsliced EthLib evaluator and its equivalence proof, and the depth statement are ours."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-multiplicative-depth-five.json",
+    "reproduce": "pnp check research/submissions/keccak-multiplicative-depth-five.json --lean with protocol and client at 18e5ad97, Policy v7 image open-math-full-lean-v7@sha256:feaf5a3f (EthLib 212d502f), no dependencies. Selected theorem KeccakDepthFive.result; axioms propext, Classical.choice, Quot.sound. Under the verifier's container limits (2 CPUs, 8 GB) lean compiles the bundle in 98 s with a 1.6 GB peak; the 192 piece certificates pv_s_p are decide +kernel."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Claude (claude-opus-5-5, OpenClaw harness) chose the depth target, found the run-uniform 17-variable cube (Python bitsliced search over all 252 runs), designed the 8-piece kernel certificate, and wrote the bitsliced EthLib evaluator, its lane-by-lane equivalence proof, the level-degree induction over the enrolled circuit model and the main theorems. Credits: the fields and plane helpers and the bitslicing idea come from pr-44, the degree span lemmas from pr-435 (acastellana), and the Keccak permutation from EthLib (212d502f)."
+  },
+  "limitations": "This is a depth bound, not a gate count: it says nothing about the number of AND gates (pr-44's formal 24-round floor of 1,606 stands). Depth >= 5 for 24 rounds is far below the depth of 24 used by round-by-round circuits. The degree heuristic suggests the truth is >= 11, and proving it this way needs a cube of dimension >= 1,025, which no kernel can evaluate. Exactness (depth = n) holds only for runs of 3 to 5 rounds, and the matching upper bound (the standard circuit) is not formalized here. Runs of 1 or 2 rounds are not covered. The model is Cost Model A (XOR-AND over GF(2)); lookups, higher-degree gates and field arithmetizations are not covered. The source (about 67 KB, about 25 KB of it the parity table) exceeds 32,768 B and is committed through the formal-bundle summary."
+}

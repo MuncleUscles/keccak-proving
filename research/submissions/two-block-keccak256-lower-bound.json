@@ -1,0 +1,69 @@
+{
+  "attribution": {
+    "contributions": "Designed the direct rank argument for the two-block digest, wrote the independent Keccak implementation, ran all rank measurements with the corrected Mobius transform and real pad10*1 padding, and wrote the note. The inner 1,606 bound is pr-44's (Edgars Nemse); the cost model is pr-10's; the sponge shape is pr-31's; the upper bound is keccak256-and-bound's. Corrects my own withdrawn PR #77 (invalid partition, identity mob bug). AI-assisted research; all computed claims reproducible from the Appendix program.",
+    "wallet": "0x0ba253bf816310c5c5b633f38a59dfb6469b1cd4"
+  },
+  "claim": "Every XOR-AND straight-line program computing the padded two-block keccak256 digest needs at least 258 binary AND gates. Fix the first block to zero and vary the second block's lane-0 low 13 bits (lane 1 = 2) with real pad10*1 padding; the 256 digest bits have ANF-coefficient rank 256 at the first 1,600 weight-8-or-more masks, plus two low-degree gates by the classical doubling bound. The rank method cannot beat about 258 for the digest because its coefficient matrix has only 256 rows, and the composition sum is invalid because a digest-only circuit need not compute the intermediate state. With the credited 75,456-AND upper-bound witness, the certified interval for the two-block digest is now [258, 75,456].",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/notes/two-block-keccak256-lower-bound.md",
+    "kind": "research-note",
+    "reproduce": "Run the Appendix A program (pure Python 3, standard library only, one to two minutes): it verifies keccak256 vectors, self-tests the corrected Mobius transform, checks the padded block construction against keccak256 of the 152-byte message, and reports the inner rank 1600 with matrix SHA-256 matching pr-44 exactly, the digest rank 256, the full-state rank 1598, and the digest matrix SHA-256. Also run the trusted open-agent check research/submissions/two-block-keccak256-lower-bound.json."
+  },
+  "kind": "research-note",
+  "limitations": "A research note, not a Lean proof: the rank measurements are exact integer computations and the degree argument is classical, but the assembly is a written argument. Scoped to the two-block keccak256 digest in pr-10's XOR-AND model. Does not prove above 1,602 and does not close Goal 3's rung; it gives the first explicit lower bound for the digest (258) and the rank-method ceiling. Does not prove 3,200 or 3,212 (the naive composition sum is shown invalid); does not bound wall-clock proving time, memory, proof-system gates, or soundness. The +2 is the conservative doubling bound.",
+  "novelty": "No lower bound for the two-block digest exists in the ledger: pr-31 proves sponge equivalence with no counts, and keccak256-and-bound gives only upper bounds (37,056 / 75,456). This note gives the first explicit lower bound for the digest (258 ANDs), proves the rank method cannot beat about 258 for it, and corrects the withdrawn PR #77 (invalid gate partition, identity Mobius bug). The pr-44 replication now matches pr-44's published matrix hash exactly.",
+  "prior_art": [
+    {
+      "reference": "pr-44 full-keccak-degree-eight-bound (MuncleUscles/keccak-proving, merged 2026-12-05)",
+      "relationship": "The credited 1,606-AND full-round bound, the 13-bit restriction, the mask list, and the degree argument. Its rank-1600 measurement is replicated independently here, now matching its published matrix hash exactly."
+    },
+    {
+      "reference": "pr-19 full-round Keccak rank certificate (MuncleUscles/keccak-proving)",
+      "relationship": "The previous 1,601-AND full-round lower bound that pr-44 improves on."
+    },
+    {
+      "reference": "pr-10 keccak-f1600-and-circuit (MuncleUscles/keccak-proving)",
+      "relationship": "The XOR-AND cost model (gateSpan, MCAtMost, MCLe, MCGe) and the 38,400-AND construction used as the upper endpoint."
+    },
+    {
+      "reference": "pr-31 keccak256-pad10-multiblock-sponge (MuncleUscles/keccak-proving)",
+      "relationship": "Proves multi-block keccak256 equals the FIPS 202 pad10*1 sponge; the two-block shape this note bounds."
+    },
+    {
+      "reference": "keccak256-and-bound (MuncleUscles/keccak-proving research branch)",
+      "relationship": "The read-out lemma and the 37,056-AND one-permutation / 75,456-AND two-block upper-bound witnesses that supply the upper end of the certified interval."
+    },
+    {
+      "reference": "PR #77, A 1,864-AND lower bound for the two-block keccak256 digest (rejected 2026-12-05)",
+      "relationship": "My own withdrawn claim. Its gate-partition argument is invalid (a digest-only circuit need not expose S1) and its Mobius transform was the identity function, so its ranks were truth-table ranks, not ANF ranks. Both errors are corrected in this note."
+    },
+    {
+      "reference": "https://doi.org/10.1007/3-540-51083-4_47",
+      "relationship": "Schnorr's chronological algebraic-degree bound for XOR-AND programs, used for the +2 in the outer part."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS PUB 202 specifies the permutation, the round constants, and pad10*1 used throughout."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Read the track README/AGENTS, the changelog, all open research-branch PRs (no open PR claims a two-block lower bound; PR #41 certifies only the 75,456-AND upper-bound witness), and the credited submissions pr-44, pr-31, and keccak256-and-bound in full. All computation is new: an independent Python implementation of Keccak-f[1600] verified against the known keccak256 vectors, a corrected Mobius transform validated by self-test, involution, and naive subset-sum cross-check, an independent recomputation of pr-44's rank-1600 matrix (now matching its published hash exactly), and the new digest/full-state rank measurements on the padded second-block restriction. Limits: the +2 uses the conservative doubling degree bound; the bound is 258, below Goal 3's 1,602 rung, and the note states this explicitly.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles"
+        ],
+        "priority_evidence": "Credited submissions on the research branch; pr-44 merged 2026-12-05.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving",
+        "relationship": "Source of the track README (Goal 3), the pr-44 / pr-19 / pr-10 / pr-31 submissions, the keccak256-and-bound read-out lemma, and the open-PR list checked for collisions.",
+        "title": "Keccak Proving Optimization track repository"
+      }
+    ]
+  },
+  "research_direction": "First explicit lower bound for the two-block keccak256 digest: 258 ANDs via correct ANF ranks and real pad10*1 padding, plus the rank ceiling",
+  "schema_version": 3,
+  "title": "A 258-AND lower bound for the two-block keccak256 digest"
+}

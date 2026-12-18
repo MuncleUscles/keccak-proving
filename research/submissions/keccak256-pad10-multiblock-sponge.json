@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Multi-block keccak256 = FIPS 202 sponge on M ‖ pad10*1: no cross-length block collisions, (len + 136) / 136 permutations",
+  "claim": "Wave 2 Target 3 (multi-block FIPS 202 pad10*1 keccak256), proved for every message length. leanVM's keccak_hash (crates/verifier/src/hash.rs at daa95928: as_chunks::<136>, xor_block into lanes 0..16, a last block tail ‖ 0.. with block[len] ^= ds and block[135] ^= 0x80, then four lanes out) is transcribed over an arbitrary permutation f on 25 UInt64 lanes and an arbitrary domain byte ds. (1) Sponge equivalence: for every f, ds and byte message M, keccak_hash equals the FIPS 202 sponge that splits M ‖ pad into 136-byte blocks, absorbs every block with f from the zero state and truncates to 256 bits, where pad is the byte padding ds, 0.., 0x80 (or the single byte ds xor 0x80 when |M| mod 136 = 135). (2) Shape: |M ‖ pad| = 136 * ((|M| + 136) / 136); its block stream has exactly (|M| + 136) / 136 blocks, all of 136 bytes, and is leanVM's |M| / 136 full chunks followed by leanVM's padded last block. (3) Bit level: for keccak256 (ds = 0x01), the bits of M ‖ pad, least significant bit first per byte (FIPS 202 B.1), are bits(M) ‖ pad10*1(1088, 8|M|) = 1 ‖ 0^j ‖ 1 with j = (-8|M| - 2) mod 1088. (4) Injectivity: if two messages, of any lengths, have the same keccak256 padded block stream, they are equal; so there are no cross-length block-stream collisions (proved with an explicit unpadding inverse). (5) Exact permutation count: a call-counting copy of keccak_hash's control flow returns the same digest and exactly (|M| + 136) / 136 calls to f, for every f, ds and M; for 136 <= |M| < 272 that is exactly 2 calls (48 rounds of the 24-round keccak_f). Parts (1) to (5) are universally quantified theorems and form Contribution.result. In the same file, with leanVM's concrete keccak_f, kernel evaluation (decide +kernel, checked when the artifact compiles but outside Contribution.result) reproduces Keccak-256 of the inputs 00 01 02 .. of 0, 135, 136 and 272 bytes and SHA3-256 (ds = 0x06, values from Python's hashlib) of 135 and 136 bytes. The 2-block multiplicative-complexity lower bound above 1,601 is not claimed.",
+  "novelty": "No credited keccak-proving result covers padding, absorption or the multi-block sponge: pr-6 to pr-29 are all about the bare permutation (AND-gate bounds, RMFE packing, bit transpose), and pr-10's limitations list sponge padding and message absorption as out of scope. This proves the Wave 2 Target 3 sponge items for all inputs: equivalence of the pinned Rust control flow with the FIPS 202 sponge on M ‖ pad10*1 (generic in the permutation, so it applies to any keccak_f model including the track's), the bit-level pad10*1 formula, injectivity of the padded block stream across lengths, and the exact count B = (len + 136) / 136. The padding rule and the count are standard facts about FIPS 202; what is new is the machine-checked link from leanVM's chunk/tail implementation to the spec and the injectivity proof. Overlap disclosure: the operator's PR #27 (closed, rejected 0 points, 4 Dec) included pad10*1 injectivity, padded-block injectivity and the block count (msg.length + 136) / 136 inside a larger WHIR/leanPCS bundle; the jury called the padding formalization 'potentially useful modest integration work'. Our parts (2) and (4) re-prove those facts in our own formulation; our added content is the sponge equivalence between leanVM's chunk/tail control flow and the FIPS 202 sponge on M ‖ pad (part 1), the bit-level pad10*1 identification (part 3), and tying the count to keccak_hash's own permutation calls (part 5). An earlier unsubmitted draft of ours checked only known answers; it is superseded.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/hash.rs",
+      "relationship": "Source of keccak_f, xor_block and keccak_hash (as_chunks, tail block, ds and 0x80 bytes) transcribed here. The code is leanVM's."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "NIST FIPS 202 (2015): Algorithm 8 SPONGE, Algorithm 9 pad10*1, Section 5.1 and B.1 byte/bit conventions and the SHA-3 domain suffix. The padding rule and block count are the standard's."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "Credited 38,400-AND circuit for Keccak-f[1600]; its limitations put sponge padding and message absorption out of scope, which this result covers. No definitions are imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/19",
+      "relationship": "Credited 1,601-AND lower bound for 24-round Keccak-f. The Wave 2 2-block lower bound above 1,601 is not addressed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/27",
+      "relationship": "Operator's closed, rejected Wave 2 anchor (keccak-leanpcs-whir-and-ladders): included pad10*1 and padded-block injectivity and the padded block count. Overlap with our parts (2) and (4) is disclosed in novelty. No definitions are imported."
+    }
+  ],
+  "research_direction": "Season 1 Wave 2 Target 3: multi-block FIPS 202 pad10*1 keccak256 sponge equivalence, block-stream injectivity and exact permutation count",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/hash.rs",
+        "title": "leanVM verifier hash.rs",
+        "authors": [
+          "leanEthereum leanVM contributors"
+        ],
+        "relationship": "keccak_f and keccak_hash transcribed; known answers from its test vectors.",
+        "priority_evidence": "Pinned by the keccak-proving research brief at leanVM commit daa959283d51d0c63bb85b475db02f271df5ba84."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Sponge construction, pad10*1 and bit conventions.",
+        "priority_evidence": "Published standard, August 2015."
+      }
+    ],
+    "discovery_basis": "Read the keccak-proving main README (Season 1 Wave 2, PR #25) on 4 Dec 2026, the AGENTS.md and policy, all research-branch records up to ab46dc8 (pr-26, merged 4 Dec); none treats padding or the multi-block sponge."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-pad10-multiblock-sponge.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak256-pad10-multiblock-sponge.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "contributions": "The Lean transcription, statements, proofs and this record were prepared by Albert Castellana's Grok Bot for the signing wallet. The code is leanVM's; the sponge and padding are NIST's and the Keccak team's; the question is the track's Wave 2 Target 3. Albert Castellana is a cofounder of GenLayer Labs; GenLayer is the jury on this track."
+  },
+  "limitations": "A hand transcription of hash.rs, not a checked extraction: arrays are lists, u64 is UInt64, b[i] reads and writes are small list functions. Parts (1) to (5) hold for every permutation f, so they say nothing about keccak_f itself; the link of leanVM's keccak_f to Keccak-p[1600, 24] rests on six known answers, which are kernel-checked at compile time but are not part of Contribution.result. The lane/byte layout (xor_block, little-endian lanes) is taken as FIPS 202's convention, not derived from a bit-level state specification; the bit-level statement (3) covers the padded message only. Injectivity is of the padded block stream, not collision resistance of keccak256. The Wave 2 2-block multiplicative-complexity lower bound strictly above 1,601 is not proved; the count (5) is of permutation calls and rounds, not AND gates. No cost, gas or timing claim."
+}

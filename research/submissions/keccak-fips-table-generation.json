@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The anchor's Keccak-f[1600] round constants, rho offsets and pi indices are exactly FIPS 202 Algorithms 2, 3, 5 and 6",
+  "claim": "KeccakFips.result proves in core Lean that the tables hard-coded in the Season 1 anchor keccak-arithmetization-goals (bundle 8a00c8df…, copied verbatim) are the ones FIPS 202 generates, rather than resting on a single test vector. (1) The 24 round constants Keccak.RC equal Algorithm 6 applied to rounds ir = 0..23, RC[2^j - 1] = rc(j + 7 ir) for j = 0..6, with rc(t) computed by Algorithm 5's 8-bit LFSR (R <- 0||R; R[0], R[4], R[5], R[6] ^= R[8]; Trunc8), with the register stored as the number whose bit k is R[k]. (2) The rotation table Keccak.rhoOff equals Algorithm 2 on all 25 lanes: starting at (x, y) = (1, 0), lane x + 5y at step t gets (t+1)(t+2)/2 mod 64 and (x, y) <- (y, (2x + 3y) mod 5); the walk visits each of the 24 lanes other than (0, 0) exactly once. (3) The source index used by the anchor's rhoPi is Algorithm 3, A'[x, y] = A[(x + 3y) mod 5, x], and it permutes the 25 lanes. Together with the anchor's zero-state test vector this pins the anchor's permutation to the FIPS 202 definition at the level of its generating algorithms, which the track objective asks for (equivalence to a named pinned specification).",
+  "novelty": "The anchor checks one XKCP test vector by kernel evaluation, and no credited record or open PR derives its round constants or rotation offsets from the FIPS 202 generating algorithms (searched the research branch and all PR heads for LFSR / Algorithm 5 / Algorithm 6 / rc(t) derivations; a merged research note mentions an external script doing so, not a proof). This record makes the table-level conformance a kernel-checked statement. The algorithms themselves are NIST's; the contribution is the transcription and the proof.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "NIST FIPS 202, Section 3.2: Algorithms 2 (rho), 3 (pi), 5 (rc) and 6 (iota round constants), transcribed here and proved to generate the anchor's tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4",
+      "relationship": "Season 1 anchor keccak-arithmetization-goals (bundle 8a00c8dfd27b18a1eb8d080ebb362bae321c16104fb26f43678faa2e6e214f53): source of Keccak.RC, Keccak.rhoOff and the rhoPi index expression, copied verbatim; its kat_zero checks the zero-state XKCP vector."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/notes/full-keccak-round-trace-and-count.md",
+      "relationship": "Merged research note whose independent implementation derived the round constants from the FIPS LFSR and the offsets from the pi cycle in an external script; this record states and proves that derivation in Lean."
+    }
+  ],
+  "research_direction": "Equivalence of the track's Keccak-f[1600] definition to the pinned FIPS 202 specification at the level of its generating algorithms.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Algorithms 2, 3, 5 and 6 are transcribed and proved to generate the anchor's tables.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Searched the merged research branch and every open PR head of this repository for formal derivations of the round constants or rotation offsets (LFSR, Algorithm 5/6, rc(t)); none exist. Expected values were cross-checked with an independent script before writing the proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-fips-table-generation.json",
+    "reproduce": "Run pnp check research/submissions/keccak-fips-table-generation.json --lean; the selected theorem is KeccakFips.result (core Lean, no imports, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf69A259a7DfA29322e0a5F85477ba76aD8AE4F02",
+    "contributions": "Transcription of FIPS 202 Algorithms 2, 3, 5 and 6 in core Lean and the kernel-checked proofs that they generate the anchor's tables."
+  },
+  "limitations": "Table-level conformance only: the theorem is about the anchor's RC, rhoOff and the rhoPi source-index expression, copied verbatim (not imported, to keep the bundle dependency-free); it does not re-prove that theta, chi, iota or the lane/bit layout match FIPS 202 (the anchor's zero-state test vector covers those only on one input). No circuit-cost, AND-count or soundness claim is made; this is specification groundwork for such bounds, not a cost improvement."
+}

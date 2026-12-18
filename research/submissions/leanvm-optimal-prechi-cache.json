@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Optimal one-step cache layouts for all eight leanVM Keccak GKR depths",
+  "claim": "For a fixed cache of pre-chi states that retains round 1 and can restore an absent slice from its immediately preceding retained slice, Lean proves the smallest possible retained-plus-active trace payload for every stable-prover depth. At depths 1,2,3,4,6,8,12,24 the exact peaks in 12,800-word slices per held block are 24,19,16,16,15,15,14,13, respectively. The exhibited layouts minimize restoration count among peak-optimal layouts. Every requested state equals the official EthLib pre-chi state, for every input.",
+  "novelty": "The active layer gathers rounds from all segments at once. Skipping every even round can be suboptimal because restorations collide in the same layer. The geometric lower bound counts all missing rounds across layers and characterizes the unique maximum-omission pattern. Staggered choices attain the lower bounds. A safe Rust implementation exercises the pinned GKR prover, fusing restoration from consecutive z-slices without a full-state scratch allocation.",
+  "limitations": "The optimum concerns fixed layouts with one-step reconstruction from a saved predecessor, permanent retention of round 1, and simultaneous materialization for the three GKR consumers. The payload count covers retained and restored trace words. Commitment data, sumcheck tables, metadata and stack temporaries have separate costs. At depth 1, the constructor may use 25 slices before returning a 24-slice witness. Rust behavior was validated differentially. Lean proves the abstract layout and actual EthLib state equality. Runtime measurements are local.",
+  "research_direction": "Preserve every lane and reduce whole-batch witness allocations against the pinned bit-sliced stable Keccak GKR prover.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "The reference implementation retains 25 slices of 12,800 words per held 512-instance block. Its lane transpose, round indexing and handling of committed words supply the reference semantics and tests."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "A step simultaneously requests round depth × (segment + 1) − step in every segment and may reuse a slice across all three passes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/243",
+      "relationship": "Establishes the held-block geometry and sharing of the padding block. We preserve the same reads, including arbitrary committed words in a partially written block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/245",
+      "relationship": "Describes the reference 25 slices. We preserve each requested real pre-chi state after compacting its representation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/499",
+      "relationship": "Removes constructor temporaries while retaining all 25 slices. This contribution changes the persistent storage, accounts for live layer buffers and proves the joint optimum in its stated layout class."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/197",
+      "relationship": "Related formal work on the reference trace. The submitted proof uses official EthLib rounds directly."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "Stable prover witness, shape, reconstruction and layer indexing",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The reference implementation retains 25 slices of 12,800 words per held 512-instance block. Its lane transpose, round indexing and handling of committed words supply the reference semantics and tests.",
+        "priority_evidence": "The cited public source supplies the earlier implementation or result."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+        "title": "Stable prover GKR layer, product, skip and table reads",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "A step simultaneously requests round depth × (segment + 1) − step in every segment and may reuse a slice across all three passes.",
+        "priority_evidence": "The cited public source supplies the earlier implementation or result."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/243",
+        "title": "Rebuild the stable Keccak witness from commitment columns",
+        "authors": [
+          "zroaqaq"
+        ],
+        "relationship": "Establishes the held-block geometry and sharing of the padding block. We preserve the same reads, including arbitrary committed words in a partially written block.",
+        "priority_evidence": "The cited public source supplies the earlier implementation or result."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/499",
+        "title": "Direct-to-trace witness reconstruction",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Removes constructor temporaries while retaining all 25 slices. This contribution changes the persistent storage, accounts for live layer buffers and proves the joint optimum in its stated layout class.",
+        "priority_evidence": "The cited public source supplies the earlier implementation or result."
+      }
+    ],
+    "discovery_basis": "Studied the round cohorts actually consumed by the pinned layer, enumerated legal omission sets, proved both lower bounds and real-state lookup in Lean, then tested a fused restoration implementation inside the pinned Rust prover."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-optimal-prechi-cache.json",
+    "reproduce": "Replay PreChiCache.compact_frontier. All memory and reconstruction bounds are unconditional within the stated class. The companion contains the exact Rust diff, exhaustive search, tests of 88,473,600 u64 layer reads across all eight depths, proof-stream comparisons, and paired four-worker timing commands. https://github.com/sofakingdom82/keccak-proving/tree/3c90b17aa7aec6c0667f7488e5e813225c9e8f29/reproduction/leanvm-optimal-prechi-cache"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed the research with OpenAI Codex. Codex designed the optimal layouts and fused restoration, proved the cache frontier and EthLib reads, implemented the prover modification and ran the comparisons. The upstream implementation and previous witness results are cited.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Isolated Lean and Rust, six kernels, all-depth tests and exhaustive search"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, step 3 after the skip: table.rs pair and fold_rows with Sumcheck::round send the honest normalized round polynomials",
+  "claim": "The prover side of the pack-and-segment sumcheck of a leanVM Keccak GKR layer after its four skip rounds, transcribed from crates/stable_prover/keccak_gkr at the track's pinned leanVM daa95928 (identical at d3228718): Summand::new and Summand::pair (table.rs L41-63), fold_rows (table.rs L189-226), prove_rounds (table.rs L156-185), Sumcheck::round (layer.rs L129-151), along (verifier keccak.rs L84-87) and poly_eval (multilinear.rs L81-83). The summand is S(T) = sum over the 1600 positions j of w[j] (kappa T[j] + (kappa + T[along(j,1)]) T[along(j,2)]); a table is rows of positions, rows 2p and 2p+1 being the bound variable at 0 and 1, and eq(r, x) weighs bit k of x against r[k] (1 + r at 0, characteristic two). Over any field of characteristic two, the selected theorem Kt.tail_rounds states: from a true claim value = sum_x eq(r :: rs, x) S(row x), the polynomial a round sends (sent: Sumcheck::round on the eq-weighted pair values, with h(1) recomputed by pair on each high row against itself when r = 0, and c1 = (value + c0) r^-1 + c2 otherwise) is the honest round polynomial h(t) = sum_p eq(rs, p) S(line(row 2p, row 2p+1, t)) at every t, and read at any challenge it is the claim on the table fold_rows folds there; with no coordinate left the claim is S at the last row. Its proof rests on Kt.pair_quadratic, proved in the same source: pair's loop over 25 lanes and runs of eight, which moves each kappa T[j] two columns along into constant[j] = kappa w[along(j,2)] (a reindexing by the bijection along(., 2)), returns exactly S(low) and the t^2 coefficient of S on the line low + t (low + high), S being quadratic on it. The source also proves Kt.run_final (prove_rounds over all coordinates, from a true claim, ends with value equal to S at the table folded at every challenge) and Kt.plain_round (the plain round polynomial is eq(r, t) h(t) and its values at 0 and 1 add up to the claim, relating this normalized round to pr-146's plain one). So the prover messages of these rounds are exactly the polynomials the verifier's round checks expect.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum and reading the records of pr-138, pr-142, pr-146, pr-155 and pr-164. The credited records on the Keccak GKR layer model the verifier and the annex: pr-138 proves completeness of the layer's equations, and pr-146 states in its limitations that every sumcheck round there is a plain degree-3 round and that the annex's normalized pack rounds are not modelled. pr-164 is a research note on the verifier's normalized rounds. No record models the stable prover's table.rs, its kappa shift into constant, its pair values at 0 and infinity, the r = 0 branch of Sumcheck::round, or prove_rounds. Open verified-ethereum PRs on keccak_gkr cover open.rs, basis.rs, table_maps and the RMFE, not these routines.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+      "relationship": "Summand, pair, fold_rows and prove_rounds transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "Sumcheck::round transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/146",
+      "relationship": "Credited. Round-by-round soundness of the layer's sumcheck with plain degree-3 rounds; its limitations name the normalized rounds as not modelled. Clause 3 here relates the normalized round to that plain round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Credited. Completeness of the layer's equations from the annex; no prover routine."
+    },
+    {
+      "reference": "https://doi.org/10.1145/146585.146605",
+      "relationship": "Lund, Fortnow, Karloff, Nisan: the sumcheck protocol."
+    }
+  ],
+  "research_direction": "Ladder 4: the pinned stable prover's normalized pack-and-segment sumcheck rounds of a Keccak GKR layer, refined against the summand",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+        "title": "leanVM stable_prover keccak_gkr table.rs and layer.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read the stable prover's layer, table and skip passes after pr-146's limitation named the normalized pack rounds as unmodelled; proved the prover's own arithmetic sends the honest normalized polynomials."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-tail-rounds-prover.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-tail-rounds-prover.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Hand transcription with line citations. E is any field of characteristic two; GF(2^128) arithmetic, F128x8 lanes and the unreduced accumulators (Acc8, F128Unreduced) are modelled as plain field sums, and eq_table as its product formula. Rows are abstract tables: fill's PackFold, which writes them from the witness at the skip's challenges, and the skip rounds before them are not covered. Completeness only: the transcript, the challenges and the soundness of these rounds (pr-146) are outside."
+}

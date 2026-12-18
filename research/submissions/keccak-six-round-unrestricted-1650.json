@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Six rounds of EthLib Keccak-f[1600] need at least 1,650 AND gates in the unrestricted XOR-AND model",
+  "claim": "KeccakSixRounds.result : KeccakSixRounds.Statement. For any six round indices r1..r6 of EthLib's Keccak-f[1600], every XOR-AND straight-line program whose k AND gates each multiply two affine forms of the 1,600 input bits and of all earlier gates (outputs affine in everything; XOR, NOT, constants free; no depth restriction), and whose outputs are the bits of round r6 (... (round r1 A)) on every state A, has 1650 <= k. Gate values exist for every input (Circ.gates_runs).\n\nProof, kernel-checked, building only on pr-435. (1) Prefix law and suffix rank (Circ.bound_core): if k < 1600 + t, a nonzero output combination w is stable (constant derivative) along a subspace H of codimension <= 2t. (2) One linear round (cube_detect): on a cube whose variables sit on two bits of one column of u = lambda(x), one per row, with row neighbours fixed (chi_cube), chi is affine, theta ignores the pair and rho-pi send it to bits p, q of the next lambda (lam_pair). So round 1 is a product of transvections p -> q (lam_dvec_tvs); with every q lonely, the degree-32 coefficients of the six-round output on 32-sets of p's equal the five-round coefficients kapF5 (coef_tv, good_tv, coef_tvs). (3) Triangular 32nd-order tests inside the cube (tri): D = 101 directions per output with unit lower-triangular coefficient matrix force h = 0 on them, while D > 2t meets H. Hence k >= 1600 + 50.\n\n(4) Certificates (cubeB_sound, grpIn_sound, chkA6_sound, cubeOK_shz, fam6_shz, fam_all6): per lane at z = 0 a cube of 105-114 pairs and 107 groups in total of a diagonal 32-set with fresh directions, one decide +kernel per lane, moved to all 1,600 outputs by z-shift covariance.",
+  "novelty": "First AND-gate lower bound for six or more Keccak-f[1600] rounds above the 24-round floor (pr-44's 1,606) in any circuit model, crossing the I-B 1,650 rung at six rounds. Unrestricted bounds previously reached five rounds (#463, 1,800, same wallet, draft); four (#438, 1,767) and three (#413, 1,907); depth-restricted bounds do not bound unrestricted circuits. Direct six-round tests need degree-64 coefficients, which are out of kernel reach. New here: the first round is made linear on a column-parity-kernel cube, which turns six rounds into five rounds composed with transvections, and a transvection lemma for top-degree ANF coefficients shows that lonely copy targets never reach the degree-32 coefficients, so the five-round triangular test machinery runs unchanged inside the cube.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/435",
+      "relationship": "Credited (acastellana): three rounds at depth three need 2,400. Imported dependency (only dependency): ANF coefficient machinery (Deg, coef, coef_deriv, deg_translate, deg_comp_linear), the EthLib round on bit vectors, Mf and P_near, supF/img/maskOf, z-shift and the affine forms Aff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/463",
+      "relationship": "Same wallet, draft: five rounds unrestricted need 1,800. Its circuit model, bound_core, triangular tests and group checker are reused verbatim as inlined source (not a ledger dependency); this record adds the one-round cube reduction and proves a statement about six rounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/438",
+      "relationship": "Credited (using-system): four rounds unrestricted need 1,767. Different round count; not improved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/413",
+      "relationship": "Credited (using-system): three rounds unrestricted need 1,907 via a prefix law and triangular eighth-difference tests; same principle, no proof body shared."
+    }
+  ],
+  "research_direction": "I-B: >= 3-round AND-gate ladder, first six-round rung in the unrestricted XOR-AND model.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/435",
+        "title": "Three rounds of EthLib Keccak-f[1600] need at least 2,400 AND gates at multiplicative depth three",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Imported dependency (only dependency). The five-round degree-32 layer extends pr-435's three-round code two levels; the cube round uses its lambda support lists.",
+        "priority_evidence": "Merged and credited formal contribution pr-435 on the keccak-proving ledger."
+      }
+    ],
+    "discovery_basis": "Surveyed merged/open keccak-proving PRs on 2026-12-10: no >= 6-round bound above 1,606 existed in any model. Direct six-round tests need degree-64 certificates (kernel-infeasible). A Python search combined five-round diagonal 32-sets with a realizable cube (each p in its own chi row with a lonely partner q in the same column) and reached 102-116 triangular tests on every lane."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-six-round-unrestricted-1650.json",
+    "reproduce": "pnp check research/submissions/keccak-six-round-unrestricted-1650.json --lean with protocol/client at d6506014, Policy v7 image open-math-full-lean-v7@sha256:feaf5a3f, dependency pr-435 closure. Selected theorem KeccakSixRounds.result, bundle_hash d9c4873391ad8651bf579a7151b21f192565d9b63d9bc1c0f67660cf8e9a17fd, axioms propext, Classical.choice, Quot.sound. Isolated verify_open.py (policy cd01845e): pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), 995 s wall."
+  },
+  "dependencies": [
+    {
+      "id": "pr-435-a38eca07c270-78a16b4555db",
+      "use": "Imported as the only dependency: ANF coefficients (Deg, coef, coef_deriv, coef_apply, deg_translate, deg_comp_linear), Lam_rightInverse, the EthLib round on bit vectors (bits_round, bits_surjective, lamV, chiV, iotaV), the three-round layer P_near, supF/img, maskOf and the z-shift.",
+      "importance": "Essential: the five-round degree-32 layer (N5f, kapF5, coef_P5) extends pr-435's three-round code, the cube round is stated through its lamV/chiV and support lists, and the circuit side uses its affine forms Aff."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Claude (claude-opus-5-5, OpenClaw harness) chose the six-round target, found the cube reduction (chi affine on column-pair cubes, rho-pi pairs as transvections, lonely copy targets), proved the transvection coefficient lemma, the cube checker with its soundness and z-shift transport, and searched cubes with in-cube diagonal 32-sets. The five-round circuit/test machinery comes from our five-round work on the same wallet."
+  },
+  "limitations": "Six consecutive rounds only, in Cost Model A: no transfer to 24 rounds (pr-44's 1,606 stays the formal 24-round floor). The bound is 1600 + t with 2t < D test directions per output, all inside one cube of at most 128 variables (two bits per row slice), so this method caps near 1,663; the 1,800 rung at six rounds needs a different cube or degree-64 tests. The six-kernel run takes 995 s locally (v7 budget 2,400 s)."
+}
