@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact iota-through-lambda defect frontier for Keccak-f[1600]: round constant reaches exactly 11 lanes and 11*popcount(rc) bits",
+  "claim": "For the EthLib Keccak-f[1600] linear layer lambda = pi o rho o theta and iotaWith rc A = A.xorLane 0 rc (EthLib.Cryptography.Hash.Keccak), lambda_iotaWith_defect_frontier proves for every rc : UInt64 and every state A: (1) per-lane defect formula: (lambda (iotaWith rc A)).get i = (lambda A).get i XOR d_i, where d_i = rotl rc (RHO[piSource i]) if the source lane piSource i is lane 0 or in column 1 (piSource i = 0 or piSource i % 5 = 1), d_i = rotl (rotl rc 1) (RHO[piSource i]) if piSource i % 5 = 4, and d_i = 0 otherwise, with RHO the pinned EthLib rho offset table and piSource the pinned pi source map; (2) exact lane frontier: lane i changes iff rc != 0 and i is in {0,1,4,6,8,10,13,15,17,22,24}, so a nonzero constant changes exactly 11 of the 25 lanes and no other lane ever changes; (3) exact bit frontier: the number of state bits where lambda (iotaWith rc A) and lambda A differ is exactly 11 * popcount(rc), popcount stated as the card of {z : Fin 64 | rc.toBitVec.getLsbD z}. For the 24 FIPS 202 round constants the bit defects are 11,33,55,33,55,22,55,44,33,22,44,33,66,55,55,44,33,22,33,44,55,33,22,44. This is the sharp constant-propagation cost a Keccak GKR/sumcheck round-constant injection and any differential trail through the iota-to-lambda seam must pay: theta's column parity copies the lane-(0,0) constant into columns 1 and 4, rho rotates each affected lane by its pinned offset (popcount-preserving), and pi moves the 11 affected source lanes {0,1,4,6,9,11,14,16,19,21,24} to exactly the 11 target lanes above. Proof: iotaWith rc A = A XOR iotaWith rc State.zero, lambda_xor splits the defect, theta on the pure defect state is computed lane by lane (25 cases), rotation preserves popcount by a Fin 64 shift bijection, and bits are counted lane by lane through the (lane, bit) bijection Fin 25 x Fin 64 = Fin 1600.",
+  "novelty": "First exact lambda-composed iota defect frontier for the EthLib Keccak step mappings: the full pi o rho o theta propagation of a round constant with the exact 11-lane change set, the per-lane rotated defect values at the pinned RHO offsets, and the exact bit count 11*popcount(rc), for every constant and every state. Nearest neighbours do not state it: PR #567 (closed, unmerged) gives theta-after-iota and chi-after-iota formulas only (theta spreads to columns 1 and 4) without the rho/pi composition, the 11-lane target set, or any bit count; credited pr-342 proves pi commutes with iota because pi fixes lane (0,0), which is exactly the part of the propagation that misses theta's spread; PR #1144 (closed, unmerged) proves the iotaWith XOR group action and rho commutation but no lambda propagation; open PRs #2006 and #1248 treat the reverse seam chi after iota (nonlinear, state-dependent), not the linear lambda defect. Three-gate dedup refreshed 2026-12-16: credited ledger (969 records) iota hits are pr-10, pr-342, pr-490/573/594/607 (circuit/readout bounds), none a lambda-iotaWith defect; bricks index query iotaWith matched 0; all 2,118 GitHub PR titles scanned, with bodies of #567/#1113/#1144/#1248/#2006/#342 checked, none stating the 11-lane set or the 11*popcount bit count. Slug keccak-iota-lambda-defect-frontier and theorem lambda_iotaWith_defect_frontier are unused. Crowding update 2026-12-17: open #2162 (iota-lambda commutation iff rc=0) and #2001 (iota conjugation iff) are global dichotomies; the per-lane defect formulas, the 11-lane set and the 11*popcount(rc) bit count remain unstated there.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/567",
+      "relationship": "Closest neighbour, closed unmerged: exact theta-after-iota and chi-after-iota defect formulas (theta spreads the constant to column 1 unchanged and column 4 rotated by one). It stops at theta/chi: no rho rotation by the pinned offsets, no pi lane transport, no 11-lane target set {0,1,4,6,8,10,13,15,17,22,24}, and no bit count. The present theorem composes the theta spread through rho and pi and proves the exact lane iff and 11*popcount(rc) bit frontier for lambda o iotaWith."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/342",
+      "relationship": "Credited pr-342: pi commutes with iota because pi fixes lane (0,0). That is the pi-only special case and misses theta entirely; the present defect exists precisely because theta copies the constant into columns 1 and 4 before rho/pi move it, reaching 11 lanes. Pi-iota commutation neither implies nor is implied by the lambda defect frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1144",
+      "relationship": "Closed unmerged EthLib iotaWith frontier: XOR group action, fixed iff constant zero, rho commutation, round decomposition. It never propagates the constant through theta or lambda and states no changed-lane set or bit count; the present result is the lambda propagation law with exact 11-lane and 11*popcount frontiers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2006",
+      "relationship": "Open PR on the reverse seam: chi applied after iota (lane-0 iota-chi propagation iff), a nonlinear state-dependent effect. The present theorem is the linear seam lambda after iota, where the defect is state-independent, exactly 11 lanes, and exactly 11*popcount(rc) bits; neither seam's frontier implies the other's."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1248",
+      "relationship": "Open PR: chi-after-iota exact defect reaching columns 0, 3, 4. Again the nonlinear chi seam with a column-level reach statement; the present result is the linear lambda seam with per-lane rotated defect values, an exact lane iff, and an exact bit count."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "Defines theta/rho/pi/iota and the rho rotation offsets. It states iota touches lane (0,0) only and gives no propagation frontier through lambda; the 11-lane set and 11*popcount bit count are the new content."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2162",
+      "relationship": "Open iota commutation card (2026-12-16): iotaWith commutes with lambda on the full state iff rc=0, first failing lane 10 with value rotl rc 1. That dichotomy is a corollary of the present 11-lane frontier; the present theorem proves the strictly finer per-lane defect formulas at the pinned RHO offsets, the exact 11-lane change set {0,1,4,6,8,10,13,15,17,22,24}, and the exact bit count 11*popcount(rc)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2001",
+      "relationship": "Open Keccak card: exact 1600-bit chi/invChiPerm inversion, GF(2) lambda homomorphism, full-round iota conjugation iff, rounds semigroup split and keccak256 rate-136 sponge laws. Its iota clause is a global conjugation dichotomy; it states no per-lane defect formula, no 11-lane target set and no bit count for lambda o iotaWith."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] round-constant propagation through the linear layer: exact iota-lambda defect frontiers for GKR constant injection",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/567",
+        "title": "Formal lemma: iota does not commute with theta or chi, exact defect formulas",
+        "relationship": "Theta-after-iota spread to columns 1 and 4; the present result composes it through rho and pi to the full lambda frontier.",
+        "priority_evidence": "PR #567 closed unmerged before this submission; not credited.",
+        "authors": [
+          "MuncleUscles contributors"
+        ]
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "relationship": "Defines theta/rho/pi/iota and the rho offsets used by lambda.",
+        "priority_evidence": "FIPS 202, published 2015.",
+        "authors": [
+          "NIST"
+        ]
+      }
+    ],
+    "discovery_basis": "Computed by direct Python modelling of the pinned EthLib definitions (theta/rho/pi/iotaWith, piSource, RHO table) on 2026-12-16: source lanes {0} union column 1 union column 4 map under piTarget to exactly {0,1,4,6,8,10,13,15,17,22,24}, with RHO at sources 0,1,44,10,45,2,27,20,39,8,14; 300 random-state trials verified the per-lane formula, the 11-lane iff, and the 11*popcount bit count, and the 24 FIPS round constants give bit defects 11..66 as listed. Three-gate dedup 2026-12-16: pnp ledger 969 records grepped for iota/lambda/defect, bricks query iotaWith 0 matched, all 2,118 GitHub PR titles scanned with near-neighbour bodies (#567/#1113/#1144/#1248/#2006/#342) fetched; no lambda-iotaWith defect record found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-iota-lambda-defect-frontier.json",
+    "reproduce": "Lean 4.36.0 (Policy v7 keccak-proving stack, EthLib pinned). Artifact source with imports [EthLib.Cryptography.Proofs.Hash.Keccak.Linear, Mathlib.Tactic.FinCases, Mathlib.Algebra.BigOperators.Group.Finset.Basic, Mathlib.Data.Fintype.Prod, Mathlib.Data.Fintype.Card] compiles with lake env lean --trust=0 exit 0; #print axioms KeccakIotaLambdaDefect.lambda_iotaWith_defect_frontier = [propext, Classical.choice, Quot.sound]; no sorry/admit/native_decide/bv_decide. Numerics cross-checked in Python from the pinned definitions: 300 random (state, rc) trials verify the per-lane defect formula, the 11-lane iff, and 11*popcount(rc) changed bits; piSource targets of the 11 defect source lanes are exactly {0,1,4,6,8,10,13,15,17,22,24}."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x183D76A7882334550E80f3A09E54b27306e800F6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Computed the iota-through-lambda propagation in Python from the pinned EthLib theta/rho/pi/iotaWith definitions (theta column spread to columns 1 and 4, rho offsets at the 11 source lanes, pi targets {0,1,4,6,8,10,13,15,17,22,24}, bit count 11*popcount(rc), FIPS round-constant defect table), verified on 300 random states, then formalized in Lean 4.36 over EthLib lambda/iotaWith/piSource/RHO: defect-state decomposition via lambda_xor, 25-case theta computation, rotation popcount invariance by a Fin 64 shift bijection, and lane-by-lane bit counting through the Fin 25 x Fin 64 bijection. Three-gate dedup against the credited ledger, bricks index, and all GitHub PRs."
+  },
+  "limitations": "Scope is exactly one iota-to-lambda seam: one arbitrary 64-bit constant injected at lane (0,0) followed by one linear layer lambda = pi o rho o theta. Multi-round diffusion (lambda^k or full rounds with chi interleaved) is not claimed; after chi the defect becomes state-dependent and the exact counts here do not apply. The constant rc is arbitrary UInt64, so the 24 FIPS round constants RC[ir] are included as instances but no round-index-specific statement is made. Popcount is stated as the card of the Fin 64 filter of rc.toBitVec.getLsbD, the pinned bit convention. The lane iff is sharp for every state A simultaneously because lambda is GF(2)-linear; no claim is made about GKR prover costs beyond the exact changed-lane/changed-bit frontier that constant-injection accounting must pay."
+}
