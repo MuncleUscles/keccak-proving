@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "research_direction": "Keccak chi circuit complexity: exact AND-gate frontiers across fan-in for chi, chi^2, and inverse chi rows.",
+  "dependencies": [],
+  "title": "Keccak chi self-feedback needs exactly four three-input AND gates per row: below chi itself",
+  "claim": "Exact AND3 frontier for the Keccak chi self-feedback row fb(x) = chi(x xor chi(x)) on 5 bits, anchored to the pinned EthLib chi declaration. The root theorem is a five-part conjunction: (1) anchor: for every EthLib.Cryptography.Hash.Keccak.State A, chi A = State.ofLanes (fun x y => A.lane x y ^^^ (~~~A.lane (x+1) y &&& A.lane (x+2) y)) (EthLib chi_eq); (2)-(5) exact frontier in the standard model where XOR/NOT (affine combinations) and fan-out are free and each gate is a three-input AND of affine combinations of the inputs and earlier gates. Here ch is the 5-bit row map, fb x = ch (x xor ch x) componentwise, af is the affine basis (constant 1 and the five input variables), os fb lists the five output functions, Sp l f says f is the XOR of a sublist of l, Bd gs says every suffix head gate of gs is a three-input AND of span elements of af plus the later gates, and Cv gs says all five fb outputs lie in Sp (af ++ gs). Then: every buildable gs with Cv gs has 4 <= gs.length; no buildable gs of length at most 3 has Cv gs; some buildable gs of length exactly 4 has Cv gs; and Cv [] is false. So feeding chi back into itself collapses the row cost to exactly four AND3 gates, strictly below chi itself (exact 5) and inverse chi (exact 6): the feedback map has a one-dimensional span defect (affine plus outputs span 10 dimensions, not 11), certified by explicit parity masks, and four depth-one gates x0(x1+x4), x2(x1+x3), x3(x2+x4), x4(x0+x3) attain it.",
+  "novelty": "New feedback family, not a fan-in or parameter variant of chi/inverse-chi rows. The self-feedback map fb(x) = chi(x xor chi(x)) is a different Boolean map from chi, chi^2, and inverse chi: it is quadratic, its affine-plus-output span has dimension 10 (a defect of one against the 11 of every chi iterate), and its exact AND3 cost 4 is strictly below chi itself (5), so composing chi with its own output feedback makes the row cheaper, not dearer. The lower bound is the span-defect certificate (ten independent wires with explicit parity masks), and the attaining circuit is four depth-one gates with a cyclic pattern. No credited slug and no open PR states a self-feedback chi frontier (rescanned 2026-12-15: 'self-feedback' zero hits among 595 open keccak-proving PR titles and credited slugs, merged-title search 'chi self-feedback' zero hits, slug absent from research branch). Nearest neighbours are joint/feedback readouts that keep standard chi as a separate output; none computes fb alone or finds the four-gate collapse.",
+  "prior_art": [
+    {
+      "reference": "Open PR #1912: Keccak chi input-output feedback exact AND frontier: 3200 jointly with standard chi, no sharing",
+      "relationship": "Joint readout of chi together with a feedback term, exact 10 per row with no sharing. This submission computes the self-feedback map fb = chi(x xor chi(x)) alone and proves it costs exactly 4, below chi itself; the joint lower bound does not determine the fb-alone frontier, and the span defect is new."
+    },
+    {
+      "reference": "Credited own PR #1470 (225 points, 2026-12-15): Inverse Keccak chi exactly six three-input AND gates per row",
+      "relationship": "Inverse chi exact 6 via first-gate obstruction. Different map (fb is quadratic with span dimension 10, inverse chi is cubic with span dimension 11); neither bound implies the other. Together with chi exact 5 they order the feedback map strictly below both directions."
+    },
+    {
+      "reference": "Open PR #1507: Joint Keccak chi and parity-conditioned complemented chi costs exactly nine AND gates per row",
+      "relationship": "Parity-conditioned complementation is affine preprocessing of chi; fb feeds the nonlinear chi output back into the input, which is not an affine transform, and the exact cost drops to 4 instead of rising to a joint 9."
+    },
+    {
+      "reference": "Open PR #1547: Keccak chi XOR-tetrahedron costs exactly twenty AND gates per row: chi(x), chi(y), chi(z), chi(x xor y xor z)",
+      "relationship": "Joint readout over independent inputs. No self-feedback map, no span defect, and no four-gate collapse; the tetrahedron lower bound is a joint-readout dimension count, not the fb frontier."
+    },
+    {
+      "reference": "Open PR #1957: Keccak chi feedback costs exactly fifteen AND gates per row: chi(x), chi(y) and chi(x xor chi(y)) jointly",
+      "relationship": "Joint readout of two chi rows and a cross-feedback row, exact 15 jointly. This submission computes the single-row self-feedback map fb = chi(x xor chi(x)) alone and proves it costs exactly 4; the joint lower bound does not determine the fb-alone frontier or its span defect."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Rescanned 2026-12-15 (595 open keccak-proving PR titles, max #1942): 'self-feedback' and 'self feedback' zero hits in open titles and credited slugs; merged-title searches 'chi self-feedback' and 'self feedback chi frontier' zero hits; slug files absent on research branch (404). Joint forward-inverse exact ten is already credited (keccak-chi-joint-forward-inverse-exact-ten-per-row), so that axis was avoided; the self-feedback map was found by computing affine-plus-output span dimensions for feedback compositions and noticing the dimension-10 defect, then searching depth-one gate sets attaining four. Statement and proof derived directly. Search limits: titles and slugs only, not full PR bodies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-self-feedback-and3-exact-four-per-row.json",
+    "reproduce": "Bundle imports [EthLib.Cryptography.Proofs.Hash.Keccak.Steps] under Policy v7 pins (Lean 4.36.0, EthLib@7e6e4b9). Core part verified locally with lean --trust=0 (exit 0, about 2s, EthLib anchor stubbed with the pinned chi_eq signature); #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound. No sorry, native_decide, bv_decide, macro, or import lines in source. Anchor conjunct is EthLib's chi_eq. Statement slimmed after the 32768-byte rendered-statement stop: no recursive definitions in the theorem signature, pnp estimatedStatementBytes 6760. Hosted checker reruns the full bundle."
+  },
+  "attribution": {
+    "wallet": "0x65B6599f5afa83eaff02f81367F2Cbe01C97fE85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found the self-feedback span defect and four-gate depth-one circuit, designed the exact-frontier statement anchored to EthLib get_chi, wrote the complete proof, and verified the core locally with lean --trust=0."
+  },
+  "limitations": "Scope: exactness is for a single 5-bit row in the free-affine AND3 model; the full-layer 320-row cost follows by the usual direct-sum argument but is not formalized here. The frontier part encodes functions directly on Bool^5 (ch/fb/af/os/Sp/Bd/Cv as defined in the source); the anchor conjunct ties the statement to EthLib's chi lane formula, but no formal bridge between the Bool^5 row model and EthLib lanes is proved. The lower bound is a dimension certificate, so it does not classify all optimal four-gate circuits."
+}
