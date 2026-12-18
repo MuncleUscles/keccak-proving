@@ -1,0 +1,47 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Exact permutation reuse and live cache size for native Keccak-256 batch replay",
+  "claim": "C56.result covers any ordered list of byte messages. Running the pinned EthLib Keccak-256 with a full-state permutation cache returns the native ordered digests and evaluates Keccak-f[1600] once per distinct input in the unoptimized native trace. For any cut in a known replay trace, the minimum number of retained full results is the number of inputs occurring on both sides, in the model that serves repetitions by keyed retrieval without recomputation. C56.live_step describes the corresponding last-use eviction rule.",
+  "novelty": "Earlier verified prefix caching uses already padded block histories as keys. This refinement wraps the native byte-level padding and absorption, deduplicates complete 1,600-bit permutation inputs directly, and derives an exact live-results certificate at each cut in the resulting trace. This accounts for arbitrary request orders with the same evaluation count. A deterministic replay of 64 digests needs 96 permutations in either order, but the modeled peak is 2 retained results when grouped and 32 when interleaved.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+      "relationship": "Proves exact prefix-cache scheduling over pre-padded block streams and one miss per distinct nonempty block prefix. C56 uses native byte inputs and a full-state trace key, and adds pointwise retention bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/206",
+      "relationship": "Derives gate costs for prefix forests and already recognizes mixed terminal/interior prefixes. C56 makes no new gate-count or priority claim for that case."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/296",
+      "relationship": "Optimizes replay cost with bounded nested ancestor checkpoints. C56 fixes a request order, disallows repeated evaluations, and computes the sharp live result count even under interleaving."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/970",
+      "relationship": "Classifies reuse at a padding-tail cut and counts its fibers. The C56 invariant applies to the entire native request trace."
+    }
+  ],
+  "research_direction": "Native multi-block Keccak-256 batch witness replay with exact permutation and retention counts",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The lab compared the credited prefix scheduler, prefix-trie gate model, bounded ancestor replay note and padding-tail classification. The proof uses EthLib’s native byte-level handler and Lean Mathlib list and finite-set reasoning. No credited artifact is imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-batch-permutation-input-cache.json",
+    "reproduce": "Check C56.result under the pinned Keccak Policy v7 verifier with EthLib 212d502f4cdecf59985e427a7c31e5a623be5416. The local independent replay uses deterministic public byte arrays, two known Keccak-256 digests, and compares grouped and interleaved ordering."
+  },
+  "dependencies": [],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "alaminvyn directed the research. Codex developed the native cache refinement, retention proof and independent replay. The earlier results and native spec are attributed in the prior art."
+  },
+  "limitations": "This is a permutation-call and retained-result model for local witness replay on a known trace. It charges neither planning, cache lookups, cache keys, nor working state to the retained-result count. It does not bound total AND count, wall-clock cost, private-input circuit cost, or storage when recomputation or encoded and offloaded states are permitted."
+}
