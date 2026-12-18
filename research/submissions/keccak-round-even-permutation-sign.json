@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Every Keccak-f[1600] step, round, and the full 24-round permutation is an even permutation of the state space (formal)",
+  "claim": "KeccakRoundSign.ethlib_round_sign_exact. For a Keccak-f[1600] state A[x][y][z] over ZMod 2, each step is a permutation of the 2^1600 states: thetaPerm (theta with column parities C[x][z] = sum_y A[x][y][z]; inverse through the column-parity map T C [x][z] = C[x][z] + C[x-1][z] + C[x+1][z-1], proved bijective via T = T0 + X o D with T0 explicitly invertible and D the z-difference, D^64 = 0), rhoPerm (FIPS 202 offsets), piPerm, chiPerm (row-wise chi), iotaPerm c for c : Fin EthLib.Cryptography.Hash.Keccak.W -> ZMod 2. The theorem states sign thetaPerm = sign rhoPerm = sign piPerm = sign chiPerm = sign (iotaPerm c) = 1, sign (roundPerm c) = 1 for iota c o chi o pi o rho o theta, and sign (keccakFPerm cs) = 1 for the 24-round permutation for every choice cs of round constants: Keccak-f[1600] lies in the alternating group on its state space. Mechanism: after a change of coordinates each step is a product of copies of one permutation indexed by a type with a fixed-point-free involution, so each sign is a square in the units of Z.",
+  "novelty": "Permutation sign is a global invariant of Keccak as an element of the symmetric group on 2^1600 states, orthogonal to differential/linear/degree/AND-complexity/fixed-point/order results on this track, none of which determines the sign. Exact classification: every step individually, hence every round and the full permutation for arbitrary round constants, is even. Theta bijectivity is proved structurally (T = T0 + X o D, D^64 = 0), not by a 171-term inverse table. Track search 2026-12-15: 'even permutation' 2 hits (closed PRs 553/625, unrelated), 'permutation sign' 7 hits (PRs 1339/937 etc., none computes a step/round sign), 'alternating group Keccak' 1 hit (closed PR 24, unrelated), ethlib_round_sign_exact 0, KeccakRoundSign 0. No direct competitor.",
+  "prior_art": [
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, Keccak specification / FIPS 202 SHA-3 standard: theta, rho, pi, chi, iota step definitions and rho offsets",
+      "relationship": "Defines the steps analysed here; the permutation-sign classification is proved from first principles."
+    },
+    {
+      "reference": "Exact order 1536 of the Keccak-f[1600] linear layer pi-rho-theta (this track, open PR 917); exact order 192 of rho-pi (open PRs 465/886); theta order 192 (closed PR 790); chi row order four and cycle census (open PR 620)",
+      "relationship": "Orders and cycle structure of individual steps/compositions. Order does not determine sign (an element of even order can be odd or even), and no sign statement is made there; the present result classifies the sign of every step, round, and the full permutation."
+    },
+    {
+      "reference": "Prove Keccak-f[1600] is a bijection with an explicit inverse, including a certified 171-term inverse of theta's column-parity map (this track, open PR 143)",
+      "relationship": "Bijectivity of the full permutation via an explicit 171-term inverse kernel for the column-parity map. The present proof instead shows the parity map T is bijective structurally (T = T0 + X o D with D^64 = 0 and T0 explicitly invertible), and the headline claim is the sign classification, not bijectivity."
+    },
+    {
+      "reference": "Exact fixed-point subspace of Keccak theta (credited on this track); joint theta-chi fixed subspace (prepared candidate); chi fixed-point characterization (closed PR 394)",
+      "relationship": "Fixed states of theta/chi. Fixed-point counts do not determine permutation sign in general, and no sign is computed there."
+    },
+    {
+      "reference": "Keccak chi row permutation is a bijection (this track, open PRs 644/661); chi inverse degree spectrum (open PR 868)",
+      "relationship": "Bijectivity and component degrees of the chi row. The present result uses row bijectivity only to form the chi layer permutation and classifies its sign (and every other step's) as a permutation of the full state space."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-even-permutation-sign.json",
+    "reproduce": "Run pnp check research/submissions/keccak-round-even-permutation-sign.json --lean under Policy v7. Select KeccakRoundSign.ethlib_round_sign_exact. Same source proves sign_theta, sign_rho, sign_pi, sign_chi, sign_iota, sign_round, sign_keccakF, Tmap_injective (column-parity map bijectivity via T = T0 + X o D, D^64 = 0), and generic sign lemmas sign_prodCongrRight_const, sign_extendAt, sign_piCongrRight, sign_coordPerm, sign_translation. Locally verified Lean 4.36.0 + pinned Mathlib + EthLib (lake env lean --trust=0 check.lean in work/lean-env-ethlib): exit 0, #print axioms is [propext, Classical.choice, Quot.sound], no sorry/native_decide/bv_decide."
+  },
+  "limitations": "The sign is classified for the standard Keccak-f[1600] steps (width 64, 5x5 lanes) and arbitrary round-constant lanes; other Keccak widths (Keccak-f[200/400/800]) and Keccak-p variants are not stated, although the same pairing mechanism applies whenever a third coordinate / another row exists. No cycle structure, order, or fixed-point count is computed. Theta bijectivity is proved for width 64 (using D^64 = 0 and 5 odd); widths divisible by 15, where theta is not bijective, are out of scope.",
+  "research_direction": "Keccak permutation sign: every step, round, and the full 24-round Keccak-f[1600] permutation is even, for arbitrary round constants",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Lean formalization of the Keccak step permutations and their signs (generic sign lemmas for constant prodCongrRight products, single-coordinate extensions, coordinatewise piCongrRight actions, coordinate permutations via swap induction, and translations via bit flips; theta bijectivity through the column-parity map T = T0 + X o D with D^64 = 0 by doubling; theta sign via the zero-parity/parity split; rho/chi signs via lane/row-wise actions; pi sign via coordinate swaps; iota sign via bit flips; round and 24-round signs by multiplicativity)."
+  },
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Searched repo MuncleUscles/keccak-proving open+closed PRs via GitHub search API 2026-12-15. Covered areas avoided: round-constant LFSR (open PR 1237, closed 913), algebraic degree/AND (1045/664/894/868), chi inverse/order (620/644/1475), theta kernel/image (840/1026/1107), RMFE (1369/1447/1402), Jacobian/second derivative (816/778), centralizer (1654/1518/880), theta minimal polynomial (1160), branch number (877/623), shared monomials (1199), rho-pi cycles (1146), generalized chi width (793), graph code (1464/1198), ancilla (1532/1634), subspace trails (1060/1578), LUT (1371), OBDD (822), sensitivity (1683), Macaulay/XL (1491). Chosen topic: 'even permutation' 2 unrelated closed hits (553/625), 'permutation sign' 7 hits none computing a Keccak sign, 'alternating group Keccak' 1 unrelated hit (24), theorem-name searches 0. No permutation-sign classification on the track.",
+    "sources": [
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "title": "Keccak specification / FIPS 202 SHA-3 standard",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Defines the Keccak-f[1600] steps and rho offsets analysed here; the sign classification is proved from first principles.",
+        "priority_evidence": "Standard definition of the Keccak steps; no priority claimed for Keccak itself."
+      }
+    ]
+  }
+}
