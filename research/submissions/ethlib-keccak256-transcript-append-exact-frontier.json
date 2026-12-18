@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact append frontier of the EthLib Keccak-256 simulator transcript extractor",
+  "claim": "For the pinned EthLib Keccak-256 simulator transcript extractor transcriptPaths256 (EthLib 212d502f), appending one permutation-transcript entry never removes an extracted hash and adds at most one: the extracted list is monotone under append, an inverse entry leaves it exactly unchanged, and a forward entry (x, y) prepends exactly one new hash (msg, digestEquiv (spongeEquiv y).1.1) iff three gates pass in order -- the replayed simulator state has no recorded edge starting at spongeEquiv x, chainOf finds a rooted chain at the capacity of spongeEquiv x, and the extended rooted path beta ++ [blockTo s (spongeEquiv x)] unpads under pad10*1 at RATE_256 to msg. If any gate fails the extracted list is unchanged, so the length grows by exactly one in the gate-passing case and by zero otherwise. This is the exact completeness frontier of transcript extraction: a hash enters the simulator's list at the first forward entry that roots its padded path, and no inverse, duplicate, unrooted, or non-unpadding entry can add or remove one.",
+  "novelty": "Upstream EthLib proves transcriptPaths256 sound (every listed hash is Keccak-256 over the first forward answers, and over every extension of them) and characterizes membership through rooted chains, but does not classify how the extracted list evolves as the transcript grows: monotonicity, inverse-entry invariance, the at-most-one increment, and the exact gate criterion for the increment are not stated upstream. Credited sponge results concern the indifferentiability bound and its exact-product deficit, one-block state image, duplex overwrite thresholds and extractor key fibers; none concerns the append dynamics of transcriptPaths256. The new content is the exact first-failure precedence of the four gates (inverse / duplicate edge / unrooted capacity / non-unpadding path) deciding whether one more transcript entry extracts exactly one more Keccak-256 hash.",
+  "prior_art": [
+    {
+      "reference": "EthLib Proofs/Hash/Keccak/Transcript.lean transcriptPaths256, mem_transcriptPaths256_iff_exists_mem_chains, keccak256With_firstForward_eq_of_mem_transcriptPaths256, keccak256Over_eq_of_mem_transcriptPaths256 (EthLib 212d502f)",
+      "relationship": "Upstream soundness and chain-membership characterization of the extracted list; this result adds the exact append dynamics (monotonicity, inverse invariance, at-most-one increment with iff gate criterion), which none of those state."
+    },
+    {
+      "reference": "EthLib Proofs/Sponge/Simulator.lean SimState.recordFwd_eq, SimState.recordInv_eq, chainOf; Proofs/Sponge/Replay.lean replay_append (EthLib 212d502f)",
+      "relationship": "Upstream one-step recording equations for the generic sponge simulator; this result lifts them to the Keccak-256 extractor transcriptPaths256 and classifies exactly when the extracted hash list grows."
+    },
+    {
+      "reference": "Credited keccak256-indifferentiable-tight (#411) and sponge-exact-product-deficit (#839); open sponge capacity budget #1656/#1660",
+      "relationship": "Indifferentiability advantage bounds and query budgets; this result is the exact discrete frontier of which hashes a transcript extracts, a different quantity."
+    },
+    {
+      "reference": "Open duplex-overwrite pad threshold #1582; open extractor key256 fiber frontier #1934; open oracle query frontier #1905",
+      "relationship": "Duplex lane-overwrite threshold, extractor key fibers, and oracle query counts/trajectories; none classifies append-by-append growth of transcriptPaths256 or its gate precedence."
+    }
+  ],
+  "research_direction": "Keccak-256 sponge indifferentiability simulator: exact transcript extraction append frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate search 2026-12-15: credited ledger research tree 916 paths / 453 submission slugs, slug grep transcript/simulator/replay/rooted hits only keccak-gkr-transcript-count and keccak-checkpoint-replay (GKR transcript counting and witness checkpoint replay, distinguished); evidence index (evidence branch index.json) 1384 entries, credited 453, full-text grep transcriptPaths256/firstForward/chainOf/recordFwd/rooted all 0, simulator 0, transcript hits are GKR-layer results; no bricks paths in main (22 paths) or research trees; GitHub PR search repo:MuncleUscles/keccak-proving type:pr: transcriptPaths256 total 0, firstForward total 0, simulator append/transcript append total 0, keccak256 transcript extractor total 0, slug total 0, rooted path simulator total 1 (#411 indifferentiability, distinguished). Pinned EthLib 212d502f signatures for transcriptPaths256, SimState.replay, chainOf, blockTo, spongeEquiv, digestEquiv, unpad, RATE_256, spongeBlocksBytes verified in local pinned checkout; anchored proof compiled against locally built EthLib oleans."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak256-transcript-append-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-keccak256-transcript-append-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the simulator-transcript append family after the three-gate check showed transcriptPaths256 dynamics unoccupied while chi-local, LUT, one-block image, duplex threshold and extractor fiber axes are taken, formulated the anchored gate criterion with zero self-defined types in the root statement, and proved monotonicity, inverse invariance and the exact increment dichotomy from the public upstream recording equations. AI assistance used for search, drafting and proof repair; machine-checked anchored proof."
+  },
+  "limitations": "The classification is about the extracted list transcriptPaths256 as a list (order and multiplicity included), for one appended entry at a time; it does not bound distinguishing advantage, does not characterize hashes whose paths are never rooted, and the gate criterion is stated through the replayed simulator state (edges lookup and chainOf) rather than in closed form over the raw log. Anchored proof compiled locally against EthLib oleans (lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound, 2026-12-15); hosted Lean remains the decisive check."
+}
