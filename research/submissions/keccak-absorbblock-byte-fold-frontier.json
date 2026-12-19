@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact byte-serial absorb decomposition for EthLib Keccak: absorbBlock is the fold of xorBlockByte at every rate, with byte merge and commutation",
+  "claim": "For EthLib's pinned Keccak sponge absorb paths (EthLib.Cryptography.Hash.Keccak.Internal), absorbBlock_byte_fold_frontier proves for every rate, state S, lane reader read and block start: (1) absorbBlock rate S read start equals the left fold of Internal.xorBlockByte over the block byte positions p = 0, ..., rate-1 in List.range rate, where byte p is byte p%8 of the lane read (start + 8*(p/8)), i.e. ((read (start + 8*(p/8)) >>> (8*(p%8)).toUInt64).toUInt8). The equality holds at every rate with no rate hypotheses, including rates that are not multiples of 8: both paths drop exactly the bytes whose lane does not lie wholly in the rate (guard 8*(p/8)+8 <= rate), so a partial lane at the end of a non-multiple-of-8 rate contributes nothing to either path, and bytes past lane 24 are inert. (2) Same-position merge: xorBlockByte rate (xorBlockByte rate S p b) p b' = xorBlockByte rate S p (b XOR b') for every position p and bytes b, b'. (3) Full commutation: xorBlockByte at any two positions p, p' commutes, so byte-serial sponge ingestion is order-free. Together these identify the lane-at-a-time absorb used by the sponge with the byte-at-a-time absorb used by streaming and byte-wise GKR witness ingestion, with the exact partial-lane drop defect at non-multiple-of-8 rates. Proof: lane projection of xorBlockByte (State.get_xorLane), fold projection by list induction, the block range split into lanes before, at, and after lane i, and reconstruction of a lane from its eight byte slices by bit extensionality (BitVec getLsbD shift/setWidth lemmas).",
+  "novelty": "First byte-fold decomposition of EthLib absorbBlock: the exact equality of the pinned lane-at-a-time absorbBlock with the fold of the pinned byte-at-a-time xorBlockByte over List.range rate at every rate, including the non-multiple-of-8 partial-lane drop behaviour, together with the byte-absorb algebra (same-position XOR merge and commutation at arbitrary position pairs). Nearest neighbours do not state it: PR #929 (closed, unmerged) proves only the single-byte frontier (a byte is absorbed iff its lane lies in the rate), not the fold decomposition or the commutation algebra; PR #981 (closed, unmerged) proves block-level XOR superposition of absorbBlock/absorbBlocks (compose, commute, cancel for whole blocks), never decomposing a block absorb into byte absorbs; PR #510 (closed) is the absorbBlock lane fiber (which lanes are read); PR #949 (closed) splits absorbBlocks over block counts; PR #520 (closed) is the sub-lane identity defect at rate<8, a single-rate corollary regime, not the byte decomposition; open PR #2109 is the KeccakBits bit-level absorb fiber for a different pinned function. Dedup refreshed 2026-12-16: pnp credited ledger (969 records) has no absorbBlock byte-fold or xorBlockByte fold record (absorb hits are witness/zerocheck and sponge bounds); bricks queries absorbBlock/xorBlockByte matched 0; all 2,121 GitHub PR titles scanned (absorbBlock 3 hits #510/#520/#949, xorBlockByte 1 hit #929, byte-fold/foldl 0 hits), bodies of #929/#981/#520 checked. Slug keccak-absorbblock-byte-fold-frontier and theorem absorbBlock_byte_fold_frontier are unused.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/929",
+      "relationship": "Closest neighbour, closed unmerged: single-byte xorBlockByte frontier — distinct bytes at position p give distinct states iff the lane of p lies wholly in the rate, and a byte in a lane straddling a non-multiple-of-8 rate is dropped. It is a one-byte injectivity/drop iff; it never folds the byte absorbs over a block, never equates the fold with absorbBlock, and states no merge or commutation law. The present theorem is the full block decomposition plus the byte algebra."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/981",
+      "relationship": "Closed unmerged: XOR-superposition algebra of the block-level absorb layer (absorbBlock/absorbBlocks compose, commute, cancel at every rate). Block-level superposition neither implies nor is implied by the byte decomposition: the present result splits one absorbBlock into rate many xorBlockByte steps and proves byte-level merge/commutation, including the partial-lane drop at non-multiple-of-8 rates that block superposition does not see."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/510",
+      "relationship": "Closed: absorbBlock fiber — exactly min(25, rate/8) lanes are read. A lane-level dependence statement; it does not express absorbBlock as byte absorbs or prove any byte composition law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/949",
+      "relationship": "Closed: absorbBlocks split frontier (m+n blocks fold with no seam permutation). Block-count composition of the multi-block absorb, not the byte decomposition of a single absorbBlock."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/520",
+      "relationship": "Closed: sub-lane defect — absorbBlock is the identity iff rate<8. That is the extreme regime where every lane is partial; the present decomposition covers every rate and identifies exactly which bytes survive (whole lanes only), of which the rate<8 identity is the degenerate shadow, not the statement."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "Defines the sponge absorbing phase (Algorithm 8, step 6: S = f(S XOR (P_i || 0^c))) and the lane/byte conventions. It absorbs whole blocks lane-wise and gives no byte-serial decomposition or partial-lane drop law; the equivalence of the two pinned EthLib absorb paths at every rate is the new content."
+    }
+  ],
+  "research_direction": "Keccak sponge absorb specification: exact byte-serial decomposition of block absorb for streaming and GKR witness ingestion",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/929",
+        "title": "Exact EthLib Keccak xorBlockByte absorb frontier: byte absorbed iff its lane lies in the rate",
+        "relationship": "Single-byte drop frontier for xorBlockByte; the present result folds all block bytes and equates the fold with absorbBlock.",
+        "priority_evidence": "PR #929 closed unmerged before this submission; not credited.",
+        "authors": [
+          "MuncleUscles contributors"
+        ]
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "relationship": "Defines the sponge absorbing phase and lane/byte order that absorbBlock and xorBlockByte implement.",
+        "priority_evidence": "FIPS 202, published 2015.",
+        "authors": [
+          "NIST"
+        ]
+      }
+    ],
+    "discovery_basis": "Read directly off the pinned EthLib definitions (Hash/Keccak.lean: blockLane guard 8*i+8 <= rate, absorbBlock lane-wise XOR, xorBlockByte guard 8*(p/8)+8 <= rate with shift 8*(p%8)) on 2026-12-16: the two guards coincide lane-by-lane, so the byte fold over List.range rate must equal absorbBlock at every rate, with bytes of a partial lane dropped by both. The eight byte slices of a lane XOR back to the lane (disjoint bit ranges), giving reconstruction; merge and commutation follow from lane-projection case splits. Three-gate dedup 2026-12-16: pnp ledger 969 records grepped for absorbBlock/xorBlockByte/byte-fold, bricks queries absorbBlock and xorBlockByte 0 matched, all 2,121 GitHub PR titles scanned with near-neighbour bodies (#929/#981/#520) fetched; no byte-fold decomposition record found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-absorbblock-byte-fold-frontier.json",
+    "reproduce": "Lean 4.36.0 (Policy v7 keccak-proving stack, EthLib pinned). Artifact source with imports [EthLib.Cryptography.Proofs.Hash.Keccak.State, Mathlib.Tactic.FinCases] compiles with lake env lean --trust=0 exit 0; #print axioms KeccakAbsorbByteFold.absorbBlock_byte_fold_frontier = [propext, Classical.choice, Quot.sound]; no sorry/admit/native_decide/bv_decide. The decomposition is rate-universal: at rate 136 lanes 0..16 absorb and lanes 17..24 are untouched; at a non-multiple-of-8 rate such as 135, bytes 128..134 (lane 16, partial) are dropped by both paths and lane 16 keeps its old value, while at rate 136 those bytes land in lane 16."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x183D76A7882334550E80f3A09E54b27306e800F6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Identified the byte-fold decomposition from the pinned EthLib blockLane/absorbBlock/xorBlockByte guards (the lane guard 8*i+8<=rate and the byte guard 8*(p/8)+8<=rate coincide, so both absorb paths drop partial-lane bytes identically at every rate), then formalized in Lean 4.36 over EthLib Internal.absorbBlock/xorBlockByte: xorBlockByte lane projection via State.get_xorLane, fold projection by list induction, block range split at lane boundaries, lane reconstruction from eight byte slices by BitVec bit extensionality, and the merge/commutation algebra from lane-projection case splits with UInt64.shiftLeft_xor. Three-gate dedup against the credited ledger, bricks index, and all GitHub PRs."
+  },
+  "limitations": "Scope is exactly one block absorb: Internal.absorbBlock at an arbitrary rate, state, lane reader and start, decomposed into Internal.xorBlockByte steps over List.range rate. The multi-block absorbBlocks iteration and the permutation between blocks are not decomposed here (block-level composition is PR #949/#981 territory); the fold is over byte positions of one block only. The lane reader read is arbitrary, so the statement covers every message encoding that reads lanes at start+8i, but no claim is made about padding or about rates above 200 beyond what the pinned guards already force (lanes past 24 are inert in both paths). Merge and commutation are stated for xorBlockByte at fixed rate; no claim is made about mixing rates or about the KeccakBits bit-level absorb (open PR #2109)."
+}
