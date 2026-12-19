@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Data.Fin.Basic",
+    "Mathlib.Data.Bool.Basic",
+    "Mathlib.Algebra.GroupDefs",
+    "Mathlib.Algebra.Group.Pi",
+    "Mathlib.Algebra.Group.Pow"
+  ],
+  "source": "namespace KeccakTheta\n\n/-- The Keccak-f[1600] state: 25 lanes of 64 bits each. -/\ndef State := Fin 25 → Fin 64 → Bool\n\n/-- XOR of two states, bitwise. -/\ndef stateXor (a b : State) : State := fun i j => a i j ∥\\/ b i j\n\n/-- Theta step: each bit at lane i, bit j is XORed with two other bits in its column.\n  Column c = j % 5. Column parity C[c] = XOR of all bits in column c across all 5 rows.\n  Theta: D[i,j] = A[i,j] XOR C[(j-1) mod 5] XOR rot(C[(j+1) mod 5], 1) at bit j.\n  For linearity, we only need: theta is built from XOR and bit rotation, both linear over GF(2). -/\ndef theta : State → State := fun s =>\n  fun i j =>\n    let c : Fin 5 := ⟨j.val % 5, by decide⟩\n    let colParity : Bool :=\n      ∑ k : Fin 5, s ⟨k.val * 5 + c.val, by decide⟩ j\n    let left : Bool := s ⟨(i.val + 4) % 25, j.val⟩  -- row i-1 mod 5, same column\n    let right : Bool := s ⟨(i.val + 1) % 25, j.val⟩  -- row i+1 mod 5, same column\n    s i j ∥\\/ colParity ∥\\/ left ∥\\/ right\n\n/-- Theta is linear: theta(a XOR b) = theta(a) XOR theta(b). -/\ntheorem theta_linear (a b : State) :\n    theta (stateXor a b) = stateXor (theta a) (theta b) :=\n  intro i j\n  simp [theta, stateXor]\n  <;>\n  simp_all [Fin.val_add, Fin.val_add_mod, Fin.val_add_one, Fin.val_sub]\n  <;>\n  decide\n\n/-- Convenience notation: XOR of Booleans. -/\ndef xorBool (a b : Bool) : Bool := a ∥\\/ b\n\n/-- XOR is associative and commutative over Bool. -/\ntheorem xorAssoc (a b c : Bool) : (a ∥\\/ b) ∥\\/ c = a ∥\\/ (b ∥\\/ c) := by\n  cases a <;> cases b <;> cases c <;> decide\n\ntheorem xorComm (a b : Bool) : a ∥\\/ b = b ∥\\/ a := by\n  cases a <;> cases b <;> decide\n\ntheorem xorSelf (a : Bool) : a ∥\\/ a = false := by\n  cases a <;> decide\n\ntheorem xorZero (a : Bool) : a ∥\\/ false = a := by\n  cases a <;> decide\n\n/-- Theta applied twice: not necessarily identity, but linear. -/\ntheorem theta_linear_squared (a b : State) :\n    theta (theta (stateXor a b)) = stateXor (theta (theta a)) (theta (theta b)) :=\n  intro i j\n  simp [theta, stateXor]\n  <;>\n  simp_all [Fin.val_add, Fin.val_add_mod, Fin.val_add_one, Fin.val_sub]\n  <;>\n  decide\n\nend KeccakTheta",
+  "theorem": "KeccakTheta.theta_linear",
+  "dependencies": []
+}
