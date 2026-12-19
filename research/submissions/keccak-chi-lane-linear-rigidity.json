@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact lane-linear rigidity of EthLib Keccak chi: a lane-wise linear map commutes with chi iff every output coordinate is dead or a coordinate pullback (formal)",
+  "claim": "Exact classification of the lane-wise GF(2)-linear maps that commute with the pinned EthLib Keccak chi step. For M : (Fin 64 -> Bool) -> (Fin 64 -> Bool), laneMap M applies the same M to every lane of a state. Then M is linear (M (r xor s) = M r xor M s pointwise) and chi (laneMap M a) = laneMap M (chi a) for every state a if and only if there is a selector sigma : Fin 64 -> Option (Fin 64) with M r z = false when sigma z is none and M r z = r w when sigma z is some w, for every lane r and coordinate z. Hence the commuting lane-wise linear maps are exactly the 65^64 coordinate pullbacks with dead coordinates allowed: every output bit of M depends on at most one input bit of the same lane, no genuine within-lane linear mixing (no xor of two or more lane bits in any output coordinate) commutes with chi, and the bijective ones are exactly the coordinate permutations of a lane (global lane rotations are the special case sigma z = z - k). No extra hypotheses.",
+  "novelty": "Frontier connection: chi is the nonlinear step of Keccak-f[1600] (FIPS 202), and lane-wise linear encodings are the bitslicing / linear-layer-fusion question of which linear recodings of a 64-bit lane can be pushed through chi unchanged. Prior cards price bit-permutation and affine centralizers of the whole chi layer (bijective relabelings, wreath product C5 wr S320), AND cost after bijective linear preprocessing, additive maps commuting with lane rotation (circulant kernels), and rotation tables commuting with chi. None classifies arbitrary lane-wise linear M, with dead coordinates and coordinate repetition allowed and no bijectivity assumed. This is the exact dichotomy: every output coordinate is dead or copies one input coordinate (65^64 maps), and every genuine within-lane xor mixing fails on an explicit three-lane witness row.",
+  "prior_art": [
+    {
+      "reference": "closed PR #933 exact centralizer of the Keccak chi layer among bit permutations: wreath product C5 wr S320",
+      "relationship": "Only bijective relabelings of all 1600 bits; here M is an arbitrary GF(2)-linear lane map, not assumed bijective, dead coordinates and coordinate repetition allowed, and the conclusion is per-coordinate dead-or-pullback rather than a permutation group."
+    },
+    {
+      "reference": "closed PR #1654/#1088 affine centralizer of the Keccak chi layer is exactly C5 wr S320 with zero translation",
+      "relationship": "Affine maps built from bit permutations plus translation; a general linear lane map mixing bits within a lane is outside that class, and this classification rules every such mixing out."
+    },
+    {
+      "reference": "closed PR #2086 exact depth-one AND frontier of EthLib Keccak chi after bijective linear preprocessing: 5n gates, no saving",
+      "relationship": "Prices AND cost after a bijective linear preprocessing layer; does not classify which linear maps commute with chi, and bijectivity is not assumed here."
+    },
+    {
+      "reference": "closed PR #1726 exact rotation commutant of Keccak-f[1600]: additive maps commuting with lane rotation are lane-circulant convolutions",
+      "relationship": "Commutation with lane rotation, where circulant xor mixing survives; commutation with chi instead kills all mixing, leaving only dead-or-pullback coordinates."
+    },
+    {
+      "reference": "open PR #2476 exact chi-rho offset rigidity: a lane-rotation table commutes with chi iff row-constant (our claim in judging)",
+      "relationship": "Only rotation tables (one shift per lane); here M is an arbitrary linear lane map and sigma is an arbitrary dead-or-coordinate selector, with rotations the special case sigma z = z - k."
+    },
+    {
+      "reference": "open PR #150 rounds without constants commute with every lane rotation; closed PR #880 bit permutations commuting with the round are exactly the 64 common lane rotations",
+      "relationship": "Exhibits rotations as symmetries of the round; does not classify linear lane maps commuting with chi or exclude within-lane mixing."
+    }
+  ],
+  "research_direction": "Keccak chi commutation: exact classification of lane-wise GF(2)-linear maps commuting with pinned EthLib KeccakBits.chi",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "NIST"
+        ],
+        "priority_evidence": "Published standard predating this submission; chi step definition.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Normative source for the Keccak chi step formalised here.",
+        "title": "FIPS 202: SHA-3 Standard, Keccak chi step"
+      },
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib@7e6e4b91 predates this submission and supplies KeccakBits.chi/State.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned declarations characterized by the theorem.",
+        "title": "EthLib pinned KeccakBits chi/State"
+      }
+    ],
+    "discovery_basis": "Three lanes of one chi row give the key identity M (r xor ((not s) and t)) = M r xor ((not M s) and M t) coordinatewise; a non-dead output coordinate therefore preserves complement and AND, i.e. is a Boolean-algebra homomorphism F2^64 -> F2, and linearity over the 64 basis lanes forces it to be a single coordinate projection."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-lane-linear-rigidity.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-lane-linear-rigidity.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x180016a26a881e18dD2596750D6C788690e901CB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact iff classification of lane-wise linear maps commuting with pinned EthLib KeccakBits.chi: exactly the 65^64 dead-or-coordinate-pullback maps, machine-checked with no extra hypotheses."
+  },
+  "limitations": "Classifies only lane-wise maps with the same linear M on every lane; per-lane linear tables and general 1600-bit linear maps are not classified here. Dead output coordinates are allowed, so the family strictly contains the coordinate permutations."
+}
