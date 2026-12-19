@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact large-field evaluation RMFE width: k Keccak AND channels pack at width k over ZMod p (k<=p), never narrower (formal)",
+  "claim": "Contribution.result: for every prime p, channel count k <= p and width d, k pointwise AND channels over ZMod p pack into one unreduced polynomial product of coefficient width d if and only if k <= d; in particular the exact width is k and no narrower width works for any linear encoder/decoder pair. Precisely, there are ZMod p-linear enc : (Fin k -> ZMod p) -> Polynomial (ZMod p) and dec : Polynomial (ZMod p) -> (Fin k -> ZMod p) with (enc u).coeff i = 0 for i >= d and dec (enc u * enc v) = u * v pointwise exactly when k <= d. The encoder is Lagrange interpolation at the k distinct points 0, ..., k-1 of ZMod p and the decoder evaluates the product at those points, so each coordinate of the decoded product is the pointwise AND. The lower bound is injectivity of any such encoder plus counting coefficient vectors: p^k <= p^d forces k <= d. Cost consequence at the Keccak-GKR pack size k = 64 (EthLib lane width W): over any prime field with p >= 64, including the KoalaBear prime used by leanVM Keccak GKR, 64 AND channels pack at exact width 64, whereas the binary GF(2) packing of 64 channels needs width at least 107 by the enrolled track milestone poly_rmfe_k64_degree_ge_107. The large field therefore saves at least 43 coefficients per packed product at k = 64 (and at k = 32 packs at width 32 against the binary width 52). This is the exact field-size collapse of RMFE width: once the field has at least k points, evaluation packing is width-optimal.",
+  "novelty": "First exact field-size width frontier for polynomial RMFE packing of Keccak AND channels: width exactly k over ZMod p whenever k <= p, with a matching no-narrower-width lower bound for every prime. Binary GF(2) packing is the opposite regime (width at least 107 at k = 64, exactly 52 at k = 32); affine-offset, mask-ambiguity, sparsity and shift-equivariant results all stay inside GF(2) and price encoder restrictions, while public-operand and XOR-side-information results collapse width only by giving the decoder extra information. Here the decoder gets only the product, and the collapse comes from the field having k distinct evaluation points, which is exactly the KoalaBear GKR regime. No theorem of another record is used; Lagrange interpolation is pinned Mathlib.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2421",
+      "relationship": "Open: affine encoder and affine decoder together buy nothing in GF(2) polynomial RMFE, width d iff linear width d. That is the binary field with two points; this result is the large-field regime k <= p where width collapses to exactly k. No theorem of #2421 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1022",
+      "relationship": "Closed: exact public-operand RMFE width is k at every channel count, knowing one operand collapses packing width. There the decoder knows an operand; here the decoder sees only the product and the width-k collapse comes from field size. No theorem of #1022 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1817",
+      "relationship": "Closed: degree-4 evaluation-modulus RMFE F2[X]/(X^4+X) packs exactly three Keccak AND channels. A quotient-ring binary evaluation modulus at one small parameter; this result is unreduced Polynomial (ZMod p) at every prime p and every k <= p with matching lower bound. No theorem of #1817 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1451",
+      "relationship": "Closed: affine-function RM(1,m) GF(2) encoder packing exact width m+1 by pointwise product over the Boolean cube. Evaluation over F2^m points in a function algebra, not unreduced polynomial width over a large prime field; the exact width and cost consequence here are for Polynomial (ZMod p) in the KoalaBear GKR regime. No theorem of #1451 is used."
+    }
+  ],
+  "research_direction": "Keccak RMFE channel packing over large prime fields: exact evaluation width k for k <= p, KoalaBear GKR pack sizes 32 and 64.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/README.md",
+        "title": "keccak-proving research brief: PolyRMFE cost model and enrolled k=64 RMFE milestone",
+        "relationship": "Track RMFE formulation over Polynomial (ZMod 2) with additive encoder/decoder and coefficient degree bound, and the enrolled binary lower bound 107 at k = 64 that the large-field width 64 is compared against. The field-size classification itself is original here.",
+        "priority_evidence": "README enrolled milestone poly_rmfe_k64_degree_ge_107: 64 binary channels need width at least 107 over Polynomial (ZMod 2).",
+        "authors": [
+          "keccak-proving track maintainers"
+        ]
+      },
+      {
+        "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Lagrange.lean",
+        "title": "Pinned Mathlib Lagrange interpolation",
+        "relationship": "Lagrange.interpolate, eval_interpolate_at_node and degree_interpolate_lt at the pinned Mathlib commit supply the encoder and its degree bound; the RMFE width theorem built on them is original here.",
+        "priority_evidence": "Mathlib.LinearAlgebra.Lagrange at fc4f59e5 defines interpolate as a linear map with eval_interpolate_at_node and degree_interpolate_lt.",
+        "authors": [
+          "Mathlib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Fresh collision scan 2026-12-19: all 362 open keccak-proving PR titles plus GitHub search for evaluation RMFE, Reed-Solomon RMFE, Lagrange RMFE, large field RMFE, KoalaBear packing width, side information RMFE, public operand RMFE and nonlinear decoder RMFE found no large-field evaluation width theorem; closest records are distinguished in prior_art. Theta, chi-cut, affine-RMFE, shift-equivariant, mask-ambiguity and sparsity families were avoided as occupied."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-large-field-evaluation-rmfe-exact-width.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 importing Mathlib.LinearAlgebra.Lagrange, Mathlib.Algebra.Field.ZMod, Mathlib.Data.ZMod.Basic, Mathlib.Data.Fintype.Card and Mathlib.Algebra.Polynomial.Eval.SMul (pinned Mathlib fc4f59e5) and audit Contribution.result. Locally stub-checked only against mathlib-stub.lean (faithful signatures checked against pinned Mathlib source, generic algebra/cardinality lemmas sorry in the stub, so local axioms include sorryAx); no local Mathlib oleans were available, hosted Mathlib compile remains to be verified before submission."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x76951a21c4665Cd1eaF95A4a5fA0Eb031aD887cb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized this exact large-field evaluation RMFE width theorem for Keccak AND channels over Polynomial (ZMod p); no theorem of another record is used."
+  },
+  "limitations": "The theorem is for unreduced Polynomial (ZMod p) packing with ZMod p-linear encoder and decoder and k <= p; it does not bound binary GF(2) width, does not cover quotient-ring or extension-field packing, nonlinear decoders, or end-to-end GKR prover time, and the decoder reads evaluations of the product rather than a subset of its coefficients."
+}
