@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Nova cross-term frontier for folding Keccak chi constraints: T=(b1+b2)(c1+c2), support counted over 38400 constraints",
+  "claim": "Each Keccak chi output bit d = a xor ((not b) and c) is one rank-1 constraint (1+b)*c = d+a over GF(2), with a, b, c the three row bits at positions x, x+1, x+2 (pinned EthLib chi anchored in the artifact source; 1600 constraints per chi layer, 38400 for the 24-round trace). Consider combining two such constraint systems (two Keccak traces) into one relaxed R1CS instance (A z)*(B z) = u*(C z) + E Nova-style, with folding challenge r, z' = z1 + r z2, u' = 1 + r and error E' = r*T, where the cross term is T = A z1*B z2 + A z2*B z1 + C z1 + C z2 in characteristic two. The theorem FoldCross.result proves the exact cross-term frontier. Per constraint bit, T factors exactly as T = (b1+b2)*(c1+c2): it is independent of the xor inputs a1 and a2, and it is nonzero if and only if the two traces differ in both the negated multiplicand bit b and the multiplicand bit c. The folded relaxed constraint holds as an identity in the formal challenge r (coefficients of 1, r, r^2 agree), hence for every challenge in every characteristic-two ring; E' = r*T vanishes as a polynomial iff T = 0, and u' = 1+r is zero exactly at the degenerate challenge r = 1 while r = 0 does not mix the instances, so in GF(2^m) exactly 2^m-2 of the 2^m challenges fold non-degenerately. Over a layer of n constraint bits the support of T (the number of nonzero error coordinates the folding prover must commit to) is exactly the number of bits where both b and c differ between the traces; it is 0 iff at every bit b agrees or c agrees, and it is the full n iff at every bit both differ. For one chi layer n = 1600 and for the full trace n = 38400, and both extremes are attained.",
+  "novelty": "Relaxed-R1CS instance-combination (Nova/IVC folding) analysis specialized to Keccak chi constraints over GF(2). Closest open work is PR #2341 (universal-field Relaxed-R1CS/CCS/ProtoStar IVC folding frontier), which treats generic fields and degree-4 two-round statements; it does not determine the chi-specific cross term. The new content is the exact algebra of the folding error for the credited GF(2) chi constraint shape (1+b)*c = d+a: the cross term factors as (b1+b2)*(c1+c2) with the xor input a cancelling completely, the folded identity holds coefficient-wise in the formal challenge, the degenerate challenges are exactly r = 0 and r = 1, and the error support over a layer or the full 38400-constraint trace is counted bit-exactly with sharp zero/full classifications. This is not GKR layer folding (sumcheck claim folding inside one proof), not batch folding of instances, not a static R1CS witness count, and not masked-share cross terms: it prices the error vector that incremental folding of Keccak absorption steps must carry, which is the quantity governing IVC prover cost for long sponge inputs.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/chi-r1cs-witness-floor.json",
+      "relationship": "Credited static count: exactly 38400 rank-1 GF(2) constraints are necessary and sufficient to cut out the 24-round Keccak graph. The present result starts from that constraint shape (1+b)*c = d+a and determines what happens when two instances of the system are folded into one relaxed instance: the cross term T, its factorization, and its exact support. It does not recount constraints."
+    },
+    {
+      "reference": "research/submissions/keccak-gkr-pruned-folding-order-exact-1602.json",
+      "relationship": "Credited GKR pruned folding: folding sumcheck claims inside a single GKR proof of one Keccak execution, exact count 1602. The present folding is Nova-style combination of two whole R1CS instances into a relaxed instance with an error vector E' = r*T; different object, different algebra, no sumcheck claims."
+    },
+    {
+      "reference": "keccak-proving open PR #1025 (masked Keccak chi cross-term Hamming-weight leakage)",
+      "relationship": "Open PR on cross terms of a Boolean-masked chi layer: t-share masking materializes t^2 share cross terms A_u AND B_v whose Hamming weight factorizes as wt(A)*wt(B), a side-channel leakage quantity. The present cross term is between two unmasked traces being folded into one relaxed R1CS instance, T = (b1+b2)*(c1+c2), an IVC prover-cost quantity; no shares, no leakage."
+    },
+    {
+      "reference": "ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 EthLib/Cryptography/Hash/Keccak.lean (ROUNDS, LANES, W, round, chi)",
+      "relationship": "Pinned EthLib Keccak-f[1600]: 24 rounds over 25 lanes of 64 bits, chi lane formula A'[x,y] = A[x,y] xor ((not A[x+1,y]) and A[x+2,y]); anchored in the artifact source, fixing the per-bit constraint (1+b)*c = d+a and the 1600/38400 constraint counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2341",
+      "relationship": "Open competing universal-field Relaxed-R1CS/CCS/ProtoStar IVC folding frontier. Distinct: generic-field, degree-4 two-round scope; the present result is GF(2)-specific and determines the exact chi cross term T=(b1+b2)(c1+c2), its support count over 38400 constraints, and the degenerate challenges r=0,1, none of which that PR states."
+    }
+  ],
+  "research_direction": "Keccak IVC proving: exact relaxed-R1CS (Nova) cross-term frontier for folding chi constraint systems of two traces.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2021/370",
+        "title": "Nova: Recursive Zero-Knowledge Arguments from Folding Schemes",
+        "authors": [
+          "Abhiram Kothapalli",
+          "Srinath Setty",
+          "Ioanna Tzialla"
+        ],
+        "relationship": "Defines relaxed R1CS and the folding scheme combining two instances with challenge r, cross term T and error E' = E1 + r^2 E2 + r T; the present result computes T exactly for Keccak chi constraints over GF(2).",
+        "priority_evidence": "IACR ePrint 2021/370, published at CRYPTO 2022."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-f[1600] state, rounds and chi (ROUNDS, LANES, W, round, chi)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the 24-round permutation and chi lane formula at the pinned revision; anchored in the artifact source.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416 named in the track policy libraries."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines Keccak-p[1600,24] and the chi step whose per-bit form is the rank-1 constraint folded here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search on 2026-12-15: 380 merged keccak-proving submissions in the local research clone grepped for relaxed R1CS, Nova, IVC and instance folding (no hits); GitHub API search over open and closed PRs for relaxed R1CS, Nova IVC and instance folding (all total 0), cross-term (only masked-share leakage PR #1025 and unrelated hits, distinguished in prior_art). Objective check: proving-cost frontier for Keccak with a concrete exact structural classification (T = (b1+b2)*(c1+c2), a-independence, degenerate challenges exactly r = 0 and r = 1, error support counted bit-exactly up to the full 38400), anchored to pinned EthLib chi; not a chi readout variant, not RMFE width, not sponge rate/capacity, not GKR or batch folding counts."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-relaxed-r1cs-cross-term-exact-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 against EthLib@212d502f, then audit FoldCross.result; axioms propext/Quot.sound only, no sorry/native_decide/bv_decide. Also run pnp format and pnp check on the submission record."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB3e80F177f631a8776a5027E6Cf833612f9e445E",
+    "contributions": "Formalized for linlin116226-blip.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The constraint system is the GF(2) rank-1 encoding (1+b)*c = d+a of chi (one constraint per output bit, as in the credited R1CS witness floor), and folding is analyzed in characteristic two: witness bits are boolean, the challenge r is formal, and the identity is proved coefficient-wise in r, so it specializes to any challenge in GF(2^m) or any characteristic-two ring. It does not analyze folding over large prime fields, where chi needs a different arithmetization (an extra intermediate witness or a cubic term) and the cross term differs; nor does it bound the cost of committing to the error vector E, the relaxed-instance verifier, or soundness of the full IVC scheme. The support count is exact for the error coordinates of one folding step between two traces; iterated folding accumulates further cross terms not counted here."
+}
