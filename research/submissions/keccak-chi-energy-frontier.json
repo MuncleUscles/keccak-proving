@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact energy frontier of EthLib Keccak chi: worst-case 1,600 true gates, and 1,600 suffice",
+  "claim": "Energy of a Boolean circuit is the maximum, over all inputs, of the number of gates outputting true. For R independent Keccak chi rows (R=320 is the full 1600-bit chi layer in its row decomposition: one 5-bit row per (y,z), positions x=0..4), every valid XOR-AND circuit computing all chi outputs has energy at least 5R, and the standard circuit attains exactly 5R. Valid means each gate is an AND or an XOR of two operands, each operand an input literal, a constant, or an earlier gate possibly negated; sharing is allowed and a shared gate is counted once; computing means every chi output function is realised by some gate. Lower bound: at the all-ones input every chi output is true, and the 5R output functions are pairwise distinct (different rows are separated by a row-constant input, different positions in a row by a finite check), so at least 5R distinct gates output true already on that input. Upper bound: the standard circuit of 5R AND gates (not x_{i+1}) and x_{i+2} followed by 5R output XOR gates x_i xor AND_i has, on every input, at most five true gates among the ten gates of each row (finite check over the 32 row inputs, attainable true-count pairs (AND,output) are (0,0),(0,5),(1,2),(1,3),(1,4),(2,1),(2,2)), hence energy at most 5R, and exactly 5R at the all-ones input. For the full layer the exact energy is 1600, realised by a 3200-gate circuit; any energy-optimal circuit has exactly 5R true gates at the all-ones input. The root theorem also anchors the chi bit to the pinned EthLib chi: bit z of lane a0 of chi A is chiBit of bit z of lanes a0,a1,a2 for every state A and z<64. No hypotheses.",
+  "novelty": "This is the energy-complexity measure (worst-case number of simultaneously true gates), not an average-case activity measure. Closest prior work measures expected switching/activity: the switching-energy frontier (#1820, closed) counts expected transitions per output bit (7/8, 1400 per layer) for one-AND realisations, and the depth-one AND-activity frontier (#2251 open, #1940 closed) bounds the expected number of active AND gates (minimum 5n/4); neither bounds the worst-case number of true gates over all gates of an arbitrary shared XOR-AND circuit, and the extremal input and value differ (all-ones, 1600, versus averages 1400 and 400). Additive graph energy (#2232 open) and QUBO ferromagnetic energy (#2245 open) are different quantities on different objects. Triple dedup 2026-12-19: local dedup index (468 submissions, 28473 declarations) has no energy-complexity slug or declaration; all 363 open PR titles and all 512 research-branch submission slugs were scanned (only additive-energy and QUBO-energy hits, both disclosed); GitHub searches for energy complexity, circuit energy and gate energy returned only the switching-energy and theta-norm results above. The new content is the exact worst-case frontier 5R/1600 for arbitrary valid shared circuits, the pairwise-distinct-output lower bound at the all-ones input, and the per-row five-true-gates upper bound for the standard circuit.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1820",
+      "relationship": "Closed switching-energy frontier: expected transitions 7/8 per output bit, 1400 per layer, for one-AND realisations. Average-case transition count, not worst-case number of true gates over an arbitrary shared XOR-AND circuit; this submission proves the exact energy-complexity frontier 1600."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2251",
+      "relationship": "Open depth-one AND-activity frontier: expected active AND gates minimum 5n/4. Expectation over inputs and AND gates only; this submission bounds the maximum over inputs of true gates of both types in any valid circuit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2232",
+      "relationship": "Open additive-energy and sumset frontier of the chi graph. Additive combinatorics energy of the graph, unrelated to circuit energy complexity; disclosed to distinguish the term energy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2245",
+      "relationship": "Open submodular-QUBO frontier: ferromagnetic energy cannot encode a chi row. Optimisation energy of a QUBO encoding, not gate-output energy of a Boolean circuit."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 defines the chi step mapping whose EthLib form is anchored in the root theorem and whose row decomposition is priced here."
+    }
+  ],
+  "research_direction": "Keccak chi circuit energy complexity: exact worst-case true-gate frontier 5R, 1600 for the full layer",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1820",
+        "title": "Exact switching-energy frontier of the Keccak chi layer",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Closest energy-named prior work; average-case switching transitions, contrasted in novelty.",
+        "priority_evidence": "Closed PR in MuncleUscles/keccak-proving."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2251",
+        "title": "Exact depth-one AND-activity frontier for pinned EthLib Keccak chi",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Closest activity prior work; expected active AND gates, contrasted in novelty.",
+        "priority_evidence": "Open PR in MuncleUscles/keccak-proving at submission time."
+      }
+    ],
+    "discovery_basis": "Triple dedup 2026-12-19: local dedup index over the research branch (468 submissions, 432 artifacts, 28473 declarations, 394 open PRs at build) has no energy-complexity slug or declaration; fresh census this round scanned all 363 open PR titles (newest #2410) and all 512 research-branch submission slugs, with only additive-energy (#2232) and QUBO-energy (#2245) hits; GitHub issue searches for energy complexity, circuit energy, gate energy, energy frontier and energy chi returned only switching-energy #1820, AND-activity #2251/#1940 and the theta operator-norm result. The distinct-output all-ones lower bound and per-row five-true upper bound were derived and formalised for this submission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-energy-frontier.json",
+    "reproduce": "Locally the bundle source (imports EthLib.Cryptography.Hash.Keccak, Mathlib.Data.Fintype.Pi, Mathlib.Data.Fintype.Prod; no import lines in source) compiles with lean --trust=0 on Lean 4.36.0 against the pinned EthLib, and #print axioms Contribution.chi_energy_exact gives exactly propext, Classical.choice, Quot.sound. No sorry, native_decide or bv_decide; the only decide uses are the 32-input row check and the five-position distinctness check."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa9BD42CA48F06e317d5c84D3AD515C87C86dEa3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the circuit energy-complexity axis after triple dedup against the research-branch index, all open PR titles and GitHub search; derived the pairwise-distinct-output all-ones lower bound and the per-row five-true-gates upper bound for the standard circuit; wrote and locally verified the Lean proof with an AI coding agent."
+  },
+  "limitations": "Energy counts gates outputting true, unweighted by gate type, in the stated XOR-AND model with literal/constant/earlier-gate operands and free sharing; it is not switching activity, expected active gates, transistor count or power. The formal layer statement is for R abstract independent chi rows (R=320 gives 1600) with the chi bit anchored to pinned EthLib chi at lane a0; it does not formalise a bit-index bijection between the abstract rows and EthLib State.bit, and it makes no claim about energy of theta/rho/pi/iota or full rounds, where intermediate gates change the count."
+}
