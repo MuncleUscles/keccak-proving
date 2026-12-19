@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact one-way 512-bit frontier for Keccak lambda across a column partition, for arbitrary rho offsets",
+  "claim": "LamCut.result proves the exact one-way communication frontier for the Keccak linear layer lambda = pi o rho o theta across the column partition {0,1} | {2,3,4}, for arbitrary rho offsets. States are Fin 5 -> Fin 5 -> Fin 64 -> Bool. The root existentially factors the maps by their defining equations: pf is column parity, tf is the FIPS 202 theta step a[x,y,z] xor pf a (x-1) z xor pf a (x+1) (z-1) (Fin arithmetic), sf X Y = 3*(Y-3*X) is the pi source column, lf o routes the theta bit at source lane (sf X Y, X) to output lane (X,Y) with per-lane rotation o (sf X Y) X (so deployed rho offsets are one instance), mf a b merges Alice columns 0,1 of a with Bob columns 2,3,4 of b, and cf o M s d is correctness of sketch s and decoder d. Alice sends one message from a finite type M; cf is s (mf a b) = s a for all a b (the sketch depends only on her columns) and the decoder, given the message and b, recovers every lf output bit in Bob columns X with 1 < X.val. The theorem proves both bounds with Mathlib Fintype.card as message size: (1) every correct sketch/decoder pair, with arbitrary sketch and decoder functions, satisfies 2^512 <= Fintype.card M; (2) a correct pair exists with Fintype.card M = 2^512. Hence exactly 512 message bits are necessary and sufficient. The upper message is the two Alice column parities C0,C1 (128 bits) plus the 384 corrected Alice theta bits a[0,y,z] xor C1[z-1] and a[1,y,z] xor C0[z] for rows y=2,3,4 routed by pi into Bob columns. The lower bound is a fooling family of 2^512 Alice states parametrized by exactly those quantities (rows 0,1 chosen to realize the prescribed parities): with Bob input zero, his lambda outputs recover all 512 parameters (C0 from source column 4, C1 from source column 2, corrected bits from source columns 0,1), so the sketch is injective on the family. Rho-pi routing thus raises the one-way cost from the 128-bit theta parity cut to exactly 512 bits, invariant under rho offsets. The root also records the pinned EthLib chi lane-a0 law, the nonlinear step following this linear layer.",
+  "novelty": "Existing communication results price theta alone across a column partition (256 bits two-way, 128-bit parity cut one-way) or chi across partitions. No credited or open record prices the full linear layer lambda = pi o rho o theta across a partition: pi routing sends Alice theta lanes in rows 2,3,4 into Bob columns, so Bob needs individual corrected theta bits, not only column parities. This result classifies that cost exactly (512 bits one-way) and shows it is invariant under arbitrary rho offsets, with a fooling-family lower bound against arbitrary sketch/decoder functions and an explicit parity-plus-corrected-bits message attaining it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-theta-communication-complexity-256.json",
+      "relationship": "Exact 256-bit two-way communication for theta alone across columns {0,1}|{2,3,4}. This prices lambda after rho-pi routing one-way: exactly 512 bits, four times the theta parity cut, because routed individual theta bits must cross."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2021",
+      "relationship": "Exact depth seven for lambda squared output bits. That is circuit depth of composed lambda; this is communication across a state partition for one lambda, a different resource."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/theta-fixed-subspace.json",
+      "relationship": "Fixed-point subspace of theta. No communication or partition statement; used only as background that theta is governed by column parities."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] linear layer lambda communication across column partitions and distributed proving cuts",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched the credited submission ledger on the research branch (theta/rho/pi/iota/lambda titles; no lambda partition or one-way sketch record), local merged artifacts, and GitHub open+closed PR titles (communication lambda, column partition lambda, linear sketch theta, lambda 512 partition: no competing record; nearest are theta communication 256 and lambda-squared depth). Cross-rank 512 verified numerically on the 1600-bit lambda matrix before formalizing; fooling family and message construction are original."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lambda-column-partition-oneway-exact-512.json",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-lambda-column-partition-oneway-exact-512.json with OPEN_MATH_PROBLEM_DIR set to the keccak-proving config checkout and OPEN_MATH_VERIFIER_DIR to the pnp tools checkout; the bundle source compiles under Lean 4.36.0 with --trust=0 and #print axioms LamCut.result shows only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "contributions": "Statement and Lean 4.36.0 proof compiled with --trust=0; axioms verified; deduped against credited ledger, local merged artifacts, and GitHub open+merged PRs; fooling-family lower bound and 512-bit message construction original.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "One-way communication in the direction columns {0,1} to {2,3,4} for one lambda layer, with message size measured by Fintype.card of the message type (512 bits). Interactive two-way protocols, the reverse direction, chi/iota, and multi-round cuts are not priced here, although the same cross-rank 512 holds in reverse numerically. Rho offsets are arbitrary per lane; pi is the deployed lane permutation."
+}
