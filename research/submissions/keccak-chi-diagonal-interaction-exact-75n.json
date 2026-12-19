@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Joint Keccak chi layer and both diagonal lane-interaction families cost exactly 75n AND gates, 0 hypotheses",
+  "claim": "Fix n Keccak slices, each a 5x5 lane grid of bits st[x,y] (n = 64 for the full Keccak-f[1600] state, x and y modulo 5). Consider jointly reading three output families, 75n bits in total: the chi layer bits chi[x,y] = st[x,y] xor ((not st[x+1,y]) and st[x+2,y]), the diagonal interaction family st[x,y] && st[x+1,y+1], and the anti-diagonal family st[x+1,y] && st[x,y+1]. The theorem Contribution.result proves, in Lean 4.36.0 with bundle imports [EthLib.Cryptography.Hash.Keccak.Steps], that for every n and every budget m, an unrestricted XOR-AND circuit (XOR, NOT, constants, fanout, arbitrary depth and arbitrary sharing across slices and families free; each AND gate the product of two wires in the XOR-span of the affine wires and strictly earlier gates) computes all 75n bits with at most m AND gates if and only if 75*n <= m, with the attainer at 75n, impossibility at 75n-1 for n > 0, the full-state boundary Cp 64 4800 and not Cp 64 4799, and the pinned EthLib anchor piSource (piTarget i) = i for every lane i. So the chi layer and the two diagonal interaction families share nothing at all: the joint cost is exactly 25n+25n+25n (4,800 for the full state), against arbitrary-depth circuits. The lower bound isolates every output coefficient by a diagonal system of polar (second-difference) probes: the probe pair for an output is its two monomial factor positions, and every other output's polar form vanishes on it, because the chi factor pairs are horizontal, the diagonal pairs have slope +1 and the anti-diagonal pairs slope -1, and no unordered factor pair repeats. This prices the quadratic interaction across both lane axes simultaneously, the interaction the pi lane permutation and theta column diffusion couple into the next chi layer, which row-only chi readouts never output.",
+  "novelty": "No credited or open record prices the joint readout of the chi layer together with the diagonal and anti-diagonal lane-interaction monomials inside each slice. Credited records price the chi layer alone, chi readouts in lane directions (lane-torus directional and bidirectional chi), chi on affine families and XOR combinations of states (XOR-triangle), products of chi output bits (pairwise-AND readout), and chi with inverse/complemented/gated/masked/private-direction partners; the open two-state cross-correlation readout prices adjacent monomials between two independent states. The diagonal families here are neither chi readouts in any lane direction nor products of output bits nor cross-state terms: they are the raw slope +1 and slope -1 interaction monomials between lanes of one slice, in both orientations. The content is a three-way exact additivity frontier: no AND gate can be shared between the chi layer and either diagonal orientation, and the two orientations cannot share with each other, even though each diagonal monomial couples lanes that theta and pi move into a common chi row in the next round. The monomial factor-pair set (horizontal, slope +1, slope -1) is disjoint from the horizontal/vertical pair set of directional chi readouts.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving credited keccak-lane-torus-directional-chi-exact-and-frontier",
+      "relationship": "Prices chi readouts along lane directions, whose monomial factor pairs are horizontal and vertical. This result outputs the chi layer plus raw diagonal and anti-diagonal monomials (slope +1 and -1 factor pairs), a disjoint pair set with exact cost 75n."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited keccak-chi-bidirectional-layer-exact-and-frontier",
+      "relationship": "Prices bidirectional chi layer readouts. It does not output diagonal lane-interaction monomials of a single slice or price their sharing against the chi layer."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited keccak-chi-pairwise-and-readout-exact (chi bits plus within-row pairwise products of chi output bits)",
+      "relationship": "Single-slice readout of products of chi outputs within a row. Here the products are diagonal monomials of input lanes across both axes; no output is a product of chi bits."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited keccak-chi-xor-triangle-exact-and (chi(x), chi(y), chi(x xor y) jointly, exactly 15n)",
+      "relationship": "Two-state chi readouts of combined states; interaction terms appear only summed inside chi readouts. This result has one state per slice and outputs the separated diagonal monomials themselves."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2130 (chi(x), chi(y) plus both adjacent cross-correlation families between two states, exactly 20n)",
+      "relationship": "Adjacent cross monomials between two independent states, jointly with both states' chi layers. This result is a single slice geometry: chi layer plus both diagonal orientations within the slice, exact 75n; different input space, output families and factor-pair slopes."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited chi-layer-exact-and-bijective (full chi layer exactly 1,600 ANDs)",
+      "relationship": "Single-layer frontier; this result shows the chi layer plus both diagonal interaction families cost exactly three times the single readout per slice, with no sharing anywhere."
+    }
+  ],
+  "research_direction": "Keccak chi exact AND frontiers for joint readouts over the lane grid and its interaction terms.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Refreshed the local dedup index on 2026-12-17 (keccak-proving: 472 merged submissions, 436 merged artifacts, 300 open PRs at cap) and searched diagonal product/monomial, diagonal cross-correlation, column/vertical product, cross-row monomial, chi after rho/pi and lane torus: no credited or open result states the chi layer plus both diagonal interaction families exact frontier. Nearest neighbours are the credited lane-torus directional chi, bidirectional chi, pairwise-AND and XOR-triangle readouts and open #2130 two-state cross-correlation, distinguished in prior_art. The diagonal polar-probe certificates were derived and checked (probe_eval by decide over the 5x5 grid) before formalizing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-diagonal-interaction-exact-75n.json",
+    "reproduce": "Compile the artifact source assembled as the verifier does (import Init, bundle imports [EthLib.Cryptography.Hash.Keccak.Steps], a fresh namespace wrapping the source) with Lean 4.36.0 --trust=0; exit code 0, no compiler output, and #print axioms Contribution.result lists only propext, Classical.choice, Quot.sound. Or run pnp check research/submissions/keccak-chi-diagonal-interaction-exact-75n.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5865a35F12D555d6C9857d8dA097FECE2384bE6E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the diagonal lane-interaction joint readout target from the refreshed ledger scan, derived the diagonal polar-probe certificates, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "Prices the joint readout of the chi layer and the two diagonal interaction families for n independent 5x5 slices only; it does not price knight-move or distance-two interaction monomials, diagonal products across slices, chi after the theta/rho/pi linear layers, or two or more rounds. The circuit model counts AND gates with XOR/NOT/constants/fanout free, as in the credited exact-frontier records; XOR-gate count, depth, and wire complexity are not priced."
+}
