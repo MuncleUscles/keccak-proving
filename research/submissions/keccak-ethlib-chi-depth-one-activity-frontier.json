@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact depth-one AND-activity frontier for pinned EthLib Keccak chi: expected active AND gates minimum 5n/4 (formal)",
+  "claim": "The root theorem is stated over the pinned EthLib Keccak chi: for every EthLib state A and every one of the 1600 bit positions s, the model row function c s applied to the bits of A (read in the explicit row-major ordering q) equals bit q(s) of EthLib chi A, so the priced outputs are exactly the EthLib chi layer outputs. For n five-bit chi rows, consider every depth-one XOR-AND computation in which each AND gate is the product of two affine forms in the 5n input bits and each chi output is an affine form in the input bits XOR a linear combination of gate outputs. Price a computation by total AND-gate activity: summed over gates, the number of the 2^(5n) input assignments on which the gate output is true. Every such computation has total activity at least 5n*2^(5n-2), and this is attained with 5n gates x_{i+1}x_{i+2} and readouts chi_i=x_i XOR x_{i+2} XOR x_{i+1}x_{i+2}. Hence under uniform inputs the exact minimum expected number of active AND gates is 5n/4; for the full 320-row EthLib Keccak-f[1600] chi layer it is exactly 400. Gate sharing gives no activity discount.",
+  "novelty": "Closest prior chi frontier results count AND/binary gates, or price coefficient incidences, while the probability that a gate output is active is free. This result prices a different resource: expected active AND outputs under uniform inputs, i.e. dynamic AND activity in the depth-one model, anchored directly to the pinned EthLib chi definition. The lower bound is not a gate-count corollary alone: second-difference probes force at least 5n genuinely quadratic gates whose two affine factors are linearly independent, and each such gate is active on at least 2^(5n-2) assignments. The matching monomial construction shows the bound is tight, so sharing gates across outputs cannot reduce total activity below 5n/4 in expectation.",
+  "prior_art": [
+    {
+      "reference": "Own PR #2251 (closed 2026-12-19): same EthLib-chi AND-activity frontier, proof/bundle check failed before merit review.",
+      "relationship": "Diagnostic: untrusted declaration outside bundle namespace, the private match equation of EthLib State.getD, exposed by simp-unfolding chi/State.get/State.getD in the lane-case proof. This submission keeps the identical root statement and mathematics and fixes only the proof: the chi lane formula is proved by 25 definitional rfl cases (chiLane), State.bit is unfolded by a definitional show plus simp only on own arithmetic equations (bitLane), and UInt64/BitVec bit operations use public core lemmas (bitOps). No upstream match/private declaration is referenced."
+    },
+    {
+      "reference": "Own PR #1940 (closed 2026-12-18): same AND-activity frontier stated in core Lean with imports=[].",
+      "relationship": "Terminally rejected by the target rule (root statement used no upstream declaration), 0 points, no merit review. The root statement here quantifies over pinned EthLib Keccak State/chi/State.bit and identifies the model row function with EthLib chi at all 1600 bit positions."
+    },
+    {
+      "reference": "Credited chi exact AND/gate-count frontier results, including keccak-chi-binary-gate-basis-exact-frontier.",
+      "relationship": "Count gates with affine combinations, fanout and readout support free. They do not price how often gate outputs are true, so they give no exact activity frontier."
+    },
+    {
+      "reference": "Open PR #2413: exact energy frontier of EthLib Keccak chi, worst-case 1,600 true gates. Closed PR #1847 (independent masks), #1982 (transition frontier), #2240 (active-AND flip frontier), #2065 (McCormick integrality gap of one row).",
+      "relationship": "PR #2413 prices worst-case, not expected/uniform activity, and not the depth-one affine-factor model optimum 5n/4. The closed items price specific constructions, flips, or one-row relaxations, not a lower bound over all depth-one XOR-AND computations with arbitrary affine gate factors and readouts."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] EthLib chi depth-one XOR-AND circuit AND-gate activity / dynamic energy frontier under uniform inputs",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup refreshed 2026-12-19 via GitHub API: slug absent from research branch (516 submissions, no activity slug); own open keccak PRs 0 (cap slot free after PR2251 terminal invalid); open activity search shows only PR2413 worst-case energy frontier (distinct from expected activity); PR2240/PR2065 now closed. EthLib pin per Policy v7: ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; chi/State/State.bit/State.getD source verified at that pin (getD is the pattern-matching def whose private match equation caused PR2251 bundle failure)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-ethlib-chi-depth-one-activity-frontier.json",
+    "reproduce": "Verify the bundle artifact with Lean 4.36.0: imports=[EthLib.Cryptography.Hash.Keccak.State] (pinned EthLib 212d502f), theorem is Contribution.result, source is 24213 bytes with no import lines and no local notation/macro declarations, lean --trust=0 on import+source exits 0, #print axioms Contribution.result shows only propext, Classical.choice, Quot.sound. No sorry/native_decide/bv_decide. The proof never simp/unfolds EthLib chi/State.get/State.getD: chiLane is 25 definitional rfl cases, bitLane is a definitional show plus simp only on own arithmetic equations, bitOps uses public UInt64/BitVec core lemmas."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc63021383cBCe556b5241804A5D1875b0e05627B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Anchored the depth-one AND-activity frontier to pinned EthLib Keccak chi (root theorem identifies the model row function with EthLib chi bit-by-bit at all 1600 positions), proved the 5n*2^(5n-2) total-activity lower bound by second-difference probe dimension counting plus a per-gate activity floor, and gave the matching 5n-gate monomial construction attaining expected activity 5n/4 (400 for the full chi layer)."
+  },
+  "limitations": "Depth-one only: gate factors are affine in the original input bits and readouts are affine in input bits plus gate outputs. Uniform inputs only; XOR/readout activity, layout, physical energy beyond the AND-activity model, general-depth complexity and prover speed are not claimed. Activity is counted over all input assignments; the EthLib identification is for one chi layer (320 rows), while the frontier is proved for every n."
+}
