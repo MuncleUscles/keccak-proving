@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND frontier of joint Keccak chi and within-lane adjacent products: 3,200 gates, no sharing (EthLib-anchored)",
+  "claim": "Contribution.result proves, anchored to the pinned EthLib Keccak lane width EthLib.Cryptography.Hash.Keccak.W (import EthLib.Cryptography.Hash.Keccak.State, EthLib@212d502f), the exact XOR-AND frontier for computing jointly, on one 5x5xW state A, all 25W chi bits A[i,y,z] xor ((not A[i+1,y,z]) and A[i+2,y,z]) and all 25W within-lane adjacent products A[x,y,z] and A[x,y,z+1] (z cyclic mod W). In the free-XOR model (XOR, NOT, constants, fanout and sharing free; each AND gate multiplies two wires in the XOR-span of the affine input wires and strictly earlier gates; every output lies in the XOR-span of the affine wires and all gates), m AND gates compute both output families iff 50W <= m, at unrestricted depth. For the full Keccak-f[1600] layer W=64 this is exactly 3,200 AND gates: the chi layer and the lane-adjacent product readout share no AND gate at all, so their costs add with zero saving. The lower bound is second-difference probe isolation: the 1,600 chi quadratic pairs {(i+1,y,z),(i+2,y,z)} and the 1,600 lane-adjacent pairs {(x,y,z),(x,y,z+1)} are pairwise distinct unordered input pairs, each probe direction isolates exactly one of the 3,200 outputs, and a counting argument over gate coefficient vectors forces m >= 50W; the upper bound is the explicit two-family construction. The internal theorem is the n-slice form for every lane width n > 2, instantiated at n = W.",
+  "novelty": "No credited, open or closed record prices the within-lane adjacent-product partner. Credited joint results pair chi with its iterates chi^2 and inverse chi (ten per row, sharing), with a global complement (nine per row), with differential/adjacent-difference readouts and with pairwise AND readouts inside a row; open joint partners are chi after pi (depth one), a differential partner, an AND-meet partner, diagonal lane-interaction families and an antipodal fold. The present partner is the third coordinate axis of the 5x5x64 state torus: products of cyclically adjacent bits inside each 64-bit lane, the AND terms that serial-lane hardware and lane-wise carry chains evaluate. Its quadratic pairs are disjoint from every chi pair and from each other, so the exact unrestricted-depth cost is the full sum 3,200 with a probe-isolation lower bound, not a depth-one or sharing-defect count.",
+  "prior_art": [
+    {
+      "reference": "Credited keccak-joint-forward-inverse-exact-ten-per-row and keccak-chi-global-complement-joint-exact-nine-per-row (research branch, keccak-proving)",
+      "relationship": "These price joint chi with inverse chi and with globally complemented chi on the same rows, where shared quadratic pairs cut the joint cost to ten and nine AND gates per row. The present partner is not a chi variant: it is the within-lane adjacent-product readout along the z axis, its pairs are disjoint from all chi pairs, and the joint cost is the full sum 3,200 with no sharing saving."
+    },
+    {
+      "reference": "Open PR #2355, joint Keccak chi layer and both diagonal lane-interaction families cost exactly 75n AND gates; open PR #2034, joint EthLib Keccak chi and differential-partner chi costs exactly 3,200",
+      "relationship": "Those partners live in the (x,y) plane (diagonal lane interactions) or in a second state/difference. Here the partner pairs are vertical, inside one lane at cyclically adjacent bit positions z,z+1; no diagonal or differential partner computes them, and the probe isolation is over the z-axis pairs."
+    },
+    {
+      "reference": "Credited keccak-chi-pairwise-and-readout-exact and keccak-chi-pair-product-and-frontier (research branch, keccak-proving); closed PR #2074, exact AND frontier for Keccak chi pair-product readouts",
+      "relationship": "Pair-product readouts there are products of chi outputs or of row neighbours inside one chi row. The present products are input-bit products of adjacent positions within a lane, computed jointly with the full chi layer; the exactness is the joint no-sharing dichotomy, not a readout price alone."
+    },
+    {
+      "reference": "Credited chi-layer-exact-and-bijective and keccak-chi-local-multiplier-cover-frontier-anchored-v2 (research branch, keccak-proving)",
+      "relationship": "These price one chi layer (1,600 AND) and its operand-locality restriction. Neither computes the lane-adjacent product family, and neither has the cross-axis probe isolation that forces the chi layer and the z-axis products to add with zero sharing."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] chi multiplicative circuit bounds for joint chi and within-lane adjacent-product readouts and sharing impossibility.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Own prior-art search 2026-12-19: listed all 520 research-branch submission slugs of MuncleUscles/keccak-proving via the GitHub git-trees API (adjacent hits only keccak-chi-adjacent-difference-readout-exact-1280, a difference readout, no lane-adjacent product joint frontier); pnp bricks live index for keccak-proving (485 bricks): query 'state string' matched 0, 'within lane' matched 0, 'adjacent product' matched 5 field-width/monomial records, 'lane adjacent' matched 1 gate-rigidity record, none pricing this joint frontier; GitHub PR search in the same repo: 'state-string adjacent' 0, 'lane-adjacent AND' 0, 'within-lane product' only unrelated records, 'adjacent products keccak chi' only correlated-mask/AND-meet/complement records. Closest joint-chi records (inverse/complement sharing, diagonal and differential partners, pair-product readouts) are distinguished in prior_art. Search limits: PR bodies were not read exhaustively.",
+    "sources": [
+      {
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned upstream source checked 2026-12-19; no priority claim over the pinned code itself.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "relationship": "Pinned EthLib module imported by the artifact; the root statement is anchored to EthLib.Cryptography.Hash.Keccak.W from the same pin, giving the 5x5x64 full-layer instantiation.",
+        "title": "EthLib Keccak state by lane and bit index (pinned 212d502f)"
+      }
+    ]
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-chi-lane-adjacent-product-joint-exact-and-frontier.json",
+    "kind": "formal",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 after importing EthLib.Cryptography.Hash.Keccak.State (EthLib@212d502f); theorem Contribution.result, axioms propext/Classical.choice/Quot.sound only. Then run pnp format on both JSON files and pnp check research/submissions/keccak-chi-lane-adjacent-product-joint-exact-and-frontier.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x56b98004B7236BF1190D47c1418018283fc2DA09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-slug, bricks and open/closed PR title searches; formulated the joint chi / within-lane adjacent-product model and the no-sharing frontier; proved the exact iff by second-difference probe isolation over both output families (cross probes vanish because chi pairs and lane-adjacent pairs are disjoint) plus a counting argument, and by the explicit two-family construction; anchored the root statement to EthLib W with the full-layer instantiation and assembled the bundle. AI assistance was used for search, drafting and checking; the contributor reviewed the statement and limits."
+  },
+  "limitations": "Scope is the joint computation of one chi layer and the within-lane cyclic adjacent-product readout on the same state in the free-XOR AND model; this does not price theta/rho/pi/iota, multi-round Keccak-f, or XOR-gate, depth, fanout or register costs, and the lane-adjacent products are a readout family, not a Keccak-f step. The internal n-slice theorem needs n > 2 (for n <= 2 adjacent pairs collide); the anchored instance is n = W = 64."
+}
