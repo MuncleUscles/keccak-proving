@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, open_outputs end to end: the opening at [instance, slot] is the first claim's word-level part on the committed segment outputs",
+  "claim": "Composes the credited pr-176 (Ke.eq_tables: eq_table_serial fills eq(r, .), and eq's tensor split over a concatenated point) into the whole of open_outputs, crates/stable_prover/keccak_gkr/src/open.rs L88-117 at the track's pinned leanVM daa95928, with the StackClaim placement of into_pcs_claims (L28-37). word_weights is slot_weights(shape, claim, 1, segments - 1) read step_by(64); output_words evaluates every slot's committed word column at the instance point by mle_eval and dots against word_weights; open_outputs runs one product_sumcheck on those words against word_weights and returns [instance, slot]. Over any field of characteristic two, with the S segments' states inside the NS = 2^|slot| slots of the stack (25 S <= NS), the selected theorem Kw.open_outputs_complete states: (1) word_weights is exactly seg m * weights[64 lane] on slot 25(m+1)+lane of committed segment output m < S-1 (25 lanes per state), and 0 on segment 0's slots, past the last committed output and on every spare slot; (2) the value output_words returns, the sum the product_sumcheck starts from, is the first claim's part on the committed segment outputs in protocol.rs' format at the word level, sum over m < S-1 and lanes of seg m * weights[64 lane] times that slot's word column at the instance point (for first_claim, weights[64 lane + z] = lanes[lane] * x^z, so the word carries the bit weights and weights[64 lane] = lanes[lane]); (3) for every slot point, the words weighed by eq(slot, .), the value the sumcheck leaves, is the committed stack's multilinear extension at the returned point [instance, slot], instance bits first, which is the StackClaim low_point into_pcs_claims places at the stack offset; (4) that value is invariant under changing every word outside the committed segment outputs: segment 0 and the spare slots, which carry other columns, cannot move it. So the opening speaks of exactly the committed segment outputs the first claim weighs, at the same segment and lane weights, and of nothing else in the stack.",
+  "novelty": "Checked on 2026-12-15 against the research tree (431 submissions), all open PR titles (794) and code search: no submission or open PR touches open_outputs, output_words, word_weights, StackClaim or into_pcs_claims. The credited pr-174/pr-176 compose into open_inputs (keccak-gkr-open-inputs-start), whose limitations state explicitly: 'The ring switch, output_words and open_outputs are not covered'; the credited open-slices record likewise: 'Only slices is covered: output_words, open_outputs, the fold after slices and the opening's sumcheck are not.' This record closes exactly that named gap: the other opening, with its segment-boundary weights (segment 0 and the last segment weigh nothing), spare-slot invariance and StackClaim point, none of which open_inputs models.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/open.rs",
+      "relationship": "word_weights, output_words, open_outputs and into_pcs_claims; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+      "relationship": "Credited. eq tables and tensor split; no opening routine."
+    }
+  ],
+  "research_direction": "Ladder 4: completeness of the pinned stable prover's opening of the Keccak GKR first claim on the committed segment outputs, end to end",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/open.rs",
+        "title": "leanVM stable_prover keccak_gkr open.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-15."
+      }
+    ],
+    "discovery_basis": "The credited open-inputs and open-slices records name output_words/open_outputs as not covered; transcribed word_weights/output_words/open_outputs and composed pr-176 into one statement from the first claim to the StackClaim point."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-open-outputs.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-open-outputs.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-176-7098d9fc14a9-fecb7499cdf2",
+      "use": "Definitions Ke.serial, Ke.eqv. Selected theorem Ke.eq_tables, clause 1 (eq_table_serial entries are eq, reading mle_eval's table) and clause 2 (the tensor split joining eq(instance, x) and eq(slot, .) into eq(instance ++ slot, .)).",
+      "importance": "Turns mle_eval's serial eq table into the instance weights and the returned point [instance, slot] into the stack MLE."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x537Fe69eE121Aa928365199c3fB083D780659C9E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target, transcription, statement and Lean by banglento with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "product_sumcheck's rounds are not modelled: the theorem fixes the vectors it runs on, the value it starts from and leaves, and the point it returns, not its round polynomials. The ring switch and open_inputs are covered elsewhere / not here. Committed words are arbitrary field elements (the F64 words embedded in F128), the field any of characteristic two. Completeness only."
+}
