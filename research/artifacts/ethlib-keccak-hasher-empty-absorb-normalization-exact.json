@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n\nnamespace Contribution\n\nopen EthLib.Cryptography.Hash.Keccak\n\n/-- Empty absorption normalizes an arbitrary pinned `Hasher256` checkpoint:\nthe pending buffer drops to its length modulo the 136-byte rate, empty\nabsorption is the identity exactly on already-normalized checkpoints\n(pending below one rate block), and one empty absorption always reaches\nsuch a checkpoint, so a second empty absorption changes nothing. This is\nthe exact normalization frontier of the incremental Keccak-256 sponge\nentrypoint, with no reachability hypothesis on the checkpoint. -/\ntheorem result : ∀ h : Hasher256,\n    (h.absorb ByteArray.empty).pending.size = h.pending.size % RATE_256 ∧\n    (h.absorb ByteArray.empty = h ↔ h.pending.size < RATE_256) ∧\n    (h.absorb ByteArray.empty).absorb ByteArray.empty =\n      h.absorb ByteArray.empty := by\n  have hpending : ∀ h : Hasher256,\n      (h.absorb ByteArray.empty).pending.size =\n        h.pending.size % RATE_256 := by\n    intro h\n    simp only [Hasher256.absorb, ByteArray.append_empty, RATE_256,\n      ByteArray.size_extract]\n    omega\n  have hident : ∀ h : Hasher256, h.pending.size < RATE_256 →\n      h.absorb ByteArray.empty = h := by\n    intro h hlt\n    obtain ⟨state, pending⟩ := h\n    simp only [Hasher256.absorb, ByteArray.append_empty, RATE_256] at hlt ⊢\n    rw [Nat.div_eq_of_lt hlt]\n    simp only [Nat.mul_zero, ByteArray.extract_zero_size]\n    rfl\n  intro h\n  refine ⟨hpending h, ⟨fun heq => ?_, hident h⟩, ?_⟩\n  · have hsize := congrArg (fun x : Hasher256 => x.pending.size) heq\n    rw [hpending h] at hsize\n    simp only [RATE_256] at hsize ⊢\n    omega\n  · apply hident\n    rw [hpending h]\n    exact Nat.mod_lt _ (by simp [RATE_256])\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
