@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact dependency support of every Keccak theta power: full 192-value classification, max 859 at k=127",
+  "claim": "ThetaPowerSupport.result has seven conjuncts. First, the EthLib lane formula for the Keccak theta step (FIPS 202 3.2.1): for every EthLib state A, theta A = State.ofLanes (fun x y => A.lane x y xor (A.column (x-1) xor rotl (A.column (x+1)) 1)), i.e. EthLib.Cryptography.Hash.Keccak.theta_eq. Second, the exact dependency-support classification of every theta power: with theta the same step written over ZMod 2 on ZMod 5 x ZMod 5 x ZMod 64 states (theta A x y z = A x y z + C (x-1) z + C (x+1) (z-1), C the column parity), supportCard k x y z counts the basis states whose image under theta^[k] is nonzero at (x,y,z), and result proves supportCard k x y z = tableValue (k % 192) for every k and every output bit (x,y,z), where tableValue decodes the 192-entry table packed as one natural packedTable (10 bits per entry, tableValue k = (packedTable / 1024^k) % 1024). The table entries for k=0..191 are [1,11,11,41,11,39,41,99,11,41,39,99,41,99,99,209,11,31,41,91,39,81,99,191,41,99,99,201,99,199,209,411,11,41,31,99,41,99,91,201,39,99,81,199,99,209,191,411,41,91,99,201,99,191,201,419,99,201,199,419,209,411,411,841,11,29,31,59,29,59,51,101,31,51,69,111,59,101,111,219,29,51,59,109,59,111,101,211,51,109,111,219,101,211,219,429,31,59,69,119,51,101,111,211,69,111,119,221,111,219,229,431,59,109,119,211,101,211,211,429,111,219,221,431,219,429,431,859,11,31,29,51,31,69,59,111,29,59,59,101,51,111,101,219,31,69,51,111,69,119,111,229,59,119,101,211,111,221,219,431,29,51,51,109,59,111,109,219,59,101,111,211,101,219,211,429,51,111,109,219,111,229,219,439,101,211,211,421,219,431,429,851]. Reading the table: support is 11 at k=1, 851 at k=191, 841 at k=63, and the largest entry is 859 at k=127, so intermediate powers are strictly denser than both endpoints. The remaining conjuncts state the consequences explicitly: supportCard is periodic with period 192 in k, every supportCard k x y z is at most 859, every supportCard k x y z is odd, theta is bijective, and theta^[192] is the identity on states. Proof: column parities evolve by M=1+T, T=S+tau S^4 on (ZMod 2)^(5x64); M^192=1 by characteristic-two Frobenius, giving period 192; theta^k A = A + ((M^k+1) c) pointwise in y, and M^k expands over submask pairs, so each support value is 5W+-1 for an explicit 320-bit mask weight W, with the 192 values checked by decide in six chunks of 32.",
+  "novelty": "Open PR #1002 gives the k=1 value (11-regular) and open PR #1224 the inverse single-output cost 850 (k=191 endpoint); the credited theta-order frontier gives period 192. No credited or open record classifies the intermediate powers: the support sequence is highly non-monotone (11 at powers of two, 841 at k=63, maximum 859 at k=127, 851 at k=191), so the endpoints do not determine it. The new step is the closed form theta^k A = A + ((M^k+1)c) with the submask expansion of M^k, reducing all 192 values to explicit mask weights, plus translation equivariance giving uniformity over all 1600 output bits for every k simultaneously.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving open PR #1002: Keccak theta linear layer exact 11-regular dependency, influence, single-bit avalanche",
+      "relationship": "Endpoint k=1 only. This submission proves all 192 powers; k=1 value 11 appears as one table entry."
+    },
+    {
+      "reference": "keccak-proving open PR #1224: inverse Keccak theta exact depth ten and exact single-output cost 850 with nonlinear binary gates",
+      "relationship": "Inverse endpoint circuit cost (support 851 minus one). Here 851 is one entry of the full power classification; no circuit-depth claim is made."
+    },
+    {
+      "reference": "keccak-proving credited keccak-theta-order-192-frontier: theta has exact order 192",
+      "relationship": "Gives the period. This work computes the dependency support at every point of the period, which the order alone does not determine."
+    },
+    {
+      "reference": "FIPS 202, Keccak theta step definition",
+      "relationship": "Source of the theta formula formalized here over ZMod 2."
+    }
+  ],
+  "research_direction": "Exact dependency/diffusion profile of the Keccak theta linear layer iterates: support classification over the full period.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202 SHA-3 Standard",
+        "relationship": "Defines the Keccak theta step formalized here.",
+        "priority_evidence": "The theta formula predates this work; only the power-support classification is claimed.",
+        "authors": [
+          "NIST"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched track submissions and open PR titles for theta support/dependency/power results: found #1002 (k=1), #1224 (inverse cost), theta order 192 frontier, minimal polynomial (x^3+1)^64 PR #1160; no intermediate-power support classification. Table first computed by brute-force 1600x1600 GF(2) matrix powers and independently by the submask mask formula, then proved in Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/theta-power-support-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/theta-power-support-exact.json --lean. Locally compiles clean under Lean 4.36.0 with the listed Mathlib imports plus EthLib.Cryptography.Proofs.Hash.Keccak.Basic (table proved by six decide chunks of 32, stderr empty); #print axioms ThetaPowerSupport.result gives only propext, Classical.choice, Quot.sound. Canonical rendered statement (theorem type plus transitive self definitions, export.py rendering) measured locally at 23,504 of 32,768 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1D01bB06984a7106d831ee33CdE294860e25a1A4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original classification, closed-form derivation, computational verification, and Lean proof written for this submission with AI assistance (Muse). No credited bundle dependencies; Mathlib plus the pinned EthLib theta_eq anchor only."
+  },
+  "limitations": "Dependency support of theta iterates alone: rho/pi/chi/iota composition, circuit XOR/AND cost with gate sharing, and depth are not bounded here (single-output inverse cost is PR #1224). Support counts basis-state dependence, which for this linear map equals influence; nonlinear-round diffusion needs the chi layer and is outside scope."
+}
