@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact cut width of 24-round Keccak-f[1600]: every intermediate-state bottleneck needs 1,600 bits, extremal encoders bijective",
+  "claim": "For the pinned EthLib 24-round Keccak-f[1600], consider a cut after r rounds (r <= 24): an arbitrary encoder enc maps the intermediate state rounds 0 r A to w bits, and an arbitrary decoder dec must recover the full output keccakF A from those w bits alone, for every input state A. The exact cut width is 1600 at every cut position: (1) any such pair has w >= 1600, even with nonlinear or noncomputable enc/dec, because A |-> enc (rounds 0 r A) is injective (dec after it is the injective keccakF) and there are 2^1600 states; (2) w = 1600 is attained by carrying the intermediate state's own 1600 bits and running the remaining 24-r rounds; (3) every extremal encoder at width 1600 is bijective, a lossless recoding of the full state, so no state information can be discarded or merged at any round boundary of a circuit, checkpoint, or GKR state claim separating the first r rounds from the rest; (4) by contrast, recovering only the first 256 output bits (the keccak256 squeeze width) from a cut after r rounds has exact width 256: every 256-bit string occurs as those output bits, so fewer cut bits collide, and emitting the first 256 bits of the remaining rounds attains it.",
+  "novelty": "No credited brick, research slug, or open/merged PR in keccak-proving determines the width of an arbitrary-encoder intermediate-state cut for the full 24-round permutation: searches for bottleneck, cut width, intermediate-state encoder/decoder and extremal encoder return no such result (nearest are folded chi cut columns at cubic degree, lane-bank index coding with side information, and a linear sketch of chi row parities). Prior circuit results bound AND count, AND-depth and negation count, and GKR results bound layer claims and witness tables, but none isolates the information width that must cross a round-boundary cut: this submission proves it is exactly the full 1600-bit state at every cut position, classifies extremal encoders as bijective, and contrasts the exact 256-bit width when only the squeeze output must cross the cut.",
+  "prior_art": [
+    {
+      "reference": "PR #638 (closed): folding Keccak-f[1600] in pairs, 960 binary cut columns at cubic degree, none at quartic",
+      "relationship": "That cut counts columns of a restricted cubic-degree folding representation. Here the encoder is arbitrary (any function of the intermediate state) and the decoder must recover the exact full output; the width is then forced to the full 1600 bits at every round cut, with bijective extremals. Different model, different frontier value, and the squeeze-only 256-bit contrast is new."
+    },
+    {
+      "reference": "PR #1242 (closed): recovering all 320 Keccak chi row parities from a linear sketch needs exactly 1,600 bits",
+      "relationship": "That result restricts to linear sketches of one chi layer's row parities. This work allows arbitrary nonlinear encoders of the intermediate state after any number r <= 24 of full rounds and requires recovery of the complete 24-round output, plus the extremal-encoder classification and the 256-bit squeeze cut."
+    },
+    {
+      "reference": "Credited pr-109: exposing every complete intermediate state by affine readout needs at least 38,400 AND gates",
+      "relationship": "That bound counts AND gates when all 25 round-boundary states are exposed affinely. This submission bounds the information width of a single cut with arbitrary encoder/decoder, independent of gate count: one cut already forces 1600 bits, so no checkpoint or GKR state claim between rounds can compress the state."
+    },
+    {
+      "reference": "EthLib pinned Keccak specification and proofs (rounds, rounds_add, rounds_injective, keccakF_eq_rounds, keccakF_injective, State.ext_bit, State.equivFn)",
+      "relationship": "Upstream lemmas identify keccakF with rounds 0..23, split round runs at any cut, and give injectivity of round runs and of keccakF. The contribution is the cut-width frontier, extremal classification, and squeeze-width contrast built on them; upstream states no cut or compression bound."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] circuit/GKR state-claim cost: exact intermediate-state cut width",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup 2026-12-19: local credited claims (425), brick titles and research slug index plus GitHub searches in keccak-proving for bottleneck, cut width, intermediate-state encoder/decoder, extremal encoder and the slug; no occupying result, nearest neighbours disclosed in prior_art. Proof built directly against pinned EthLib rounds/keccakF."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-intermediate-state-cut-width-frontier.json",
+    "reproduce": "Run pnp check on this submission (static), or compile the bundle source with Lean 4.36.0 --trust=0 importing EthLib.Cryptography.Proofs.Hash.Keccak.Rounds and Mathlib.SetTheory.Cardinal.NatCard at the pinned Policy v7 stack; exits 0 and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x84E033762a0386dF7F2434aA27ad071Bb03ba708",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined the round-boundary cut model inline in the root statement (arbitrary encoder of rounds 0 r A, arbitrary decoder recovering keccakF A), proved the 1600-bit lower bound by injectivity and state counting through the 25 lanes, attainment by carrying the intermediate state bits, bijectivity of every extremal encoder, and the exact 256-bit squeeze cut width."
+  },
+  "limitations": "The model measures information width across a single round-boundary cut with arbitrary encoder/decoder; it does not bound AND-gate count, AND-depth, or the size of a GKR proof, and it does not forbid compressing state jointly with side information that depends on the input through another channel. The 256-bit part concerns the first 256 output bits of keccakF (squeeze width), not a full pad10*1 keccak256 message circuit."
+}
