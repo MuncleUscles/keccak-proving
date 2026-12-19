@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Bounded-window workspace for leanVM Keccak GKR commitments",
+  "claim": "C63.compact_commit proves that every active flat slot-major commitment entry read through its generating window equals the baseline EthLib checkpoint lane word. For T block tables including one shared padding table when needed, K positive window width and S committed slots, the maximum live returned-table payload is exactly 512*S*min(T,K) words. The companion schedule lemmas give one window and local offset for each producer call.",
+  "novelty": "The pinned commit_states collects every real block table before scattering. Consecutive windows permit release of those tables after disjoint writes, without changing the block producer, the shared padding job or the final layout. The reduction also applies to full batches without padding.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/262",
+      "relationship": "Establishes the chunk map, shared padding and slot-major layout. Scheduling and workspace are outside its theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/499",
+      "relationship": "Changes later retained trace reconstruction, not the commit_states table lifetime."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/500",
+      "relationship": "Changes zero-input padding computation but retains the eager collection of real blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1638",
+      "relationship": "Changes the destination stride when growing an existing commitment. This schedule keeps the destination stride fixed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1640",
+      "relationship": "Prunes a partial tile transpose within a producer. This schedule leaves the producer opaque. Mentioned for priority."
+    }
+  ],
+  "research_direction": "Working memory for Keccak-specific GKR witness commitments",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs#L183-L225",
+        "title": "leanVM commit_states",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the pinned Rust chunking, padding and slot-major scatter refined by the windowed schedule.",
+        "priority_evidence": "Exact daa95928 source blob and credited layout theorem are recorded in the Stage 02 evidence."
+      }
+    ],
+    "discovery_basis": "Analyze which returned tables must remain live between the block producer and the disjoint slot-column scatter."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-bounded-commit-workspace.json",
+    "reproduce": "Check C63.compact_commit with the pinned Policy v7 verifier. The source retains the Stage 01 native theorem and the one-job/one-window schedule lemmas."
+  },
+  "dependencies": [],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "alaminvyn directed the research. Codex developed the scheduling proof, replay and verification."
+  },
+  "limitations": "The payload count excludes input storage, output, allocator metadata, in-flight run_block scratch and the later retained trace. Runtime and process RSS were not measured. The Rust source mapping and replay harness are separate from the Lean theorem. The Rust build and production replay are unverified."
+}
