@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Steps"
+  ],
+  "source": "namespace Contribution\ndef X(a b:Nat):=a^^^b\ndef A(a b:Nat):=a&&&b\ndef E(a b:Nat):=a==b\ndef rt(x:Nat):=A (Nat.lor (x>>>1) (x<<<4)) 31\ndef q(x:Nat):=rt (rt x)\ndef ch(x:Nat):=A (X x (A (X 31 (rt x)) (q x))) 31\ndef iv(y:Nat):=A (X y (X (A (X 31 (rt y)) (q y)) (A (A (X 31 (rt (q y))) (q (q y))) (X 31 (rt y))))) 31\ndef hw(x:Nat):=[1,2,4,8,16].countP fun m=>!E (A x m) 0\ndef bc(a b:Nat):=((List.range 32).filter fun x=>E (X (iv (X (ch x) b)) (iv (X (ch (X x a)) b))) a).length\ndef cb(a k:Nat):=((List.range 32).filter fun b=>E (bc a b) k).length\ndef tr(a:Nat):=hw (A a (A (rt a) (q a)))\ntheorem p:∀x<32,iv (ch x)=x∧ch (iv x)=x:=by decide\ntheorem s:∀a<32,(List.range 32).all (fun b=>[0,2,4,8,12,16,32].contains (bc a b))=true:=by decide\ntheorem c1:∀a<32,hw a=1→cb a 16=6:=by decide\ntheorem c2:∀a<32,hw a=2∨(hw a=3∧tr a=0)→cb a 12=2:=by decide\ntheorem c3:∀a<32,4≤hw a∨1≤tr a→cb a 2=16∧cb a 0=15:=by decide\ntheorem result:(∀A,EthLib.Cryptography.Hash.Keccak.chi A=EthLib.Cryptography.Hash.Keccak.State.ofLanes fun x y=>A.lane x y^^^(~~~A.lane (x+1) y&&&A.lane (x+2) y))∧(∀x<32,iv (ch x)=x∧ch (iv x)=x)∧(∀a<32,(List.range 32).all (fun b=>[0,2,4,8,12,16,32].contains (bc a b))=true)∧(∀a<32,hw a=1→cb a 16=6)∧(∀a<32,hw a=2∨(hw a=3∧tr a=0)→cb a 12=2)∧(∀a<32,4≤hw a∨1≤tr a→cb a 2=16∧cb a 0=15):=\n ⟨EthLib.Cryptography.Hash.Keccak.chi_eq,p,s,c1,c2,c3⟩\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
