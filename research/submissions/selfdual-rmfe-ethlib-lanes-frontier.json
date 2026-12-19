@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Self-dual (adjoint) RMFE exact widths 3/7/9 at k=2/3/4 and EthLib LANES width floor 49",
+  "claim": "For GF(2) RMFE with decoder forced to be the encoder transpose (multiplication in GF(2)[x]/(x^d) read out through the same encoder rows, trilinear condition tri e d a b c = (a==b && b==c) for a,b,c<k), Contribution.result proves three things. (1) Every self-dual RMFE of k channels and width d satisfies 2*k-1<=d: squares are supported on even positions, forcing the k rows to be independent in the (d+1)/2 even coordinates. (2) The exact frontier at small k is an iff: for k in {2,3,4}, SelfDual k d holds iff (k=2 and 3<=d) or (k=3 and 7<=d) or (k=4 and 9<=d); so the minimum self-dual widths are exactly 3, 7, 9, strictly above the general floor 2*k-1 already at k=3 (7 not 5) and k=4 (9 not 7). (3) Anchored at the pinned EthLib Keccak lane count: SelfDual EthLib.Cryptography.Hash.Keccak.LANES d implies 49<=d, i.e. self-dually packing one channel per Keccak-f[1600] lane (LANES=25) needs width at least 49. No macro, notation or syntax declaration is used anywhere in the bundle source.",
+  "novelty": "First exact existence classification for self-dual/adjoint RMFE on this track: decoder equals encoder transpose, a constraint no credited RMFE family imposes (direct-sum, erasure, symmetric-encoder, palindromic and same-encoder trilinear families all keep a free or differently constrained decoder). The structural point is the even-support square identity forcing row independence in half the coordinates, combined with exact small-width exclusion showing the adjoint constraint costs strictly more than the 2*k-1 floor at k=3 and k=4, unlike palindromic packing where 2*k-1 is attained.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR 2198, own earlier self-dual RMFE submission (closed invalid, never merit-reviewed)",
+      "relationship": "Same exact widths, but that bundle declared a Lean macro inside the bundle namespace and had no upstream anchor, so static intake closed it before merit review. This bundle removes every macro/notation/syntax declaration, restructures the root into three parts, and anchors the third part at pinned EthLib LANES."
+    },
+    {
+      "reference": "keccak-proving PR 2063 (open), palindromic binary RMFE exact width 2k-1",
+      "relationship": "Reflection-symmetric codewords with a free decoder attain width exactly 2*k-1. Here the decoder is the encoder transpose and the exact minima 7 and 9 at k=3,4 strictly exceed 2*k-1; different constraint, different frontier."
+    },
+    {
+      "reference": "keccak-proving PR 2068 (merged), symmetric-encoder binary polynomial RMFE",
+      "relationship": "Both multiplicands share one linear encoder but the decoder is a free linear readout of the unreduced product. Here readout is through the encoder rows themselves in the truncated ring GF(2)[x]/(x^d); the adjoint constraint is the object measured."
+    },
+    {
+      "reference": "keccak-proving PR 1151, direct-sum RMFE composition; PR 1090, erasure RMFE",
+      "relationship": "Additive concatenation and deleted-coordinate recovery with free decoders. No concatenation or erasure here; the cost measured is encoder/decoder self-duality."
+    },
+    {
+      "reference": "keccak-proving PR 1143 (merged), same-encoder trilinear RMFE coefficient-read frontier",
+      "relationship": "One packing map for three operands with an arbitrary decoder reading fixed coefficients. Here two operands, decoder fixed to the transpose, and the frontier is in width, not read count."
+    }
+  ],
+  "research_direction": "GF(2) RMFE packing structure: constrained encoder/decoder duality",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-way dedup rerun 2026-12-19: credited slugs grep selfdual/self-dual/adjoint hits only verifier-linear-transpose-adjoint (lambda transpose, different object); bricks index (370) selfdual/self-dual/adjoint 0 hits; GitHub search repo:MuncleUscles/keccak-proving selfdual/adjoint RMFE/decoder transpose RMFE hits only own closed-invalid PR 2198 plus adjacent palindromic PR 2063 and symmetric-encoder PR 2068, both distinguished in prior_art. Widths cross-checked with z3 earlier (k=5 infeasible at d=10,11; not claimed)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/selfdual-rmfe-ethlib-lanes-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak] at EthLib pin 212d502f4cdecf59985e427a7c31e5a623be5416. Theorem Contribution.result. Locally verified against a replica with verbatim pinned LANES/L/W definitions prepended: lean --trust=0 exit 0, axioms propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide/macro/notation/syntax. Hosted check against the real EthLib import graph is still required before submission."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x69d3f440CA63A7fbf33dE925b9eF38C442329F12",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored the self-dual RMFE classification proof, witnesses, EthLib LANES anchor and submission record with AI assistance; widths independently cross-checked with z3."
+  },
+  "limitations": "Exactness for k=3,4 uses kernel-checked finite search over row masks with symmetry breaking (local replica run 4m25s wall under concurrent load), so hosted checker budget is a risk. The general floor 2*k-1 is not tight in general (k=3,4 already exceed it) and no exact width is claimed for k>=5. The model is the truncated ring GF(2)[x]/(x^d) with transpose readout, not the unreduced-product free-decoder RMFE model; the LANES part is the general floor evaluated at the pinned lane count, included as the EthLib anchor."
+}
