@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND frontier for Keccak chi correction-term input products: offsets zero, three and four cost two gates, offset two costs one, offset one is zero",
+  "claim": "Contribution.result proves the exact total multiplicative (AND-gate, affine/XOR free, counted from the raw row input x) complexity of every product corr_i(x) * x_{i+d} of a Keccak chi correction term with a raw input bit over GF(2), where corr_i(x) = (1+x_{i+1})*x_{i+2} is the output of the single AND gate of chi output i, anchored to the pinned EthLib Keccak chi step by its a0 equation. In the statement O is affine (zero gates), P is affine plus one product of affine forms (at most one gate), and Q is a one-gate function times an affine form (at most two gates: the gate computing the one-gate function, then one product with the affine form). Offset 1 is identically zero (O), since the correction term is annihilated by x_{i+1}; offset 2 is the correction term itself and costs exactly one gate (P and not O, by its unit quadratic ANF coefficient at {i+1,i+2}). Offsets 0, 3 and 4 cost exactly two gates: the correction gate followed by one product with the raw input bit attains Q, and cubic ANF coefficients at {i,i+1,i+2}, {i+1,i+2,i+3} and {i+1,i+2,i+4} respectively rule out P, since every one-gate circuit has vanishing cubic ANF coefficients. The offset profile is 2,0,1,2,2 for every position i on the 5-cycle; per row of the 320-row layer one such product costs at most 320 AND gates at offset 2, zero at offset 1, and at most 640 at offsets 0, 3 and 4.",
+  "novelty": "Prior chi AND work prices the full row/layer, mask readouts of the outputs, output-output pair products, input-output cross products chi(x)_i*x_{i+d}, correction flip-count indicators and the correction sparsity census. The product of a correction term itself, i.e. of an AND-gate output inside the chi row, with a raw input bit was not priced: it is the readout that arises when a checker multiplies a correction witness by an input-side selector, and its exact cost has the profile 2,0,1,2,2 driven by annihilation at offset 1 and idempotence at offset 2, collapses no output-input product has. Searches for correction-input, correction-product and correction-term terms across credited slugs (423), the bricks index (427 submissions) and GitHub PR titles (2127 PRs to #2131, refreshed 2026-12-16) found no such result.",
+  "prior_art": [
+    {
+      "reference": "keccak-chi-input-output-cross-product-and-frontier (local queue candidate, same pipeline): exact AND frontier for chi(x)_i * x_{i+d} with profile 2,1,1,2,2",
+      "relationship": "Prices products of a chi output bit with a raw input bit. Here one factor is the correction term corr_i = chi(x)_i + x_i alone: the profile is 2,0,1,2,2, with annihilation at offset 1 and idempotence at offset 2 replacing the factoring collapses of the output product."
+    },
+    {
+      "reference": "keccak-proving open PR #1912: Keccak chi input-output feedback exact AND frontier: 3200 jointly with standard chi, no sharing",
+      "relationship": "Prices joint input-output feedback for the whole layer jointly with standard chi. Here a single correction-term input product of one row is priced individually in total gates by offset."
+    },
+    {
+      "reference": "keccak-proving PR #650: Exact Keccak chi correction sparsity: at most 2 flips per row, census 2/20/10, sharp 640 per state",
+      "relationship": "Counts how many correction terms are nonzero per row. Here one correction term is multiplied by a raw input bit and priced in AND gates by offset; the census states no such cost."
+    },
+    {
+      "reference": "keccak-proving open PR #2074: Exact AND frontier for Keccak chi pair-product readouts: adjacent output pairs cost two AND gates, distance-two pairs cost three",
+      "relationship": "Prices products of two chi output bits. Here one factor is a correction term and the other a raw input bit, with profile 2,0,1,2,2."
+    }
+  ],
+  "research_direction": "keccak: exact AND-gate frontier of correction-term input products of the chi row, by cyclic offset.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Algorithm 4), whose correction terms are priced here; the Lean statement anchors to the pinned EthLib Keccak chi step by its a0 equation.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "ANF computation over the 32 row inputs showed corr_i*x_{i+1} = 0 by annihilation, corr_i*x_{i+2} = corr_i by idempotence, and offsets 0, 3, 4 have degree three with a single cubic monomial each and factor through the correction gate plus one product with the raw bit. Lower bounds are ANF-coefficient obstructions: affine circuits have no quadratic coefficients and one-gate circuits have no cubic coefficients, proved by Mobius inversion over subcubes. Formalized in Lean over ZMod 2 with the pinned EthLib Keccak chi anchor; finite checks are only over the 32 row inputs and 5 positions. Duplication checked against credited slugs, the bricks index and open/closed/merged PR titles; distinct from output-input cross products, joint feedback, correction census and pair products."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-correction-input-product-and-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed imports (Mathlib + EthLib.Cryptography.Hash.Keccak), lean --trust=0; audit Contribution.result axioms: propext, Classical.choice, Quot.sound only; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x117287C246f2Db1dE3c521F6675f8c6268cE1aA6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of credited slugs, bricks index and PR titles; ANF computation; exact offset classification; Lean formalization with ANF-coefficient lower bounds; submission record drafting."
+  },
+  "limitations": "One correction-term input product of a single chi row at a time, total gates from the raw input with affine/XOR free. Joint readout of several such products, products of a correction term with affine forms of several input bits, and cross-row products are not priced here."
+}
