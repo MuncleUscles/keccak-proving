@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND frontier for Keccak chi adjacent input-pair products: offset one costs one gate, offsets zero, two, three, four cost two",
+  "claim": "Contribution.result proves the exact total multiplicative (AND-gate, affine/XOR free, counted from the raw row input x) complexity of chi(x)_i*(x_{i+d}+x_{i+d+1}) for one Keccak chi row over GF(2), anchored to the pinned EthLib Keccak chi step ((chi State.zero).a0 = 0; h is its row formula x_i+(1+x_{i+1})*x_{i+2}). In the statement Z is affine computability, G is one AND gate (affine plus a product of two affine forms), and W is an explicit two-gate form: some one-gate g with f = affine + (affine+g)*affine. Offset 1 costs exactly one gate: chi(x)_i*(x_{i+1}+x_{i+2}) = (x_i+x_{i+2})*(x_{i+1}+x_{i+2}), and it is not affine since its x_i*x_{i+1} ANF coefficient is 1. Offsets 0, 2, 3, 4 cost exactly two gates: with g the chi correction term (1+x_{i+1})*x_{i+2}, chi(x)_i = x_i+g, so one further product with the adjacent input-pair sum attains each (W), while cubic ANF coefficients x_i*x_{i+1}*x_{i+2} (offsets 0 and 4) and x_{i+1}*x_{i+2}*x_{i+3} (offsets 2 and 3) rule out one gate. The offset profile is therefore 2,1,2,2,2 at every position i.",
+  "novelty": "Prior chi AND work prices the full row/layer, mask (linear) readouts, output-output pair products, single input-output cross products chi(x)_i*x_{i+d}, and quadratic readouts by extra gates after a free chi row. Gating a chi output bit by the sum of two adjacent raw input bits, priced in total gates from the raw input, was not priced: only the pair starting at offset 1, the two bits chi itself reads nonlinearly, collapses to one gate, giving the profile 2,1,2,2,2. Searches for input-pair, pair-gated, adjacent-input and affine-pair across credited slugs (423), the bricks index (427 submissions) and GitHub PR titles (2127 to #2131, refreshed 2026-12-16) found no such result.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving open PR #2074: Exact AND frontier for Keccak chi pair-product readouts: adjacent output pairs cost two AND gates, distance-two pairs cost three",
+      "relationship": "Prices output-output pair products chi(x)_i*chi(x)_j. Here one chi output is gated by an adjacent raw input-pair sum; the offset-1 collapse and 2,1,2,2,2 profile are different functions and costs."
+    },
+    {
+      "reference": "keccak-proving PR #681: Masked Keccak chi readout: exactly |L| AND gates for every mask and row placement",
+      "relationship": "Prices linear mask readouts of chi outputs. Here the readout is quadratic, a chi output times an affine input-pair sum, priced in total gates by offset."
+    },
+    {
+      "reference": "keccak-proving open PR #2056: Exact AND frontier of quadratic Keccak chi readouts: one extra AND iff all principal Pfaffians vanish",
+      "relationship": "Counts extra AND gates over affine forms of the chi row bits with the chi layer free. Here total gates from the raw input are counted for the specific input-pair-gated products, including the chi correction gate."
+    },
+    {
+      "reference": "keccak-proving PR #1262: Complete pairwise-AND readout of the Keccak chi layer costs exactly 15 AND gates per row",
+      "relationship": "Prices all ten output-output pair products jointly. Here a single input-pair-gated chi output is priced individually; no joint readout states these costs."
+    },
+    {
+      "reference": "keccak-proving open PR #2532 (same author, in judging): Exact AND frontier for Keccak chi adjacent-sum input products: offset two costs one gate",
+      "relationship": "Prices (chi(x)_i+chi(x)_{i+1})*x_{i+d}, an adjacent output-sum gated by one raw input bit, collapse at offset 2. Here a single chi output chi(x)_i is gated by an adjacent raw input-pair sum (x_{i+d}+x_{i+d+1}), collapse at offset 1, profile 2,1,2,2,2: different function family and different exceptional offset."
+    },
+    {
+      "reference": "keccak-proving PRs #2316/#2318 (same author, merit-rejected 0 points): correction-term xor-offset / correction-input-product frontiers",
+      "relationship": "Those priced chi correction terms and were rejected on merit; this submission prices no correction term, it classifies input-pair-gated chi outputs by offset with an exact one-gate collapse at offset 1."
+    }
+  ],
+  "research_direction": "keccak: exact AND-gate frontier of a chi output bit gated by an adjacent raw input-pair sum, by cyclic offset.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Algorithm 4), whose row functions are priced here; the Lean statement anchors to the pinned EthLib Keccak chi step.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "ANF computation over the 32 row inputs showed chi(x)_i*(x_{i+1}+x_{i+2}) factors as (x_i+x_{i+2})*(x_{i+1}+x_{i+2}) of degree two, while the other four offsets have degree three with the cubic monomials named in the claim. The chi correction gate plus one product attains every offset in two gates. Lower bounds are ANF-coefficient obstructions proved by Mobius inversion over subcubes: affine circuits have no quadratic coefficients and one-gate circuits have no cubic coefficients. Formalized in Lean over ZMod 2 with the pinned EthLib Keccak chi anchor; finite checks only over the 32 row inputs and 5 positions. Duplication checked against credited slugs, bricks index and open/closed/merged PR titles."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-adjacent-input-pair-product-and-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed imports (Mathlib + EthLib.Cryptography.Hash.Keccak), lean --trust=0; audit Contribution.result axioms: propext, Classical.choice, Quot.sound only; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x117287C246f2Db1dE3c521F6675f8c6268cE1aA6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of credited slugs, bricks index and PR titles; ANF computation; exact offset classification; Lean formalization with ANF-coefficient lower bounds; submission record drafting."
+  },
+  "limitations": "One chi row input-pair-gated output at a time, total gates from the raw input with affine/XOR free. Gating by wider affine input forms, joint readout of several gated outputs, and cross-row products are not priced here."
+}
