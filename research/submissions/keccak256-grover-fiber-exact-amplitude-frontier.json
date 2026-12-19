@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Grover amplitude frontier for the EthLib keccak256 preimage fiber: success t(q+1)^2/(4*2^256) to t(2q+1)^2/2^256 for t preimages (formal)",
+  "claim": "KG.result proves, anchored to the pinned EthLib declaration EthLib.Cryptography.Hash.Keccak.keccak256, the exact Grover quantum query frontier for preimage search over 32-byte messages. For every target digest d there is a natural t, the exact number of 32-byte messages msg with keccak256 msg = d (Fin t is equivalent to that fiber and t <= 2^256, so in particular t = 0 iff no 32-byte preimage exists), such that for every q the scaled Grover amplitudes A_q (per marked preimage) and B_q (per unmarked message), started at A_0 = B_0 = 1 and iterated by phase oracle plus diffusion, satisfy: (1) the norm identity t*A_q^2 + (2^256 - t)*B_q^2 = 2^256, hence success t*A_q^2/2^256 <= 1; (2) success probability t*A_q^2/2^256 <= t*(2q+1)^2/2^256, because the exact gain identity ((2^256-t)*B - t*A)^2 = 2^256*(t*A^2+(2^256-t)*B^2) - t*(2^256-t)*(A+B)^2 caps the per-iteration scaled-amplitude gain at exactly 2; (3) if t >= 1 and 4*t*(2q+1)^2 <= 2^256 then A_q >= (q+1)/2, so success >= t*(q+1)^2/(4*2^256): amplitude grows linearly, slope between 1/2 and 2 per iteration. For a unique preimage (t = 1): success < 1/4 below q = 2^125 iterations and >= 1/1024 at q = 2^124 - 1, so constant success needs Theta(2^128) Grover iterations, the square root of the classical scale, with the fiber size t pricing multi-preimage targets exactly as t*(q/2^128)^2 up to the stated constants.",
+  "novelty": "New step: the quantum query frontier for EthLib keccak256 preimage, priced exactly in terms of the actual preimage fiber size t of the pinned upstream keccak256, not an abstract marked set. Credited and open sponge work prices classical queries (collision birthday product, indifferentiability) and circuit AND counts; no credited or open record states a Grover amplitude law, a per-iteration gain cap, or a quantum iteration threshold for keccak256. The gain identity is exact for every fiber size t (the t*(2^256-t)*(A+B)^2 deficit term is the whole slack), giving a two-sided sandwich with explicit constants. It is not a corollary of classical query counting: classical success scales as q/2^256, here success scales as t*q^2/2^256 with the square-root threshold, and the proof is amplitude dynamics (norm invariant plus gain identity) over the keccak256 fiber.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1399",
+      "relationship": "Closed without claim, ours: single-target Grover amplitude frontier stated abstractly over core Lean (imports []), which does not anchor to an upstream declaration. This submission supersedes it: the marked set is the actual fiber of EthLib keccak256 over 32-byte messages, t is proved to be its exact cardinality (with t = 0 iff empty), and the dynamics, gain identity and sandwich are generalized from one marked item to every fiber size t."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1260",
+      "relationship": "Closed, ours: exact classical multi-target preimage query frontier, success 1-(1-t/2^256)^q in the random-oracle model, adaptivity buys nothing. Classical queries only and abstract; here the query model is Grover iteration against the EthLib keccak256 fiber, success scales quadratically in q, and constant success needs Theta(2^128/sqrt(t)) iterations rather than order 2^256/t classical queries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+      "relationship": "Credited: tight sponge indifferentiability for keccak256. It bounds classical distinguishing advantage of the sponge construction; it does not state Grover amplitude dynamics, a per-iteration gain cap, or a quantum preimage iteration threshold in terms of the fiber size."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/920",
+      "relationship": "Open: exact Keccak-256 sponge collision frontier, capacity factor over the random-oracle birthday product. Prices classical output collisions among q inputs; this submission prices quantum preimage amplitude growth over q Grover iterations against a fixed digest fiber, a different event and model."
+    }
+  ],
+  "research_direction": "Keccak-256 sponge security: exact Grover quantum query frontier for the EthLib keccak256 preimage fiber",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate check 2026-12-15, three gates: (1) credited ledger: all 433 research-branch submission slugs scanned for grover/quantum/amplitude/preimage/multitarget (zero hits; fiber hits are annex-c capacity fibers and prefix-reuse fibers, unrelated); (2) bricks index (388 indexed, keccak-proving): queries grover, quantum, amplitude, preimage all zero matches; (3) GitHub PR search: amplitude hits only our closed unanchored #1399, grover hits #1399 plus a body mention in TFHE #1362, quantum hits are body mentions in unrelated chi/GKR PRs. Anchoring: root statement quantifies over the fiber of pinned EthLib.Cryptography.Hash.Keccak.keccak256 (EthLib commit 212d502f) over 32-byte messages; t is its exact cardinality via Fintype.card, proved in the same theorem. Formalized from scratch: t-marked scaled-amplitude rational dynamics, norm invariant, exact gain identity with t*(N-t)*(A+B)^2 deficit, slope sandwich."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-grover-fiber-exact-amplitude-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak256-grover-fiber-exact-amplitude-frontier.json under Policy v7; locally the artifact source with its imports compiles under Lean 4.36.0 --trust=0 -DwarningAsError=true exit 0 (EthLib Keccak module built from pinned commit 212d502f) and #print axioms KG.result = propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7D1A8F6d88F83E46AFd42fFfE9b44C6cDb04958a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after the three-gate duplicate check, anchored the marked set to the EthLib keccak256 preimage fiber, derived the t-marked gain identity and slope sandwich, formalized and verified the proof, and prepared the submission.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Grover iteration model: exact phase oracle for the keccak256 fiber and exact diffusion over the 2^256 32-byte messages, noiseless iterations; success probability is t*A_q^2/2^256 in the symmetric two-amplitude subspace, which is exact for a marked set of size t. This prices the Grover algorithm's iteration count two-sidedly for the actual EthLib keccak256 fiber; it is not a lower bound against arbitrary quantum algorithms (no BBBV/adversary-method claim), and oracle implementation cost per iteration (Keccak circuit AND/Toffoli count), error correction overhead, messages of other lengths, and the sponge indifferentiability transfer are not reproved here. The lower slope bound is stated in the pre-threshold regime 4*t*(2q+1)^2 <= 2^256 with t >= 1, which covers the constant-success crossing for small fibers; past the peak, Grover amplitude oscillates and the sandwich does not claim monotonicity."
+}
