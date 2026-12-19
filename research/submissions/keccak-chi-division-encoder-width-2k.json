@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Division packing Keccak chi AND channels needs exact width 2k (formal)",
+  "claim": "KeccakChiDivisionFin.division_chi_fin_encoder_width_ge proves an exact width frontier for packing Keccak chi AND channels by one field division. Let k be the number of selected bit positions of the Keccak-f[1600] state, so k <= LANES * W for the EthLib constants LANES and W, with the selected positions enumerated by Fin k. Let K be a field with a GF(2)-algebra structure and GF(2)-dimension d, let E, F : (Fin k -> GF(2)) -> K be arbitrary encoders with F never taking the value 0, and let D : K -> (Fin k -> GF(2)) be a GF(2)-linear decoder. If D (E x / F y) = (x_i * y_i)_i for all x y (one field division decodes the AND product at every selected state position, the nonlinear term of the chi step), then 2k <= d. Division therefore costs exactly one coefficient over the asymmetric multiplication floor 2k-1, and saves one against the 2k+1 floor when both multiplication encoders never vanish. Proof: E is injective (decode against the all-ones operand) and D is surjective, so dim ker D = d-k. The 2^k zero-operand quotients E x / F 0 are distinct (cancel the nonzero denominator F 0, then use injectivity of E) and lie in ker D, so 2^k <= 2^(d-k). The bound is sharp for every k >= 1 by interpolation (stated here, not formalized): in GF(2^(2k)), take E x = P_x(a) with P_x interpolating x at channel points p_i, F y = (Q_y(a))^(-1) with Q_y interpolating y at the p_i and Q_y(r)=1 at an extra point r, so the denominator never vanishes, and decode R(a) to (R(p_i))_i. Proved in Lean 4.36.0 with Mathlib and EthLib; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked 2026-12-17 against all 386 records in contrib-keccak-proving/research/submissions/ (slugs, titles and claims; the only division-packing hit is this project's own unsubmitted local Finset-indexed reserve, never opened as a PR, and no denominator-encoder or one-sided-nonvanishing record), the bricks index (1970 entries), and GitHub PR search in MuncleUscles/keccak-proving (division encoder: no RMFE packing PR; the new slug has 0 hits). Credited and prior RMFE width results pack by one field multiplication and bound width by encoder/decoder type (asymmetric arbitrary encoders 2k-1, decoder-annihilated 2k, never-vanishing encoders 2k+1, shared linear 2k+1). This is a new structural family: the packing operation is field division, not multiplication. After inverting the denominator encoder it is exactly one-sided nonvanishing multiplication packing, which no prior record isolates; the numerator encoder may vanish. The exact frontier 2k sits strictly between 2k-1 and 2k+1. Formulation note: channels are enumerated by Fin k with the EthLib bound k <= LANES * W, rather than by a Finset subtype, keeping the canonical statement small; the neighbouring Finset-indexed and span-equality formulations in PRs #1948 and #1903 were judged invalid only for exceeding the 32768-byte canonical limit, not on the mathematics, and neither is resubmitted here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-asymmetric-field-rmfe-width-2k-minus-1.json",
+      "relationship": "Credited record (#1211): two arbitrary encoders and a linear decoder pack by one multiplication at width at least 2k-1, in Fin k form. This record replaces multiplication by division, which forces the denominator encoder to never vanish and raises the exact floor by one coefficient to 2k, sharp by interpolation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1903",
+      "relationship": "Invalid terminal PR (decoder-annihilated encoder width 2k, with an equality span=ker conjunct): judged invalid for exceeding the 32768-byte canonical statement limit. Distinct constraint and operation: no decoder annihilation is assumed here and packing is by division; the present Fin k statement has no span/ker conjunct and a far smaller canonical form. Not a resubmission of #1903."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1948",
+      "relationship": "Invalid terminal PR (never-vanishing encoders, Finset-indexed channels, width 2|S|+1): judged invalid for exceeding the 32768-byte canonical statement limit. Distinct family: there both multiplication encoders never vanish; here only the denominator encoder never vanishes, the numerator may vanish, and the exact floor is 2k. Not a resubmission of #1948."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines Keccak-f[1600]; its chi step (Section 3.2.4) is the source of the parallel AND channels that binary RMFE packings encode, and LANES * W is the number of state bit positions."
+    }
+  ],
+  "research_direction": "Binary RMFE packing for Keccak chi: division packing exact width frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] chi step (Section 3.2.4) whose parallel AND channels binary RMFE packings encode.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the chi nonlinear step (Section 2.3.4) whose AND channels binary RMFE packings encode.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "Division packing D (E x / F y) = x AND y forces the denominator encoder F to never vanish; inverting F turns it into multiplication packing with exactly one never-vanishing encoder. The 2^|S| zero-operand quotients E x / F 0 are distinct elements of ker D (cancel the nonzero denominator F 0, use injectivity of E from decoding against all-ones), and |ker D| = 2^(d-|S|), forcing d >= 2|S|: one coefficient above the asymmetric multiplication floor 2|S|-1 and one below the two-sided never-vanishing floor 2|S|+1. Sharpness at width 2|S| is by polynomial interpolation at channel points plus one extra point pinning the denominator polynomial nonzero. Channels are indexed by selected Keccak state bit positions S subset Fin LANES x Fin W from EthLib.Cryptography.Hash.Keccak."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-division-encoder-width-2k.json",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-chi-division-encoder-width-2k.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89",
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The denominator encoder is assumed never to vanish, as division requires; the numerator encoder is unrestricted and may vanish. Sharpness at width 2k is given by a general interpolation construction in the claim text, not formalized in Lean; the formalized theorem is the lower bound 2k <= d. For k = 0 the bound is vacuous. The hypothesis k <= LANES * W only records that the k channels are selected from the Keccak-f[1600] state positions; the dimension bound itself holds for every k. No classification of extremal division packings, and no circuit or prover-cost claim, is made. Division is equivalent after inverting the denominator encoder to one-sided nonvanishing multiplication packing, as disclosed in the novelty field."
+}
