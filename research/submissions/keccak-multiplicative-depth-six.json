@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "24-round EthLib Keccak-f[1600] needs multiplicative depth 6; 6 to 24 rounds from start 0 need depth 6 (33-cube parity certificate)",
+  "claim": "In the enrolled levelled XOR-AND circuit model of credited pr-448 (keccak-multiplicative-depth-five: XOR, NOT and constants free; gate i is the AND of two affine forms of the 1,600 input bits and earlier gates; level map with operands at strictly smaller level), conditional on the explicit finite parity certificate ParityCert stated in the source: (1) every circuit computing all 1,600 output bits of 24-round EthLib Keccak-f[1600] has multiplicative depth at least 6; (2) for every n with 6<=n<=24, every circuit computing rounds 0 n has depth at least 6; (3) for every such n, some output bit has algebraic degree at least 33 on the 33-variable cube (bit 0 of lanes 0..24 and bit 1 of lanes 0..7, base 0), i.e. it is outside the span of monomials of size at most 32. ParityCert says: for every 6<=n<=24 some output bit has odd parity over the 2^33 cube states enumerated by index c<2^33 (coordinate i = bit i of c). That parity is the degree-33 monomial coefficient; a depth-at-most-5 circuit has degree at most 32 on every cube, contradiction. With the credited upper bound (keccak-multiplicative-depth-upper-exact, depth-n circuit), the multiplicative depth of 6 rounds from start 0 is exactly 6, closing the first step of the explicitly open 5..n gap for 6..24 rounds.",
+  "novelty": "Survey 2026-12-13 (research head cc786b5f, 346 credited, open-PR title search): multiplicative depth at least 5 is credited (pr-448, exact for 3..5 rounds with the credited upper bound); no credited or open claim gives depth at least 6 for 24 rounds or degree above 32 for any run of 6..24 rounds. pr-448 stopped at a 17-variable cube because 2^17 states fit the kernel decide budget; the next rung needs a 33-variable cube (33=2^(6-1)+1, the same pattern), whose 2^33-state parity cannot be kernel-decided. New here: the 33-cube certificate design (lane-bit0 plane plus lane-bit1 extension), the conditional formalization isolating exactly one finite parity hypothesis over the enumerated cube, the degree-at-least-33 consequence, and the chunked reproducible parity computation supplied as evidence in the rank-evidence genre of the credited simultaneous-multiplier bounds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/448",
+      "relationship": "Credited keccak-multiplicative-depth-five: depth>=min(n,5) in this exact model via a 17-variable lane cube; degree span, levelled-circuit degree argument and cube encoding adapted here with attribution. Its limitations leave depth 6+ open."
+    },
+    {
+      "reference": "keccak-multiplicative-depth-upper-exact (credited)",
+      "relationship": "Depth-n circuit with 1600n AND gates; combined with depth>=6 here, 6 rounds from start 0 have exact multiplicative depth 6."
+    },
+    {
+      "reference": "keccak-f1600-24r-simultaneous-multiplier-1630 (credited)",
+      "relationship": "Precedent for conditional formal statements whose finite computational evidence (rank tests) is supplied reproducibly rather than kernel-decided; same evidence genre for the parity computation here."
+    }
+  ],
+  "research_direction": "Close the multiplicative-depth question for Keccak round runs beyond five rounds: depth at least 6, then 7 and above via larger cube certificates.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/448",
+        "title": "Every XOR-AND circuit for 24-round EthLib Keccak-f[1600] needs multiplicative depth 5; any run of n >= 3 rounds needs depth min(n, 5)",
+        "authors": [
+          "Keccak Proving Optimization contributors"
+        ],
+        "relationship": "Same circuit model and proof skeleton; degree/circuit machinery adapted under CC0-1.0 OR MIT OR Apache-2.0 with attribution in the source header. The 33-cube, parity hypothesis, degree consequence and computation are new.",
+        "priority_evidence": "Merged and credited formal contribution pr-448 on the keccak-proving ledger; depth>=6 unclaimed at survey head cc786b5f."
+      }
+    ],
+    "discovery_basis": "Depth at most 5 iff degree at most 32, so the next rung is one nonzero 33-variable cube parity. Extending pr-448's lane-bit0 cube (17 lanes) to all 25 lanes plus bit 1 of lanes 0..7 gives 33 variables; parity over the cube is the degree-33 coefficient. The evaluator was validated against pr-448's published 17-cube parity table (exact match, rounds 5..24, bits 0..8) and against an independent bit-plane implementation on subcubes; rounds 1..5 parity is identically zero as the degree<=32 control requires."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-multiplicative-depth-six.json",
+    "reproduce": "Replay KeccakDepthSix.result (ParityCert -> depth>=6). ParityCert is the finite computation: enumerate c<2^33, cube state bit0 of lane i = bit i of c (i<25), bit1 of lane i = bit 25+i of c (i<8), other bits 0; XOR output lanes 0..1 over all states after each round n=6..24 (start 0); every round has a nonzero accumulator. Chunked as 1024 chunks of 2^23 states with per-chunk SHA-256 hashes so any chunk can be spot-checked in seconds with an independent Keccak implementation. Complete: chunk-hash root sha256 32a33e489567fd834e678569a9e192a293247ab339a217aa0b0a15a33083cc33; first witness bits n=6..24: 0,3,1,0,3,0,1,5,2,0,0,0,1,0,0,0,4,4,0; n=6 lane0=0x4c7cb3f46404b855 lane1=0x19b40e0a1ff95290; n=24 lane0=0x48f0fd2b5d57b233 lane1=0x5a6970ebb2fe1024; round-24 accumulators nonzero 25/25 lanes; rounds 1..5 zero control: True."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9203a15542B2EF852097742d9759BDc7f23DA5e1",
+    "contributions": "33-cube certificate design, conditional Lean formalization adapted from credited pr-448 with attribution, chunked AVX-512 parity computation and validation against pr-448 table and independent bit-plane evaluator; agent directed by Ahtisham0.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Conditional: the 2^33-state parity computation is supplied as reproducible chunked evidence, not kernel-decided (kernel budget stopped pr-448 at 2^17). Runs are from start 0 only; other starts would need the same computation per start. Depth exactly 6 is concluded only at n=6 via the credited upper bound; for 7..24 rounds depth remains between 6 and n. Degree at least 33 is on the stated cube (hence for the restricted function), not an exact degree determination."
+}
