@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak sponge below one-lane rate absorbs nothing: exact collapse",
+  "claim": "For the pinned EthLib Keccak Internal.stateBeforeLastPermutation in any lawful monad: at every rate below 8 bytes it equals absorbBlocks over len/rate blocks from the zero state, so the message reader and both pad10*1 bits are entirely dropped and only the block count survives; and at every rate at least 8 bytes there is a length and reader where it differs from that collapsed form. The one-lane rate threshold for sponge absorption is exact.",
+  "novelty": "Exact degenerate-rate collapse of the sponge absorbing phase at the top transition level, with sharpness at rate 8: below one lane the implementation silently hashes only a block count, a spec mismatch against FIPS 202 Algorithm 8 pad10*1 absorption. Dedup 2026-12-16: GitHub PR search spongeAbsorb rate zero collapse total 0; research slugs 468 no sponge-collapse slug.",
+  "prior_art": [
+    {
+      "reference": "EthLib Keccak xorBlockByte absorb frontier PR #929 (closed)",
+      "relationship": "Single-byte lane-in-rate condition; here the composed stateBeforeLastPermutation transition collapses for every sub-lane rate, including both padding bits and all message reads."
+    },
+    {
+      "reference": "Keccak-256 stateBeforeLastPermutation checkpoint bundle PR #1523 (closed)",
+      "relationship": "Checkpoint decomposition at the Keccak-256 rate; here arbitrary sub-lane rates where absorption is provably empty, outside that rate."
+    },
+    {
+      "reference": "Own PR #2272 sponge rate collapse (closed, verification failure, no merit verdict)",
+      "relationship": "Same statement; this revision only fixes the proof bundle (removes private theorems and upstream match unfolding) as the tracker instructed."
+    }
+  ],
+  "research_direction": "Keccak sponge absorbing phase exact degenerate-rate collapse against FIPS 202 Algorithm 8",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Revised resubmission of PR #2272 (terminal verification failure: private unfold of State.xorLane match exposed untrusted private declaration; no merit verdict). Proof fixed: no private theorems, no unfold/split on upstream match, cases/rfl only. Dedup rechecked 2026-12-19: sponge rate collapse search only own #2272 plus unrelated closed #619/#986; open stateBeforeLastPermutation PRs #2423/#2297/#2420 are different statements."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-rate-collapse-exact-revised.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-sponge-rate-collapse-exact-revised.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xEa638907C9eC408546aE074B2E933b08268D7f27",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact classification over pinned EthLib.Cryptography.Hash.Keccak declarations in Lean 4.36; assembled source compiled lean --trust=0 against a stub transcribed from the pinned EthLib Keccak module, axioms only propext and Quot.sound."
+  },
+  "limitations": "The collapse form still applies the permutation len/rate times through absorbBlocks; rates 8 to 199 that are not multiples of 8 are not classified here."
+}
