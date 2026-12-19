@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "PolyRMFE packing Keccak chi AND gates: common-factor shift costs exactly its degree, trivial stabilizer frontier",
+  "claim": "For a binary polynomial RMFE packing Keccak chi AND gates -- a linear encoder emb : (Fin k -> ZMod 2) -> Polynomial (ZMod 2) whose codewords have all coefficients vanishing in degree >= d, and a linear decoder proj recovering, from the single unreduced binary polynomial product emb u * emb v, the chi AND gate vector chiAnd u v, whose channel i is lane 0 of EthLib Keccak chi on the state with lane 1 = complement of u i and lane 2 = v i (so chiAnd u v = fun i => u i * v i) -- we classify common-factor shifts of the encoder. First, for every nonzero binary polynomial p, the shifted encoder u |-> p * emb u is again a chi-packing RMFE, at width d + natDegree p: the shifted product is p^2 * (emb u * emb v), and since p^2 is monic over ZMod 2 the explicit decoder q |-> proj (q /_m p^2) (monic division) recovers chiAnd u v. Second, the overhead is exact in least width: for k >= 1, minWidth (shiftEnc p emb) = minWidth emb + natDegree p, where minWidth is one more than the largest codeword degree, so no common factor is free and none costs more than its degree. Third, no nontrivial factor stabilizes the encoder code: if p * emb u is again a codeword for every u (k >= 1), then p = 0 or p = 1, because iterating a factor of degree >= 1 drives codeword degrees past the width bound. So common-factor normalization of a packed chi-AND encoder is exactly priced by degree, and the encoder code has trivial multiplier stabilizer.",
+  "novelty": "First common-factor shift/stabilizer classification for the PolyRMFE encoder code on this track: live bricks (477 indexed; stabilizer/shiftEnc/minWidth/width overhead matchedCount 0), code search (stabilizer/shiftEnc/minWidth 0), research-branch slugs (stabil/common-factor/minwidth/width-overhead 0 of 1052 paths), and open+merged PR searches (stabilizer RMFE 0, multiplier algebra encoder 0) return no shift-stabilizer result. The packed operation is the EthLib chi nonlinear term itself: the decoder must recover chiAnd u v, defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi in the core RMFE definition, from the unreduced product, and the shift decoder divides that unreduced product by p^2 -- the square is forced by the product operation, not decorative anchoring. New content: shifted encoder is always a chi-packing RMFE at width d + natDegree p with explicit monic-division decoder, least-width overhead exactly natDegree p, and multiplier stabilizer of the encoder code exactly {0, 1}.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2273, PolyRMFE packing Keccak chi AND gates: encoder code never MDS beyond redundancy one (credited, 150 points)",
+      "relationship": "Same chi-packing PolyRMFE class and chiAnd anchoring, different invariant: minimum distance / Singleton defect of codewords. Common-factor shift pricing and the multiplier stabilizer are not determined by minimum distance."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2450, PolyRMFE packing Keccak chi AND gates: product space has dimension at least 2k-1 (open, in flight)",
+      "relationship": "Same class, different invariant: dimension of the span of unreduced products. The shift/stabilizer frontier concerns multiplying all codewords by a fixed factor and whether the code is invariant; neither statement implies the other."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2375, common-factor sparse RMFE packing is exactly AP-free against arbitrary decoders (open)",
+      "relationship": "Sparse subclass only: each channel encoded as a monomial times a common factor, two terms per channel, AP-free exponent classification. Here the encoder is arbitrary, the factor shifts the whole code, and the content is exact width overhead plus trivial stabilizer, with no sparsity or AP hypothesis."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1069, Keccak RMFE shift-equivariant encoder impossibility: no geometric channel triple (open)",
+      "relationship": "Channel-wise shift equivariance (successive channels related by multiplication) impossibility. Here a single common factor multiplies every codeword; that is always possible at exact degree overhead, and only code invariance is impossible nontrivially."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited slug two-shift-width-bound, eight-channel minimum at 11 and 3k <= 2d+3",
+      "relationship": "Width-versus-channels lower bound for arbitrary decoders. It does not price common-factor shifts of a given encoder, give a shifted decoder, or classify the multiplier stabilizer."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1394, generic packing claim (closed, merit-rejected)",
+      "relationship": "Generic coordinatewise-AND packing with decorative anchoring. Here the recovery target is chiAnd defined from EthLib chi inside the core RMFE definition, and the p^2 division decoder is specific to the unreduced polynomial product."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #792, Keccak iota trivial slice stabilizers (closed)",
+      "relationship": "Stabilizers of iota collision slices of the Keccak state, unrelated to multiplier invariance of a PolyRMFE encoder code; no common-factor shift, width overhead, or encoder stabilizer content."
+    }
+  ],
+  "research_direction": "GF(2) PolyRMFE encoder-code structure for packed Keccak chi AND gates: common-factor shift pricing and trivial multiplier stabilizer.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi, and the RMFE recovery target in the root statement is chiAnd u v.",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-19 before submission: research slug 404, GitHub PR search shiftEnc/minWidth/theorem name 0, stabilizer hits only iota/rho-pi slice stabilizers (#365/#792/#811); live bricks stabilizer/shiftEnc/minWidth matchedCount 0 at candidate gate.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2273",
+        "title": "PolyRMFE chi-AND encoder Singleton-defect dichotomy (credited)",
+        "relationship": "Closest same-class credited result; distinguished as minimum distance, not shift/stabilizer.",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-19 before submission: research slug 404, GitHub PR search shiftEnc/minWidth/theorem name 0, stabilizer hits only iota/rho-pi slice stabilizers (#365/#792/#811); live bricks stabilizer/shiftEnc/minWidth matchedCount 0 at candidate gate.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2450",
+        "title": "PolyRMFE chi-AND product-space dimension frontier (in flight)",
+        "relationship": "Same-class in-flight result; distinguished as product-space dimension, not shift/stabilizer.",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-19 before submission: research slug 404, GitHub PR search shiftEnc/minWidth/theorem name 0, stabilizer hits only iota/rho-pi slice stabilizers (#365/#792/#811); live bricks stabilizer/shiftEnc/minWidth matchedCount 0 at candidate gate.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Common-factor shift classification for binary PolyRMFE packing chi AND gates: shifting the encoder by p always works at width d+natDegree p via the explicit p^2 monic-division decoder forced by the unreduced product, least-width overhead is exactly natDegree p, and the encoder code multiplier stabilizer is exactly {0,1}; chiAnd is lane 0 of EthLib chi on the gate state, anchored in the core RMFE definition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/poly-rmfe-chi-shift-stabilizer-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/poly-rmfe-chi-shift-stabilizer-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment, axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (9,553 declarations, no _private.Candidate), and pp.all of theorem plus core definitions measures about 3.6 KB, below the 32,768-byte canonical limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the common-factor shift/stabilizer frontier for chi-packing PolyRMFE encoders with the recovery target anchored in EthLib Keccak chi (chiAnd in the core RMFE definition, following the #2273/#2450 pattern), ran the three-gate duplicate check (live bricks, research slugs, code search, open+merged PRs), verified lean --trust=0, axioms, pp.all size and nanoda locally, and assembled the local candidate with AI agent assistance."
+  },
+  "limitations": "Linear PolyRMFE encoders/decoders over ZMod 2 packing chi AND gates via the unreduced polynomial product only; nonlinear encoders, quotient-ring or extension-field products, and channel-wise (non-common) factors are not covered. Least-width overhead and trivial stabilizer are stated for k >= 1 (for k = 0 the encoder is zero and every factor stabilizes it). The result prices normalization of a given encoder; it does not determine the minimum width d*(k) over all encoders."
+}
