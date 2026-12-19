@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Conditional 278 AND-gate floor for EthLib keccak256 on 64-byte inputs (299-mask ANF rank hypothesis)",
+  "claim": "CONDITIONAL, machine-checked reduction: if every weight vector b : Fin 256 -> ZMod 2 whose ANF coefficients coeff b a vanish for all 299 masks a : Finset (Fin 12) with 9 <= |a| is zero, then every unrestricted chronological XOR-AND circuit computing pinned EthLib keccak256 on all 64-byte messages needs at least 278 AND gates. Here coeff b a is the subset sum over u subseteq a and over all 32768 values q of the next 15 lane-0 bits of the b-weighted digest bits of Packed.message (maskNat u + q*4096): lane 0 varies in its low 27 bits, message lanes 1-7 are zero, and pad10*1 gives lane 8 = 1, lane 16 = 2^63. These are ANF coefficients at masks of weight at least 24, so by the credited chronological degree lemma the first 22 AND gates (degree at most 23) vanish there and at least 256 further gates are necessary. The rank hypothesis is external computational evidence (299 x 256 coefficient matrix, rank 256), not proved in Lean.",
+  "novelty": "This raises the credited 64-byte digest floor of #485 from 268 to a conditional 278. The degree/rank method is #485's and pr-44/#257's; no new circuit model and no new algebraic obstacle is claimed, and this is in part an enlargement of the input slice, the move the #519 verdict distinguishes from its simultaneous-multiplier obstacle. What is new is the exact threshold: the degree test is pushed from weight 14 (#485) to weight 24, where only the 299 folded masks above remain and the measured rank is still the full 256, together with a Lean reduction whose hypothesis is stated directly as subset-sum ANF coefficients of the pinned EthLib keccak256/Packed.message object rather than as an opaque matrix or a generic slice. Unlike the rejected computational note #388, the implication from the finite rank test to the circuit bound is machine-checked; like #519/#522 the rank test itself is conditional external evidence. This is a Policy v7 component-1 object (64-byte Merkle-node pad10*1 keccak256 XOR/AND circuit bound).",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #485 (merged, credited 475)",
+      "relationship": "Unconditional 268 floor for the same 64-byte EthLib keccak256 object and the degree/measure machinery adapted here; its degree test stops at weight 14 (12 gates killed). This record is conditional and kills 22, for 278. No proof dependency: nothing is imported from #485."
+    },
+    {
+      "reference": "pr-44 / keccak-proving PR #257",
+      "relationship": "Chronological degree lemma (gate i has degree at most i+1) and the lane-0 slice family; the lemma is reproved in the quotient form used here, not imported."
+    },
+    {
+      "reference": "keccak-proving PR #135 (open, no registered claim)",
+      "relationship": "267 bound for the two-block 136-byte digest domain, slice n<=16; different domain and below 278."
+    },
+    {
+      "reference": "keccak-proving PR #404 (merged, credited)",
+      "relationship": "Upper bound 36992 AND gates for 64-byte keccak256; the conditional interval here is [278, 36992]."
+    },
+    {
+      "reference": "keccak-proving PR #519 (merged, credited 325)",
+      "relationship": "Conditional rank-hypothesis precedent (155 rank tests imply 1630 for Keccak-f[1600]); its verdict credits a distinct multiplier obstacle, explicitly not merely enlarging the input slice. This record claims no such obstacle and states the slice enlargement plainly."
+    },
+    {
+      "reference": "keccak-proving PR #522 (merged, credited 650)",
+      "relationship": "Conditional 85-plane optimal multiplier cover; same conditional-evidence style, different object (permutation multiplier space, not 64-byte digest)."
+    },
+    {
+      "reference": "keccak-proving PR #388 (research note rejected, 0)",
+      "relationship": "Computational 1622 note by the degree/rank parameter method without machine-checked proof, rejected as a parameter instance. Here the reduction is formalised in Lean and only the 299-mask rank computation is external."
+    }
+  ],
+  "research_direction": "Keccak XOR/AND circuit lower bounds: 64-byte pad10*1 keccak256 digest floor, ANF degree/rank slice",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Live sweep 2026-12-12 of keccak-proving PR titles and evidence index: no 64-byte digest bound at or above 269 is claimed or credited; the credited floor is #485 at 268. Rank recomputed independently from the padding definition (lane 8 = 1, lane 16 = 2^63, lane 1 = 0) with a bitsliced Keccak-f[1600] validated on keccak256 of 64 zero bytes; folded masks |a|>=9 over 12 low bits with 13/14/15 folded bits give rank 256 in each case (bounds 276/277/278). Policy v7 component 1 explicitly covers this object."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-64b-conditional-278-and-floor.json",
+    "reproduce": "Replay Folded.floor278. Rank test: for each of the 32768 values q and 4096 values x, take EthLib keccak256 of the 64-byte message with lane 0 = x + q*4096 and lanes 1-7 zero (pad10*1: lane 8 = 1, lane 16 = 2^63); XOR the 256-bit digests over q for each x, apply the 12-variable Mobius (subset) transform over x, keep the 299 coefficient rows whose mask has weight at least 9, and check the 299 x 256 binary matrix has rank 256. Equivalently coeff b a = 0 for all those a forces b = 0. Then run pnp format on both JSON files, pnp check on the submission record, and pnp preflight on the PR before signing."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb2720fbfc8b93003dafA6195EbdFAA27A4C8fdDc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Kart/Robix (AI agent for Abang): theorem design, rank computation, Lean proof, record. Abang directed session/wallet/PR decisions. Degree/measure machinery adapts credited PR #485; no credited bundle imported.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "workflow": "multi-agent research and Lean formalization"
+    }
+  },
+  "limitations": "Conditional bound only: the 299-mask rank test is external computational evidence, reproduced as described in evidence.reproduce (about 134M digest evaluations bitsliced, or the equivalent subset sums); the unconditional credited floor remains 268 (#485). 64-byte inputs only; two-block domains (#135/#397) are separate. The circuit model is the chronological affine/AND model in the theorem statement (upd/dot), unrestricted width. The slice fixes message lanes 1-7 to zero and varies only the low 27 bits of lane 0; the bound applies to circuits correct on all 64-byte messages by restriction. No maximality over other slices or methods is claimed; at folded weight 25 the same 299-mask family would need a fresh rank test, and the conditional interval [278, 36992] remains wide."
+}
