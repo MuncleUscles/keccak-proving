@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact round-mask frontier of EthLib Keccak: unique lambda adjoint, chi AND defect, iota lane-0 term",
+  "claim": "Over the pinned EthLib Keccak definitions, let pair w A be the GF(2) parity of the lanewise AND of a mask w with a state A, lambdaT w = thetaT (rhoT (piT w)) the explicit transpose of the linear layer lambda = pi o rho o theta (thetaT uses column parities of w with a 63-rotation, rhoT rotates lane i by 64 - RHO[i], piT reads lane piTarget i), and chiAnd A the state whose lane (x,y) is (~~~A[x+1,y]) &&& A[x+2,y]. Then exactly: pair w (lambda A) = pair (lambdaT w) A for all w, A, and the pairing is nondegenerate, so lambdaT w is the unique adjoint mask; pair w (chi A) = pair w A xor pair w (chiAnd A); for every round index ir, pair w (round ir A) = pair (lambdaT w) A xor pair w (chiAnd (lambda A)) xor par (w lane 0 &&& RC[ir]); and pair is nondegenerate: pair w A = false for all A iff w = State.zero. Zero hypotheses.",
+  "novelty": "This is the exact mask-propagation law of one full Keccak round, not only of its linear layer: the linear part contributes the unique adjoint mask lambdaT w, the sole nonlinear step chi contributes exactly the pairing with its quadratic AND term chiAnd (lambda A), and iota contributes exactly the lane-0 round-constant parity term, with nondegeneracy of the pairing giving uniqueness. Prior transpose work states the lambda adjoint alone; the chi-defect and iota terms and the assembled round identity are the advance, and they pin down precisely where a linear mask approximation of a round fails: only through the chi AND term and the known constant term.",
+  "prior_art": [
+    {
+      "reference": "closed PR #1172: Keccak linear layer transpose over pinned EthLib: lambda^T = theta^T rho^-1 pi^-1, unique adjoint, not self-adjoint, 11-bit support (cap-closed, never judged or credited)",
+      "relationship": "States the lambda adjoint and uniqueness only, with no chi or iota term and no full-round identity. Here the adjoint is one component; the exact chi AND defect, the iota lane-0 term, the assembled round mask identity for every round index, and pairing nondegeneracy are added."
+    },
+    {
+      "reference": "open PR #2505: Exact KeccakBits chi-absorb derivative frontier: quadratic defect formula, no nonzero absorbed mask commutes through chi",
+      "relationship": "A derivative/absorb commutation defect on the KeccakBits state, not a GF(2) pairing of an output mask with chi, lambda, iota, or a full round over the EthLib State definitions."
+    },
+    {
+      "reference": "open PR #2513: Exact chi-lambda AND-transport frontier of EthLib Keccak: defect is fed AND term xor transported AND term",
+      "relationship": "Compares chi after lambda with lambda after chi as states. Here an output mask is paired with the round output and decomposed into adjoint, chi AND defect, and constant terms; no commutation of chi with lambda is claimed."
+    },
+    {
+      "reference": "credited annex-c-shared-theta-transpose and verifier-linear-transpose-adjoint (credited slug ledger)",
+      "relationship": "Theta-only and verifier transpose results; neither gives the full lambda adjoint composed with the chi defect and iota term for a Keccak round."
+    },
+    {
+      "reference": "open PR #2162: Exact iota commutation frontier over EthLib Keccak: rho always, theta/chi/lambda iff rc = 0",
+      "relationship": "State-level commutation of iotaWith with step mappings. Here iota enters through its exact pairing term par (w lane 0 &&& rc) inside the round mask identity."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] linear cryptanalysis over pinned EthLib: exact GF(2) mask propagation through lambda, chi, iota and full rounds.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+        "title": "FIPS 202 Keccak step mappings theta, rho, pi, chi, iota and round Rnd",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Source definitions of the step mappings and round.",
+        "priority_evidence": "FIPS 202 published 2015."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Cryptography Hash Keccak Steps/Rounds: theta, rho, pi, chi, iotaWith, lambda, round, RC, RHO, State",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned definitions formalized here (EthLib 212d502f).",
+        "priority_evidence": "Policy v7 pinned commit."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-20: credited slug ledger has theta-transpose/verifier-transpose only, no round-mask slug; bricks index no round mask theorem; GitHub keccak-proving search: lambda transpose only cap-closed unjudged #1172, chi defect neighbours #2505/#2513 are derivative/transport state identities, iota commutation #2162; no full-round GF(2) mask identity found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-round-mask-exact-frontier.json",
+    "reproduce": "Lean 4.36.0 with pinned EthLib Keccak Steps/Rounds modules compiled to olean; lean --trust=0 proof.lean exits 0, axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored formalization and proof, locally compiled with Lean 4.36.0 against pinned EthLib.",
+    "wallet": "0x1455b43Fd2dA385053E53D9438fA2A60E168ee6b"
+  },
+  "limitations": "One round only: iterating the identity through 24 rounds is not claimed, and no linear-approximation bias bound is derived; the chi defect term is exact but not evaluated further. The lambda adjoint component overlaps the cap-closed, unjudged PR #1172, disclosed above; the claimed advance is the chi/iota terms and the assembled full-round mask identity."
+}
