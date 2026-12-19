@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND frontier for Keccak chi adjacent-sum input products: offset two costs one gate, offsets zero, one, three, four cost two",
+  "claim": "Contribution.result proves the exact total multiplicative (AND-gate, affine/XOR free, counted from the raw row input x) complexity of (chi(x)_i+chi(x)_{i+1})*x_{i+d} for one Keccak chi row over GF(2), anchored to the pinned EthLib Keccak chi step (chi State.zero = State.zero; h is its row formula x_i+(1+x_{i+1})*x_{i+2}). In the statement Z is affine computability, G is one AND gate (affine plus a product of two affine forms), and W is an explicit two-gate form: some one-gate g with f = affine + (affine+g)*affine. Offset 2 costs exactly one gate: (chi(x)_i+chi(x)_{i+1})*x_{i+2} = x_{i+2}*(1+x_i), and it is not affine since its x_i*x_{i+2} ANF coefficient is 1. Offsets 0, 1, 3, 4 cost exactly two gates: with g the sum of the two adjacent chi correction terms, itself one gate, chi(x)_i+chi(x)_{i+1} = x_i+x_{i+1}+g, so one further product with x_{i+d} attains each (W), while cubic ANF coefficients x_i*x_{i+1}*x_{i+2} (offset 0), x_{i+1}*x_{i+2}*x_{i+3} (offsets 1 and 3) and x_{i+1}*x_{i+2}*x_{i+4} (offset 4) rule out one gate. The offset profile is therefore 2,2,1,2,2 at every position i.",
+  "novelty": "Prior chi AND work prices the full row/layer, mask (linear) readouts including the adjacent output sum itself, output-output pair products, input-output cross products chi(x)_i*x_{i+d}, and quadratic readouts by extra gates after a free chi row. The product of an adjacent output sum with a raw input bit, priced in total gates from the raw input, was not priced: the adjacent sum is the cheapest nontrivial mask readout (one gate), and multiplying it by an input selector collapses to one gate only at offset 2, where the correction terms are annihilated, giving the non-monotone profile 2,2,1,2,2. Searches for adjacent-sum, sum-input, chi-sum and sum-product across credited slugs (423), the bricks index (427 submissions) and GitHub PR titles (2127 to #2131, refreshed 2026-12-16) found no such result; chi-sum title hits are sumcheck results, unrelated to row readouts.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #2074 (merged/credited): Exact AND frontier for Keccak chi pair-product readouts: adjacent output pairs cost two AND gates, distance-two pairs cost three",
+      "relationship": "Prices output-output pair products chi(x)_i*chi(x)_j. Here an adjacent output sum is multiplied by a raw input bit; the collapse at offset 2 and the 2,2,1,2,2 profile are different functions and costs."
+    },
+    {
+      "reference": "keccak-proving PR #681: Masked Keccak chi readout: exactly |L| AND gates for every mask and row placement",
+      "relationship": "Prices mask readouts of chi outputs, including adjacent sums as linear readouts. Here that sum is multiplied by a raw input bit, a quadratic readout priced in total gates by offset."
+    },
+    {
+      "reference": "keccak-proving open PR #2056: Exact AND frontier of quadratic Keccak chi readouts: one extra AND iff all principal Pfaffians vanish",
+      "relationship": "Counts extra AND gates over affine forms of the chi row bits with the chi layer free. Here total gates from the raw input are counted for the specific adjacent-sum input products, including the correction gate."
+    },
+    {
+      "reference": "keccak-proving PR #1262: Complete pairwise-AND readout of the Keccak chi layer costs exactly 15 AND gates per row",
+      "relationship": "Prices all ten output-output pair products jointly. Here a single adjacent-sum times input product is priced individually; no joint readout states these costs."
+    },
+    {
+      "reference": "keccak-proving open PR #2467: Exact AND frontier of joint Keccak chi and within-lane adjacent products: 3,200 gates, no sharing",
+      "relationship": "Prices jointly all chi bits and within-lane (z-direction) adjacent input products A[x,y,z]*A[x,y,z+1] on the full state. Here a single row adjacent output sum chi(x)_i+chi(x)_{i+1} is multiplied by a raw input bit x_{i+d} and priced individually by offset; different functions, different axis, no joint readout."
+    },
+    {
+      "reference": "keccak-proving PR #2316 (closed, merit-rejected): Exact AND frontier for Keccak chi correction xor-offset products",
+      "relationship": "Priced correction-term xor-offset products. Here the adjacent output sum itself (not a correction term) is multiplied by a raw input bit, with the offset-2 collapse; distinct family."
+    }
+  ],
+  "research_direction": "keccak: exact AND-gate frontier of adjacent chi output sums multiplied by a raw input bit, by cyclic offset.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Algorithm 4), whose row functions are priced here; the Lean statement anchors to the pinned EthLib Keccak chi step.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "ANF computation over the 32 row inputs showed (chi(x)_i+chi(x)_{i+1})*x_{i+2} = x_{i+2}*(1+x_i) of degree two, while the other four offsets have degree three with the cubic monomials named in the claim. The adjacent correction-term sum is one gate, giving the two-gate attainment at every offset. Lower bounds are ANF-coefficient obstructions proved by Mobius inversion over subcubes: affine circuits have no quadratic coefficients and one-gate circuits have no cubic coefficients. Formalized in Lean over ZMod 2 with the pinned EthLib Keccak chi anchor; finite checks only over the 32 row inputs and 5 positions. Duplication checked against credited slugs, bricks index and open/closed/merged PR titles."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-adjacent-sum-input-product-and-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed imports (Mathlib + EthLib.Cryptography.Hash.Keccak), lean --trust=0; audit Contribution.result axioms: propext, Classical.choice, Quot.sound only; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x117287C246f2Db1dE3c521F6675f8c6268cE1aA6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of credited slugs, bricks index and PR titles; ANF computation; exact offset classification; Lean formalization with ANF-coefficient lower bounds; submission record drafting."
+  },
+  "limitations": "One chi row adjacent-sum input product at a time, total gates from the raw input with affine/XOR free. Joint readout of several such products, distance-two output sums times input bits, and cross-row products are not priced here."
+}
