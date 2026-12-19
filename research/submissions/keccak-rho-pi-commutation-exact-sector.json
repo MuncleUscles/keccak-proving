@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact rho-pi commutation classification of Keccak-f[1600]: rho and pi commute on a state iff every lane has its table period (formal)",
+  "claim": "Rp.result proves, in Lean 4.36.0 importing EthLib.Cryptography.Hash.Keccak (pinned EthLib), with the root statement anchored to the pinned EthLib lane width W (the period hypothesis is stated with W), the exact classification of the states on which the Keccak-f[1600] rho and pi steps commute. The state is the FIPS 202 bit array A[x,y,z] with period 64 in the bit coordinate (lane coordinates read through the periodic Table 2 offsets); rho rotates lane (x,y) by the FIPS 202 Table 2 offset off[x][y], and pi is (pi A)[x,y,z] = A[x+3y,x,z] (FIPS 202 section 3.2.3). For every such state A, rho (pi A) = pi (rho A) if and only if, for every output lane (x,y), the source lane (x+3y,x) is invariant under bit shift by dper x y = gcd((64 + off[x+3y][x] - off[x][y]) mod 64, 64). As (x,y) ranges over the 25 output lanes the source lanes run over all 25 lanes exactly once, so this is a per-lane exact period condition: lane (0,0) is unrestricted (period 64), twelve lanes are forced lane-constant (period 1), and the remaining lanes have periods 2, 4, 8 or 16, the 25 periods summing to exactly 132. Thus the rho-pi commutation sector is exactly the product of these lane-period conditions and no lane admits any larger period than its table value. This restates the classification of our closed PR #2227 (stopped at the triviality rule before merit review) and our PR #2457 (same classification, root statement referencing candidate-local definitions); here the root statement is the single commutation classification with every candidate-local definition fully expanded inline -- the Table 2 offset table, both step composites and the gcd period appear literally -- so the root references only core Nat/Bool operations and the pinned EthLib lane width W.",
+  "novelty": "No credited or open record classifies the states on which rho and pi commute. The neighbouring records fix other objects: the fixed-point pattern of the full linear layer lambda = pi-rho-theta (open), the fixed-point spectrum of rho powers alone (open), the monomial centralizer of lambda, i.e. which monomial maps commute with lambda as maps (open), chi read along the rho-pi orbit (credited), and the fixed sector of the composite rho-pi (closed). Here the object is the commutation sector of the two steps rho and pi themselves, state by state: because pi moves lane (x+3y,x) to output lane (x,y) while rho rotates the two lanes by different Table 2 offsets, commutation at that output lane is exactly invariance of the source lane under the offset-difference shift, and shift invariance on a 64-bit lane collapses to invariance under the gcd of the difference with 64. The resulting period table is sharp lane by lane and sums to 132, so the sector is far smaller than the 1600-bit state yet far larger than the lane-constant states: the origin lane is free and one lane keeps period 16. This is a step-interaction classification of the Keccak round's linear part, not a chi composition, feedback, readout, census, or gate-count variant.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2219",
+      "relationship": "Open fixed-point spectrum of rho powers: states fixed by rho^t, with per-lane periods gcd(t*RHO[i],64). Here no power is fixed; rho and pi are required to commute on the state, and the forced period of each lane is the gcd of an offset difference between two distinct lanes, summing to 132."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2142",
+      "relationship": "Open fixed-point pattern of the full linear layer lambda = pi-rho-theta. Here theta is absent and the condition is commutation of rho with pi, a different sector with an exact per-lane period table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2132",
+      "relationship": "Open monomial centralizer of lambda: which monomial maps commute with lambda as maps on all states. Here rho and pi are fixed and the states on which this one pair commutes are classified exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-rho-pi-orbit-chi-exact-and-frontier.json",
+      "relationship": "Credited AND frontier of chi read along the rho-pi orbit. Here there is no chi and no gate count; the rho-pi interaction itself is classified by lane periods."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2346",
+      "relationship": "Open pi-rho coincidence frontier: states with pi A = rho A (72 free bits). Here the condition is commutation rho (pi A) = pi (rho A), a different sector with per-lane periods summing to 132."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2227",
+      "relationship": "Our own closed submission of this classification: verification stopped at the triviality rule because two of three root conjuncts were elementary, before any merit review. This package restates the root as the single commutation classification anchored through the pinned lane width W."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2457",
+      "relationship": "Our own immediately preceding submission of this same classification, being withdrawn in favour of this restatement: its root statement referenced candidate-local definitions (the rho/pi steps, lane-period predicate and period table as named definitions). The mathematics is unchanged; here the root statement expands all of them inline and references only core operations plus the pinned EthLib W, with candidate-local definitions confined to the proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2325",
+      "relationship": "Open overwrite-commutation frontier, including a rho/pi clause in an overwrite model (iff k<=1). Here there is no overwrite parameter: commutation of the two FIPS 202 steps on a period-64 bit array is classified state by state by exact per-lane gcd periods summing to 132."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] rho-pi commutation sector and exact lane-period classification",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched the credited submission ledger on the research branch (476 submission slugs scanned fresh 2026-12-18; fiber, cycle, odd, alternating, injective, bijective, linear, diffusion, fixed, kernel, order, permutation, sign, dependency, symmetry and invariant queries -- no rho-pi commutation record; the chi cycle-width fiber law and odd chi cycles are already closed/credited and were deliberately avoided, as were chi composition, feedback, multiplicative, two-axis, XOR-triangle and affine-readout families), the bricks index content via its credited ledger rows (same queries, zero matches; the research tree contains no separate bricks or .open-math file), and GitHub open and merged pull requests (100 most recent open titles scanned; targeted searches for rho pi commute, pi rho commutation, rho-pi commuting states, theta chi commute, coincidence, sector, equivariance, slide, rotational, complement defect, subspace trail, block sensitivity, approximate degree, LUT and AIR returned no competing rho-pi commutation record; neighbouring lambda-fixed, rho-power-fixed and monomial-centralizer records are open and disclosed as prior art). The offset-difference period collapse was derived for this pair of steps: commutation at an output lane is shift invariance of the source lane, and invariance under a shift and under 64 is invariance under their gcd."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rho-pi-commutation-exact-sector.json",
+    "reproduce": "Extract the artifact source, prepend the listed imports (EthLib.Cryptography.Hash.Keccak from the pinned EthLib), and compile with Lean 4.36.0 --trust=0; theorem Rp.result, axioms propext, Classical.choice, Quot.sound only. Then run pnp format on both JSON files and pnp check research/submissions/keccak-rho-pi-commutation-exact-sector.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7E8D3b55B4e30C8802E484087e9990BEC76cD4a2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the rho-pi commutation sector after ledger, bricks, and open-PR deduplication (abandoning the chi cycle-width fiber law on finding it already closed and odd chi cycles credited), observed that commutation at each output lane is exactly shift invariance of the source lane under the Table 2 offset difference, proved the gcd period collapse for 64-bit lanes, and formalized the exact per-lane period classification with periods summing to 132 in core Lean."
+  },
+  "limitations": "The state is modelled as a bit function A[x,y,z] of period 64 in z (rho/pi given by their FIPS 202 formulas, offsets extended periodically in the lane coordinates), with rho and pi given by their FIPS 202 formulas and Table 2 offsets, all expanded inline in the root statement (candidate-local definitions occur only inside the proof); the EthLib anchor in the root statement is the pinned lane width W in the period hypothesis, not a bit-for-bit identification with EthLib's rho and pi functions. The formalized conclusion is the commutation iff per-lane period conditions; the period values and their sum 132 are read off the dper table, and the reading of the sum as 132 free bits is the elementary consequence that a period-d lane is determined by d bits and the 25 source lanes partition the state, not a separately formalized cardinality count. Theta, chi and iota are not included, and no claim is made about commutation sectors of other step pairs."
+}
