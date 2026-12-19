@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "RISC Zero's zirgen Keccak circuit computes EthLib keccakF: sound over every field where 1..23 are nonzero, complete over every field",
+  "claim": "K.result is about the Keccak-f[1600] data path of RISC Zero's deployed Keccak accelerator circuit (risc0/zirgen@bdfcb97f, zirgen/circuit/keccak: keccak.zir, xor5.zir, bits.zir, arr.zir, pack.zir, one_hot.zir, top.zir). The circuit is bit-level and multi-cycle: one permutation is 123 cycles of 800 bit registers. ExpandCycle (subType 0, 1) unpacks the 100 16-bit kflat limbs into AssertBit registers with Pack equalities. Each round is five cycles with curState@n look-backs: KeccakRound0 holds the theta column parities, each a NondetBitReg `out` constrained only by Xor5 (diff = tot - out; diff (2 - diff)(4 - diff) = 0); KeccakRound12<0>, <1> hold the low and high halves of FlattenKeccak(Pi(Rho(ThetaP2(a, c)))), registers pinned by polynomial equality with no bit check; KeccakRound34<0>, <1> hold the halves of Iota(Chi(a), round), where the round constant is the sum of table rows weighted by the OneHot<24>(round) registers. WriteCycle packs the two last cycles into kflat. These constraints are transcribed component by component (Permute), including the ExpandKeccak / FlattenKeccak / ExpandThetaB register layouts. (1) Soundness: over every field F in which 1, ..., 23 are nonzero (characteristic 0 or at least 29; BabyBear qualifies), every assignment satisfying the 123 cycles has an EthLib Keccak.State A with kflat at Expand = the 16-bit limbs of A and kflat at Write = the 16-bit limbs of Keccak.keccakF A. (2) Completeness: over every field, for every state A there is an assignment satisfying all 123 cycles with these two kflat vectors.",
+  "novelty": "First functional-correctness theorem for RISC Zero's Keccak circuit against a specification; prior work on this circuit is determinism (Picus) and a manual audit. New, specific to this circuit: (a) the round constant is selected by OneHot<24>(round) registers checked only by sum = 1 and index-weighted sum = round in the field; this is sound because 1..23 are nonzero (onehot_sound, a counting argument), and the hypothesis is used: in every prime characteristic p < 24 the constraints accept index p for round 0 (onehot_small_char); (b) the 3,200 state registers of each round (76,800 per permutation) carry no bit check: bit-ness is an invariant carried from the Expand cycles through BitXor polynomial equalities across the curState@n look-backs, proved by induction over the 24 rounds; (c) the two-cycle low/high register layout is proved to round-trip (ExpandKeccak inverts FlattenKeccak) and Pi(Rho(ThetaP2)) and Iota(Chi) are matched to the EthLib bit model index by index; (d) completeness over every field, so the characteristic hypothesis is needed for soundness only. Not claimed new: the Xor5 parity cubic diff (2 - diff)(4 - diff) = 0 is the same check as in Plonky3 keccak-air (proved in Formal Land Garden); it is re-proved here over a generic field under 3, 5 nonzero, with gadget failures in characteristic 3 and 5 (xor5_char3, xor5_char5). The statement targets EthLib Keccak.keccakF through the pinned bit model KeccakBits (permutation_ofLanes). In-bundle corollary K.deterministic recovers the Picus determinism property on fields where the numbers below 2^16 are distinct.",
+  "prior_art": [
+    {
+      "reference": "Veridise, 'RISC Zero's ZK-VM security: how Veridise enabled RISC Zero to achieve provable and continuous ZK security' (blog); Picus",
+      "relationship": "Reports that Picus verified determinism of the Keccak accelerator circuit (outputs unique given inputs). Determinism does not say the output is Keccak-f. This record proves the function computed is EthLib keccakF, plus completeness; determinism follows in-bundle (K.deterministic)."
+    },
+    {
+      "reference": "Veridise audit report VAR-RISC0-Keccak-250129-V2 (RISC Zero Keccak precompile)",
+      "relationship": "Manual security review of the Keccak circuit; no machine-checked specification conformance."
+    },
+    {
+      "reference": "NethermindEth/risczero-fv (Lean model of Zirgen MLIR; README lists the decoder, IsZero and OneHot2 gadgets as complete)",
+      "relationship": "Lean verification of proof-of-concept gadgets of the RISC-V circuit. No Keccak component. The one-hot idea is known there for size 2; the 24-way field-index argument here is specific to RoundToArray and is not claimed as a new technique."
+    },
+    {
+      "reference": "Formal Land Garden (Rocq) Garden/Plonky3/keccak/proofs/air.v; openvm-org/openvm-fv (Lean)",
+      "relationship": "Deployed-AIR Keccak verification for Plonky3 keccak-air (soundness; completeness open in Garden) and OpenVM's KeccakfPermAir. Garden proves the parity cubic (xor_sum_diff_eq), the same check as Xor5 here; not claimed new. Different circuit otherwise: one row per round with 16-bit limbs and Boolean-checked bit columns, versus zirgen's five bit-level cycles per round with look-backs, unchecked state registers and one-hot round selection."
+    },
+    {
+      "reference": "Two separate pending keccak-proving records by the same author: Plonky3 keccak-air conformance; Jolt Keccak inline soundness",
+      "relationship": "Same research direction, different deployed systems and proof techniques (limb AIR; lookup-checked instruction rows). No shared lemmas or dependency."
+    },
+    {
+      "reference": "keccak-proving #322, #364, #159, #735 (credited)",
+      "relationship": "leanVM bit-position refinement and GKR/zerocheck soundness over leanVM or self-designed layouts. None transcribes a RISC Zero circuit; #322's EthLib bit model equivalence is upstream (permutation_ofLanes) and used here, not re-proved."
+    }
+  ],
+  "research_direction": "Conformance of deployed Keccak-f[1600] arithmetizations to pinned EthLib keccakF: soundness and completeness of production constraint systems.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/risc0/zirgen/blob/bdfcb97f9b7960b1930904de521fc49d2d65103f/zirgen/circuit/keccak/keccak.zir",
+        "title": "zirgen Keccak circuit: keccak.zir, xor5.zir, bits.zir, arr.zir, pack.zir, one_hot.zir (commit bdfcb97f)",
+        "authors": [
+          "RISC Zero contributors"
+        ],
+        "relationship": "The components transcribed: ThetaP1/ThetaP2, Rho (RotateLeft), Pi, Chi, Iota/RoundToArray, Xor5, AssertBit/BitXor, Pack, OneHot.",
+        "priority_evidence": "Upstream risc0/zirgen source at commit bdfcb97f9b7960b1930904de521fc49d2d65103f, directory zirgen/circuit/keccak."
+      },
+      {
+        "reference": "https://github.com/risc0/zirgen/blob/bdfcb97f9b7960b1930904de521fc49d2d65103f/zirgen/circuit/keccak/top.zir",
+        "title": "zirgen Keccak circuit: top.zir (commit bdfcb97f)",
+        "authors": [
+          "RISC Zero contributors"
+        ],
+        "relationship": "The cycle components and schedule transcribed: ExpandCycle, KeccakRound0, KeccakRound12, KeccakRound34, WriteCycle, ExpandKeccak, FlattenKeccak, ExpandThetaB, and the curState@n look-backs of Top.",
+        "priority_evidence": "Upstream risc0/zirgen source at the same commit; Top's mux arms give the look-backs used in K.Round and K.Cycles."
+      },
+      {
+        "reference": "https://veridise.com/blog/zero-knowledge/risc-zeros-zk-vm-security-how-veridise-enabled-risc-zero-to-achieve-provable-continuous-zk-security/",
+        "title": "RISC Zero's ZK-VM security: how Veridise enabled RISC Zero to achieve provable and continuous ZK security",
+        "authors": [
+          "Veridise"
+        ],
+        "relationship": "Prior art: Picus determinism of the Keccak accelerator circuit.",
+        "priority_evidence": "Veridise blog (2025): 'confirmed determinism for their Keccak accelerator circuit'; no functional specification is mentioned."
+      },
+      {
+        "reference": "https://github.com/NethermindEth/risczero-fv",
+        "title": "RISC Zero RISC-V zk circuit formalisation in Lean",
+        "authors": [
+          "Nethermind"
+        ],
+        "relationship": "Prior art: Lean verification of Zirgen gadgets (decoder, IsZero, OneHot2).",
+        "priority_evidence": "Repository README lists the completed examples; none is a Keccak component."
+      }
+    ],
+    "discovery_basis": "Read risc0/zirgen@bdfcb97f zirgen/circuit/keccak/{keccak,xor5,bits,arr,pack,one_hot,is_zero,cycle_counter,top}.zir in full. Searched lane-wide corpus of 7,854 decided open-math records and the latest 400 keccak-proving PR titles (max #2207) for risc0, zirgen, BabyBear, xor5, OpenVM, SP1, Ceno, gnark, halo2: no record on a RISC Zero circuit. Grepped the pinned EthLib@212d502f for risc0/zirgen/BabyBear/xor5: no hit. Web search (2026-12-17) for formal verification of the RISC Zero Keccak circuit found the Veridise Picus determinism result, the Veridise audit report, and Nethermind's risczero-fv; read the Veridise blog text and the risczero-fv README. Search limits: the two Veridise PDF reports were not read in full; non-English and private sources were not searched."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/risc0-zirgen-keccak-circuit-sound-complete.json",
+    "reproduce": "Extract the artifact bundle source and check it with Lean 4.36.0, Mathlib and EthLib@212d502f (Policy v7 image feaf5a3f, policy cd01845e); theorem K.result. #print axioms shows only propext, Classical.choice and Quot.sound. Local verify_open (protocol e7d0a294) PASS, production_verified, isolated, 31 s; statement_hash 9e16c749f12693984d364e181b46c04bc1b344eec5dd631b9a6201cc88903b32; bundle_hash 4fa2542de59c388d98abe4593b202cfd1d4871fe2a3adbafe77b0205e9699f14; formal_statement 31,673 B."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Transcribed the Keccak-f data path of RISC Zero's zirgen Keccak circuit (123 cycles) and proved it sound against EthLib keccakF over every field where 1..23 are nonzero and complete over every field: Xor5 cubic lemma, one-hot counting lemma, inherited bit-ness invariant, layout round trip, limb packing, the honest trace, and the in-bundle determinism corollary."
+  },
+  "limitations": "Scope is the Keccak-f data path for one permutation with the cycle schedule Top assigns to it: the cycle types and the value r of controlState.round in round r are hypotheses of Permute, not derived. Not modeled: the control state machine (ControlState, ComputeCurrentStep, CycleCounter, IsZero), the Read cycle, the SHA-256 cycles that bind kflat to the claim digest, sflat, and the STARK/FRI layer. A mux arm's constraints are taken to hold on the cycles of that type. Statement-size compaction: the statement uses EthLib's rhoOffset and roundConstantBit and the closed forms (j+3i) mod 5, (j+4) mod 5, (j+1) mod 5, (j+2) mod 5, (k+63) mod 64; the literal zirgen RhoMatrix, PiMatrix, IotaTable and index conditionals are proved equal to them in the bundle (risc0_RhoMatrix, risc0_PiMatrix, risc0_IotaTable, risc0_index), outside the root statement. Field constants are written as casts of naturals. Necessity of the field hypothesis is shown only at gadget level (xor5_char3, xor5_char5, onehot_small_char); no whole-circuit forgery in small characteristic is constructed. The state is identified by 16-bit limbs as field elements, so over fields of characteristic at most 2^16 the limbs do not determine the state."
+}
