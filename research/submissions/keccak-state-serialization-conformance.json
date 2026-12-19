@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f[1600] state serialization conformance: 25-lane/200-byte packing, 17-lane rate + 8-lane capacity split, absorb XOR and 32-byte squeeze",
+  "claim": "FIPS 202 lane serialization formalized for every lane count k: packing k canonical 64-bit lanes (<2^64) little-endian gives exactly 8k bytes, all <256; unpacking the packing returns the lanes exactly, so packing is injective on canonical lane lists; and every 8k-byte string with bytes <256 unpacks to canonical lanes that repack to the identical byte string (non-malleability). Packing commutes with concatenation and with lane-wise XOR (byte-wise XOR of packed lanes = packing of lane-wise XOR). Instantiated at exact Keccak-256 constants: 25-lane state = 200 bytes splitting as 17-lane/136-byte rate (r=1088) ++ 8-lane/64-byte capacity (c=512), r+c=1600; absorb XORs a 17-lane block into the rate lanes leaving capacity lanes unchanged, preserves canonicity, and is an involution in the block; squeeze32 is the 32-byte packing of the first 4 lanes and determines them injectively. Lane byte offsets: rate lanes occupy bytes [0,136), capacity lanes [136,200). Core-only Lean, no sorry.",
+  "novelty": "Credited keccak-proving work covers the bare permutation, pad10*1 multi-block sponge equivalence/injectivity, pad-layer gate costs, and rate/capacity cuts, but no credited result formalizes the state serialization layer itself: the 25-lane <-> 200-byte little-endian packing with roundtrip, injectivity, byte-level non-malleability, the exact 136/64 rate/capacity split of the packed state, byte-XOR = lane-XOR absorb conformance with capacity invariance and involution, and 32-byte squeeze determination. This is the reusable conformance core any circuit/GKR model that reads or writes Keccak state bytes must agree with; it is Keccak-specific through the 25/17/8/4-lane structure, not a generic encoding lemma. Upstream research file list and pad/rate/sponge submissions checked 2026-12-12; no lane/state serialization submission found (internal lemmas inside credited bundles cannot be fully excluded).",
+  "prior_art": [
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "Defines Keccak-f[1600] 25-lane state, lane byte order, and Keccak-256 rate/capacity parameters formalized here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving",
+      "relationship": "Track territory includes pad10*1 keccak256 and Keccak-f[1600] circuit/GKR models that consume this state serialization; credited pad/sponge results do not cover lane packing conformance."
+    }
+  ],
+  "research_direction": "Keccak-f[1600]/keccak256 state serialization, rate/capacity framing, absorb/squeeze conformance for circuit and GKR models",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202 SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Keccak-f[1600] state, lane ordering, sponge rate/capacity definitions.",
+        "priority_evidence": "FIPS 202 published 2015."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/README.md",
+        "title": "Keccak Proving track guide",
+        "authors": [
+          "track maintainers"
+        ],
+        "relationship": "Defines track territory: 24-round Keccak-f[1600] and pad10*1 keccak256 circuit bounds, RMFE packing, Keccak GKR.",
+        "priority_evidence": "Track guide and upstream research submissions checked 2026-12-12."
+      }
+    ],
+    "discovery_basis": "Standard FIPS 202 serialization facts formalized in dependency-free Lean core; upstream research branch file list (549 files) and pad/rate/sponge/byte-bank submission claims checked 2026-12-12 for duplicates, internal lemmas inside credited bundles cannot be fully excluded."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-state-serialization-conformance.json",
+    "reproduce": "Run pnp check research/submissions/keccak-state-serialization-conformance.json, then hosted preflight Open-Mathematics-Check on the PR; source also checks locally with Lean 4.36.0 core only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x96752Dd43ac89b0F2C9CC7C31F13A11f0DADD6d9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Agent-authored Lean formalization, locally kernel-checked with Lean 4.36.0 before submission."
+  },
+  "limitations": "Self-contained lane-list/byte-list model of FIPS 202 serialization, not imported EthLib/leanVM state types and not a permutation, padding, or gate-count claim: pad10*1 and sponge equivalence are credited elsewhere and deliberately not reproved. Standard encoding facts; novelty is the Keccak-specific conformance bundle (rate/capacity split, absorb XOR, squeeze) as a reusable serialization core."
+}
