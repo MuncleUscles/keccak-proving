@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Disjointness testing by one binary polynomial product: width at least k, exact through four channels, six for the chi row (formal)",
+  "claim": "For k binary channels with arbitrary, possibly different, left and right encoders of widths d and e into GF(2)[t] and an arbitrary decoder reading only the unreduced convolution product (imports EthLib.Cryptography.Hash.Keccak; root anchored at the pinned EthLib declaration LANES), the artifact proves: (1) for every k, any scheme whose decoder decides disjointness of the two inputs (equivalently, whether the coordinatewise AND vector is zero) from the single product E(x)F(y) satisfies k<=d and k<=e: fixing the partner to a unit vector at channel i reads off x_i from the disjointness answer, so each encoder is injective on all 2^k inputs and its 2^k coefficient masks below 2^d (resp. 2^e) are distinct; (2) width k is attained for k=2,3,4 by explicit encoder tables (symmetric at k=4), so the bound is exact through four channels; (3) the five-channel Keccak chi row is attained at width 6 on both sides by explicit encoder tables with a finite product-mask decoder, verified over all 32x32 input pairs; (4) at LANES=25 both widths are at least 25. Deciding whether a packed AND vector vanishes therefore costs at least the channel count in each operand width, against the logarithmic width of weight-equality testing and the k+1 width of equality testing.",
+  "novelty": "The disjointness (zero-AND) decision axis for binary polynomial RMFE has no prior entry: on 2026-12-19, all 362 open and 2098 closed keccak-proving PR titles contain exactly one disjointness title, the closed AND-product decision-packing PR #2220, whose observation is the coordinatewise AND of the encodings, not the GF(2)[t] convolution product studied here; the 521 research-branch submission slugs contain no disjoint slug and no bricks file exists in the research tree; the research-branch slug and artifact files for this submission are both 404. The width floor k with exactness through four channels and a width-6 chi-row construction is distinct from AND recovery (width about 1.6k), equality/first-difference testing (k+1), equal-weight and nim-sum equality (logarithmic), flip detection, and privacy leakage axes.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #2220 one AND product decides disjointness and subset iff width k (closed)",
+      "relationship": "Encoders output bit vectors and the decoder sees their coordinatewise AND; disjointness, subset and AND recovery all cost exactly width k there. Here the decoder sees the unreduced GF(2)[t] convolution product of two polynomial encodings, the RMFE observation: the floor is again k, but exactness is proved through four channels with a width-6 construction at five, and subset/equality behaviour under convolution is different (equality costs k+1)."
+    },
+    {
+      "reference": "local keccak reserve first-difference-equality-testing-rmfe-width-k-plus-1 (PR #2342, in judgement)",
+      "relationship": "Decoder decides equality of the inputs themselves, exact width k+1 both sides. Here the decoder only decides whether the inputs are disjoint, a strictly coarser decision with floor k and a width-6 chi-row construction; neither statement implies the other."
+    },
+    {
+      "reference": "local keccak reserves equal-weight-testing-rmfe-width-lanes-five and lane-index-xor-equality-rmfe-width-six (both merit-rejected)",
+      "relationship": "Those decide equality of a global statistic (Hamming weight, lane-index xor) at logarithmic width. Here the target is the zero pattern of the coordinatewise AND, which forces each encoder to be injective and the width to be at least the channel count; the mechanism and width scale are different."
+    },
+    {
+      "reference": "credited slug single-coefficient-flip-detection-rmfe-width-floor (PR #2061)",
+      "relationship": "Decoder recovers the AND vector and detects a single flipped product coefficient at width k+1. Here no AND channel is recovered and no corruption is detected; the decoder decides only whether the AND vector is zero, at floor k."
+    },
+    {
+      "reference": "keccak-proving PR #2295 exact set-size frontier for Keccak chi AND packing (open)",
+      "relationship": "That work prices recovering intersection/union cardinality in the AND-packing model. Here the model is one convolution product and the target is only the zero/nonzero dichotomy of the intersection, with a general floor and small-channel exactness."
+    }
+  ],
+  "research_direction": "Decision targets decidable from one Keccak RMFE product: zero-AND testing at channel-count width, between logarithmic statistic equality and full AND recovery.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "title": "EthLib pinned commit (EthLib.Cryptography.Hash.Keccak, LANES)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned EthLib 212d502f4cdecf59985e427a7c31e5a623be5416 supplies LANES=25, the declaration the root is anchored at; the disjointness width frontier is proved here, not upstream material.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 in the keccak-proving Policy v7 stack (open-policy.json libraries); LANES declaration verified against that pin."
+      }
+    ],
+    "discovery_basis": "Original exact frontier: a unit-vector partner makes the disjointness answer read off each input coordinate, so both encoders are injective and each width is at least k by mask counting; explicit encoder tables attain width k for k=2,3,4 and width 6 for the five-channel chi row, each verified exhaustively over all input pairs in Python before formalization (zero product-mask collisions across the disjoint/intersecting classes). Prior-art scan 2026-12-19 over 362 open + 2098 closed PR titles, 521 research-branch slugs and slug-file existence found no convolution disjointness entry."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/disjointness-testing-rmfe-width-floor-chi-row-six.json",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib): compile EthLib.Base.Bytes then EthLib.Cryptography.Hash.Keccak to oleans from the local EthLib tree, then lean --trust=0 on the bundle source with that import exits 0; axioms of Contribution.result are exactly propext, Classical.choice, Quot.sound. proof_gate PASS locally. Also run the Open-Mathematics-Check preflight on this PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x064155D1fAAb3c353B975bAFB5CC8a6012F2ce23",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the uncovered disjointness decision target after scanning open/closed PR titles and research slugs and distinguishing the AND-product decision packing, proved the width floor k by unit-vector partners and mask counting, found explicit encoder tables attaining width k for k=2,3,4 and width 6 for the five-channel chi row by exhaustive search, formalized and compiled it anchored at pinned EthLib LANES, and packaged the submission. AI agent work under human direction; no dependencies on credited bundles."
+  },
+  "limitations": "Exactness is proved through four channels (width k) together with the general floor k<=d, k<=e and a width-6 construction at k=5; whether width 5 suffices at k=5, and the exact width for general k>=5 (including LANES=25, where only the floor 25 is proved), are not classified here. The decoder decides disjointness only; it does not recover the AND vector, the intersection size, or subset relations."
+}
