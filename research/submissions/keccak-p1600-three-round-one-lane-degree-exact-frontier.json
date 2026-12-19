@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact one-lane degree frontier for Keccak-p[1600,3]: digest bit 0 degree 1, 3, 8 after 1, 2, 3 rounds, only lane 0 varying",
+  "claim": "Stated over the pinned EthLib Keccak-p[1600, 3] (rounds 21-23 of Keccak-f[1600], with iota constants, the final segment of every Keccak-256 sponge permutation call), read through EthLib State.bit. Contribution.keccakP_three_round_one_lane_degree_exact_frontier proves the exact algebraic-degree sequence of digest bit 0 when only lane 0 varies -- an 8-byte sponge message, the other lanes fixed at the pad10*1 padding state (1 bits at positions 64 and 1087, capacity zero): degree exactly 1 after one round, exactly 3 after two rounds, and exactly 8 after three rounds. Degree is by vanishing finite differences (Deg unrestricted, DOn for lane-0 unit directions with other lanes as arbitrary parameters, so the upper bounds hold for every fixing of the other lanes). The upper bounds at r=1,2 come from a recursive lB recursion (lane-0 input bits contribute 1, other input bits 0, lambda bits take the maximum over their eleven-bit EthLib lambdaSupport, chi adds the two product-factor bounds; lB 1 0 <= 1 and lB 2 0 <= 3 by kernel computation), so the one-lane restriction drops the degree strictly below the unrestricted doubling bound 2^r at r=1,2. At r=3 it does not: an explicit 8-direction cube inside lane 0 (positions 5,17,19,26,41,54,61,63) at the padding state has eighth finite difference 1, so the restricted degree is exactly 8, matching the unrestricted bound. The theorem also proves every output bit after r<=3 rounds has unrestricted degree at most 2^r and an XOR/AND formula of depth r, while digest bit 0 needs formula depth at least r and at least 2^r-1 AND gates, by the degree bound for formulas. Round bits are restated from the pinned EthLib round = iota o chi o lambda (round_eq_iotaWith, bit_chi, bit_iotaWith, lambda_xor, toNat_bit_lambda), not a transcribed copy.",
+  "novelty": "New axis: algebraic degree under the one-lane (8-byte message) sponge restriction, as an exact sequence 1,3,8 across the three rounds of Keccak-p[1600,3] with iota constants. Credited unrestricted degree/depth results (exact degree 2^n and multiplicative depth n for n<=7 round windows; every nonzero mask of three iota-free rounds has degree 8; rate-restricted 1088-bit degree 8) do not determine the one-lane restriction: affine restriction can drop degree, and here it provably does at r=1 (1<2) and r=2 (3<4) but not at r=3 (8=2^3), with the upper bounds holding for arbitrary fixings of the other lanes and the lower certificates at the pad10*1 padding state. Searches found no credited or open card on one-lane / single-lane / 8-byte restriction degree for Keccak rounds.",
+  "prior_art": [
+    {
+      "reference": "Credited keccak-exact-degree-depth-seven: exact algebraic degree 2^n and multiplicative depth n for all 1<=n<=7 contiguous round windows of EthLib Keccak-f[1600].",
+      "relationship": "Unrestricted input: some output bit attains degree 2^n. Here only lane 0 varies (64 of 1600 input bits, an 8-byte sponge message) and the output is fixed to digest bit 0; the restricted degree is 1,3,8, strictly below 2^r at r=1,2, which the unrestricted result does not imply."
+    },
+    {
+      "reference": "Credited keccak-3round-all-masks-degree8 and keccak-3round-rate-restricted-degree8: every nonzero mask of three iota-free rounds has degree exactly 8, also under the 1088-bit rate restriction.",
+      "relationship": "Iota-free rounds and a 1088-bit rate restriction. Here rounds 21-23 carry their iota constants, the restriction is a single 64-bit lane with pad10*1 padding state, and the exact sequence across r=1,2,3 (1,3,8) is determined, including the drop below doubling at r=1,2."
+    },
+    {
+      "reference": "Credited keccak-three-round-depth-three-2458: three rounds need at least 800 stage-1, 58 stage-2 and 1600 stage-3 AND gates at multiplicative depth three.",
+      "relationship": "Full-state depth-three AND budget. Here the resource is algebraic degree of one digest bit under a one-lane input restriction, with formula depth/count consequences for that bit; no stage budget is claimed."
+    }
+  ],
+  "research_direction": "Exact algebraic degree of Keccak digest bits under short-message one-lane sponge restrictions across reduced rounds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched all 515 credited research-branch submission slugs, 479 artifact slugs and 360 open PR titles on keccak-proving on 2026-12-19 for one-lane, lane-restriction, 8-byte, single-lane, degree-depth and digest-bit terms: zero cards on one-lane restriction degree (unrestricted degree/depth and 1088-bit rate restriction are the closest, distinguished in prior_art). The exact sequence 1,3,8, the lB recursion and the lane-0 cube certificates (r=2 directions 5,63,20; r=3 directions 5,17,19,26,41,54,61,63 at the padding state) were found by finite-difference search over lane-0 directions and then proved in Lean over the pinned EthLib rounds/lambda/chi/iota declarations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-p1600-three-round-one-lane-degree-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Proofs.Hash.Keccak.Linear, EthLib.Cryptography.Proofs.Hash.Keccak.Rounds, Mathlib.Data.ZMod.Basic, Mathlib.Data.Finset.Fold] (pinned EthLib 212d502f): timeout 180 lean --trust=0 on the artifact source with those imports exits 0 in about 74s; #print axioms gives [propext, Classical.choice, Quot.sound]. No sorry/native_decide/bv_decide; decide only on explicit finite-difference cube certificates and the lB values at r=1,2."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after duplicate search against credited/open cards, discovered the exact one-lane restricted degree sequence 1,3,8 and its cube certificates by finite-difference search, restated the frontier over the pinned EthLib keccakP/rounds/lambda/chi/iota declarations, and wrote the complete Lean proof (finite-difference degree algebra, lambda-support bound recursion, formula depth/count bounds) with local kernel verification."
+  },
+  "limitations": "Digest bit 0 only, and the first three rounds of Keccak-p[1600,3] (rounds 21-23); the restricted upper bounds hold for arbitrary fixings of lanes 1-24, the lower certificates are at the pad10*1 padding state for an 8-byte message. Fm depth/count lower bounds are for XOR/AND formulas with affine leaves; the degree argument also bounds circuit multiplicative depth, but no full-state stage budget is claimed."
+}
