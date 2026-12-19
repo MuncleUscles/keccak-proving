@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Threshold of Keccak AND channels: DNF exactly choose k t, CNF exactly choose k (k+1-t) 2^(k+1-t)",
+  "claim": "ThrAnd.result proves, anchored to the pinned EthLib step mapping (imports [EthLib.Cryptography.Proofs.Hash.Keccak.Steps, Mathlib.Data.Fintype.BigOperators, Mathlib.Data.Finset.Powerset, Mathlib.Data.Fintype.Powerset]): (0) for every EthLib Keccak State A and lane (x,y), (chi A).lane x y = A.lane x y xor ((not A.lane (x+1) y) and A.lane (x+2) y), the FIPS 202 chi row of the upstream declaration EthLib.Cryptography.Hash.Keccak.chi, whose ANDs are the channels priced below. A mask quadruple over k AND channels (positive/negative literals on each side of each channel) is read as a DNF term (conjunction of its literals) or as a CNF clause (disjunction); a DNF/CNF for the threshold function is a list of masks whose term-disjunction / clause-conjunction equals 'at least t of the k channels x i && y i are active' for all inputs x y : Fin k -> Bool. Then for all k and t, with 0 hypotheses: (1) DNF size is exactly choose k t: the choose k t terms forcing each t-subset of channels suffice, and every term covering the canonical input with exactly a given t-subset active must force precisely those t whole channels, so distinct t-subsets need distinct terms; (2) CNF size is exactly choose k (k+1-t) * 2^(k+1-t): the clauses choosing one side on each channel of a (k+1-t)-subset suffice, and every clause falsified by a canonical false input (exactly k+1-t inactive channels, zero side chosen per channel) must contain the zero-side literal of each inactive channel - flipping that side active would otherwise falsify the clause on a true input - so distinct canonical false inputs, choose k (k+1-t) * 2^(k+1-t) of them, need distinct clauses. The two-sidedness of an AND channel is invisible to DNF but costs the factor 2^(k+1-t) in CNF; majority of 2m+1 channels has DNF choose (2m+1) (m+1) and CNF choose (2m+1) (m+1) * 2^(m+1), and the AND of all k channels has DNF 1 against CNF 2k.",
+  "novelty": "Three-gate search on 2026-12-19: the research tree via GitHub API (1036 entries, not truncated, 513 submission slugs, 477 artifacts, no bricks file anywhere in the tree), the local submission index (423 records), and GitHub PR searches for majority, threshold function, DNF/CNF, formula size threshold, threshold AND channels, DNF size threshold, CNF size, and the theorem names DnfExact/CnfExact. No slug or PR states a DNF/CNF size frontier for a threshold of AND channels. Closest neighbours, distinguished in prior_art: exact DNF/CNF sizes of Keccak chi components (PR 1968) are finite mask-pattern values for one chi output, not a threshold over k channels; shared DNF terms for chi (PR 1065) price a whole row jointly; AND-weight threshold comparison dimension (PR 1800) decides the same threshold predicate from product-of-chains encodings, a comparison channel, not literal formula size; threshold-gate complexity of chi (PR 809) counts weighted threshold gates, the gate this bundle prices in DNF/CNF; majority-gate complexity of chi (PR 1294) is a gate basis change. None proves the exact DNF/CNF dichotomy choose k t versus choose k (k+1-t) * 2^(k+1-t) for all k and t with 0 hypotheses, or isolates the side-choice factor 2^(k+1-t) as the exact CNF price of AND-channel two-sidedness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1968",
+      "relationship": "Exact DNF and CNF sizes of every Keccak chi component by mask pattern: finite values for one chi output. Here a threshold over k AND channels for all k and t, with closed-form exact sizes and a side-choice factor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1065",
+      "relationship": "Shared DNF terms for Keccak chi cost exactly fifteen per row: joint row pricing with term sharing. Here single threshold function over independent AND channels, no sharing, DNF and CNF both exact."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1800",
+      "relationship": "AND-weight threshold comparison dimension exactly choose k (t+1): product-of-chains encoders decide the threshold predicate by comparison. Different cost model (comparison dimension, not literal DNF/CNF size) and no CNF side-choice factor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/809",
+      "relationship": "Threshold-gate complexity of the Keccak chi layer: 1600 weighted threshold gates. Counts threshold gates themselves; this bundle prices one threshold gate over AND channels in DNF/CNF literals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1294",
+      "relationship": "Majority-gate complexity of Keccak chi, five gates per row: a gate-basis change for chi. Here majority is the t=(k+1)/2 case of a general threshold formula-size dichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2220",
+      "relationship": "Own AND-product decision packing (merit-rejected): what one AND product can decide at a given width. Formula size of a threshold gate is a different frontier; no encoders or decoder here."
+    },
+    {
+      "reference": "research/artifacts/keccak-chi-gate-quadratic-rigidity-ethlib.json",
+      "relationship": "Merged own bundle anchoring the same EthLib chi lane formula and classifying gate quadratic parts in one chi row. Gate shapes inside the row span, not threshold formula size over the channels."
+    }
+  ],
+  "research_direction": "Exact formula-size frontiers for threshold gates over Keccak AND channels: DNF versus CNF cost of channel two-sidedness",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions, chi step definition",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the chi row y_i = x_i xor ((not x_{i+1}) and x_{i+2}) whose ANDs are the channels priced here.",
+        "priority_evidence": "Chi formula as quoted in the merged chi gate rigidity bundle (FIPS 202 Section 3.2.4, x cyclic mod 5); the AND channels are those of the pinned EthLib chi step."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Steps.lean",
+        "title": "EthLib Proofs Hash Keccak Steps: get_chi lane characterization of chi",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream declaration EthLib.Cryptography.Hash.Keccak.chi and its lane formula chi_eq/get_chi, restated as the first conjunct of the root theorem.",
+        "priority_evidence": "Keccak-proving policy libraries pin EthLib@212d502f (rechecked 2026-12-19 in .open-math/open-policy.json); get_chi states the chi lane formula."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-19: research tree via GitHub API (1036 entries, not truncated, 513 submission slugs, 477 artifacts, no bricks file in the tree), local submission index (423 records, dnf/cnf/majority/threshold-of all 0 hits), and GitHub PR searches for stuck-at fault, majority threshold AND, DNF CNF, formula size threshold, threshold AND channels, DNF size threshold, CNF size, and DnfExact/CnfExact. Occupied families rejected first: chi gate rigidity (own credited), AND-product decision packing (own merit-rejected), RMFE width/readout (saturated), fault test length (PR 779), sensitivity/certificate (open PR 2397/1890), majority/threshold gates for chi (PR 1294/809), chi component DNF/CNF (PR 1968). Threshold-of-AND DNF/CNF was selected as a new structural family: the DNF side is the classical forcing argument, the CNF side isolates the AND channel side-choice factor 2^(k+1-t) via canonical false inputs and a flip argument, giving an exact dichotomy for all k and t."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-threshold-and-dnf-cnf-exact-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak-threshold-and-dnf-cnf-exact-frontier.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x020b7adDD03cB13Fee5EE2C8Fe900D2963b02701",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Muse Spark (Meta AI) ran the three-gate collision search over the current research tree, the absent bricks index, and GitHub PR searches; rejected occupied families (chi rigidity, decision packing, RMFE width/readout, fault testing, sensitivity, majority/threshold gates, chi-component DNF/CNF); selected threshold-of-AND DNF/CNF size as a new structural family; proved the exact choose k t DNF and choose k (k+1-t) * 2^(k+1-t) CNF frontier for all k and t in Lean 4.36 anchored to the pinned EthLib chi lane formula; and verified compilation with lean --trust=0 and the standard three axioms."
+  },
+  "limitations": "Channels are abstract independent input pairs (x i, y i): the model prices a threshold gate over AND channels, not the shared-input structure of a single chi row where neighbouring channels share lane bits, so the k=5 row values are channel-model values, not a chi-row formula census. DNF/CNF size counts terms/clauses (mask quadruples), not total literals; literal-count optima can differ. Auxiliary variables (Tseitin-style CNF) are outside the model and would collapse the CNF factor. The EthLib chi anchor identifies the AND channels; the frontier itself is exact for every k and t, including t=0 and t>k boundary cases, with no linearity or monotonicity hypothesis on terms/clauses beyond literal masks."
+}
