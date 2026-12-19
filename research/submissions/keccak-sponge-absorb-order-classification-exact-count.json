@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak sponge absorb-order frontier: blocks commute iff the permutation has no rate diffusion, exactly (2^r)^(2^c)*(2^c)! such permutations",
+  "claim": "AbsOrd.result classifies exactly when sponge absorption can be reordered. For a state split into an r-bit rate part and a c-bit capacity part (Keccak-256: r=1088, c=512), a permutation P of the state, and absorption ab P s a = P(s xor (a,0)) of a rate block a, the following are equivalent for bijective P: (1) absorbing any two rate blocks in either order from any state gives the same state; (2) P has the form P(x1,x2) = (x1 xor f(x2), g(x2)) for some f and some bijection g on capacity parts. So order-independent absorption holds iff P has zero rate-to-capacity diffusion (the capacity output g(x2) does not depend on the rate input) and zero rate diffusion beyond the identity (the rate output is the rate input xored with a capacity-only mask f(x2)); in particular the capacity part after absorbing a block is independent of the block, and xoring the rate outputs for two blocks recovers exactly the xor of the blocks. The number of such permutations is exactly (2^r)^(2^c) * (2^c)!, counted as the Finset.card of the filtered univ of all state functions; for Keccak-256 this is (2^1088)^(2^512) * (2^512)! out of (2^1600)!. Hence any sponge permutation with genuine rate diffusion, as Keccak-f[1600] has, makes block order matter: a prover or batch scheduler cannot reorder absorbed blocks, and the classification quantifies exactly how rare order-independence is among all permutations. The root also records the pinned EthLib absorb lane law: xorLane at lane 0 XORs exactly the absorbed word into a0.",
+  "novelty": "No credited or open record classifies absorb-order independence for the sponge. Existing sponge results price padding (pad-blocks-free, pad10*1 frontiers), continuation/witness cuts (sponge-mixed-cut, keccak-rate-cut), capacity reachability (keccak-capacity-diameter) and suffix domain separation, but none asks when two absorbed blocks commute. The answer is a sharp structural frontier: commutativity of absorption is equivalent to a complete absence of rate diffusion, with an exact count of the permutations attaining it. The proof goes through rate-translation equivariance forced by the zero block, then reads off f and g from the zero-rate slice.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-capacity-diameter.json",
+      "relationship": "Capacity reachability diameter for Keccak-256 absorption under any permutation. That connects states by long extensions; this classifies when two single absorbed blocks can be swapped, which forces zero rate diffusion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/sponge-mixed-cut.json",
+      "relationship": "Exact witness-bit cost of the absorption continuation cut. That prices recording the state; this prices reordering the absorbed blocks themselves and counts the permutations allowing it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/pad-blocks-free.json",
+      "relationship": "Padding layers commute with the sponge state at zero AND cost. That is commutation of the pad layer, not of two message blocks through the permutation, and gives no classification or count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-delimited-suffix-domain-separation-exact.json",
+      "relationship": "Injectivity of delimited-suffix encoding iff the suffix set is suffix-free. Domain separation of encodings, unrelated to absorb-order commutativity of the permutation."
+    }
+  ],
+  "research_direction": "Keccak sponge construction: rate/capacity diffusion and absorb-order (block reordering) frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched the credited submission ledger on the research branch (453 records; reorder, order-independent, block order, permuted blocks and absorb-order all zero matches; commute hits only padding/pi-iota commutation), the local kp-list indexes (no reorder/absorb-order match), and GitHub PR titles (absorb order, commutativity and reorder searches found no absorb-commutation classification; nearest sponge neighbours are capacity-diameter, sponge-mixed-cut, rate-cut and the pad10*1 frontiers). The zero-block equivariance argument and the exact permutation count are original to this submission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-absorb-order-classification-exact-count.json",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-sponge-absorb-order-classification-exact-count.json with OPEN_MATH_PROBLEM_DIR set to the keccak-proving config checkout and OPEN_MATH_VERIFIER_DIR to the pnp tools checkout; the bundle source compiles under Lean 4.36.0 with --trust=0 and #print axioms AbsOrd.result shows only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "contributions": "Statement and Lean 4.36.0 proof compiled with --trust=0; axioms verified; deduped against credited ledger, local list indexes, and GitHub open+merged PRs; zero-block equivariance classification and exact count original.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The classification is for a bijective state permutation and two-block absorb commutativity from every state; a non-bijective map (e.g. constant) can commute trivially and is excluded, as Keccak-f is a permutation. It characterizes order-independence exactly but does not measure partial diffusion of a specific permutation such as Keccak-f[1600], nor price AND gates for proving absorption."
+}
