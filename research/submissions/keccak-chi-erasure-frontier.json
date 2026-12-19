@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi erasure frontier: unique decodability iff no matched input/output pair is erased, at most five erasures per row",
+  "claim": "Erasure decoding of the Keccak chi graph code. One chi row maps a 5-bit input x to chi x (bit i is x_i xor ((not x_{i+1}) and x_{i+2})); its graph word is the 10-bit word x ||| (chi x <<< 5), input coordinates 0..4 and output coordinates 5..9. An erasure mask m erases coordinate i when bit i of m is set, and a layer with one mask per row is uniquely decodable when agreement of the graph words on all non-erased coordinates forces the row inputs to be equal. ChiErasureFrontier.result proves, for a layer of any number of rows (320 rows for the full Keccak-f[1600] chi layer): (1) Exact classification: the layer is uniquely decodable if and only if every row mask is matched-pair-free, i.e. no row erases both coordinate i and its matched output coordinate i+5 for any i < 5. (2) Hence a uniquely decodable layer erases at most 5 coordinates per row, at most 1,600 of the 3,200 input/output coordinates of the full layer. (3) Five per row is attained: erasing all inputs in every row (mask 31) is uniquely decodable, recovering the inputs from the outputs. The row classification rests on the finite fact that distinct row inputs always differ at some coordinate in both input and output, while erasing any matched pair {i, i+5} hides an explicit witness pair. Core Lean only, imports [], dependencies [].",
+  "novelty": "Credited chi graph-code work prices other parameters: the largest affine subspace in the chi layer graph (dimension 2n, #1072) and the sign degree of the chi layer graph (exactly 3, #1032). Neither gives an erasure-decoding classification. The only credited erasure result on this track is the GKR checkpoint erasure width (#566), a different object (proof-system checkpoints, not chi coordinates). Open fault work (#1008 single-bit fault identification, #998 checksum bits) detects or locates faults, it does not classify which coordinate erasure patterns remain uniquely decodable. This submission is the exact frontier: matched-pair-freeness is necessary and sufficient at every row, the per-row erasure budget is exactly five, and the bound is attained. Three-way dedup 2026-12-14: bricks queries erasure (only #566 GKR), matched pair (0), projection (only GKR projection checks); GitHub searches erasure chi / erasure graph code / matched pair chi / ChiErasure found no same-statement PR, open or merged.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1072",
+      "relationship": "Credited: largest affine subspace in the Keccak chi layer graph has dimension exactly 2n. Same graph code, different parameter (affine subspaces contained in the graph); no erasure pattern classification or decodability budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1032",
+      "relationship": "Credited: chi layer sign degree exactly 3, no quadratic threshold polynomial separates the graph. Threshold complexity of graph membership; not erasure decoding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/566",
+      "relationship": "Credited: exact erasure-resilient checkpoint width for 24 Keccak GKR rounds. Erasure resilience of GKR checkpoints, not of chi input/output coordinates; cited to delimit the only credited erasure result on the track."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1008",
+      "relationship": "Open: exact single-bit fault identification for a Keccak chi layer. Fault location, not classification of uniquely decodable erasure patterns of arbitrary size."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the Keccak chi step whose row graph code is studied here; no priority claimed over the definition."
+    }
+  ],
+  "research_direction": "Chi graph code parameters: exact erasure-decodability frontier vs credited affine-subspace and sign-degree parameters",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the Keccak-f chi step mapping; the 5-bit row function formalized here is exactly its row restriction.",
+        "priority_evidence": "FIPS 202 published August 2015; chi definition classical, no priority claimed over it, only the kernel-checked erasure classification."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1072",
+        "title": "Largest affine subspace in the Keccak chi layer graph has dimension exactly 2n",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Credited graph-code parameter adjacent to this result; establishes the graph-code framing but not erasure decodability.",
+        "priority_evidence": "PR #1072 merged 2026-12-14; GitHub and bricks searches 2026-12-14 for erasure chi / matched pair / erasure graph code found no erasure classification PR."
+      }
+    ],
+    "discovery_basis": "Track scan 2026-12-14: chi-squared differential/boomerang/covering candidates from the earlier scan were found occupied by open PRs (#1053/#976) or merit-rejected in forward form (#1134 covering), so a fresh structural family was selected. Offline enumeration over the 32 row inputs showed uniquely decodable erasure masks are exactly the matched-pair-free masks (good-pattern counts 1/10/40/80/80/32 by size), with the disjoint-difference key fact and explicit matched-pair witnesses; three-way dedup (credited ledger via bricks, bricks index, GitHub open/merged search) found no same-statement competition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-erasure-frontier.json",
+    "reproduce": "Lean 4.36.0, core only (imports []): compile the artifact source with lean --trust=0 -DwarningAsError=true; exit 0 and #print axioms ChiErasureFrontier.result gives [propext, Classical.choice, Quot.sound]. Locally: pnp format both JSON files, then pnp check research/submissions/keccak-chi-erasure-frontier.json (static)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdfcaF7fA80a9565FcCE3AC2F3373BB7a8463211a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The erasure model for the chi graph code, the matched-pair classification, the disjoint-difference key fact, explicit matched-pair witnesses, the per-row budget and attainment, the layer induction, and the full Lean formalization were produced for this submission. The chi definition is FIPS 202 prior art."
+  },
+  "limitations": "Erasures only: erased coordinates are known to be erased and non-erased coordinates are exact; no claim about errors at unknown positions, list decoding, or fault detection. The classification is for the chi layer graph code (input and output coordinates of each row); it does not by itself classify erasures through theta/rho/pi or a full Keccak round, where coordinates mix across rows. Mask bits above coordinate 9 are ignored by the model. Unique decodability is exact recovery of all row inputs; partial recovery of some rows under a matched-pair erasure in another row is not priced."
+}
