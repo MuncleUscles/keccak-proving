@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A 53,760-value Keccak-256 block trace with a degree-five interactive zerocheck over odd fields",
+  "claim": "CompactTrace.compact covers every ByteArray in the pinned EthLib KeccakBits model. For b padded 1088-bit blocks it uses exactly 53,760b trace coordinates, with one row per coordinate and 256 output rows in an n-bit cube, n = ceil(log2(53760b+256)). One wiring works for all block contents and claimed outputs at that length. Each of the nine operands is a constant times at most one public sign and one trace coordinate. A single quartic checks every row. Over any finite field with 2 nonzero, the equations hold iff the arbitrary field trace equals the honest trace and the 256 claimed bits equal those of the final state. On the actual pad10*1 blocks this implies the claimed output bytes equal KeccakBits.keccak256. For every fixed nine-column table the interactive verifier first samples n field elements, then checks n univariate messages of degree at most five against successive fresh challenges and the nine multilinear column evaluations. A valid table admits a prover passing on every tape. For an invalid table and any adaptive prover at least ((q-1)(q-5))^n of q^(2n) tapes reject. False acceptance is at most 6n/q. Lean constructs a field of order 2130706433^5 and proves 6n*2^128 < 2130706433^5 for b <= 2^64. The error bound is interactive.",
+  "novelty": "The smaller trace comes from solving for the next sign through known units. Instead of storing partial products for the five signs a0,...,a4, require C*a0*a1 = a2*a3*a4. Once the input is fixed the coefficient of C is a unit. Then force D from two columns. After rho and pi, with A,B,C the three routed signs and K the iota sign, require 2*K*out*A = 1 - B + C + B*C. Each routed sign is one old state sign times a D, so the equation is quartic after substitution. Absorption is a public sign on the incoming wire. Induction proves uniqueness for unrestricted field assignments, including all block boundaries. There are 320 column, 320 correction and 1,600 output values per round. Compared with #2148 this saves 101,440 values per block and reduces a single block from 18 to 16 index bits. The weighted degree increases from three to five and the terminal check reads nine columns.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2148",
+      "relationship": "Closest full odd-field sponge proof. Its quadratic trace uses 155,200 values per block with a cubic weighted check. Here a smaller uniform quartic system trades degree for trace size."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1704",
+      "relationship": "Closest signed-cut design. Moves the first chi sign to the output side. Its bound fixes prefix parity. Here the column check is a balanced cubic, propagation holds on arbitrary field witnesses and a complete interactive check follows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2268",
+      "relationship": "Classifies the degree of a parity constraint on Boolean inputs and a Boolean proposed output. Here the column unknown can be any field element. The coefficient argument forces a unique sign."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/201",
+      "relationship": "Bipolar encoding and a five-sublayer GKR construction. Here all 24 rounds per block feed one uniform table with actual univariate messages and a proved terminal identity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/735",
+      "relationship": "Degree-three trace zerocheck for a permutation in characteristic two. This proof works with signed odd-field state transitions across arbitrary padded blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/803",
+      "relationship": "Nine-fold characteristic-two trace check. The table here includes the entire odd-field state and column trace, with nine sparse operands at each address."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/159",
+      "relationship": "Adaptive counting and the Lucas certificate for the KoalaBear prime. This construction uses degree-five messages and derives the honest polynomial at every prefix from the concrete table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/88",
+      "relationship": "Imported. Converts unequal polynomial messages into a finite bound on the challenges where their evaluations can agree."
+    }
+  ],
+  "research_direction": "I-D • Reduce Keccak witness storage while proving full interactive sumcheck correctness for the padded sponge over an odd-characteristic field.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L112",
+        "title": "Keccak on bits, permutation",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses the upstream Boolean column, theta, rho, pi, chi, iota, round and permutation functions in the proof of the signed transition.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L114-L217",
+        "title": "Keccak on bits, sponge",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses paddedBlock, absorb, stateBit, squeezeBytes and keccak256 for the byte-level conclusion.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1704",
+        "title": "Signed theta to chi transition cuts",
+        "authors": [
+          "Contributors to Keccak #1704"
+        ],
+        "relationship": "Adopts the signed chi rearrangement. The column representation, field propagation and interactive checking are proved here.",
+        "priority_evidence": "Earlier public research PR in this track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/159",
+        "title": "Interactive Keccak sumcheck and the KoalaBear field",
+        "authors": [
+          "Contributors to Keccak #159"
+        ],
+        "relationship": "Rechecks the Lucas witness 3 and the degree-five field order with Mathlib. The adaptive proof here counts rejecting suffixes by induction.",
+        "priority_evidence": "Prior credited submission pr-159-fb8c5db0a67c-b974f9a5a4d9."
+      }
+    ],
+    "discovery_basis": "Checked the active Keccak PRs, research branch, credited bricks, pinned EthLib bit model and leanVM Annex C. The characteristic-two packing argument in the annex is not used. The closest odd-field zerocheck and signed cut results leave the balanced, unrestricted 53,760-value trace and its actual degree-five sumcheck as distinct work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-compact-zerocheck.json",
+    "reproduce": "Run pnp check research/submissions/keccak-compact-zerocheck.json --lean with the enrolled image."
+  },
+  "dependencies": [
+    {
+      "id": "pr-88-06ecc1b9e3ad-4dbda1379290",
+      "use": "Apply the checked univariate probability bound to the actual field of challenges in each sumcheck round and to the initial multilinear identity test.",
+      "importance": "A distinct pair of admissible polynomials agrees on at most the degree many challenges. The proof iterates this finite counting step after conditioning on every observed prefix."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "Developed the balanced signed column constraint, uniform gate layout, proof of unique propagation, and the adaptive degree-five zerocheck in Lean with Codex. Used the signed chi identity of #1704, the Lucas witness of #159 and the verified theorem of #88."
+  },
+  "limitations": "Interactive polynomial IOP with exact evaluations of the nine multilinear column oracles. The table is fixed before uniform challenges. Commitment binding, query costs, Fiat-Shamir, random-oracle losses and runtime are excluded. The wiring theorem gives existence with limited fan-in at every coordinate. It does not prove an optimal storage bound or a faster prover. The anchor is the pinned EthLib bit model. Equivalence to an optimized client or a deployed leanVM verifier, the binary Annex C packing and the WHIR opening argument are outside scope."
+}
