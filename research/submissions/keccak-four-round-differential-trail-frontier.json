@@ -1,0 +1,52 @@
+{
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "claim": "For four consecutive Keccak-f[1600] rounds in the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.round, arbitrary round indices ir1 ir2 ir3 ir4, hence arbitrary iota constants), every differential trail a -> b -> c -> d -> e with nonzero input difference a has trail probability at most 2^-16. Formally, with count ir u v the number of base states s with round ir (s xor u) = round ir s xor v, the product count ir1 a b * count ir2 b c * count ir3 c d * count ir4 d e is at most 2^6384 = 2^(4*1600-16) for all a b c d e with a nonzero. The proof charges each round 1/4 per active chi row (a chi row with nonzero input difference has DDT entries at most 8 of 32, and a possible transition has the same active rows at chi input and output), and proves the active-row branch inequality act u + act (lambda u) >= 4 for every nonzero difference u, where lambda = pi o rho o theta and act counts rows (y,z) containing a set bit; the four charges then pair into two branch bounds, (act b + act (lambda b)) + (act d + act (lambda d)) >= 8. The branch inequality is proved structurally: if the theta correction term is somewhere true and act u <= 2 then act (lambda u) >= 3; if the correction vanishes identically then every column parity vanishes (a nonzero parity propagates to four distinct slices), theta u = u, act u = 2 with both active rows in one slice sharing a column bit, and the two bits land in distinct lambda rows.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-four-round-differential-trail-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-four-round-differential-trail-frontier.json (no dependencies)."
+  },
+  "kind": "lemma",
+  "limitations": "The bound is for the differential trail probability (product of the four one-round transition probabilities) of four consecutive rounds in the pinned EthLib bit model, for arbitrary round indices and arbitrary intermediate differences; the joint four-round differential probability summed over intermediate differences (the differential hull) is not bounded here, and 2^-16 is not claimed sharp or attained. No AND-gate, RMFE or GKR cost claim is made. Equivalence of the bit model with the lane implementation for round indices below 24 is upstream EthLib (round_ofLanes), not reproved.",
+  "novelty": "Multi-round differential trail bounds on this track stop at two rounds: open #2212 proves the exact two-round trail frontier 2^-8 (attained) and its limitations state three or more rounds are not priced; open #1613 prices two consecutive chi layers at weight eight with no claim for longer trails; the credited parity-zero result prices one round at 2^-4 under a parity restriction. This bundle prices four consecutive rounds at 2^-16 for every nonzero input difference and arbitrary round indices, by proving the active-row branch inequality act u + act (lambda u) >= 4 in the pinned EthLib bit model (theta-correction and column-parity propagation argument, not a finite-subspace certificate) and pairing the four per-round active-row charges into two branch bounds. It is a >=3-round security lower bound (trail weight at least 16) on the configured Keccak-f[1600] ladder, complementing the AND-gate rungs: no credited or open submission bounds a three- or four-round differential trail.",
+  "prior_art": [
+    {
+      "reference": "Open track PR #2212: Exact two-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-8, attained (formal)",
+      "relationship": "Prices two consecutive rounds in the same EthLib bit model via active chi rows; its limitations state three or more rounds are not priced. This bundle proves the branch inequality independently and pairs charges to price four rounds at 2^-16; no dependency is reused."
+    },
+    {
+      "reference": "Open track PR #1613: A sharp four-active-row and weight-eight bound for two consecutive Keccak chi layers",
+      "relationship": "Two chi layers at chi-input cuts, weight eight; limitations state no claim for longer trails. This bundle bounds four full rounds (theta-rho-pi-chi-iota) as a trail probability."
+    },
+    {
+      "reference": "Credited: Exact parity-zero differential trail frontier of one Keccak-f[1600] round: probability at most 2^-4, attained (formal)",
+      "relationship": "One round under a parity-zero input-difference restriction; this bundle is unrestricted and four rounds."
+    },
+    {
+      "reference": "Open track PR #2129: Exact differential census of one Keccak-f[1600] round (own queue)",
+      "relationship": "One-round DDT census generating function; no multi-round trail bound. This bundle uses only the chi-row DDT maximum 8/32, proved by finite row check."
+    },
+    {
+      "reference": "EthLib pinned Keccak bit model and lane equivalence (Proofs/Models/KeccakBits, Proofs/Hash/Keccak/BitsPermutation, Proofs/Hash/Keccak/Rounds at EthLib 212d502f)",
+      "relationship": "Defines round/theta/rho/pi/chi/iota on bits and proves round_ofLanes and rounds_injective; the linear-layer injectivity used here is transported from upstream lane rounds. No differential trail bound is stated there."
+    },
+    {
+      "reference": "FIPS 202, Keccak-f[1600] step mappings theta, rho, pi, chi, iota",
+      "relationship": "Defines the round whose differential propagation is bounded; no trail probability bound."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Active-row charging: one round costs 1/4 per active chi row and possible transitions preserve active rows, so a four-round trail is charged act b + act c + act d + act (lambda d) with act c = act (lambda b), pairing into two copies of the branch inequality act u + act (lambda u) >= 4. Branch inequality by theta correction: correction true somewhere plus act u <= 2 gives three set theta bits in one column landing in distinct lambda rows; correction identically false forces all column parities zero by propagation to four slices, hence theta u = u, act u = 2, one slice, shared column bit, distinct lambda rows. Double collision 2026-12-19: gh search 'four-round differential' empty, 'trail probability' only open #2212 two-round, 'differential' open neighbours #2212/#2034/#2179/#2067 distinct; credited+open corpus (2026-12-18 snapshot, credited 468/open 429) has no three- or four-round trail bound, nearest credited parity-zero one-round 2^-4 and open #1613 two chi layers; slug keccak-four-round-differential-trail-frontier absent research (404). Identity gh=gqzy1 read-only verified; local prep only, no PR/claim/external write.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Multi-round Keccak-f[1600] differential trail security bounds",
+  "schema_version": 3,
+  "title": "Four-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-16 for every nonzero input difference (formal)"
+}
