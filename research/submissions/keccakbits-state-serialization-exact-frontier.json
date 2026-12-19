@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib KeccakBits state-serialization frontier: ofString fibers are exactly first-1600-bit agreement, stateBit round-trips, index is a bijection onto…",
+  "claim": "For the pinned EthLib KeccakBits bit model of Keccak-f[1600], the FIPS 202 section 3.1.2 serialization is exact. Two bit strings give the same state iff they agree on exactly the first 1600 bits: ofString S = ofString T iff S.getD i false = T.getD i false for every i < 1600, so bits past 1600 and trailing-zero length differences are precisely the aliasing. Serializing a state by its 1600 stateBit values and reading back with ofString is the identity on every State, and reading a string back through stateBit returns exactly its first 1600 bits. The linear index map is a bijection onto the 1600 positions: every index x y z is below 1600 (private lemma), every i < 1600 is hit, and equal indices force equal coordinates.",
+  "novelty": "First exact classification of the pinned KeccakBits ofString/stateBit/index serialization itself (zero PRs mention ofString; merged artifacts use stateBit only as a helper inside circuit/GKR bounds, none states its fiber or round-trip). The anchor declarations ofString, stateBit and index compute in every root component. Nearest prior work differs in object: absorb fiber law (closed #2109) classifies block absorption, squeeze aliasing (open #2243) classifies outputByte, pad10*1 codec (open #2276) classifies byteBits/messageBits; none states state serialization fibers, the ofString/stateBit round-trip, or index bijectivity.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #2109 EthLib KeccakBits absorb exact fiber law (agree iff first min(rate,1600) bits)",
+      "relationship": "Classifies absorb block fibers at arbitrary rate. This candidate instead classifies ofString string-to-state fibers, the stateBit serialization round-trip, and index bijectivity; it does not state any absorb, rate, or capacity claim. Disclosed for the jury; re-check anti-splitting before submitting."
+    },
+    {
+      "reference": "Open PR #2243 Exact KeccakBits squeeze aliasing (outputByte period 200 bytes) and open PR #2276 KeccakBits pad10*1 exact frontier (injective byte-bit codec)",
+      "relationship": "Classify output-byte squeezing and byte-bit input encoding respectively. This candidate uses different declarations (ofString/stateBit/index) and object (1600-bit state serialization); no component restates a squeeze period or byte codec claim."
+    },
+    {
+      "reference": "Merged keccak-translated-copy-hierarchy and other artifacts mentioning stateBit/ofString as helpers",
+      "relationship": "Use stateBit/ofString inside multiplicative-complexity and GKR arguments. None states the ofString fiber dichotomy, serialization round-trip identity, or index injectivity/surjectivity as its result."
+    },
+    {
+      "reference": "Open PR #697 Keccak-f[1600] state serialization conformance (25-lane/200-byte packing, rate/capacity split)",
+      "relationship": "Classifies lane-list/byte-list packing in a delimited core-only model. This candidate instead classifies the pinned EthLib KeccakBits ofString/stateBit/index bit-level serialization; different declarations and object, no lane packing or rate/capacity claim."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] state serialization exact frontier over pinned EthLib KeccakBits (ofString fiber, stateBit round-trip, index bijection for witness-table…",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-19: grep of 388 merged artifacts + 424 submissions in repos/keccak-proving-research: 'ofString' 3 artifacts/1 submission (helper use only), 'stateBit' 19 artifacts/1 submission (helper use), 'KeccakBits.index' 1 artifact; no slug/title states serialization fiber, round-trip, or index bijection. Avoided occupied families verified this round: absorb fiber (closed #2109), byteBits/messageBits pad codec (open #2276), squeezeBytes/outputByte aliasing (open #2243), Hasher256 streaming (open #805, closed #1910/#1765), Lanes4.read (closed #947), padding/block-count/pad-injectivity (merged keccak256-pad10-multiblock-sponge), LFSR rc exact (merged keccak-lfsr-rc-exact), rho offsets table (merged), chi spectrum and sumcheck generic counting (checklist-banned / #2183 merit-rejected family). GitHub API search 2026-12-19 (repo MuncleUscles/keccak-proving type:pr): 'ofString' 0, 'StateSerial' 0, 'stateBit' 1 closed unrelated (#1633 chi-equation batching). No open PR occupies this family. Neighbouring exact-frontier PRs #2243/#2276 disclosed in prior_art. Same GitHub API searches return 0 closed PRs for ofString/StateSerial, so no same-core merit rejection. Closed same-module neighbours checked and avoided: absorb fiber #2109, Hasher256 buffer frontier #1910/#1765, Lanes4 digest-lane #947."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakbits-state-serialization-exact-frontier.json",
+    "reproduce": "Assemble Cand.lean = import Init + import EthLib.Cryptography.Proofs.Models.KeccakBits (EthLib@212d502f4cdecf59985e427a7c31e5a623be5416, module compiled locally under work-field/ethlib) + namespace B_test + source + end B_test + #print axioms B_test.StateSerial.result; run LEAN_PATH=work-field/ethlib lean --trust=0 -DwarningAsError=true Cand.lean (Lean 4.36.0): exit 0, axioms [propext, Quot.sound]. pnp estimator (tools-05a99f5 estimateBundleRisks, same function as pnp check): estimatedStatementBytes=2675, sourceBytes=2643, rawSpecBytes=535, reachableDefinitions=[]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7EB480005AeA8015fFA3C425Ceb0a3713cB38d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-ledger and open/merged PR deduplication; wrote and locally verified the Lean 4.36 proof anchored to pinned EthLib KeccakBits, checked axioms and triviality, and prepared this submission with AI assistance."
+  },
+  "limitations": "Serialization-layer result for the pinned KeccakBits model: it classifies ofString/stateBit/index exactly at the 1600-bit width; it does not reprove Keccak-f[1600] circuit bounds, sponge security, or the lane implementation equivalence. Neighbouring KeccakBits exact-frontier PRs (#2109 closed, #2243/#2276 open) are disclosed, so re-run dedup and anti-splitting review immediately before any submission. Hosted check must resolve import EthLib.Cryptography.Proofs.Models.KeccakBits at the EthLib pin exactly as locally compiled."
+}
