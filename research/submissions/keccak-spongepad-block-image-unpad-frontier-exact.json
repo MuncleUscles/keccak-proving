@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak spongePad frontier: block list in image iff nonempty and its bytes unpad, one block iff below rate, sharp",
+  "claim": "Exact image and length classification of the pinned EthLib Keccak-256 block-list padding spongePad (EthLib.Cryptography.Hash.Keccak.spongePad, with spongeBlocksBytes, unpad, pad, blockCount and RATE_256), for every message and every list of rate blocks with no hypotheses. The following hold jointly: (1) spongePad msg has exactly blockCount RATE_256 msg.size blocks, and it has exactly n+1 blocks if and only if n*136 is at most msg.size and msg.size is below (n+1)*136, so one block if and only if the message is below the 136-byte rate and the block count jumps exactly at rate multiples; (2) spongePad msg = spongePad msg' if and only if msg = msg', so distinct messages never share a block-list padding; (3) the bytes of the blocks spongeBlocksBytes (spongePad msg) are exactly pad RATE_256 msg; (4) a list beta of rate blocks lies in the image of spongePad if and only if beta is nonempty and its bytes spongeBlocksBytes beta unpad at rate 136 to some message. Hence the sponge padding image is exactly the nonempty block lists whose bytes are a valid pad10*1 string, and no other block list, empty or with bytes that fail to unpad, is the padding of any message.",
+  "novelty": "New exact-spec for the pinned spongePad map itself, stated over the EthLib declarations spongePad/spongeBlocksBytes/unpad/pad/blockCount rather than a transcription. Byte-level work characterizes pad and unpad on byte strings; here the object is the list of 1088-bit rate blocks that the sponge actually absorbs, and the classification is its exact image: a block list is a message padding iff it is nonempty and its bytes unpad, jointly with the fiber iff (distinct messages never share a block-list padding) and the sharp block-count thresholds at rate multiples (n+1 blocks iff the size lies in the n-th rate window). The converse of the image iff is the content: every nonempty block list with unpaddable bytes is realized by the recovered message, so the padding image has no hidden extra constraint at block granularity, and the empty list and every list whose bytes fail to unpad are excluded. This is the block-level domain-separation boundary of the Keccak-256 sponge padding.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #619 EthLib Keccak pad10*1 padding exact characterization: paddingByte/padding/pad/blockCount byte values, sizes and collapse cases",
+      "relationship": "Byte-level forward padding characterization. This bundle classifies the block-list map spongePad: its exact image among lists of rate blocks, its fiber, and block-count size windows; no padding byte value is claimed."
+    },
+    {
+      "reference": "Closed PR #628 EthLib Keccak unpad exact characterization and open PR #1729 exact unpad rate set: trailingPaddingSize taxonomy, success iff rate divides size",
+      "relationship": "Unpad on byte strings. Here unpad success of the block bytes is used as one side of the spongePad image iff; the contribution is the block-list image classification, not a new unpad taxonomy."
+    },
+    {
+      "reference": "Closed PR #1147 Keccak sponge pad10*1 exact pad structure, sharp boundaries, uniqueness and injectivity (self-contained bit-message model)",
+      "relationship": "Generic bit-level pad length/structure/injectivity, not anchored to the pinned spongePad declaration. This bundle is over the pinned EthLib block-list padding at the 136-byte rate with its image characterized among rate-block lists."
+    },
+    {
+      "reference": "Credited keccak pad results (keccak-pad-secant, pad-block-ladder, pad-blocks-free, keccak256-pad10-multiblock-sponge, private-length pad10*1 exact AND)",
+      "relationship": "Circuit cost and sponge-security results for padding. No credited slug states the spongePad image, fiber or block-count windows proved here."
+    },
+    {
+      "reference": "EthLib upstream Proofs.Hash.Keccak.Sponge/Unpad: spongeBlocksBytes_spongePad, spongePad_injective, spongeBlocksBytes_injective, length_spongePad, unpad_pad, unpad_eq_some_iff",
+      "relationship": "Upstream proves the bytes of the padding, injectivity of spongePad and of block bytes, and the unpad/pad inverse on byte strings. The contribution adds the exact image iff for block lists and the sharp n+1-block size windows, turning the upstream one-directional facts into the full classification."
+    },
+    {
+      "reference": "Our judging PR #2122 keccak-overwrite-block-fiber-thresholds-exact and closed PR #1942 round-component degree two (jury merit-rejected 2026-12-16, routine consequence of credited second-derivative result)",
+      "relationship": "Disclosed own work on the duplex overwrite block and round components. Unrelated object: this bundle is about the spongePad block-list padding image, with no overwrite or round-component claim."
+    }
+  ],
+  "research_direction": "Keccak-256 spongePad block-list image and unpad characterization",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Policy v7 EthLib pin predates this contribution.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned declarations spongePad, spongeBlocksBytes, unpad, pad, blockCount, RATE_256 and lemmas spongeBlocksBytes_spongePad, spongePad_injective, spongeBlocksBytes_injective, unpad_pad, unpad_eq_some_iff that the theorem is stated over and proved from.",
+        "title": "EthLib Cryptography Hash Keccak spongePad and Proofs.Hash.Keccak.Sponge/Unpad (pinned Policy v7 stack)"
+      },
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "priority_evidence": "Public specification predates this contribution.",
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "relationship": "Source of the sponge padding cut into rate blocks: the padded message is a whole number of rate blocks ending in the pad10*1 final bit.",
+        "title": "The Keccak reference: sponge padding into rate blocks (Bertoni, Daemen, Peeters, Van Assche)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks on 2026-12-16. (1) Credited keccak-proving slugs (423 in state/credited-keccak-slugs.txt): no spongePad, spongeBlocksBytes or block-list padding slug; pad slugs are circuit-cost and private-length results. (2) Bricks index (pnp-tools-05a99f55 public/open/bricks.json, 177 keccak-proving bricks): no brick mentions spongePad, spongeBlocksBytes or unpad. (3) GitHub search in MuncleUscles/keccak-proving (open and closed): spongePad 0 hits, spongeBlocksBytes 0 hits, blockBytes 0 hits; nearest are closed #619 (byte padding characterization), closed #628 and open #1729 (unpad characterization and rate set), closed #1147 (bit pad structure), each distinguished in prior_art. No open or merged PR states the spongePad image classification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-spongepad-block-image-unpad-frontier-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-spongepad-block-image-unpad-frontier-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the joint exact image, fiber and sharp block-count threshold classification for the pinned EthLib spongePad, proved the image iff via spongeBlocksBytes_spongePad, spongeBlocksBytes_injective and the unpad/pad inverse characterization, anchored to spongePad/spongeBlocksBytes/unpad/pad/blockCount/RATE_256."
+  },
+  "limitations": "Keccak-256 rate geometry only (136-byte rate, 17-lane blocks), matching the pinned spongePad/spongeBlocksBytes declarations; the Keccak-512 rate-72 block list and bit rates that are not a whole number of bytes are not classified. The image characterization is in terms of unpad success of the block bytes, not a byte-by-byte description of the final block."
+}
