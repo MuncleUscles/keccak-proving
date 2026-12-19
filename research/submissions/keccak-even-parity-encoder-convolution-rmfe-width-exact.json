@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Even-parity encoder convolution RMFE width is exactly EthLib Keccak L+1: zero-checksum columns pack L AND channels iff width at least L+1 (formal)",
+  "claim": "EvenParityRmfe.result proves, in Lean 4.36.0 importing the pinned EthLib.Cryptography.Hash.Keccak, the exact width frontier for convolution RMFE packing of Keccak chi AND channels when both encoder matrices have even-parity (zero-checksum) columns, as in masked shares whose coefficients XOR to zero: L = EthLib.Cryptography.Hash.Keccak.L channels pack at convolution width d, with an arbitrary linear decoder functional on all 2d convolution coefficients, iff L + 1 <= d. The lower bound is structural, not a counting accident of one decoder: the packing identity forces the first encoder to be injective (each channel is recovered by pairing with a unit vector on the other side), while even columns confine its image to the even-parity subspace of dimension d - 1, which has only 2^(d-1) vectors, so d <= L is impossible for every encoder pair and every decoder functional. The bound is attained at width L + 1 by placing channel j at coefficient j of the first encoder and coefficient L - 1 - j of the second, with one shared parity coefficient at position L making every column even; reading convolution coefficient L - 1 recovers the dot product because the parity coefficients sit at positions at least L and cannot contribute to that coefficient. So zero-checksum encoding costs exactly one extra coefficient of width, no more and no less, against arbitrary decoders.",
+  "novelty": "No credited or open record prices encoder-side parity constraints in convolution RMFE packing. The nearest records restrict other parts of the channel: single-functional convolution widths (unrestricted encoders, width k), decoder even-support parity frontier (open PR #2159, restriction on the decoder functional), and prescribed-zero polynomial encoders (open PR #2266, columns divisible by a fixed polynomial). Here both encoder matrices have zero-checksum columns and the decoder is an arbitrary linear functional on all convolution coefficients; the exact cost is one extra coefficient, proved by injectivity of the first encoder into the even-parity subspace and attained by a shared parity coefficient that the read coefficient cannot see. This is the masking-relevant channel structure: shares that XOR to zero.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1241: Single-functional convolution RMFE exact widths: k on both sides, asymmetric nonlinear encoders, sparse two-coefficient readout",
+      "relationship": "Unrestricted encoders attain width k in the convolution model. Imposing even-parity columns on both encoders raises the exact width to k+1 (here k = EthLib Keccak L); the parity restriction, not the readout, is the frontier."
+    },
+    {
+      "reference": "keccak-proving open PR #2159: decoder even-support parity frontier, anchored at EthLib W",
+      "relationship": "Restricts the decoder functional's support parity. This submission restricts both encoder matrices' column parity and leaves the decoder arbitrary; the obstruction is injectivity into the even-parity subspace, a different mechanism."
+    },
+    {
+      "reference": "keccak-proving open PR #2266: Prescribed-zero GF(2) polynomial RMFE encoder costs exactly deg p",
+      "relationship": "Encoder columns divisible by a prescribed polynomial in field RMFE. Here the constraint is a single parity check per column in the convolution model, exact cost one coefficient, with a shared-parity-coordinate construction."
+    },
+    {
+      "reference": "keccak-proving PR #873: Nonlinear encoders gain zero width in single-coefficient scalar RMFE: exact parity width k or k+1",
+      "relationship": "Width depends on the parity of the channel count k for scalar readout. Here width depends on encoder column parity at fixed channel count L, for arbitrary decoder functionals."
+    }
+  ],
+  "research_direction": "Exact RMFE width under even-parity (zero-checksum) encoder columns for Keccak AND packing.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extractable-Output Functions (FIPS 202)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak chi AND products whose channels are packed, and the parameter l = L with lane width 2^L = 64.",
+        "priority_evidence": "FIPS 202, published August 2015."
+      }
+    ],
+    "discovery_basis": "Swept the local novelty index (even parity encoder convolution, zero parity encoder rmfe, even weight column packing: no direct collision; nearest #1241 convolution widths, #2159 decoder even-support, #2266 prescribed-zero encoder, #873 scalar parity width), ledger.md (no even-parity/zero-parity encoder slug), and GitHub search/issues on MuncleUscles/keccak-proving (even parity encoder 7 hits, zero-parity encoder 1 hit #873 closed, even-weight encoder 3 hits; open nearest #2159 and #2266 checked by title and distinguished), on 2026-12-19."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-even-parity-encoder-convolution-rmfe-width-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-even-parity-encoder-convolution-rmfe-width-exact.json --lean; locally the assembled import+source compiles in the EthLib environment with Lean 4.36.0, lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94dB2628107d998df76B61DF3fB10b2a41B7ca35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified even-parity (zero-checksum) encoder columns as an unpriced RMFE channel structure, proved the injectivity-into-even-subspace lower bound against arbitrary decoder functionals, constructed the shared-parity-coefficient packing attaining width L+1, anchored the exact threshold in the pinned EthLib Keccak parameter L with the root statement written out without candidate definitions, swept the novelty index, ledger and GitHub for collisions, and wrote the Lean proof."
+  },
+  "limitations": "Scope is linear encoders with even-parity columns and a linear decoder functional on convolution coefficients, at channel count L. It does not price affine offsets with odd parity, nonlinear encoders, field (reduced) RMFE width under parity constraints, or approximate/list-decodable variants."
+}
