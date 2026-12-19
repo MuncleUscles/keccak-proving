@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "gnark's hinted one-R1C Keccak-f[1600] (permuteBitsR1CS) is sound and complete over a field F exactly when 6 != 0 in F",
+  "claim": "K.result is about the R1CS Keccak-f[1600] of gnark (Consensys/gnark@e5c4d221, std/permutation/keccakf/keccakf.go permuteBitsR1CS, added by gnark PR #1802; Permute takes it for every R1CS field larger than 3). Every 3-input XOR is one R1C with a hint output z: xor3R1CS (z+2a+2b+7c)(a+b-4c+1) = 6a+6b-24c. Every chi bit is one R1C: chiR1CS (z+3a-b-c)(4a+b+c-3) = 4a+2b. MarkBoolean adds no constraint. The model (Sat) per round: 320 column XORs t = xor3(st[i],st[i+5],st[i+10]) and bc = xor3(t,st[i+15],st[i+20]); 1600 theta XORs xor3(st[j+i], bc[i+4], lrot(bc[i+1],1)); gnark's rho-pi loop (piln, rotc, t-chain) as wire renaming; 1600 chi R1Cs; iota as the linear 1 - x on the bits set in rc[r]. That is 24 x 3,840 = 92,160 R1Cs and 92,160 hint wires. The input is the 1600 boolean bits from uapi.ToBits of each lane. For every field F: (1) every assignment satisfying all 92,160 R1Cs outputs the bits of EthLib Keccak.keccakF A, for every input A, if and only if 6 != 0 in F, that is char F is neither 2 nor 3; (2) if 6 != 0, the satisfying assignment exists and is unique, so the prover's hints are forced; (3) xor3R1CS, and also chiR1CS, forces z to the honest bit for all boolean a, b, c and all z in F if and only if 6 != 0. In characteristic 2 or 3 a satisfying assignment with a wrong output exists. In characteristic 3 this is the all-zero input: the chi R1C has multiplier 0 there, so every round can be steered back to the zero state. In characteristic 2 the 23-round map is surjective, so some input has state e(lane 0, bit 0) entering round 23. There the chi R1C at lane 3, bit 0 has b=0, c=1 and multiplier 0, so its output bit is free.",
+  "novelty": "The new fact is an exact characteristic frontier for gnark's later R1CS Keccak-f (PR #1802, permuteBitsR1CS): one hinted R1C per 3-input XOR and per chi bit, where MarkBoolean adds no constraint. Over every field F, the circuit is sound for every input iff 6 != 0, i.e. gnark's isR1CS guard (field > 3) is necessary as well as sufficient. (a) Sufficiency is PR #1802's stated argument, machine-checked: on boolean inputs both multipliers lie in {+-1,+-2,+-3}, so each hint wire is unique and equals the honest bit, and the 24-round circuit computes EthLib keccakF with a unique 92,160-wire witness. This also justifies Bytes.FromBits skipping booleanity for the marked output bits. (b) Necessity holds at gadget level, with explicit free inputs for each gadget in characteristic 2 and 3, and at circuit level: in characteristic 3 the all-zero input admits a satisfying assignment with a non-boolean output (chi multipliers vanish, so every round can be steered back to zero); in characteristic 2 a flipped output bit is admitted, at an input obtained from surjectivity of 23 rounds (EthLib round_injective). (c) gnark's rho-pi loop tables and rc table are checked against FIPS 202 / EthLib. Reilabs' semaphore-mtb proof covers the earlier boolean-gadget gnark Keccak over BN254 only; it has no characteristic frontier and no hinted gadgets.",
+  "prior_art": [
+    {
+      "reference": "Reilabs / worldcoin semaphore-mtb formal-verification/FormalVerification/Keccak.lean (gnark-lean-extractor, proven-zk)",
+      "relationship": "Lean proof that the earlier gnark Keccak-f (boolean api.Xor/api.And gadgets) is correct over BN254. It is a different, older circuit: there are no hinted single-R1C gadgets, it holds for one field and has no characteristic frontier. This record covers the R1CS path added later by PR #1802."
+    },
+    {
+      "reference": "zk.golf KeccakF1600 submission 5bdce6d5 (also in ethereum/csp-benchmarks circom/circuits/bitwise.circom Xor3Bits/ChiBits)",
+      "relationship": "The source of the two hinted R1C gadget formulas that gnark #1802 adopted. They are tested there, not proved; this record machine-checks their sufficiency and necessity (6 != 0)."
+    },
+    {
+      "reference": "Formal Land Garden (Rocq), Garden/Plonky3/keccak; openvm-org/openvm-fv (Lean)",
+      "relationship": "Verification of a deployed Keccak-f AIR (Plonky3 keccak-air, OpenVM KeccakfPermAir) over BabyBear: a STARK AIR with explicit boolean bit columns. Not R1CS, no hint uniqueness, no characteristic frontier."
+    },
+    {
+      "reference": "keccak-proving #110, #253, #553, #631 (rank-1 / Boolean R1CS constraint counts for Keccak chi and trace)",
+      "relationship": "Lower or exact bounds for R1CS over GF(2), or with Boolean wires. Here the object is a fixed deployed R1CS over a large field with 3-input XOR gadgets. The result is soundness and completeness, not a count; its characteristic frontier is about 2 and 3, not GF(2) rank."
+    },
+    {
+      "reference": "keccak-proving #1870 / #1411 (MOD-q gate frontier of Keccak chi, q >= 3)",
+      "relationship": "A different gate model (MOD-q gates) and a different object. Our chi R1C frontier is 2 != 0 and 3 != 0 for a specific product constraint with a hint output."
+    },
+    {
+      "reference": "Veridise Picus (automated R1CS uniqueness checking, supports gnark)",
+      "relationship": "An automated tool for per-circuit uniqueness. No published result on gnark's keccakf, and no specification conformance to Keccak-f."
+    },
+    {
+      "reference": "ethereum/csp-benchmarks circom/circuits/bitwise.circom Xor3Bits / ChiBits and keccak/keccak_f1600.circom (zk.golf KeccakF1600 submission 5bdce6d5)",
+      "relationship": "The same two single-R1C hinted gadgets, (out+2a+2b+7c)(a+b-4c+1) = 6a+6b-24c and (out+3a-b-c)(4a+b+c-3) = 4a+2b, appear in the Ethereum Foundation's client-side-proving benchmark Circom Keccak, with a comment that 'the coefficient of out is in {-3..3}'. This record's gadget lemmas and their 6 != 0 frontier apply to them verbatim; the Circom wiring itself is not transcribed here."
+    }
+  ],
+  "research_direction": "Conformance of deployed Keccak arithmetizations to pinned EthLib Keccak: soundness and completeness of production constraint systems.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/Consensys/gnark/blob/e5c4d221a082e08107154fb9c9968065d6d62d43/std/permutation/keccakf/keccakf.go",
+        "title": "gnark keccakf.go permuteBitsR1CS, xor3R1CS, chiR1CS (commit e5c4d221)",
+        "authors": [
+          "Consensys gnark contributors"
+        ],
+        "relationship": "The circuit transcribed: R1Cs, hint wires, rho-pi loop tables, iota, isR1CS guard.",
+        "priority_evidence": "Upstream Consensys/gnark source at commit e5c4d221a082e08107154fb9c9968065d6d62d43; R1CS path introduced by PR #1802 (2026-09-22)."
+      },
+      {
+        "reference": "https://github.com/Consensys/gnark/blob/e5c4d221a082e08107154fb9c9968065d6d62d43/std/math/uints/bytes.go",
+        "title": "gnark uints Bytes.ToBits / FromBits",
+        "authors": [
+          "Consensys gnark contributors"
+        ],
+        "relationship": "Input bits are ToBinary-constrained; FromBits skips booleanity for bits marked boolean, which (1) justifies.",
+        "priority_evidence": "Upstream source, same commit."
+      },
+      {
+        "reference": "https://github.com/worldcoin/semaphore-mtb (formal-verification/FormalVerification/Keccak.lean)",
+        "title": "Reilabs formal verification of semaphore-mtb gnark circuits (Keccak)",
+        "authors": [
+          "Reilabs"
+        ],
+        "relationship": "Prior Lean verification of the earlier gnark Keccak-f gadgets over BN254; contrast only.",
+        "priority_evidence": "Public repository; earlier gnark keccak gadget set, before PR #1802."
+      },
+      {
+        "reference": "https://github.com/ethereum/csp-benchmarks/blob/main/circom/circuits/bitwise.circom",
+        "title": "csp-benchmarks Xor3Bits / ChiBits (zk.golf KeccakF1600 gadgets)",
+        "authors": [
+          "Ethereum Foundation csp-benchmarks contributors"
+        ],
+        "relationship": "Same two hinted R1C gadget formulas; this record's gadget lemmas apply to them.",
+        "priority_evidence": "Public repository main branch, keccak_f1600.circom cites zk.golf submission 5bdce6d5."
+      }
+    ],
+    "discovery_basis": "Self-scouted from gnark PR #1802: the R1CS keccakf replaces boolean-constrained XOR/AND by one hinted R1C per 3-input XOR and per chi bit, with the comment that the multiplier never vanishes for boolean inputs when char > 3. That claim, its necessity and its composition through 24 rounds against EthLib keccakF are proved here. semaphore-mtb (Reilabs) is the only earlier gnark Keccak Lean work, on the older gadgets."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gnark-r1cs-keccakf-sound-complete-char-frontier.json",
+    "reproduce": "Extract the artifact bundle source and check it with Lean 4.36.0, Mathlib and EthLib (Policy v7 image feaf5a3f, policy cd01845e); theorem K.result. #print axioms shows only propext, Classical.choice and Quot.sound. Local verify_open (protocol e7d0a294) PASS, production_verified, isolated, 45 s; statement_hash 9d5b85585306fae663c14fafa10cc59766555cb8d9b77b980e6dbff5f286e029; bundle_hash eb573b00d361a1e7aa50b222be4e293d31786befb00700911716c650daf50e25; formal_statement 32,210 B."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Transcribed gnark's R1CS Keccak-f (xor3R1CS, chiR1CS, rho-pi loop, iota) and proved it sound and complete against EthLib keccakF exactly when 6 != 0 in the field: gadget uniqueness lemmas, honest-round induction with a unique witness, rho-pi table lemma, and the characteristic-2 and characteristic-3 counterexample witnesses (zero-steering; 23-round surjectivity)."
+  },
+  "limitations": "What is modeled: the R1Cs emitted by permuteBitsR1CS, with one free wire per hint output, over an arbitrary field. The input is assumed to be 1600 boolean bits, as Permute obtains them from uapi.ToBits (api.ToBinary); the ToBits/FromBits byte packing, the generic (PLONK) path permuteBitsGeneric, the compiler's linear-expression handling and Groth16 are not modeled. Statement-size compaction: gnark's piln/rotc tables are packed into one base-2048 literal, which the proof unpacks and checks against gnark's lists (tab_ok). Iota reads the FIPS 202 round-constant bit from EthLib KeccakBits; the proof checks it equal, bit for bit, to gnark's rc table (rcG = Keccak.RC). The R1C linear forms are written with a helper lc(x,y,w;p,q,r) = p x + q y + r w (integer coefficients), and 2 != 0 and 3 != 0 is written 6 != 0 (ok_iff)."
+}
