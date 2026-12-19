@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact displacement image and fiber classification of the EthLib Keccak rho step",
+  "claim": "For the pinned EthLib Keccak rho step (EthLib 212d502f, FIPS 202 section 3.2.2 lane rotations by the RHO offsets), the displacement image is classified exactly: a state B equals rho A xor A for some state A iff for every lane i and every z < gcd(RHO[i], 64), the bits of lane i of B at positions z, z+g, z+2g, ... (g = gcd(RHO[i], 64)) have even parity, stated as a ZMod 2 sum over the coset. Lane 0 (offset 0) forces its whole lane to vanish, odd-offset lanes carry the single total-parity constraint, and even-offset lanes split into gcd-many independent coset parities, so the image codimension is the sum over lanes of gcd(RHO[i], 64). The fibers are classified in the same statement: rho A xor A = rho A' xor A' iff on every lane i the difference lane A.get i xor A'.get i is fixed by rotation through RHO[i]. Upstream proves get_rho (the lane formula) and rho injectivity, but not which states are rho displacements or when two displacements coincide.",
+  "novelty": "Upstream EthLib proves get_rho and rho injectivity (Proofs/Hash/Keccak/Steps.lean, Permutation.lean at 212d502f); neither states the displacement image or its fibers. Displacement-image results exist for other steps and are different mathematics: chi displacement image is a cyclic independent-set condition on rows (closed #965), theta displacement image is a column-parity condition (closed #1026/#1107), pi displacement image is a lane-permutation cycle xor condition (open #2369). Rho is the only step acting inside lanes by rotation, and its displacement constraints are per-lane gcd coset parities coming from the rotation cycle decomposition of each 64-bit lane, with codimension sum_i gcd(RHO[i],64) and rotation-fixed difference lanes as fibers; no credited or open result states this (three-gate search 2026-12-19: merged research tree 513 submissions / 477 artifacts at 68f5bf01, slug grep displacement 0 and rho only circuit/GKR/orbit results, artifact grep for rho-xor displacement and Nat.gcd RHO parity 0, open PR rho displacement total 0). The new content is the exact iff coset-parity criterion plus the exact fiber criterion in one anchored statement over the pinned rho/RHO/rotl declarations.",
+  "prior_art": [
+    {
+      "reference": "EthLib Proofs/Hash/Keccak/Steps.lean get_rho and Hash/Keccak/Steps.lean rho, RHO (EthLib 212d502f)",
+      "relationship": "Upstream lane formula for rho; this result adds the exact displacement image and fiber classification, which get_rho does not state."
+    },
+    {
+      "reference": "EthLib Proofs/Hash/Keccak/Permutation.lean getLsbD_rotl, rotl_xor, lane_ext, RHO_lt (EthLib 212d502f)",
+      "relationship": "Upstream public rotation lemmas used as the anchored API; none classifies rotl displacement images or rho displacement fibers."
+    },
+    {
+      "reference": "Chi displacement image (closed #965), theta displacement image (closed #1026/#1107), pi displacement image (open #2369)",
+      "relationship": "Displacement images of the other Keccak steps: row independent sets, column parities, lane-permutation cycle xors. Rho acts within lanes by rotation, giving gcd coset parities and rotation-fixed fibers, a different criterion."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] rho step: exact displacement image (gcd coset parities) and fiber classification",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Merged research tree at 68f5bf01 (2026-12-19) contains no rho displacement image: slug grep displacement 0, rho slugs are circuit/GKR/orbit results, artifact grep for rho-xor displacement and gcd RHO parity 0.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Steps.lean",
+        "relationship": "Pinned upstream anchor declarations rho, RHO and public lemma get_rho; this result adds the exact displacement image and fiber classification not stated upstream.",
+        "title": "EthLib Proofs/Hash/Keccak/Steps.lean at pin 212d502f: get_rho lane formula for rho"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Signatures verified in the local pinned EthLib 212d502f checkout and the anchored proof compiled against its oleans (lean --trust=0 exit 0, 2026-12-19).",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Permutation.lean",
+        "relationship": "Pinned upstream public rotation lemmas used to assemble the per-lane counting proof; none states a displacement image criterion.",
+        "title": "EthLib Proofs/Hash/Keccak/Permutation.lean at pin 212d502f: getLsbD_rotl, rotl_xor, RHO_lt"
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-19: merged research branch cloned at 68f5bf01, 513 submissions and 477 artifacts; slug grep displacement 0, rho slugs only chi-hyperplane-rhopi-support, rho-pi-orbit-chi, shared-rho, rho-affine-grid, rho-byte-broadcast, rho-pi-lane-bank, rho-stream-optimal (circuit/GKR/orbit, distinguished in prior_art); full-text grep of merged artifacts for rho-xor displacement patterns and Nat.gcd RHO parity 0, displacement in submissions only theta-bit-permutation-centralizer (theta centralizer, different map); GitHub PR search repo:MuncleUscles/keccak-proving type:pr rho displacement open total 0, rho displacement image parity total 0, rotation displacement image gcd total 0 (earlier same-day search: rho displacement total 1, #1391 round switching activity, not an image classification). Adjacent axes checked and occupied: chi displacement #965, theta displacement #1026/#1107, pi displacement open #2369, spongePad image open #2406, overwrite fiber closed #2122. Pinned EthLib 212d502f signatures for rho, RHO, get_rho, getLsbD_rotl, rotl_xor, lane_ext, RHO_lt verified in the local pinned checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-rho-displacement-image-exact-classification.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-rho-displacement-image-exact-classification.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the rho displacement image family after the three-gate check showed the rho axis unoccupied while chi/theta/pi displacement and sponge/overwrite axes are taken, formulated the anchored gcd coset-parity iff plus rotation-fixed fiber criterion over the pinned rho/RHO/rotl declarations with zero self-defined types in the root statement, and proved it by per-lane counting (rotation-fixed lanes and parity-zero lanes both number 2^(64-g)) against the pinned EthLib oleans. AI assistance used for search, drafting and proof repair; machine-checked anchored proof."
+  },
+  "limitations": "The classification is for the single pinned EthLib rho step displacement rho A xor A only: no claim about full rounds, theta/pi/chi/iota composition, or digest fibers. The criterion is per lane in RHO offset coordinates with ZMod 2 coset parity sums; the fiber criterion is rotation-fixed difference lanes. Anchored proof compiled locally against EthLib 212d502f oleans (lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound, 2026-12-19); hosted Lean remains the decisive check."
+}
