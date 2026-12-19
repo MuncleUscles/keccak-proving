@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact fixed-point characterization of the Keccak-f[1600] chi step: the x-constant states",
+  "claim": "The selected theorem KeccakChiFix.chi_fixed_iff proves the exact if-and-only-if characterization of the fixed points of the FIPS 202 Section 3.2.4 chi step on the full 5x5 state A of 64-bit lanes: chi A = A if and only if A x y = A 0 y for all x y, i.e. every lane is independent of its row index x. Equivalently the fixed-point set of chi is exactly the 320-dimensional GF(2)-subspace of states constant along each chi row (for each (y, z), the five row bits A(0,y)[z], ..., A(4,y)[z] coincide). The forward proof extracts from chi A = A that the correction term (NOT A(x+1,y)) AND A(x+2,y) vanishes at every bit, giving b(x+2) <= b(x+1) for the row bits b(i) = A(i,y)[z]; chaining the five inequalities around Z/5Z forces b(x) = b(0). The backward direction is the identity (NOT v) AND v = 0 applied lane-wise. Proved in Lean 4.36.0 with Mathlib. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked on 2026-12-08 against all 250 records returned by pnp list on MuncleUscles/keccak-proving and all 129 open PRs. No existing credited record or open PR characterizes the fixed points of the chi step or proves that chi A = A iff A is constant along x. The closest work is distinct: pr-350 characterizes the fixed-point subspace of theta (a different, linear step); pr-302 studies column parities of one 25-bit slice after chi; pr-26 classifies degree-<=2 Boolean functions on disjoint chi rows; open PRs #339 (chi is not GF(2)-linear), #324/#333/#334 (chi commutes with cyclic shifts) and #366 (in-place chi row with two saved wraparound words) prove commutation, nonlinearity or implementation facts, none of them the fixed-point set of chi.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 Section 3.2.4 defines the chi step A'(x,y) = A(x,y) XOR ((NOT A(x+1,y)) AND A(x+2,y)) of Keccak-f[1600] formalized here."
+    },
+    {
+      "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+      "relationship": "The Keccak reference Section 2.3.4 defines chi as the only nonlinear step of the Keccak-f round; this record proves the sharp if-and-only-if characterization of its fixed points."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/350",
+      "relationship": "PR #350 (credited) characterizes the fixed-point subspace ker(theta - I) of the linear theta step in the same self-contained BitVec lane model; the present record settles the analogous question for the nonlinear chi step, whose fixed set is the x-constant subspace rather than a parity kernel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/302",
+      "relationship": "PR #302 (credited) computes the five column parities of one 25-bit state slice after applying chi; it does not characterize the states that chi leaves fixed."
+    }
+  ],
+  "research_direction": "Algebraic structure of the Keccak-f[1600] steps: exact fixed-point set of the nonlinear chi step",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] chi step (Section 3.2.4) whose exact fixed-point set is characterized and proved here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the chi step (Section 2.3.4) as the sole nonlinear component of the Keccak-f round function; this submission formalizes its complete fixed-point characterization in Lean 4.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "Searched all credited records on the keccak-proving track (pnp list, 250 records) and all 129 open PR titles/bodies for fixed-point results about individual Keccak steps. Theta's fixed points were settled by pr-350; for chi only commutation, nonlinearity and parity results exist. The characterization itself follows from the elementary observation that chi fixes a row bit pattern iff no index has A(x+1,y)[z] = 0 and A(x+2,y)[z] = 1, and a 5-cycle of such implications forces the row constant; the Lean proof was developed and kernel-checked locally against the pinned Lean 4.36.0 / Mathlib environment before submission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-fixed-points.json",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/chi-fixed-points.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcF6354C36A0b8F890F797Ed2d962d0AB2aBD6aFF",
+    "contributions": "Statement, proof strategy and Lean 4.36.0 formalization are my own work, developed for this submission and verified locally with the pinned toolchain before opening the PR; the self-contained BitVec lane model follows the track convention used by credited pr-350."
+  },
+  "limitations": "Characterizes the fixed points of the standalone FIPS 202 Section 3.2.4 chi step on the full 5x5x64 state in a self-contained BitVec lane model transcribed from the standard. It makes no claim about fixed points of a full Keccak round or of the 24-round Keccak-f[1600] permutation, and it proves no circuit-size bound; its role is an exact structural lemma about the permutation's only nonlinear step."
+}
