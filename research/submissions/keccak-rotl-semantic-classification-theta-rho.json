@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact semantic classification of EthLib Keccak rotl: pointwise bit law, composition, identity/fixed-point iff, Boolean homomorphism (formal)",
+  "claim": "Contribution.result classifies the pinned EthLib Keccak lane rotation rotl, the primitive theta and rho are built from (theta XORs rotl C[(x+1) mod 5] 1 into column x; rho replaces lane i by rotl A[i] RHO[i]), for every lane v and every amount n : UInt64 with no n < 64 hypothesis. Pointwise, bit z of rotl v n is bit (z + 64 - n % 64) % 64 of v, so the amount acts exactly through n % 64. Rotations compose by adding amounts: rotl (rotl v a) b = rotl v (a + b). A rotation is the identity on every lane iff n % 64 = 0, and a lane is fixed by rotl . n iff its bits are periodic with period n % 64 at every position. For each n, rotl . n is a Boolean-algebra homomorphism (it commutes with xor, and, or and complement), it is injective in the lane, rotl v n = 0 iff v = 0, and rotl . (-n) is its two-sided inverse. The closing anchors read the law back into the step mappings: (rho A).a0 = A.a0, (rho A).a1 = rotl A.a1 1, and (theta A).a0 is A.a0 XOR the column-4 parity XOR rotl (column-1 parity) 1. Root is baseline-only, mentioning only pinned rotl/theta/rho and baseline UInt64/BitVec notions, with no candidate definition in the statement.",
+  "novelty": "Scouted 2026-12-21 over merged and open keccak-proving PR titles and keyword search (rotl, rotation, theta, rho, Hasher256, padding, absorb, squeeze, sponge): no PR classifies the pinned rotl primitive itself. Neighbours use rotations inside larger statements and do not determine this classification: #2813 (open) scaled rho offsets are identity and pi/theta-commuting iff the scale is 0 mod 64; #2128 (closed) rho lane i is the unique source and RHO[i] the unique rotation; #1346 (closed) theta column-parity transport and rotation commutation; #1650 (closed) rho lane rotation period 64 and composition at the state level; #2515 (open) joint rotation centralizer of chi and pi. None states the pointwise bit law for arbitrary UInt64 amounts, the identity iff n % 64 = 0, the fixed-lane periodicity iff, or the Boolean homomorphism/injectivity of rotl . n. Slug absent from research before posting. This is the reusable semantic lemma set for the primitive every theta/rho lane formula is written with, not a census or frontier count.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving #2813 (open): scaled rho offsets identity and pi/theta-commuting iff scale = 0 mod 64",
+      "relationship": "Scales the whole RHO table inside rho. Here the pinned rotl primitive itself is classified for arbitrary amounts: pointwise bits, composition, identity and fixed-point iff, homomorphism and injectivity, which the scaled-rho statement does not give."
+    },
+    {
+      "reference": "keccak-proving #2128 (closed): EthLib Keccak rho lane/offset, lane i unique source and RHO[i] unique rotation for every state",
+      "relationship": "Identifies which rotation rho applies per lane. This record proves what that rotation does semantically for every amount, including amounts at or above 64, and anchors lane 0/1 of rho and lane 0 of theta to it."
+    },
+    {
+      "reference": "keccak-proving #1346 (closed): EthLib Keccak theta column-parity transport, same-column invariance and rotation commutation",
+      "relationship": "Theta-level transport laws. The rotl classification here is the lane-level primitive underneath theta's rotl C 1 correction, stated as reusable iff/pointwise laws rather than theta commutation."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Hash.Keccak (rotl, theta, rho), pinned Policy v7 library for keccak-proving",
+      "relationship": "Root is anchored to pinned rotl directly and to its two upstream uses: theta's rotl-by-1 column correction and rho's per-lane RHO rotations, with explicit lane anchors in the statement."
+    }
+  ],
+  "research_direction": "Reusable semantic laws for the pinned EthLib Keccak rotl primitive under theta and rho",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "The pinned rotl is (v <<< n) ||| (v >>> (64 - n)) with UInt64 shifts wrapping the amount mod 64, so it is the cyclic rotation by n % 64 even for n >= 64 (rotl v 64 = v, rotl v 65 = rotl v 1). The pointwise bit law is proved by splitting on z < n % 64 (the right-shift term supplies exactly those bits, the left-shift term the rest), and every other conjunct is derived from that one law by lane extensionality: composition and periodicity are index arithmetic mod 64, identity uses the witness lane 1, homomorphism is bitwise, and injectivity uses the inverse rotation by -n. Scout 2026-12-21: slug absent, no rotl classification PR in the track.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rotl-semantic-classification-theta-rho.json",
+    "reproduce": "pnp check research/submissions/keccak-rotl-semantic-classification-theta-rho.json under Policy v7 (bundle imports [\"EthLib.Cryptography.Hash.Keccak.State\", \"Mathlib.Tactic\"] from pinned EthLib@212d502f; source has no import lines), then hosted preflight before signing. Locally verified 2026-12-21: assembled source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against a faithful stub of the pinned EthLib Keccak declarations (State, rotl, theta, rho), axioms exactly propext, Classical.choice, Quot.sound, root free of candidate definitions, canonical pp.all 5,501 non-whitespace bytes, triviality self-test 0 (simp/decide/omega/rfl all fail on the root)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: pointwise bit law for pinned EthLib Keccak rotl at arbitrary UInt64 amounts, composition, identity and fixed-lane periodicity iff classifications, Boolean homomorphism and injectivity with inverse rotation, theta/rho lane anchors, Lean formalization with baseline-only root, duplicate check against merged/open keccak-proving PR titles on 2026-12-21."
+  },
+  "limitations": "The classification is for the pinned 64-bit lane rotation rotl and its theta/rho lane anchors; it does not classify state-level rotation tables, centralizers, or commutation of theta/rho/pi/chi, and the fixed-lane periodicity is stated bitwise rather than as a count of fixed lanes. Amounts are UInt64 values acting through n % 64, exactly as the pinned definition computes them."
+}
