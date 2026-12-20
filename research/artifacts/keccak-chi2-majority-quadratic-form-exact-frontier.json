@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak.State"
+  ],
+  "source": "namespace Contribution\ndef rotR (x k : Nat) : Nat := Nat.land 31 (Nat.lor (Nat.shiftRight x k) (Nat.shiftLeft x (5 - k)))\ndef chi (x : Nat) : Nat := Nat.xor x (Nat.land (Nat.xor 31 (rotR x 1)) (rotR x 2))\ndef wt (y : Nat) : Nat :=\n  (if y.testBit 0 then 1 else 0) + (if y.testBit 1 then 1 else 0) +\n  (if y.testBit 2 then 1 else 0) + (if y.testBit 3 then 1 else 0) +\n  (if y.testBit 4 then 1 else 0)\ndef maj (y : Nat) : Bool := decide (3 ≤ wt y)\ndef quad (x : Nat) : Bool :=\n  (x.testBit 0 && x.testBit 2) ^^ (x.testBit 1 && x.testBit 3) ^^\n  (x.testBit 2 && x.testBit 4) ^^ (x.testBit 3 && x.testBit 0) ^^\n  (x.testBit 4 && x.testBit 1)\ntheorem checkAll : (List.range 32).all (fun x => maj (chi (chi x)) == quad x) = true := rfl\ntheorem result (y : Fin 5) (z : Fin EthLib.Cryptography.Hash.Keccak.W)\n    (x : Nat) (hx : x < 32) : maj (chi (chi x)) = quad x := by\n  have h := List.all_eq_true.mp checkAll x (List.mem_range.mpr hx)\n  exact of_decide_eq_true h\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
