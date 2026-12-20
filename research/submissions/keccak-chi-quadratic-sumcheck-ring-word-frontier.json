@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Quadratic Keccak chi sumcheck over Z/2^k: 2^ceil(k/2) bad challenges, 64-bit word caps at 32-bit soundness",
+  "claim": "Contribution.result prices the arithmetic ring of one quadratic Keccak chi GKR sumcheck round. A false claim has a quadratic discrepancy polynomial d(x) = a + b x + c x^2 with d(0) + d(1) nonzero, and a bad challenge is a root of d. Over every field there are at most two bad challenges: three distinct roots force a = b = c = 0 by finite differences, contradicting the false claim. Over the machine-word ring Z/2^k with k at least 2 this collapses completely: the monic discrepancy x^2 - 2^(k/2) x (integer division) has claim error 1 - 2^(k/2), which is nonzero modulo 2^k, yet it vanishes at every multiple 2^(k/2) t for t below 2^(k-k/2), giving 2^ceil(k/2) distinct bad challenges out of 2^k (the ring side is formalized as integer divisibility by 2^k, i.e. vanishing in Z/2^k, with the exhibited challenges proved below 2^k and pairwise distinct). The leading coefficient 1 is the chi-shaped case: the quadratic gate polynomial x + (1 - y) z is bound to the pinned EthLib chi step (EthLib.Cryptography.Models.KeccakBits.chi, State and xy), equalling the chi output bit plus twice the defect x (1 - y) z on Boolean inputs, and the row defect total over the five positions of a chi row attains 1 over every commutative ring. Consequence: a 64-bit word caps this round at 32-bit soundness (2^32 bad challenges of 2^64), and 128-bit soundness over a power-of-two word ring needs a modulus of at least 2^256, however the challenge is sampled from the word.",
+  "novelty": "Bad-challenge frontiers for the quadratic and cubic chi sumcheck rounds over fields are known (two and three bad challenges, attained, with 128-bit field-size floors), arbitrary-degree characteristic-two field rounds are known, eq/Frobenius/tensor batching of the 1600 chi equations is known, and zero-knowledge masking of the quadratic round transcript is known. None prices the arithmetic ring itself: here moving the same monic quadratic discrepancy from a field to the machine-word ring Z/2^k explodes the bad-challenge count from at most 2 to at least 2^ceil(k/2), with an explicit extremal discrepancy x^2 - 2^(k/2) x of nonzero claim error vanishing at all exhibited multiples, so word size buys only half its bits of soundness and 128-bit security forces a 256-bit modulus. Searches over open, closed and merged PRs for ring sumcheck, ZMod sumcheck, machine-word and word-size frontiers in this track found no ring-arithmetic sumcheck frontier.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #2415: Quadratic Keccak chi sumcheck in odd characteristic: two bad challenges iff involution-free pair, 128-bit floor 2^129",
+      "relationship": "Same quadratic discrepancy over a field: at most two bad challenges. Here the arithmetic is the ring Z/2^k, where the monic discrepancy x^2 - 2^(k/2) x has 2^ceil(k/2) bad challenges, so the field root bound and its 128-bit floor do not transfer to word arithmetic."
+    },
+    {
+      "reference": "keccak-proving PR #2172: Cubic Keccak chi sumcheck: three bad challenges iff (1-a)(1-b)(1-c) differs from abc, always attained for |S| at least four",
+      "relationship": "Cubic field round discrepancy root count. Here the degree stays quadratic and the variable is the ring: root count explodes with word size instead of staying at the degree."
+    },
+    {
+      "reference": "keccak-proving PR #2088: Exact bad-challenge frontier for arbitrary-degree characteristic-two Keccak chi sumcheck rounds, anchored on the pinned fused double-chi cubic",
+      "relationship": "Arbitrary degree over characteristic-two fields, where roots are still bounded by degree. Here characteristic is not the issue: Z/2^k is not a field, zero divisors let one monic quadratic vanish at 2^ceil(k/2) challenges."
+    },
+    {
+      "reference": "keccak-proving PR #2628: Quadratic mask exactly hides Keccak chi GKR round: linear mask leaks leading coefficient, unique fiber",
+      "relationship": "Privacy of the same quadratic round transcript under additive masking over a field. Here the quantity is soundness of the round when its arithmetic is a machine-word ring; no masking is involved."
+    }
+  ],
+  "research_direction": "keccak: quadratic chi GKR sumcheck round over machine-word ring Z/2^k, exact bad-challenge explosion versus field",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the Keccak chi step whose pinned EthLib form KeccakBits.chi supplies the quadratic gate polynomial and row defect total attaining the monic leading coefficient bound in the root theorem.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://doi.org/10.1007/978-3-642-12957-2_1",
+        "title": "Delegating Computation: Interactive Proofs for Muggles",
+        "authors": [
+          "Shafi Goldwasser",
+          "Yael Tauman Kalai",
+          "Guy N. Rothblum"
+        ],
+        "relationship": "GKR layered-circuit sumcheck, whose quadratic chi round discrepancy polynomial is priced here over a field versus a machine-word ring.",
+        "priority_evidence": "Published at STOC 2008."
+      }
+    ],
+    "discovery_basis": "Over a field, roots u and v of a + b x + c x^2 subtract to (u - v)(b + c(u + v)) = 0, so b = -c(u + v); a third distinct root gives b = -c(u + w), hence c = 0, then b = 0 and a = 0, contradicting d(0) + d(1) nonzero. Over Z/2^k write m = k/2 (integer division), so 2m + 1 is at least k and m is below k. The monic discrepancy d(x) = x^2 - 2^m x has d(0) + d(1) = 1 - 2^m, nonzero modulo 2^k since 2^m is a positive residue below 2^k different from 1. At x = 2^m t it equals 2^(2m) t(t - 1); t(t - 1) is even, so the value is a multiple of 2^(2m+1) and hence of 2^k, i.e. zero in Z/2^k. The multiples 2^m t for t below 2^(k-m) are distinct residues below 2^k, giving 2^(k-m) = 2^ceil(k/2) bad challenges; k = 64 gives 2^32 of 2^64, and the bad fraction 2^(-floor(k/2)) reaches 2^(-128) only from k = 256. The chi binding is checked on the eight Boolean input cases against EthLib.Cryptography.Models.KeccakBits.chi, and the state with ones exactly at row positions 0 and 2 of one row has row defect total 1 by the five-term row sum, over every commutative ring. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-quadratic-sumcheck-ring-word-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak-chi-quadratic-sumcheck-ring-word-frontier.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, exact frontier arithmetic, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is one quadratic sumcheck round discrepancy: the field side bounds bad challenges by two for every false quadratic claim, and the ring side exhibits one explicit monic discrepancy over Z/2^k (k at least 2) with nonzero claim error and 2^ceil(k/2) distinct bad challenges; it does not classify all ring discrepancies or price other moduli, other degrees, Fiat-Shamir derivation of the challenge, or the rest of the GKR transcript."
+}
