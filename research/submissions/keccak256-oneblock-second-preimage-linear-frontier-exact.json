@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact one-block Keccak-256 second-preimage frontier: linear query bound, 2^-128/2^-192 iff endpoints, sharp",
+  "claim": "New second-preimage security frontier for one-block Keccak-256 over the pinned EthLib declarations oneBlockState, ShortMessage, Internal.squeeze256, oneCallHash and preimageAdvantage, with no extra hypotheses. For every adversary making at most q permutation queries and every short message m, the probability over a uniform permutation that it outputs a different short message with the same one-block Keccak-256 digest is at most ((q+1)(2^1344+2^1088))/(2^1600-(q+2)). This bound is at most 2^-128 iff q<=2^128-2, at most 2^-192 iff q<=2^64-2, below 1 iff q<=2^256-2, and at most 2^-255 iff q=0; it is infinite iff 2^1600<=q+2. At zero queries the exact second-preimage probability for a fixed distinct message is (2^1344-1)/(2^1600-1), and the exact fixed-message preimage advantage is 1/2^256. Thus second-preimage resistance stays linear in the query count up to the full 256-bit scale, unlike the birthday collision frontier.",
+  "novelty": "Upstream EthLib proves one-block collision and preimage bounds but no second-preimage game, bound or frontier; no open or merged keccak-proving PR mentions secondPreimage or oneCallHash. The proof conditions on the first lazy-permutation answer, so the bad event is a zero-capacity input distinct from the target encoding whose answer lies in the exact 2^1344 squeeze fiber; this removes the quadratic shared-output term that a collision reduction would carry and yields a linear-in-q bound with exact iff endpoints at 128, 192, 255 and 256 bits. The zero-query values are exact equalities, showing the bound is tight at the origin up to the displayed fiber correction, and the saturation iff marks where the denominator vanishes. Deleting the upstream collision/preimage theorems leaves the second-preimage statement and all endpoints intact; it is not a parameter variant of the collision frontier.",
+  "prior_art": [
+    {
+      "reference": "Closed PRs #2252 and #2458, one-block Keccak-256 exact 128-bit query frontier for collisionAdvantage/preimageAdvantage (collision q<=26087635650665564423, preimage q<=2^128-2); #2252 failed bundle/proof check, #2458 was merit/novelty rejected",
+      "relationship": "Collision is a birthday notion with a quadratic query term and preimage there is target-digest search. This bundle is the distinct second-preimage notion for a fixed target message, with a linear-in-q bound, endpoints up to q=2^256-2, exact zero-query second-preimage value, and no collision claim."
+    },
+    {
+      "reference": "EthLib upstream Proofs.Hash.Keccak.OneBlock and Proofs.OneCallPermutation: collisionAdvantage, preimageAdvantage, oneCallHash, oneBlockState_injective, oneBlockState_mem_zeroCapacity, card_zeroCapacity_le",
+      "relationship": "Upstream supplies the one-call hash model and collision/preimage bounds. It states no second-preimage probability or bound; the new content is the conditioned lazy-permutation bad-event argument and the exact frontier."
+    },
+    {
+      "reference": "Merged PR #1975 exact image classification and cardinality of the EthLib Keccak-256 one-block state (oneBlockState, zeroCapacity)",
+      "relationship": "Classifies the encoding image. This bundle proves a query-bounded adversary advantage bound and security endpoints; no image or cardinality classification is claimed beyond using the pinned encoding facts."
+    },
+    {
+      "reference": "Closed PR #2744 exact Keccak-256 sponge state counts: zero-capacity sector 2^1088, squeeze fiber 2^1344, joint sector 2^832",
+      "relationship": "Pure state counting. Here the fiber and zero-capacity sizes enter a second-preimage game bound for arbitrary query-bounded adversaries, with iff security thresholds and exact zero-query probabilities."
+    },
+    {
+      "reference": "Merged PR #1644 adaptive permutation-query collision against squeeze256 with exact failing-transcript count, and closed #920/#1549 exact collision transcript counts",
+      "relationship": "Collision transcript counting, quadratic in queries. Second-preimage for a fixed message has a different bad event and linear frontier; no transcript count is claimed."
+    },
+    {
+      "reference": "Credited keccak256-indifferentiable-tight (#411), credited duplex bound #2618, and merged duplex call set #2264",
+      "relationship": "Indifferentiability and duplex-call results. This is a one-block hash second-preimage bound in the random-permutation model; it neither uses nor restates the duplex bound or call-set classification."
+    },
+    {
+      "reference": "Closed unmerged PR #689 multi-block Keccak-256 collision/second-preimage/preimage resistance from sponge indifferentiability, open PR #2834 EIP-712 domain separator rate crossing, and open #2493 columnStep dichotomy",
+      "relationship": "#689 is a multi-block indifferentiability route, closed unmerged, with no one-block query frontier or iff endpoints; #2834 is an EIP-712 encoding split and #2493 a round step. None states the one-block second-preimage bound, endpoints or zero-query values here."
+    },
+    {
+      "reference": "Own closed PR #2784 keccak256-oneblock-second-preimage-exact-frontier, invalid proof-invalid 0 points on 2026-12-21 (tracker 7895138014): untrusted declaration outside bundle namespace from the private lazyPermOracle match splitter, merit not judged",
+      "relationship": "Same theorem statement resubmitted under a new slug after a tactic-level repair only: the split on the lazyPermOracle lookup match (and a List.lookup split) that referenced the private upstream splitter was replaced by rewriting with the known lookup equation, and nearby generic simp/simpa steps were made explicit. No statement, bound or endpoint changed; #2784 received no merit verdict and no points."
+    }
+  ],
+  "research_direction": "One-block Keccak-256 second-preimage security boundary in the random-permutation model",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Policy v7 EthLib pin 212d502f predates this contribution.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned declarations oneBlockState, ShortMessage, Internal.squeeze256, oneCallHash, preimageAdvantage, zeroCapacity and lazy-permutation machinery that the theorem is stated over and proved from.",
+        "title": "EthLib Cryptography Proofs Hash Keccak OneBlock/Sponge and OneCallPermutation (pinned Policy v7 stack)"
+      },
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "priority_evidence": "Public Keccak specification predates this contribution.",
+        "reference": "https://keccak.team/keccak.html",
+        "relationship": "Keccak sponge construction with 1088-bit rate and 512-bit capacity underlying the one-block encoding and squeeze fiber sizes.",
+        "title": "The Keccak sponge function family"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks, refreshed 2026-12-21. (1) Credited keccak-proving slugs (423 in state/credited-keccak-slugs.txt): second/preimage/oneblock/one-call hits are only unrelated chi/round/lane slugs, no second-preimage or one-block hash-game slug. (2) Bricks index (pnp-tools-da044c0 public/open/bricks.json, generated 2026-12-11, 177 keccak-proving bricks): secondPreimage, oneCallHash, oneBlockState, ShortMessage, zeroCapacity, squeeze256, preimageAdvantage and the exact slug all 0 hits; the only second-preimage brick is a pq-theory T1.3 rung. (3) GitHub search in MuncleUscles/keccak-proving, type:pr, 2026-12-21: exact new slug and oneCallHash hit only own closed invalid #2784, secondPreimage 0, secondPreimage_le 0, secondPreimage_zero 0; second-preimage 5 hits are own #2784, closed unmerged #689 multi-block indifferentiability, open #2834 EIP-712, and two unrelated closed PRs. Earlier neighbour scan: preimageAdvantage closed unmerged #2252/#2458, oneBlockState merged #1975, zeroCapacity closed #2744/merged #1975, squeeze256 nearest merged #1644. All near neighbours are distinguished in prior_art; no open or merged PR states a one-block second-preimage bound or frontier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-oneblock-second-preimage-linear-frontier-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak256-oneblock-second-preimage-linear-frontier-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the one-block Keccak-256 second-preimage query frontier: linear-in-q advantage bound for arbitrary query-bounded adversaries via first-answer conditioning in the lazy permutation model, exact iff endpoints at 2^-128, 2^-192, 2^-255, nontriviality and saturation, and exact zero-query second-preimage and preimage values. This bundle repairs the proof-invalid #2784 submission at tactic level only (no split on the upstream lazyPermOracle match, explicit simp steps); statement unchanged."
+  },
+  "limitations": "One-block short messages only, in the uniform random-permutation model with permutation-query adversaries, matching the pinned oneBlockState/ShortMessage/oneCallHash declarations; multi-block messages, the concrete 24-round Keccak-f permutation, and quantum adversaries are not treated. The bound is an upper bound with exact endpoints for the bound itself and exact zero-query values, not a matching lower bound for every q."
+}
