@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Rho conjugation turns Keccak theta into skew-parity theta: exact EthLib RHO tap offsets, five distinct taps per column",
+  "claim": "KeccakRhoSkewTheta.ethlib_rho_conjugation_skew_theta_exact. For a Keccak-f[1600] state A[x][y][z] over ZMod 2, with offset table r tied by hypothesis to the pinned EthLib table (r = fun x y => Fin.ofNat 64 (RHO.getD (x.val + 5*y.val) 0).toNat, so r x y = RHO[x+5y]), rho rotating lane (x,y) by r x y, theta adding the column parities C[x-1][z] + C[x+1][z-1], and rho^-1 the inverse rotation, all inlined as lambdas: rho^-1 (theta (rho A)) at (x,y,z) equals A[x][y][z] plus the skew parity of column x-1 read at tap positions z + RHO[x+5y] - RHO[x-1+5v] summed over v, plus the skew parity of column x+1 read at z + RHO[x+5y] - 1 - RHO[x+1+5v] summed over v. Moreover the five offsets in each column of the pinned RHO table are pairwise distinct (y |-> RHO[x+5y] injective for every x), so each skew parity is a genuine five-tap readout at five distinct bit positions, never a collapsed column parity. This is the exact mechanism by which rho breaks theta's column-parity structure inside a Keccak round: after rho, theta reads each neighbouring column lane at its own relative rotation offset.",
+  "novelty": "Theta is usually analysed through column parities and rho as bare lane rotation, but inside a round theta is always read after rho has rotated every lane by a different offset. This result gives the exact conjugated form: rho^-1 theta rho is skew-parity theta, where the two neighbouring columns are read at five tap positions each, determined by differences of pinned EthLib RHO offsets, and the taps in each column are provably five distinct bit positions. Any parity-trail, diffusion or AND-cost argument that treats theta as reading aligned column parities after rho is therefore unsound; the exact tap offsets are the correct readout geometry. Distinct from pi conjugation (row parities, lane permutation), shear conjugation (diagonal parities) and theta-chi commutator defects: here the conjugating map is rho itself, the actual in-round predecessor of theta's next application, and the readout is skew within each column rather than along another line direction.",
+  "prior_art": [
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, Keccak specification / FIPS 202 SHA-3 standard: theta column parities, rho rotation offsets Algorithm 2",
+      "relationship": "Defines theta and the rho offsets analysed here; the skew-parity conjugation law is proved from first principles against the pinned EthLib RHO table."
+    },
+    {
+      "reference": "Pi conjugation rotates Keccak theta to row parities, permutes rho offsets, fixes iota (this track, PR 2427)",
+      "relationship": "Conjugates theta by the pi lane permutation, giving row parities. The present result conjugates theta by rho, the in-round rotation step, giving skew parities within columns at RHO-difference taps. Different conjugating map, different readout geometry."
+    },
+    {
+      "reference": "Exact Keccak theta-chi commutator defect (this track, PR 1110)",
+      "relationship": "Defect between theta and chi. The present result is the theta-rho pair, stated as an exact conjugation closed form with distinct-tap sharpness. Different step pair."
+    },
+    {
+      "reference": "The Keccak theta correction map has image exactly the even-parity hyperplane (this track, PR 1107)",
+      "relationship": "Linear algebra of theta's correction on aligned column parities. The present result shows theta after rho reads skew parities, so aligned column parities are not the in-round readout. Complementary, not overlapping."
+    },
+    {
+      "reference": "Quadratic functions on the Keccak chi graph span exactly degree four (credited on this track, PR 974); chi erases column parity (credited)",
+      "relationship": "Chi-side results. The present result is purely the linear theta-rho interaction and its exact tap geometry."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rho-conjugation-skew-theta.json",
+    "reproduce": "Run pnp check research/submissions/keccak-rho-conjugation-skew-theta.json --lean under Policy v7. Select KeccakRhoSkewTheta.ethlib_rho_conjugation_skew_theta_exact. The root statement inlines rho, inverse rho and theta as lambdas and reads offsets from the pinned EthLib RHO table, so it has no auxiliary definitions. Locally verified Lean 4.36.0 + pinned Mathlib in the EthLib environment (lake env lean check.lean in work/lean-env-ethlib): exit 0, #print axioms is [propext, Classical.choice, Quot.sound], no sorry/native_decide/bv_decide."
+  },
+  "limitations": "This conjugates theta by rho alone: pi, chi and iota are not claimed, so the full round is not asserted to be skew-theta in shape, and no AND-gate or trail bound is derived. The tap offsets are those of the pinned EthLib RHO table for Keccak-f[1600] (lane width 64); other Keccak widths would have different tables. Distinctness is per column, as stated.",
+  "research_direction": "Keccak rho-theta interaction: rho-conjugated theta is skew-parity theta with exact RHO tap offsets, five distinct taps per column",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Lean formalization that rho conjugation turns theta into skew-parity theta: rho, inverse rho and theta inlined as lambdas over ZMod 2 with offsets read from the pinned EthLib RHO table, exact tap positions z + RHO[x+5y] - RHO[x-1+5v] and z + RHO[x+5y] - 1 - RHO[x+1+5v] for the two neighbouring columns, and pairwise distinctness of the five offsets in each column of the pinned table so each skew parity has five distinct taps."
+  },
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Searched this track (repo MuncleUscles/keccak-proving, open and closed PRs, 2026-12-20): rho theta commutator 0 hits, skew parity theta 0, slug keccak-rho-conjugation-skew-theta 0, rhoOffsets theta 0, theta rho defect 20 hits with no direct theta-rho conjugation/defect result (nearest chi-pi commutation PR 2485, chi-lambda AND-transport PR 2513, theta-absorb mask PR 2335), rho conjugation theta 8 hits (nearest pi conjugation PR 2427, z-reflection conjugation PR 2580; neither conjugates theta by rho). No rho-conjugated theta skew-parity closed form found.",
+    "sources": [
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "title": "Keccak specification / FIPS 202 SHA-3 standard",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Defines the theta step and rho rotation offsets analysed here; the skew-parity conjugation law is proved from first principles.",
+        "priority_evidence": "Standard definition of theta and rho; no priority claimed for Keccak itself."
+      }
+    ]
+  }
+}
