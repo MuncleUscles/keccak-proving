@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Transcript"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n\nnamespace Contribution\n\nopen EthLib.Cryptography.Hash.Keccak EthLib.Cryptography.Sponge\n\ntheorem result :\n    (∀ (log : List (PermEntry State)) (x y : State),\n      firstForward log x = some y ↔\n        ∃ pre post, log = pre ++ (Sum.inl x, y) :: post ∧\n          ∀ e ∈ pre, e.1 ≠ Sum.inl x) ∧\n    (∀ (log : List (PermEntry State)) (x : State),\n      firstForward log x = none ↔ ∀ e ∈ log, e.1 ≠ Sum.inl x) ∧\n    (∀ (log₁ log₂ : List (PermEntry State)) (x : State),\n      firstForward (log₁ ++ log₂) x =\n        (firstForward log₁ x).or (firstForward log₂ x)) := by\n  refine ⟨?_, ?_, ?_⟩\n  · intro log x y\n    constructor\n    · intro h\n      rw [firstForward, Option.map_eq_some_iff] at h\n      obtain ⟨b, hb, rfl⟩ := h\n      rw [List.find?_eq_some_iff_append] at hb\n      obtain ⟨hpb, pre, post, rfl, hpre⟩ := hb\n      simp only [decide_eq_true_eq] at hpb\n      obtain ⟨b1, b2⟩ := b\n      simp only at hpb\n      subst hpb\n      exact ⟨pre, post, rfl, fun e he hcon => by\n        have := hpre e he\n        simp [hcon] at this⟩\n    · rintro ⟨pre, post, rfl, hpre⟩\n      rw [firstForward, Option.map_eq_some_iff]\n      exact ⟨(Sum.inl x, y), by\n        rw [List.find?_eq_some_iff_append]\n        exact ⟨by simp, pre, post, rfl, fun e he => by simp [hpre e he]⟩, rfl⟩\n  · intro log x\n    simp only [firstForward, Option.map_eq_none_iff, List.find?_eq_none,\n      decide_eq_true_eq]\n  · intro log₁ log₂ x\n    simp only [firstForward, List.find?_append]\n    cases log₁.find? (fun e => decide (e.1 = Sum.inl x)) <;>\n      cases log₂.find? (fun e => decide (e.1 = Sum.inl x)) <;> rfl\n\nend Contribution\n\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
