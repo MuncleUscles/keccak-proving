@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact two-block permutation extraction frontier for EthLib Keccak absorbBlocks",
+  "claim": "For the pinned EthLib Keccak sponge absorber Internal.absorbBlocks at RATE_256 from State.zero with arbitrary lane reader, two candidate permutations f g : State -> State give identical observations for every reader and every block count at most 2 iff f and g agree on exactly the reachable permutation inputs: the zero-capacity states (lanes 17..24 zero, the first-block inputs) together with every state whose capacity lanes 17..24 equal those of f x for some zero-capacity x (the second-block inputs, whose rate lanes are arbitrary but whose capacity is inherited from the first permutation output). The frontier is sharp: for every state T outside this reachable set there is a g with identical two-block observations for all readers and counts at most 2 but f T != g T, so no value outside the reachable set is extractable from two-block sponge observations and every value inside it is.",
+  "novelty": "Upstream EthLib proves absorbBlocks split/congruence/purity lemmas and counts zero-capacity one-block states, but does not classify which permutation values sponge observations determine. AbsorbBlock fiber results (closed #510, #2118) say which reader lanes one block reads; rounds parameter determination (closed #1773) identifies round counts, not permutation values; Hasher256 streaming results (open #805, closed #514/#1910) fix the permutation to keccakF. Here the permutation itself is the unknown: the exact extractable set for two blocks is zero-capacity states plus the capacity fibers over first-block outputs, with a sharpness construction outside it. Three-gate search 2026-12-19: merged research tree 522 submissions/486 artifacts, no absorbBlocks extraction/identifiability slug; PR searches absorbBlocks determined, spongeAbsorb determined, two-block sponge determined all total 0.",
+  "prior_art": [
+    {
+      "reference": "EthLib Proofs/Hash/Keccak/Basic.lean absorbBlocks_add, absorbBlocks_congr_read, absorbBlocks_pure (EthLib 212d502f)",
+      "relationship": "Upstream structural lemmas for absorbBlocks; none classifies which permutation values observations determine."
+    },
+    {
+      "reference": "EthLib Proofs/Hash/Keccak/OneBlock.lean zeroCapacity, oneBlockState_mem_zeroCapacity (EthLib 212d502f)",
+      "relationship": "Upstream zero-capacity one-block states and counting; this result adds the second-block capacity fibers and the exact extraction iff with sharpness."
+    },
+    {
+      "reference": "AbsorbBlock fiber/read-set (closed #510, #2118), rounds parameter determination (closed #1773), Hasher256 streaming (open #805)",
+      "relationship": "Which reader lanes a block reads, which round count a run has, and streaming with fixed keccakF; none determines an unknown permutation from sponge observations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2563 and https://github.com/MuncleUscles/keccak-proving/pull/2633 (open, checked 2026-12-20)",
+      "relationship": "#2563 fixes keccakF and classifies sponge byte sensitivity/read fiber; #2633 evaluates digests for degenerate identity/constant permutations. Neither treats the permutation as unknown nor classifies exactly which permutation values two-block observations determine, with sharpness outside the reachable set."
+    }
+  ],
+  "research_direction": "Keccak sponge permutation extraction: exact reachable-input frontier for two-block absorbBlocks observations",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "title": "EthLib Hash/Keccak.lean at pin 212d502f: absorbBlock, absorbBlocks, RATE_256",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned upstream anchor declarations Internal.absorbBlocks, Internal.absorbBlock and RATE_256; this result adds the exact two-block extraction frontier not stated upstream.",
+        "priority_evidence": "Merged research tree (522 submissions/486 artifacts, 2026-12-19) contains no absorbBlocks extraction slug; PR searches for absorbBlocks/spongeAbsorb determined total 0."
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "title": "EthLib Proofs/Hash/Keccak/State.lean at pin 212d502f: State.ext_get, State.get_ofFn",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/State.lean",
+        "relationship": "Pinned upstream public state API used in the anchored proof; no extraction classification.",
+        "priority_evidence": "Signatures verified in local pinned EthLib 212d502f checkout; anchored proof compiled against its oleans exit 0, 2026-12-19."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-19: GitHub API research tree recursive untruncated, 522 submissions and 486 artifacts; slug grep absorb/sponge/extract/identif/determined only sponge bound/saturation/indifferentiability thresholds, pad10 multiblock and two-block AND lower bounds, no extraction classification. PR search repo:MuncleUscles/keccak-proving type:pr: absorbBlocks determined 0, spongeAbsorb determined 0, keccak256With determined 0, absorbBlocks permutation extraction 0, two-block sponge determined 0, sponge permutation determined capacity 0; adjacent absorbBlock fiber closed #510/#2118, rounds parameter determination closed #1773, Hasher256 open #805, all distinguished. Pinned EthLib 212d502f signatures for Internal.absorbBlocks, Internal.absorbBlock, RATE_256, State.zero, State.get, State.ext_get verified in local pinned checkout and by anchored compile."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-absorbblocks-two-block-permutation-extraction-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-absorbblocks-two-block-permutation-extraction-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the permutation-extraction family after the three-gate check showed absorbBlocks identifiability unoccupied while displacement, padding-image, transcript, duplex and single-step axes are taken or excluded; formulated the exact reachable-input iff plus outside sharpness over the pinned absorbBlocks/absorbBlock/RATE_256 declarations with no self-defined types in the root statement; proved it by realizing arbitrary reachable inputs with explicit readers and by the capacity-lane formula for absorbBlock. AI assistance used for search, drafting and proof repair; machine-checked anchored proof."
+  },
+  "limitations": "Two blocks at RATE_256 from State.zero with an arbitrary lane reader and arbitrary candidate permutations f g; no claim for more blocks (the reachable set then iterates the capacity-fiber construction), other rates, padded message readers, or the concrete keccakF. Anchored proof compiled locally against EthLib 212d502f oleans (lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound, 2026-12-19); hosted Lean remains decisive."
+}
