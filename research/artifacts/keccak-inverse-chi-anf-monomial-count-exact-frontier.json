@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak.State"
+  ],
+  "source": "namespace Contribution\ndef rotR (x k : Nat) : Nat := Nat.land 31 (Nat.lor (Nat.shiftRight x k) (Nat.shiftLeft x (5 - k)))\ndef chi (x : Nat) : Nat := Nat.xor x (Nat.land (Nat.xor 31 (rotR x 1)) (rotR x 2))\ndef par (n : Nat) : Bool := n.testBit 0 ^^ n.testBit 1 ^^ n.testBit 2 ^^ n.testBit 3 ^^ n.testBit 4\ndef comp (m x : Nat) : Bool := par (Nat.land m (chi (chi (chi x))))\ndef coeff (m s : Nat) : Bool :=\n  ((List.range 32).filter (fun x => Nat.land x s == x && comp m x)).length % 2 == 1\ndef anfCount (m : Nat) : Nat := ((List.range 32).filter (coeff m)).length\ndef A (m : Nat) : Nat :=\n  [0,7,7,12,7,8,12,11,7,8,8,11,12,11,11,12,7,12,8,11,8,11,11,12,12,11,11,12,11,12,12,15][m]?.getD 0\ntheorem checkAll : (List.range 32).all (fun m => m == 0 || anfCount m == A m) = true := rfl\ntheorem result (y : Fin 5) (z : Fin EthLib.Cryptography.Hash.Keccak.W)\n    (m : Nat) (hm0 : 0 < m) (hm : m < 32) : anfCount m = A m := by\n  have h := List.all_eq_true.mp checkAll m (List.mem_range.mpr hm)\n  rw [Bool.or_eq_true] at h\n  rcases h with h | h\n  · simp at h; omega\n  · exact of_decide_eq_true h\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
