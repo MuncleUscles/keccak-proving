@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two known linear relations per Keccak chi row: exact AND cost 3, 2 or 1 frontier",
+  "claim": "Contribution.result proves the exact AND-gate frontier of one Keccak chi row under two known independent linear relations. Rows are 5-bit words over GF(2), chiRow x i = x i + (1 + x (i+1)) * x (i+2), indices mod 5. For every pair of linearly independent relation masks r, s and every right-hand sides cr, cs, on the domain D = {x : dot r x = cr and dot s x = cs} there is an exact cost m with 1 <= m <= 3 such that m coordinate AND gates compute chi on D and no smaller number does, where a coordinate gate is a product term (1 + x (t+1)) * x (t+2) and readout is affine in the inputs and gate values. Moreover m = 1 if and only if the annihilator {c : Ann r s c} has exactly sixteen elements, where Ann r s c means that the quadratic part of sum_i c_i chiRow_i is affine on the direction space annihilated by both r and s; sixteen annihilator elements are exactly four linearly independent output relations. So two known independent relations always save at least two of the five AND gates, the exact cost is 3, 2 or 1 by the annihilator dimension, and the annihilator cardinality (4, 8 or 16) determines the cost (3, 2 or 1). The necessity argument in the bundle is the left-kernel/rank-nullity argument against the readout matrix, and sufficiency is by quotienting the monomial classes by the affine functions modulo the output relations. The root theorem also identifies the modelled row with the pinned EthLib chi step at lane level: for every EthLib.Cryptography.Hash.Keccak.State A, (chi A).a0 XOR A.a0 = (NOT A.a1) AND A.a2 and (chi A).a3 XOR A.a3 = (NOT A.a4) AND A.a0, including the wraparound lane.",
+  "novelty": "The credited predecessor prices one known linear relation per chi row in the unrestricted XOR-AND model (exact cost 3, 4 or 5 by support type, 960 to 1600 for the full EthLib chi layer) and its limitations explicitly state that two or more independent relations per row are not covered; the credited promise-domain dichotomy (4 gates iff an affine output relation exists, else exact 5) likewise leaves deeper savings (<=3 gates, i.e. two independent relations) unclassified, and the open spread-relation record prices one global relation over two or more rows (exact 1,600) with two or more independent global relations not covered. This submission proves the two-relation-per-row frontier those records leave open: three gates always, two iff three independent annihilator relations, one iff two known input bits at cyclic distance two, zero never. Searches on 2026-12-15 over the track snapshot (credited 443, open 765) for two known / two independent relations / two linear relations / codimension two / known relations found no two-relation record, and gh open search for two known linear relations chi returned no PR; the only known-linear-relation open PR is the one-global-relation spread record. The annihilator-dimension mechanism determining the exact cost is not in the one-relation support-type classification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1013",
+      "relationship": "Credited one known linear relation per chi row, exact AND cost 3, 4 or 5 by support type in the unrestricted XOR-AND model. Its limitations explicitly exclude two or more independent relations per row; that two-relation frontier (exact cost 1, 2 or 3, with 1 iff annihilator cardinality 16) is proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1058",
+      "relationship": "Open one known global linear relation spread over two or more chi rows saves no AND gates, exact 1,600. One global relation only, with two or more independent global relations not covered; here two independent relations are known on a single row and always save at least two gates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1307",
+      "relationship": "Credited promise-domain dichotomy: 4 gates iff an affine output relation exists, else exact 5. Its limitations state deeper savings (<=3 gates, i.e. two independent relations) are not classified; the two-relation domain is the codimension-two case classified here down to the one-gate criterion."
+    }
+  ],
+  "research_direction": "Keccak chi side-information AND complexity: exact gate frontier under two known independent linear relations per row",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak.State at the keccak-proving track pin",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines State and chi used in the lane-level identification of the modelled row with the pinned EthLib chi step.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 is the Policy v7 EthLib revision for the keccak-proving track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1013",
+        "title": "One known linear relation per Keccak chi row: exact AND cost 3, 4 or 5 by support type, 960 to 1600 for the full EthLib chi layer",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Credited one-relation frontier whose limitations explicitly leave two or more independent relations per row uncovered; that gap is the target proved here.",
+        "priority_evidence": "Credited pr-1013 in the track snapshot fetched 2026-12-15; two-relation searches over credited 443 / open 765 and gh open search on 2026-12-15 found no two-relation record."
+      }
+    ],
+    "discovery_basis": "Target taken from credited pr-1013 limitations (two or more independent relations per row not covered), corroborated by credited pr-1307 limitations (deeper savings <=3 gates, i.e. two independent relations, not classified) and open #1058 limitations (two or more independent global relations not covered). Anti-collision search over the credited 443 / open 765 snapshot plus gh open search found no two-relation record. The frontier was proved by the annihilator/polar-form characterization of output relations on the codimension-two domain, rank-nullity necessity from the readout left kernel, quotient-space sufficiency from independent output relations, and a finite mask classification of the annihilator cardinality (4, 8 or 16), formalized over GF(2) with the EthLib lane identification anchoring the row to the pinned chi step."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/two-relation-chi-frontier.json",
+    "reproduce": "Run pnp check research/submissions/two-relation-chi-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof: GF(2) chi row model, two-relation domain, coordinate AND gate and annihilator definitions, polar-form output-relation characterization, rank-nullity necessity, quotient-space sufficiency, finite annihilator-cardinality classification (4, 8 or 16), and EthLib chi lane identification."
+  },
+  "limitations": "One chi row under exactly two known independent linear relations, priced for coordinate AND gates (the five chi product terms) with affine readout; the necessity argument in the bundle is the readout left-kernel argument, but unrestricted-depth XOR-AND circuits with arbitrary helper wires, nonlinear side information, three or more relations per row, multi-row additivity for the full 320-row layer, and gate bases where XOR or NOT are counted are not claimed. Correctness is required only on inputs satisfying both relations. The EthLib identification is at lane level for the first row of lanes including wraparound."
+}
