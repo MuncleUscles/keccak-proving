@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Steps"
+  ],
+  "source": "namespace Contribution\ndef r x:=(x>>>1|||x<<<4)&&&31\ndef h x:=(x^^^((31^^^r x)&&&r (r x)))&&&31\ndef q:=List.range 32\ndef w (x:Nat):=[0,1,2,3,4].countP x.testBit\ndef T (m s:Nat):=q.foldl (fun t x=>if s.testBit x then q.foldl (fun t u=>if u&&&m=u then t|||2^h (x^^^u) else t) t else t) 0\ndef S (m k:Nat):=(List.range k).foldl (fun s _=>T m s) 1\ndef n (m k:Nat):=q.countP (S m k).testBit\nabbrev B:=∀m<32,n m 1=2^(w m)\nabbrev C:=∀m<32,3≤w m→n m 3=32\nabbrev D:=∀m<32,w m=2∧w (m&&&r m)=1→n m 5=32∧n m 4=28\nabbrev E:=∀m<32,w m=2∧w (m&&&r m)=0→T m (S m 5)=S m 5∧n m 5=28\nabbrev F:=∀m<32,w m=1→n m 7=22∧n m 9=22\ntheorem s2:B:=by decide\nset_option maxRecDepth 8192 in\ntheorem s3:C:=by decide\nset_option maxRecDepth 8192 in\ntheorem s4:D:=by decide\nset_option maxRecDepth 8192 in\ntheorem s5:E:=by decide\nset_option maxRecDepth 8192 in\ntheorem s6:F:=by decide\ntheorem result:(∀A,EthLib.Cryptography.Hash.Keccak.chi A=EthLib.Cryptography.Hash.Keccak.State.ofLanes fun x y=>A.lane x y^^^(~~~A.lane (x+1) y&&&A.lane (x+2) y))∧B∧C∧D∧E∧F:=⟨EthLib.Cryptography.Hash.Keccak.chi_eq,s2,s3,s4,s5,s6⟩\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
