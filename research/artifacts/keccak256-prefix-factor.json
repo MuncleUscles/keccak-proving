@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Sponge"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n\nnamespace PrefixFactor\n\nopen EthLib.Cryptography.Hash.Keccak\n\nprivate theorem serializeAppend (p q : List (BitVec 256 × BitVec 832)) :\n    spongeBlocksBytes (p ++ q) = spongeBlocksBytes p ++ spongeBlocksBytes q := by\n  apply ByteArray.ext\n  simp [spongeBlocksBytes]\n\nprivate theorem prepend (p : List (BitVec 256 × BitVec 832)) (tail : ByteArray) :\n    spongePad (spongeBlocksBytes p ++ tail) = p ++ spongePad tail := by\n  have rem : (spongeBlocksBytes p ++ tail).size % RATE_256 = tail.size % RATE_256 := by\n    rw [ByteArray.size_append, size_spongeBlocksBytes, Nat.mul_add_mod]\n  apply spongeBlocksBytes_injective\n  rw [spongeBlocksBytes_spongePad, serializeAppend, spongeBlocksBytes_spongePad]\n  unfold pad\n  rw [padding_congr rem, ByteArray.append_assoc]\n\n/-- A retained block prefix can be checked separately from a padded byte suffix. -/\ntheorem spongePad_factor_iff (msg tail : ByteArray) (p : List (BitVec 256 × BitVec 832)) :\n    spongePad msg = p ++ spongePad tail ↔ msg = spongeBlocksBytes p ++ tail := by\n  constructor\n  · intro certificate\n    apply spongePad_injective\n    rw [certificate, prepend]\n  · intro bytes\n    rw [bytes, prepend]\n\nend PrefixFactor\n",
+  "theorem": "PrefixFactor.spongePad_factor_iff",
+  "dependencies": []
+}
