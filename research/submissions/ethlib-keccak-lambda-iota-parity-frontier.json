@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak linear-layer parity frontier: theta, rho, pi and lambda preserve state parity, iota flips it iff the constant has odd popcount",
+  "claim": "Exact parity frontier of the pinned EthLib Keccak-f[1600] linear layer (EthLib@212d502f), zero hypotheses. With q v the popcount mod 2 of a 64-bit lane and P A the popcount mod 2 of the whole 1600-bit state (both in ZMod 2, P the sum over the 25 lanes of q), each linear step mapping preserves state parity exactly: P (theta A) = P A, P (rho A) = P A, P (pi A) = P A, hence P (lambda A) = P A for lambda = pi o rho o theta and P (lambda^[n] A) = P A for every iterate count n. The theta clause is the frontier quantity: theta XORs the two neighbouring column parities into all five lanes of each column, and the fivefold repetition makes the total parity change exactly the sum of all column parities twice, i.e. zero in ZMod 2. Iota is the exact complement: P (iotaWith rc A) = P A + q rc for every constant rc, so after any number of linear layers P (iotaWith rc (lambda^[n] A)) = P A + q rc, and the parity flips iff q rc = 1, i.e. iff rc has odd popcount. Even-weight states stay even-weight through the whole linear layer and every iterate; the only parity change in a lambda-then-iota segment is the round constant's own popcount parity.",
+  "novelty": "No prior record states whole-state popcount parity for the EthLib Keccak linear layer: credited ledger slugs contain lambda 0 and popcount 0 (534 submissions, 2026-12-20); live bricks popcount matched 0 of 498 keccak-proving bricks; GitHub search even+weight+lambda = 0. The new content is the exact dichotomy across the linear/affine split of a round segment: theta, rho, pi, lambda and every lambda iterate preserve P exactly (theta by the fivefold column-parity repetition cancelling in ZMod 2), while iotaWith rc changes P by exactly q rc and flips it iff rc has odd popcount, at every iterate count. Closest neighbours differ in quantity or scope: open #2570 classifies masked parity relations among input, lambda and two round outputs (mask-level affine relations, not the all-ones whole-state parity preservation/flip dichotomy stated here); closed #2331 is the per-lane iota-through-lambda defect formula (which lanes change), with no popcount-parity clause; closed #1144 is the iotaWith XOR group action and fixed-point iff, no parity; open #2165 is the chi layer parity quadratic ANF (the nonlinear step, explicitly out of scope here); the theta column-parity family (#2608, #2517) classifies column parities and fixed/coincidence loci, not whole-state parity. Root statement is anchored on pinned EthLib declarations (theta, rho, pi, lambda, iotaWith, State.get).",
+  "prior_art": [
+    {
+      "reference": "EthLib Cryptography/Hash/Keccak.lean, Keccak/Rounds.lean (lambda), Keccak/Steps.lean (iotaWith), Proofs/Hash/Keccak/Linear.lean and Steps.lean (pinned EthLib@212d502f, byte-identical to local)",
+      "relationship": "Defines theta/rho/pi/lambda/iotaWith and proves lambda linearity, eleven-bit dependency supports, and per-lane get_theta/get_rho/get_pi/get_iotaWith formulas. No whole-state popcount parity, preservation, or iota flip statement."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2570: Exact affine-relation frontier of EthLib Keccak rounds (open)",
+      "relationship": "Closest neighbour: classifies masked parity relations among input, lambda and two round outputs. Mask-level affine relation classification; it does not state the all-ones whole-state parity preservation by theta/rho/pi/lambda iterates or the iota odd-popcount flip iff as a standalone exact frontier."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2331: Exact iota-through-lambda defect frontier (closed)",
+      "relationship": "Per-lane defect formula for iota pushed through lambda, exactly 11 lanes change. Lane-level defect count, no popcount parity of the whole state and no preservation/flip dichotomy."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1144: Exact EthLib Keccak iotaWith frontier (closed)",
+      "relationship": "IotaWith XOR group action, fixed iff constant zero, commutation with rho. No parity clause; here iotaWith is paired with lambda iterates and its exact parity change q rc."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2165: Boolean analysis of Keccak chi layer parity (open)",
+      "relationship": "Chi (nonlinear step) parity quadratic ANF. Different step mapping; chi parity is explicitly not evaluated here, the linear layer and iota are."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] linear layer exact invariants: whole-state parity preservation and iota flip frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Triple dedup 2026-12-20: GitHub search API open+closed on MuncleUscles/keccak-proving: lambda+iota+parity 7 (closest open #2570 masked parity relations among input/lambda/round outputs, disclosed; open #2634 shear conjugation, #2580 z-reflection conjugation), even+weight+lambda 0, popcount+lambda 2 (closed #2331 iota-through-lambda per-lane defect, #1393 weight-readout RMFE), lambda+parity 14, theta+parity 117 (column-parity family, no whole-state parity preservation), iotaWith 13 (closed #1144 iotaWith group-action frontier, no parity clause). Credited ledger research tree recursive untruncated (534 submissions): lambda 0 slugs, popcount 0, parity 9 (chi column-parity / parity-cut / RMFE parity-width family), iota 5, theta 9. Live bricks index (498 keccak-proving bricks): popcount matched 0, parity 14 (chi column parity etc.), iota 18. Anchored modules byte-identical between local EthLib and pinned EthLib@212d502f (git blob sha verified for Keccak.lean, Keccak/State, Keccak/Steps, Keccak/Rounds, Proofs/Linear, Proofs/Steps, Proofs/Permutation, Proofs/Basic, Proofs/State). Proof verified locally Lean 4.36.0 via EthLib lake env lean (temp copy with import header; artifact source has no import lines), exit 0, axioms propext/Classical.choice/Quot.sound only, no sorry/decide/native_decide/bv_decide on the statement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-lambda-iota-parity-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-keccak-lambda-iota-parity-frontier.json --lean. Locally verified with Lean 4.36.0; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAF070ddA24c646Ba2C56317490Ab49BcBE52bd7E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Selected the uncovered state-parity family for the EthLib Keccak linear layer, designed the theta/rho/pi/lambda preservation plus iota exact-flip frontier, proved it lane-wise in ZMod 2 (theta via fivefold column-parity repetition), prior-art search, record. Assistance: Muse Spark agent (Muse harness)."
+  },
+  "limitations": "Statement is about whole-state popcount parity (ZMod 2) of the pinned EthLib theta/rho/pi/lambda/iotaWith step mappings only. It does not classify masked parity relations, column parities, or chi: chi does not preserve state parity in general, so a full round's parity is P (chi (lambda A)) + q (RC[ir]) with the chi term not evaluated here. Parity preservation alone gives no AND-gate, degree, or security bound."
+}
