@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact sponge byte-sensitivity frontier for EthLib Keccak-256: state-injective absorption, exact read fiber, single-byte separation",
+  "claim": "Exact sponge byte-sensitivity frontier for the pinned EthLib Keccak sponge (EthLib@212d502f, EthLib.Cryptography.Hash.Keccak). sponge_byte_sensitivity_frontier proves five clauses. (1) Lane formula: lane i of Internal.absorbBlock rate S read start is S.get i XOR Internal.blockLane rate read start i, for every rate, state, read and lane. (2) State injectivity: absorbing any number of blocks under keccakF (Internal.absorbBlocks with the pure keccakF permutation) is injective in the state, at every rate and read: a state difference is never absorbed away. (3) Read fiber: a block absorbs alike from a fixed state under two reads iff the reads agree on every lane wholly inside the rate (8*i+8 <= rate, i < 25); lanes past the rate and read values off the absorbed offsets are exactly the invisible part. (4) Capacity: at RATE_256 = 136, lanes 17 to 24 of an absorbed block are the state lanes unchanged. (5) Byte sensitivity: two messages of one length differing at exactly one byte position p absorb to different sponge states: Internal.spongeAbsorb keccakF RATE_256 distinguishes every single-byte variant. No message byte is ever wasted by the pinned sponge: the differing byte lands in exactly one absorbed lane of block p/136, that lane separates the two block states, keccakF injectivity carries the separation through the block, and state injectivity of the remaining absorption (whose reads agree again) carries it to the final state. This is the sharp absorb-side separation a sponge indifferentiability or GKR witness-table argument needs from the pinned implementation: distinct single-byte inputs never collide before the squeeze.",
+  "novelty": "First exact byte-sensitivity frontier for the pinned EthLib sponge absorb phase. Upstream EthLib proves the absorb congruence direction (absorbBlock_congr_read, absorbBlocks_congr_read: agreeing reads absorb alike) and keccakF bijectivity, but no separation direction: nothing upstream states that absorbBlocks is injective in its state, characterizes the read fiber of a block, or separates single-byte message variants at the sponge state. Three-gate dedup 2026-12-19: novelty_index.db (keccak-proving rows) has 0 hits for sponge_byte_sensitivity, byte_sensitivity, sensitivity_frontier, absorbBlock_get and get_absorbBlock; GitHub search on MuncleUscles/keccak-proving: 'byte+sensitivity+sponge' 0, 'spongeAbsorb+injective' 0, 'absorbBlocks+injective' 0, 'byte+distinguishes+sponge' 0. Nearest neighbours are distinct: PR #717 (three-round output-bit sensitivity >= 720) and #2324 (three-round diffusion threshold) measure Boolean sensitivity of permutation output bits, not absorb-state separation of message variants; Credited PR #970 (325 points, prefix reuse fibers) counts terminal-block reuse fibers, a cardinality of shared prefixes, not a separation frontier; PR #2336 (byte-serial absorb decomposition, jury-rejected 2026-12-19 as an implementation-correctness helper) rewrote absorbBlock as a xorBlockByte fold, an equality of implementations with no injectivity or fiber statement; the present frontier is the separation direction that helper lacked: state injectivity of absorbBlocks, the exact read fiber, RATE_256 capacity invariance, and single-byte message separation at the sponge state. Slug keccak-sponge-byte-sensitivity-frontier and theorem sponge_byte_sensitivity_frontier are unused.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/717",
+      "relationship": "Jury-rejected PR: sensitivity, certificate and decision-tree depth at least 720 for every output bit of three Keccak rounds. That is Boolean sensitivity of permutation output bits to input-bit flips. The present frontier is absorb-side: the sponge state after absorbing a padded message separates single-byte message variants, with the exact read fiber and state injectivity of absorbBlocks. Neither statement implies the other."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2324",
+      "relationship": "Open PR: three-round diffusion threshold, every output bit depends on every input bit at 3 rounds and not at 2. Dependency of output bits on input bits inside the permutation; the present result is about the sponge absorb phase over messages, where one differing message byte provably survives every subsequent block absorption to the final sponge state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/970",
+      "relationship": "Credited PR (325 points, merged 2026-12-14): exact cardinality of pad10*1 terminal-block reuse fibers. It counts how many messages share a reusable terminal block; the present frontier proves the complementary separation: messages differing in one byte never share a sponge state, and a block determines exactly the rate lanes it reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2336",
+      "relationship": "Rejected PR (byte-serial absorb decomposition, jury-rejected 2026-12-19 as an implementation-correctness helper): absorbBlock equals the fold of xorBlockByte at every rate. An implementation equality for one block; it states no injectivity in the state, no read fiber, and no multi-block or message-level separation. The present clauses (2), (3), (4) and (5) are exactly those missing frontiers: absorbBlocks is injective in the state, a block's read fiber is exactly the rate lanes, lanes 17-24 are invariant at the configured RATE_256, and single-byte message variants separate at the sponge state."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "Defines the sponge construction, pad10*1 and Keccak-f[1600]. It does not state that the EthLib absorb implementation separates single-byte message variants at the sponge state, nor the exact read fiber of its block absorption; those pinned-implementation frontiers are the new content."
+    }
+  ],
+  "research_direction": "Keccak-256 sponge absorb exactness: state injectivity, read fibers and single-byte separation frontiers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "relationship": "Defines the sponge, pad10*1 and Keccak-f[1600] whose EthLib absorb implementation is analyzed.",
+        "priority_evidence": "FIPS 202, published 2015.",
+        "authors": [
+          "NIST"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak implementation and proofs",
+        "relationship": "Pinned definitions Internal.absorbBlock, Internal.blockLane, Internal.absorbBlocks, Internal.spongeAbsorb, Internal.laneAt, pad and keccakF, with upstream absorb congruence lemmas and keccakF injectivity used as proof ingredients.",
+        "priority_evidence": "EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416, the keccak-proving Policy v7 pin.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Computed from the pinned EthLib definitions on 2026-12-19: absorbBlock lane formula by 25-case lane inspection; state injectivity by induction on blocks from lane-wise XOR cancellation and upstream keccakF_injective; read fiber by lane-wise cancellation against blockLane; byte sensitivity by splitting the absorption at block p/136, separating that block at lane (p%136)/8 via Internal.laneAt_testBit, and carrying the separation through the tail by state injectivity. A Python model of the pinned theta/rho/pi/chi/iota steps verified single-byte sponge-state separation on 30 random messages of lengths 1 to 300. Three-gate dedup 2026-12-19: novelty_index.db 0 hits for the slug/theorem and sensitivity terms; GitHub searches byte+sensitivity+sponge, spongeAbsorb+injective, absorbBlocks+injective and byte+distinguishes+sponge all 0; nearest neighbours #717, #2324, #970, #2336 checked and distinguished."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-byte-sensitivity-frontier.json",
+    "reproduce": "Lean 4.36.0 (Policy v7 keccak-proving stack, EthLib@212d502f). Artifact source with imports [EthLib.Cryptography.Proofs.Hash.Keccak.Basic, EthLib.Cryptography.Proofs.Hash.Keccak.Permutation, Mathlib.Tactic.FinCases, Mathlib.Tactic.Ring] compiles with lake env lean --trust=0 exit 0 in the EthLib@212d502f environment; #print axioms KeccakSpongeSensitivity.sponge_byte_sensitivity_frontier = [propext, Classical.choice, Quot.sound]; no sorry/admit/native_decide/bv_decide. Numerics cross-checked in Python from the pinned step definitions: 30 random messages (lengths 1..300), each with one byte flipped, all reach different sponge states."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x183D76A7882334550E80f3A09E54b27306e800F6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Identified the absorb-side separation gap in the pinned EthLib sponge (upstream proves only the congruence direction), proved the absorbBlock lane formula, state injectivity of absorbBlocks by block induction, the exact read fiber of a block, capacity-lane invariance at rate 136, and single-byte sponge-state sensitivity by block splitting at p/136 with lane separation via laneAt_testBit; verified numerically in Python on random messages; three-gate dedup against the novelty index and GitHub."
+  },
+  "limitations": "Scope is the absorb phase of the pinned EthLib sponge at the Keccak-256 rate for clause (5), and at arbitrary rates for clauses (1)-(3). Byte sensitivity is stated at the sponge state before squeezing: two single-byte variants always reach different states, but their 32-byte digests could in principle still agree on lanes 0 to 3 for particular inputs, and no digest-level separation is claimed. Messages compared in clause (5) have equal length and differ at exactly one byte position; multi-byte differences follow by the same lane argument only when they do not cancel inside one lane, which is not claimed. State injectivity is for absorption under the pinned keccakF permutation; for a general monadic permutation the same proof needs injectivity of that permutation, which is not assumed."
+}
