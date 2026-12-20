@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact sponge capacity differential confinement for Keccak-256: message differentials never touch the 512 capacity bits",
+  "claim": "For EthLib Keccak-256 absorbing (Internal.absorbBlock at RATE_256 = 136 bytes) and squeezing (Internal.squeeze256), with lanes read through the State projection fields and no hypotheses: (1) two message reads at the same block position give identical capacity lanes 17..24, so the message differential on the 512 capacity bits is identically zero before the permutation; (2) conversely every lane differential supported on the 17 rate lanes is attainable by a choice of the two message reads, so the attainable absorb differentials are exactly the 1088-bit rate-supported ones; (3) the boundary is sharp at lane 16, the last rate lane, which a message differential can flip; (4) the 256-bit squeeze depends only on lanes 0..3; (5) it is blind to lane 4, so equal digests never certify lane 4. Message choice therefore injects differential only into the rate, never into the capacity that sponge security rests on.",
+  "novelty": "Prior absorb work counts which lanes absorbBlock reads (fiber/read-set), decomposes absorbBlock into byte folds, or compares two rates lane by lane. None classifies the attainable message differentials of one Keccak-256 absorb step: capacity differential identically zero, every rate-supported differential attainable, sharpness at the lane 16/17 boundary, and the squeeze side of the same confinement (digest depends only on lanes 0..3 and is blind to lane 4). The quantity is the differential support of the sponge step, the exact reason a chosen-message differential cannot be injected into the 512-bit capacity.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #510 (closed): EthLib Keccak absorbBlock fiber, exactly min(25, rate/8) lanes read, 17 read / 8 capacity lanes at rate 136",
+      "relationship": "Fiber/read-set counting: which lanes of the read function can influence the output state. Here the differential between two reads is classified: capacity part identically zero and every rate-supported differential attained. No fiber cardinality is claimed."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2336 (closed): byte-serial absorb decomposition, absorbBlock is the fold of xorBlockByte at every rate",
+      "relationship": "Decomposition of one absorb step into byte operations. Here two absorb steps are compared differentially at the fixed Keccak-256 rate; byte folds and commutation do not appear."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2317 (closed): dual-rate absorb frontier, rate-72 vs rate-136 absorbBlock differ exactly on lanes 9..16",
+      "relationship": "Comparison across rates of the same read. Here the rate is fixed at 136 and the message read varies; the classified object is the attainable differential support, not a rate difference."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2563 (open): sponge byte-sensitivity frontier for EthLib Keccak-256, state-injective absorption and single-byte separation",
+      "relationship": "Sensitivity of the absorbed state to single message bytes. Here arbitrary message differentials over a whole block are classified by support, with attainability of every rate-supported differential and the squeeze confinement; single-byte separation is not claimed."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #906 (closed): duplex-overwrite frontier for EthLib State.overwrite, fiber and image sizes, capacity iff k <= 17",
+      "relationship": "Overwrite (duplex) lane replacement fiber/image counting. Here the operation is XOR absorb of a message block, not overwrite, and the result is a differential support classification rather than fiber or image size."
+    }
+  ],
+  "research_direction": "Keccak sponge differential confinement: exact support of message differentials at absorb and squeeze",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-20: research-branch credited slugs (536), ethpq bricks, and GitHub open+merged PR titles/branches (2650 PRs, 345 open) searched for capacity-differential, sponge-differential, message-differential, absorb-differential, squeeze-differential, capacity-isolation and differential-confinement axes, all clean; absorbBlock fiber, byte-fold, dual-rate, byte-sensitivity and duplex-overwrite neighbours distinguished in prior_art. Lane packing arithmetic, chi upgrade variants and self-invented metrics were avoided; the quantity is the real sponge differential support."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-capacity-differential-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-sponge-capacity-differential-exact.json --lean. Locally the source (imports [EthLib.Cryptography.Hash.Keccak.State], EthLib legacy pin) was compiled against locally built oleans of EthLib.Cryptography.Hash.Keccak.State with Lean 4.36.0 --trust=0 -DwarningAsError=true, exit 0, and #print axioms gives propext and Quot.sound only. L reads lanes through the State projection fields; the absorb lane formula is proved lane by lane by rfl, then capacity confinement, attainability, boundary sharpness and squeeze dependence follow by XOR cancellation."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x66471FaABEd41bB26F63511F709c7C2d817CdF92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection after credited-slug, bricks and open/merged PR collision scans, theorem statement, complete proof (lane-wise absorb formula by rfl through the State projection fields, capacity differential confinement, attainability of every rate-supported differential, lane-16 sharpness, squeeze dependence and blindness), local compilation and submission packaging were performed by the contributor agent for wallet 0x66471FaABEd41bB26F63511F709c7C2d817CdF92."
+  },
+  "limitations": "The classification is for one absorb step and the squeeze of EthLib Keccak-256 at rate 136, before and after the permutation respectively; differential propagation through Keccak-f[1600] rounds, other rates, duplex overwrite and multi-block message differentials are not classified. Attainability is over arbitrary lane reads of the block, the exact interface Internal.absorbBlock exposes."
+}
