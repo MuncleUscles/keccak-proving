@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EIP-8530 deposit domain separation: one permutation, 11-bit lambda differential, 22 touched chi ANDs",
+  "claim": "Contribution.result prices and separates the two legacy deposit derivations of the pinned EthLib (EthLib.Consensus.computeLegacyXmssPubkey and computeLegacyVrfRoot, EIP-8530): for every 48-byte legacy key, both are keccak256 of the 49-byte preimage key || domain byte (0x00 for the XMSS pubkey, 0x01 for the VRF root). Each preimage is 49 bytes, so blockCount RATE_256 49 = 1: exactly one Keccak-f[1600] permutation per derivation, with 87 padding bytes (0x01, then zeros, then 0x80); a key of length L with one appended domain byte stays in a single block iff L <= 134, so the deployed 48-byte key has 86 bytes of headroom. The two absorbed states just before that single permutation differ in exactly one bit (lane 6, bit 0, where the domain byte lands at offset 48); after lambda = pi o rho o theta the difference is exactly 11 bits in 11 lanes (weight 11). Consequently exactly 22 of the 1600 chi AND products of the first round have an operand the domain-byte difference can touch, and every other chi AND product is identical between the two derivations: jointly proving both derivations needs at most 1622 first-round ANDs instead of 3200, sharing 1578. The statement is anchored to the pinned EthLib deposit derivations and keccak256 sponge (RATE_256, blockCount, paddingByte, Internal.stateBeforeLastPermutation, lambda).",
+  "novelty": "Prior Keccak work prices the permutation/chi layer in the abstract, fixed-length digest circuits, delimited-suffix domain separation in general, and capacity differential confinement; none prices a deployed derivation pair. Title searches across credited and open PRs for deposit, VRF, XMSS and EIP-8530 found no such result. Here the object is the concrete EIP-8530 legacy deposit derivation pair in EthLib: the exact permutation count (one each), the exact padding shape, the single-block key-length threshold L <= 134, the exact 11-bit lambda differential of the domain byte, and the exact count 22 of first-round chi AND products it can touch (1578 shared). Nearest neighbours are listed in prior_art.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/915",
+      "relationship": "Delimited-suffix domain separation for keccak256 in general. Here the object is the concrete EIP-8530 deposit derivation pair: exact one-permutation cost, padding shape, key-length threshold, and the exact differential/AND-touch count of the deployed domain bytes 0x00 vs 0x01."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2677",
+      "relationship": "Capacity differential confinement for the sponge. Here the differential is the deployed domain-byte difference absorbed at offset 48, tracked exactly through lambda (11 bits, 11 lanes) and into the first chi round (22 touched AND products)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2430",
+      "relationship": "Permutation-call budget accounting for keccak256 inputs in general. Here the budget is instantiated at the deployed 49-byte deposit preimages (one call each) with the exact single-block threshold and padding bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2713",
+      "relationship": "VCVio SHA-3 digest frontier including domain separation at the digest level. Here the object is the EthLib EIP-8530 deposit derivation pair, with the domain-byte differential tracked through lambda into the first chi round."
+    }
+  ],
+  "research_direction": "keccak: EIP-8530 deposit derivation pair cost and domain-byte differential into first chi round.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600], the sponge construction and pad10*1 padding whose cost and differential are computed here; the Lean statement anchors to the pinned EthLib keccak256 and deposit derivations.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "The domain byte sits at offset 48 of a 49-byte preimage, i.e. lane 6 byte 0 of the single absorbed block, so the two absorbed states differ in one bit; theta spreads it to two columns (11 bits) and rho/pi place those bits in 11 lanes, touching exactly 22 chi AND operands. All constants were computed independently and then proved in Lean."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact permutation count, padding shape, single-block threshold, lambda differential and touched chi AND count for the EIP-8530 legacy deposit derivation pair in Lean 4.36.0, anchored at the pinned EthLib deposit derivations.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "First chi round only: the 22 touched AND products and 1578 shared products are for round one of the single permutation; later rounds are not priced. The differential is exact through lambda; chi output differential support and full joint-circuit cost over 24 rounds are not claimed.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-eip8530-deposit-domain-separation-differential.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
