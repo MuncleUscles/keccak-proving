@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact padByte boundary frontier of pinned VCVio Keccak absorb: high pad bit erased at one padding byte, rate zero absorbs nothing",
+  "research_direction": "VCVio sponge absorb pad10*1 domain-separation boundary: when the delimited suffix byte loses its high bit, and the degenerate rate",
+  "claim": "K.frontier: for the pinned VCVio absorb (VCVio.Algorithms.Keccak.absorb, sponge absorb with rate and domain padByte) and f1600: (1) rate zero is degenerate and positive rate is not: absorb x 0 b = Array.replicate 25 0 for every input x and padByte b (no permutation call, input ignored), while at every positive rate absorb ends with a permutation call, absorb x rate b' = f1600 s for some s; (2) at the one-padding-byte boundary, 0 < rate and x.size % rate = rate - 1, the high bit of the pad byte is erased: absorb x rate b = absorb x rate (b ||| 0x80); (3) rate one is always at the boundary: absorb x 1 b = absorb x 1 (b ||| 0x80) for every x and b; (4) exact boundary fiber: at the one-padding-byte boundary the absorb depends on the pad byte only through its low seven bits: b &&& 0x7f = c &&& 0x7f implies absorb x rate b = absorb x rate c, so each boundary collision class is exactly a low-seven-bit class (the deployed domain bytes 0x01 Keccak, 0x06 SHA-3, 0x1f SHAKE collide there with 0x81, 0x86, 0x9f respectively).",
+  "novelty": "First padByte result for VCVio absorb in keccak-proving. Dedup rechecked 2026-12-21: exact-slug search returns only the closed invalid predecessor #2691 and open #2713 mentioning it as blocking; 'padByte' open-PR search returns only #2713 (SHA-3 digest family, pad bytes 0x01/0x06/0x1f at rate 136, no absorb boundary erasure or rate-zero value); the local novelty index has no VCVio absorb padByte entry. This resubmits #2691 with the proof rewritten to avoid simp over the absorb Range literal (which generated an untrusted Std.Legacy.Range.mk.congr_simp declaration); the root statement is unchanged. Nearest VCVio results are the array-state normalization frontier (round/f1600/absorb always 25 lanes, open), the squeeze frontier (open) and the round iota separation (open): none states the rate-zero degenerate value, the one-padding-byte high-bit erasure, or the positive-rate final-permutation form. EthLib pad10*1 results concern the EthLib padding functions, not the VCVio delimited-suffix absorb. This is a different family from the merit-rejected lambda-support intersection result (#2519, closed 2026-12-20) and from RMFE encoder width: no support geometry, encoder or packing width appears; the object is the VCVio sponge domain-separation boundary.",
+  "limitations": "The erasure is proved at the one-padding-byte boundary and rate one; away from the boundary the pad byte is written verbatim into the padded block, but a general absorb-inequality for pad bytes differing in bit 7 is not claimed, since that needs injectivity of the full absorb. Rate zero is outside the FIPS 202 sponge domain; the statement records exactly what the pinned implementation does there. No AND-gate count or indifferentiability bound is claimed.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving VCVio array-state normalization frontier (open)",
+      "relationship": "Closest VCVio absorb result: round, f1600 and absorb always produce 25 lanes with tail dropped and missing lanes zero-filled. It does not give the rate-zero value, padByte erasure at the boundary, or the final-permutation form."
+    },
+    {
+      "reference": "keccak-proving VCVio squeeze frontier and round iota separation (open)",
+      "relationship": "Squeeze lane split / zero-tail fiber and round-constant separation. Neither concerns the absorb padByte or rate."
+    },
+    {
+      "reference": "EthLib pad10*1 padding and unpad results in keccak-proving",
+      "relationship": "EthLib paddingByte/padding/unpad characterizations for the lane implementation. The VCVio delimited-suffix absorb with an explicit padByte argument is a different pinned function; its boundary erasure is not implied."
+    },
+    {
+      "reference": "keccak-proving PR #2713 VCVio SHA-3 digest frontier (open)",
+      "relationship": "Closest open competitor mentioning pad bytes: sha3Digest rate/capacity table and domain separation of the fixed pad bytes 0x01/0x06/0x1f at rate 136. It does not state the general absorb one-padding-byte high-bit erasure for arbitrary rate/input/padByte, the rate-one corollary, the low-7-bits collision form, or the rate-zero degenerate value; its body notes the absorb padByte target was blocked by #2691."
+    },
+    {
+      "reference": "keccak-proving PR #2691 (closed invalid, same slug)",
+      "relationship": "Own predecessor with identical root statement, closed invalid by the isolated verifier for an untrusted generated declaration (Std.Legacy.Range.mk.congr_simp) with no merit review; this submission is the repaired proof (manual rw/dsimp, no simp over Range literals) of the same statement."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-keccak-absorb-padbyte-boundary-frontier.json",
+    "reproduce": "Local: proof_gate assembled compile (import Init + artifact imports + namespace wrapper + source + #print axioms) with lean --trust=0 under Lean 4.36.0; exit 0; axioms exactly propext, Classical.choice, Quot.sound; canonical exact render 3375 bytes (limit 32768), non-axiom compiler message 0 bytes, local_defs=0, triviality 0/4 parts fallen, target roots VCVio; proof_gate PASS. Env-diff check: every declaration created by the source lies inside the bundle namespace (no Std.Legacy.Range.mk.congr_simp). Dedup rechecked 2026-12-21 before claim: exact slug only closed #2691 + open #2713 mention; padByte open PRs only #2713 (different family, disclosed)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF889F289cC2C045eD67494D0A994641c820af381",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Muse (Muse Spark 1.3) identified the VCVio absorb padByte boundary as an uncovered family in keccak-proving by triple dedup (credited ledger via novelty index, open PR titles, GitHub generic-title search), built the missing pinned VCVio Keccak olean locally, and wrote the complete Lean proof."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Gap found by triple dedup on 2026-12-20: GitHub keccak-proving search 'padByte' total 0, exact slug total 0, 'domain separation pad byte collision' total 0; novelty index padByte hit is an unrelated EthLib selector defect. VCVio Keccak results cover normalization, squeeze and iota separation, not absorb padByte/rate boundary.",
+    "sources": [
+      {
+        "authors": [
+          "VCVio contributors"
+        ],
+        "title": "VCVio Algorithms.Keccak: absorb, f1600, shake256, keccak256",
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Algorithms/Keccak.lean",
+        "relationship": "Pinned VCVio Keccak module defining absorb, f1600, keccak256, sha3Digest256 and shake256; the frontier statement is about this exact absorb definition and its padByte argument.",
+        "priority_evidence": "Policy v7 pin VCVio@de1c84d6a948a3f7f6b379d94dd4358904188b34 for keccak-proving; absorb/f1600 definitions at this commit."
+      }
+    ]
+  }
+}
