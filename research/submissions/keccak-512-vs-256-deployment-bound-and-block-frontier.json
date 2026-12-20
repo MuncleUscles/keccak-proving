@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Keccak-512 versus Keccak-256 deployment frontier: 2^512 bound ratio with explicit gap, single-block window 72 to 135 bytes, capacity lanes untouched",
+  "claim": "Contribution.result proves the exact deployment comparison between EthLib Keccak-512 (rate 576, capacity 1024, RATE_512 = 72 bytes, digest 64 bytes) and Keccak-256 (rate 1088, capacity 512, RATE_256 = 136 bytes, digest 32 bytes). First, the Bertoni closed-form indifferentiability bounds satisfy spongeBound 1088 512 N = 2^512 * spongeBound 576 1024 N + N*(N-1)*(2^512-1)/2^1601 for every cost N, so the Keccak-256 bound is exactly 2^512 times the Keccak-512 bound plus the stated gap, with equality iff N <= 1. Second, the pad10*1 block frontier: blockCount RATE_512 len = 1 iff len < 72 and blockCount RATE_256 len = 1 iff len < 136, so on the exact window 72 <= len < 136 Keccak-512 already needs two permutation calls while Keccak-256 still needs one; both digests fit in one squeeze (64 + 32 <= 72 + 136). Third, absorbing a block at rate 136 leaves capacity lanes 17 and 24 unchanged and absorbing at rate 72 leaves capacity lanes 9 and 24 unchanged, for every state, reader and offset, in the pinned EthLib absorbBlock.",
+  "novelty": "Prior Keccak-512 work prices its sponge census and bound nontriviality separately, and Keccak-256 cost frontiers separately. The exact cross-deployment relation was not priced: the 2^512 bound ratio with explicit gap term and equality frontier, together with the exact length window where the two deployments differ in permutation calls. Title searches across credited and open/closed/merged PRs for Keccak-512 spongeBound, RATE_512, keccak512 cost and 512-versus-256 forms found no such result; nearest neighbours are listed in prior_art.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2533",
+      "relationship": "Nontriviality frontier of spongeBound for Keccak-512 alone. Here the Keccak-512 bound is related exactly to the Keccak-256 bound by the 2^512 ratio plus gap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1012",
+      "relationship": "Keccak-512 rate-72 pad10*1 block census and lane split. Here the census is cross-deployment: the exact 72..135 window where call counts differ, plus the bound ratio."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2430",
+      "relationship": "Keccak-256 permutation-call budget frontier. Here both rates are compared and the differing window is isolated exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2423",
+      "relationship": "Cross-rate pre-permutation state difference below 72 bytes. Here the comparison is bound ratio, block counts and capacity-lane invariance at the two deployed rates."
+    }
+  ],
+  "research_direction": "keccak: exact Keccak-512 versus Keccak-256 deployment frontier for sponge bound, block count and capacity lanes.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "title": "Sponge Functions",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "priority_evidence": "Published at Eurocrypt 2008; the sponge indifferentiability bound of Section 4.3, Lemma 5 and equation (6).",
+        "relationship": "Defines the sponge indifferentiability closed form spongeBound evaluated here at the Keccak-256 (1088,512) and Keccak-512 (576,1024) pad10*1 parameters of FIPS 202."
+      }
+    ],
+    "discovery_basis": "Algebra: with e1 = 2^-576 and e2 = 2^-1088, the bound difference after scaling by 2^512 is (e1-e2)N(N-1)/2^513 = N(N-1)(2^512-1)/2^1601. Block counts are len/rate+1, giving the exact single-block thresholds and the 72..135 differing window; capacity invariance is the lane census of EthLib absorbBlock at rates 136 and 72. Formalized by transporting ENNReal bounds to reals via ENNReal.ofReal. Collision checked against credited and open PRs by title search (Keccak-512 spongeBound, RATE_512, keccak512 cost, cross-rate)."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact Keccak-512 versus Keccak-256 deployment frontier (bound ratio with gap, block-count window, capacity-lane invariance) in Lean 4.36.0 against the pinned EthLib stack.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The bound comparison is between the Bertoni closed forms at the two parameter sets, not between true advantages; block counts count permutation calls for the padded sponge, not gas or circuit cost; capacity invariance is stated for the named boundary lanes of EthLib absorbBlock.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-512-vs-256-deployment-bound-and-block-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
