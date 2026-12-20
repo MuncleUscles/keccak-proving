@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Integer-ring packing of Keccak chi AND channels with additive decoder: exact capacity one (formal)",
+  "claim": "KeccakChiIntegerRing.integer_ring_additive_decoder_capacity_one_iff proves the exact capacity of integer-ring packing for Keccak chi AND channels. Let k be the number of selected bit positions of the Keccak-f[1600] state, so k <= LANES * W for the EthLib constants LANES and W, with the selected positions enumerated by Fin k, and let d >= 1. There exist arbitrary encoders E, F : (Fin k -> GF(2)) -> ZMod (2^d) and an additive decoder D : ZMod (2^d) -> (Fin k -> GF(2)) with D (E x * F y) = (x_i * y_i)_i for all x y -- one ordinary integer multiplication decoding the AND product, the nonlinear term of the chi step, at every selected state position -- if and only if k <= 1. The bound is at every width d: no integer word size helps. Proof: an additive map out of ZMod (2^d) into an exponent-two group is a scalar multiple of parity, D a i = phi(a) * D 1 i for the canonical ring map phi : ZMod (2^d) -> GF(2), because a is a natural multiple of 1. Hence every decoded channel is the rank-one product phi(E x) * phi(F y) * D 1 i. Probing with a single channel i forces D 1 i nonzero and D 1 j = 0 for every j != i, impossible for two channels. One channel packs by parity readout, and zero channels are vacuous, so capacity one is exact. Ordinary integer multiplication with an additive (XOR-linear) readout therefore cannot pack even two chi AND channels, at any width; carry-less or binary-field multiplication is essential. Proved in Lean 4.36.0 with Mathlib and EthLib; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked 2026-12-21 against the local contrib-keccak-proving/research/submissions records (slugs, titles and claims) and GitHub open-PR search in MuncleUscles/keccak-proving (integer-ring, integer multiplication packing, 2-adic packing, additive decoder ring, and the exact slug and theorem name: no competing record). Existing RMFE width results pack chi AND channels into a binary field or polynomial ring, where the product is carry-less; this record changes the algebra itself to the ordinary integer ring ZMod (2^d) and shows the capacity collapses to exactly one channel at every width, for arbitrary encoders, as long as the decoder is additive. The mechanism is different from the field width arguments: additivity forces the decoder to factor through parity, making every channel a rank-one function of the two operands, so the obstruction is exact and width-independent rather than a dimension count. It separates integer multiplication of packed lanes, as in EthLib UInt64 lane arithmetic, from the carry-less products that RMFE packings and Keccak GKR arithmetizations rely on.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-asymmetric-field-rmfe-width-2k-minus-1.json",
+      "relationship": "Credited record (#1211): two arbitrary encoders and a linear decoder into a binary field need width at least 2k-1 to pack k chi AND channels. Distinct algebra: there the product is binary-field (carry-less) multiplication and large width eventually works; here the product is ordinary integer multiplication in ZMod (2^d), and capacity is exactly one at every width because an additive decoder sees only parity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/binary-field-packing-equality.json",
+      "relationship": "Merged record: a shared linear encoder into a binary field needs degree at least 2k+1 for k >= 6. Distinct setting: binary-field packing with a linear encoder; the present record allows arbitrary encoders but replaces the field by the integer ring ZMod (2^d), where no width packs two channels with an additive decoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-gkr-chi-products.json",
+      "relationship": "Merged record: leanVM's Keccak GKR chi products are carry-less products of embedded packs. This record supplies the complementary obstruction explaining why carry-less multiplication is necessary: ordinary integer multiplication with an additive readout has exact chi AND packing capacity one."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines Keccak-f[1600]; its chi step (Section 3.2.4) is the source of the parallel AND channels being packed, and LANES * W is the number of state bit positions."
+    }
+  ],
+  "research_direction": "Integer-ring versus carry-less packing of Keccak chi AND channels: exact capacity",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] chi step (Section 3.2.4) whose parallel AND channels are being packed.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the chi nonlinear step (Section 2.3.4) whose AND channels binary packings encode.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "An additive decoder D : ZMod (2^d) -> (Fin k -> GF(2)) must satisfy D a i = phi(a) * D 1 i, where phi is parity, since a is a natural multiple of 1 and the codomain has exponent two. Each decoded AND channel is then a rank-one product of the parities of the two encodings. A single-channel probe forces the decoder coefficient at that channel to be nonzero and at all others to vanish, which is contradictory for two channels; one channel is attainable by parity readout. Channels are selected Keccak state bit positions, k <= LANES * W from EthLib.Cryptography.Hash.Keccak."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-integer-ring-additive-decoder-capacity-one.json",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-chi-integer-ring-additive-decoder-capacity-one.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89",
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The decoder is assumed additive, D (a + b) = D a + D b; a nonlinear decoder can extract higher bits of an integer product and is not bounded here. The encoders are arbitrary and the width d >= 1 is arbitrary, so the capacity-one conclusion is width-independent, but it concerns only the integer ring ZMod (2^d): binary-field and polynomial (carry-less) packings of many chi AND channels are unaffected. The hypothesis k <= LANES * W only records that the k channels are selected from the Keccak-f[1600] state positions; the capacity bound itself holds for every k. No circuit, prover-cost, or classification claim for nonlinear decoders is made."
+}
