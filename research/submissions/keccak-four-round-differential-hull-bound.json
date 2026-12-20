@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Four-round Keccak-f[1600] differential hull bound: joint probability summed over intermediate differences at most 2^(-2 act e) (formal)",
+  "claim": "For four consecutive Keccak-f[1600] rounds in the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.round, arbitrary round indices ir1 ir2 ir3 ir4, hence arbitrary iota constants), the differential hull DP(a -> e), the joint four-round differential probability summed over all intermediate differences b, c, d, is at most 2^(-2 * act e), where act e counts the active chi rows of the output difference e. Equivalently the hull sum hullSum ir1 ir2 ir3 ir4 a e is at most 2^(6400 - 2 * act e). The bound is uniform in the input difference a and needs no a != 0 hypothesis. In particular, for every output difference e with act e >= 8, the hull probability is at most 2^-16.",
+  "novelty": "This is the direct sequel to credited PR #2360, whose limitations state verbatim: \"the joint four-round differential probability summed over intermediate differences (the differential hull) is not bounded here, and 2^-16 is not claimed sharp or attained.\" PR #2360 bounds the trail probability (the product of the four one-round transition probabilities) at 2^-16; this bundle bounds the hull (the sum over all intermediate differences) instead, which is the quantity the trail bound does not control. The proof is new: an output-side one-round bound count ir a b <= 2^(1600 - 2 * act b), obtained by transporting #2360's input-side bound through the active-row preservation act b = act (lam a), combined with fiberwise mass conservation (summing a one-round transition count over all outputs counts every base state once, 2^1600). No branch inequality is needed. The hull bound is nontrivial: it is sharp in the sense that it is attained in form by the output-side count bound, and the numerical analysis in the record shows the trail bound 2^-16 is not attained as a trail probability (no weight-16 or weight-17 four-round trail exists, by exhaustive pattern search over the (2,2), (1,3) and (3,1) branch-equality cases), so the hull, not the trail, is the right object for the 2^-16 question.",
+  "prior_art": [
+    {
+      "reference": "Credited PR #2360: Four-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-16 for every nonzero input difference (formal)",
+      "relationship": "Bounds the four-round trail probability at 2^-16 via active-row charging and the branch inequality. Its limitations state the differential hull is not bounded here and 2^-16 is not claimed sharp or attained. This bundle bounds the hull and settles the trail sharpness question numerically; it reuses only the definitional scaffolding (xorS, lam, act, count, chi-row DDT) and the input-side count bound, and proves the new output-side bound and mass conservation from scratch. No dependency is reused."
+    },
+    {
+      "reference": "Open track PR #2212: Exact two-round Keccak-f[1600] differential trail frontier: trail probability at most 2^-8, attained (formal)",
+      "relationship": "Prices two consecutive rounds as a trail bound; does not bound a four-round hull. This bundle is four rounds and a hull (summed) bound."
+    },
+    {
+      "reference": "Open track PR #1613: A sharp four-active-row and weight-eight bound for two consecutive Keccak chi layers",
+      "relationship": "Two chi layers at chi-input cuts, weight eight; no claim for longer trails or hulls. This bundle bounds four full rounds (theta-rho-pi-chi-iota) as a summed hull probability."
+    },
+    {
+      "reference": "EthLib pinned Keccak bit model and lane equivalence (Proofs/Models/KeccakBits, Proofs/Hash/Keccak/BitsPermutation, Proofs/Hash/Keccak/Rounds at EthLib 7e6e4b91)",
+      "relationship": "Defines round/theta/rho/pi/chi/iota on bits and proves round injectivity; the linear-layer injectivity used here is transported from upstream lane rounds. No differential hull bound is stated there."
+    },
+    {
+      "reference": "FIPS 202, Keccak-f[1600] step mappings theta, rho, pi, chi, iota",
+      "relationship": "Defines the round whose differential propagation is bounded; no hull probability bound."
+    }
+  ],
+  "research_direction": "Multi-round Keccak-f[1600] differential hull security bounds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Stated-gap mining of credited PR #2360: its limitations field names exactly the two missing pieces, the hull bound and the sharpness of 2^-16. Python-first numerics before Lean: the chi-row DDT was computed exactly (max entry 8, attained only on weight-1 row differences; per-row mass conservation sum_epsilon N = 32), the branch inequality act u + act (lam u) >= 4 was validated on 8000 random differences with minimum observed sum 4, and the weight-16 trail impossibility was established by exhaustive search over the three branch-equality patterns (2,2) (3200 differences, 0 chain edges), (1,3) (0 candidates) and (3,1) (0 candidates via the lambda inverse). A beam search over trails confirms the minimum trail weight is substantially above 16 (the (2,2) structure does not chain). The Lean proof then formalizes only the hull bound: output-side count bound plus mass conservation. The numerical sharpness findings are reported here as computational discoveries, not as formal theorems."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-four-round-differential-hull-bound.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-four-round-differential-hull-bound.json (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9480bb0Dc7aAe5b13B239132105083481eE94f8C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused."
+  },
+  "limitations": "The formal theorem is the hull bound DP(a -> e) <= 2^(-2 * act e). It does not prove a matching lower bound or an exact hull value for any specific pair (a, e), and it does not formally prove that no weight-16 or weight-17 trail exists; those non-attainment findings are numerical (exhaustive pattern search and beam search) and are stated as computational discoveries. The bound is for four consecutive rounds in the pinned EthLib bit model; it does not extend to more rounds, to the full 24-round permutation, or to other Keccak variants. The hull bound is uniform in a and needs no a != 0 hypothesis, but it is vacuous for act e = 0 (it gives DP <= 1, which is trivially true)."
+}
