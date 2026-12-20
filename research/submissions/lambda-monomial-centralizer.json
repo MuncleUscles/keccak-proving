@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact monomial centralizer of Keccak lambda: only the 64 global lane rotations commute",
+  "claim": "For EthLib's pinned Keccak linear layer lambda = pi after rho after theta on the 25-lane state, the monomial maps commuting with lambda are exactly the 64 global lane rotations. Precisely, for every lane permutation sigma of Fin 25 and every choice of per-lane rotation amounts r i in Fin 64, the monomial map sending lane i to rotl(A.get (sigma i), r i) commutes with lambda on all states A if and only if sigma is the identity and all rotation amounts r i are equal to a single s in Fin 64. The proof first probes lambda with single-lane all-ones states: each output lane of lambda depends on exactly 11 input lanes (the two neighbouring theta columns in full, plus one lane of its own column), so commutation forces sigma to preserve these 11-lane support sets. A symmetric-difference argument on two supports sharing a column shows sigma maps columns to columns by a map phi on Fin 5, then comparing the singleton lane of each support gives sigma(x,y) = (phi x, phi y) for every lane (x,y); adjacency of neighbouring columns forces phi to be a dihedral symmetry of the 5-cycle and the lane (0,0) forces phi 0 = 0, leaving only sigma = identity and lane negation (x,y) -> (-x,-y). Negation preserves every support set but is killed by the rho rotation offsets: at output lane 10 with a single-bit probe in lane 15 it would require 28 + r 10 = 1 + r 10 modulo 64. With sigma = identity, single-bit probes along a spanning tree of the support graph force all r i equal. Conversely theta, rho and pi are each equivariant under a common rotation of all lanes, so every global rotation commutes with lambda. This is an exact classification: the monomial symmetry group of the linear layer has order exactly 64, with no nontrivial lane permutation part.",
+  "novelty": "Closest prior work classifies symmetries of other Keccak steps or composites, not of lambda alone under monomial maps. The merged theta bit-permutation centralizer is huge (theta alone admits columnwise structure of order 320*(5!)^320 in the bit-permutation model), so it does not restrict lambda. The closed chi-after-lambda bit-permutation centralizer (#880) concerns the nonlinear composite chi o lambda, whose 64 rotations are already forced by chi; it says nothing about which monomial maps commute with the linear layer by itself, where a priori far more symmetries could survive (and the lane-negation map does preserve every lambda support set). The closed diagonal rotation symmetry (#872) exhibits rotations commuting with a round but does not classify. No credited slug, dedup-index declaration, or open/closed PR found by triple dedup (GitHub searches for lambda centralizer, monomial centralizer, lambda symmetry and global rotation lambda all returned zero) gives this classification. The new content is the support-set rigidity argument reducing sigma to identity-or-negation, the rho-offset obstruction killing negation, and the spanning-tree probe argument forcing a common rotation amount.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1518",
+      "relationship": "Merged theta bit-permutation centralizer (theta-bit-permutation-centralizer). Theta alone has a huge centralizer; this submission classifies monomial maps commuting with the full linear layer lambda = pi o rho o theta, where the group collapses to exactly 64 global rotations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/880",
+      "relationship": "Closed chi-after-lambda bit-permutation centralizer, equal to the 64 rotations. That is the nonlinear composite chi o lambda; it does not classify monomial symmetries of lambda alone, where lane negation preserves all support sets and must be excluded by rho offsets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/872",
+      "relationship": "Closed diagonal rotation symmetry of a Keccak round. Exhibits rotation symmetry but gives no classification of lane permutations or per-lane rotation amounts commuting with lambda."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 defines the theta, rho and pi step mappings whose composite is the EthLib lambda classified here."
+    }
+  ],
+  "research_direction": "Keccak linear-layer symmetry: exact monomial centralizer of lambda = pi o rho o theta",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1518",
+        "title": "Theta bit-permutation centralizer",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Closest merged centralizer result, for theta alone; contrasted in novelty.",
+        "priority_evidence": "Merged into research branch as theta-bit-permutation-centralizer."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/880",
+        "title": "Chi-after-lambda bit-permutation centralizer",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Closest composite centralizer; disclosed to distinguish lambda alone.",
+        "priority_evidence": "Closed PR in MuncleUscles/keccak-proving."
+      }
+    ],
+    "discovery_basis": "Triple dedup 2026-12-16: local dedup index over the research branch (468 submissions, 432 artifacts, 28473 declarations, 394 open PRs) has no lambda centralizer slug or declaration (only theta_bit_centralizer); GitHub searches in MuncleUscles/keccak-proving for lambda centralizer, monomial centralizer, lambda symmetry and global rotation lambda returned zero, monomial lambda returned two unrelated degree results. The support-set rigidity proof, negation obstruction and spanning-tree rotation argument were derived and formalized for this submission; the statement was verified computationally (exactly two support-preserving lane permutations, identity and negation) before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lambda-monomial-centralizer.json",
+    "reproduce": "Run pnp format on both JSON files, then pnp check research/submissions/lambda-monomial-centralizer.json; locally the bundle source (imports EthLib.Cryptography.Hash.Keccak.Rounds and EthLib.Cryptography.Hash.Keccak.State, no import lines in source) compiles with lake env lean --trust=0 on Lean 4.36.0 against the pinned EthLib, and #print axioms Contribution.lambda_monomial_centralizer gives exactly propext, Classical.choice, Quot.sound. No sorry, native_decide or bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa9BD42CA48F06e317d5c84D3AD515C87C86dEa3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the monomial lambda centralizer axis after triple dedup against the research-branch index and GitHub PR search; derived the 11-lane support rigidity classification (identity or negation), the rho-offset obstruction to negation, and the spanning-tree argument forcing equal rotation amounts; wrote and locally verified the Lean proof with an AI coding agent."
+  },
+  "limitations": "Monomial maps only: one lane permutation composed with independent per-lane rotations. This does not classify the full linear centralizer of lambda (which is larger, of dimension 1728 over GF(2) by the Jordan structure of lambda), nor bit-permutation or affine centralizers of lambda, chi, or a full round, and it makes no circuit-cost claim. The classification is for the pinned EthLib lambda on 25 lanes of width 64."
+}
