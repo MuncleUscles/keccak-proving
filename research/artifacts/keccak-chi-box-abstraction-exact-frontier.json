@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Steps"
+  ],
+  "source": "namespace Contribution\ndef X(a b:Nat):=a^^^b\ndef A(a b:Nat):=a&&&b\ndef E(a b:Nat):=a==b\ndef rt(x:Nat):=(x>>>1|||x<<<4)&&&31\ndef lf(x:Nat):=(x<<<1|||x>>>4)&&&31\ndef ch(x:Nat):=A (X x (A (X 31 (rt x)) (rt (rt x)))) 31\ndef M:=[1,2,4,8,16]\ndef hw(x:Nat):=M.countP fun m=>!E (A x m) 0\ndef hm(m c:Nat):=M.foldl (fun s t=>if (List.range 32).all (fun x=>!E (A x m) c||E (A (ch x) t) (A (ch c) t)) then s|||t else s) 0\ndef ex(m c:Nat):Bool:=let f:=X 31 m;E f 0||E f 31||E (hw f) 1&&!E (A c (rt f)) 0&&E (A c (lf f)) 0||E (hw f) 2&&E (A f (rt f)) 0&&E c (A m (lf m))\ndef g(w:Nat):=[0,0,1,3,4,5].getD w 0\ndef wt(w:Nat):=[(0,0),(1,0),(3,2),(11,2),(15,8),(31,0)].getD w (0,0)\ntheorem s1:∀m<32,∀c<32,A c m=c→(hm m c=m↔ex m c=true):=by decide\ntheorem s3:∀m<32,∀c<32,A c m=c→hw (hm m c)≤g (hw m):=by decide\ntheorem s4:∀w<6,hw (wt w).1=w∧hw (hm (wt w).1 (wt w).2)=g w:=by decide\ntheorem result:(∀A,EthLib.Cryptography.Hash.Keccak.chi A=EthLib.Cryptography.Hash.Keccak.State.ofLanes fun x y=>A.lane x y^^^(~~~A.lane (x+1) y&&&A.lane (x+2) y))∧(∀m<32,∀c<32,A c m=c→(hm m c=m↔ex m c=true))∧(∀m<32,∀c<32,A c m=c→hw (hm m c)≤g (hw m))∧(∀w<6,hw (wt w).1=w∧hw (hm (wt w).1 (wt w).2)=g w):=⟨EthLib.Cryptography.Hash.Keccak.chi_eq,s1,s3,s4⟩\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
