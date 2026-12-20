@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact commutation/slide frontier of EthLib Keccak rounds: rounds commute iff equal; duplicate constants (5,22),(6,20); no nonzero lane-0 slide",
+  "claim": "Over the pinned EthLib Keccak round maps (EthLib.Cryptography.Hash.Keccak.round, State.xorLane, State, ROUNDS), the Lean theorem Slide.result proves the exact frontier: (1) two rounds commute as functions, round i (round j A) = round j (round i A) for all states A, iff round i = round j; (2) slide conjugation by a lane-0 translation, xorLane (round i (xorLane A 0 v)) 0 v = round j A for all A, holds iff v = 0 and round i = round j; (3) a lane-0 translation commutes with a round, xorLane (round i A) 0 v = round i (xorLane A 0 v) for all A, iff v = 0; (4) round equality is classified exactly: round i = round j iff i = j or (i,j) is one of the duplicate round-constant pairs (5,22), (22,5), (6,20), (20,6) (indices by value), so the 24 rounds take exactly 22 distinct values and distinct rounds commute exactly in the duplicate-constant cases. The key step is that the pre-iota round part chi o pi o rho o theta has no nonzero constant-derivative direction: theta injectivity is proved by exact column-parity elimination, and chi has no linear structure in any lane direction.",
+  "novelty": "Track symmetry results classify conjugation/equivariance under reflections or rotations (#2580, #150, #1378), linear-structure pairs of a single round (#2558), or centralizers of single layers (#1654, #624). None classifies commutation between two distinct rounds, slide conjugation of one round into another by a lane-0 translation, or equality of the 24 round maps themselves. This submission proves all three frontiers exactly over the pinned EthLib round/xorLane declarations and identifies the previously unrecorded duplicate round constants RC[5]=RC[22] and RC[6]=RC[20], which force the commutation frontier to be round equality rather than index equality: distinct rounds 5,22 and 6,20 genuinely commute and are slide-equivalent only trivially. The no-constant-derivative lemma for the full pre-iota round part is proved from theta injectivity (exact elimination) plus chi having no linear structure.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2690 (closed, own earlier submission of this same result): terminal invalid, no merit judgment",
+      "relationship": "Same theorem and proof, closed by the proof verifier because two helper lemmas (xorLane_eq, iota_eq) unfolded EthLib State.getD via simp, pulling its private pattern-match splitter declaration outside the bundle namespace. This resubmission proves those two lemmas by fin_cases + simp + rfl without unfolding State.getD/State.get/iota/xorLane, so no generated splitter declaration is referenced; the root statement is unchanged."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2580 (open): exact z-reflection conjugation frontier, rounds never commute with reflection",
+      "relationship": "Conjugation of steps/rounds by the z-reflection symmetry. Here commutation is between two rounds themselves and slide conjugation is by lane-0 translation; the conclusion is rounds commute iff equal, with duplicate-constant pairs (5,22),(6,20) as the only distinct commuting rounds. No reflection is involved."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2558 (open): exact linear-structure pair frontier of one EthLib Keccak round",
+      "relationship": "Closest neighbour: mask pairs absorbed by a single fixed round. This submission classifies relations between two rounds (commutation and lane-0 slide conjugation from round i to round j) and equality of round maps; the lane-0 translation statement is the diagonal lane-0 case, but the two-round frontier and duplicate-constant classification are not in #2558."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #150 (open): rounds without constants commute with lane rotation, constants break symmetry",
+      "relationship": "Equivariance of constant-free rounds under lane rotation. Here the full rounds with constants are compared with each other: commutation iff round equality, and lane-0 translations neither commute with nor slide between rounds except trivially."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1378 (closed): rotational-equivariance frontier of one round, iota defect in lane (0,0)",
+      "relationship": "One round versus lane rotations, with the iota defect localized. This submission compares round i with round j and lane-0 translations with rounds; no rotation equivariance is claimed."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1654 (closed): affine centralizer of the chi layer",
+      "relationship": "Maps commuting with chi alone. Here chi is only one ingredient (no linear structure) in proving the full pre-iota round part has no constant-derivative direction, yielding round-round commutation and slide frontiers."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #624 (closed): chi row has no nontrivial linear structure",
+      "relationship": "Single chi row linear structures. This submission lifts the chi fact through the bijective linear layer to all 1600-bit directions of the full round part and derives two-round commutation/slide classification plus duplicate round constants."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #143 (open): Keccak-f[1600] bijection with explicit inverse, 171-term theta column-parity inverse",
+      "relationship": "Bijectivity/inverse of the permutation and theta. Theta injectivity is reproved here only as an internal elimination lemma; the claimed results are commutation, slide, translation and round-equality frontiers, not an inverse formula."
+    }
+  ],
+  "research_direction": "Keccak round algebra: exact commutation, slide and translation frontier of the 24 EthLib rounds, duplicate round constants",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate search 2026-12-20: (1) credited ledger on research head b724c3b42597c6133e582646eb0274a3018e5273 (538 submissions, 502 artifacts) slug scan: no commutation/slide slug (commutant only own closed #1726); slug contents API 404 for both research/submissions and research/artifacts, rechecked before submission. (2) bricks index fetch failed (empty body, HTTP 200) and was not retried; substitute gates used: full credited slug list, 347 open PR titles scanned, and PR search. (3) open+closed PR search: slide attack 0 relevant, rotational cryptanalysis 0, round commutation hits are reflection/rotation conjugation (#2580/#150/#1378) and single-round linear structures (#2558); recent 100 open titles rescanned before opening (commute hits #2580/#2658 only). Duplicate round constants RC[5]=RC[22], RC[6]=RC[20] verified directly from the pinned EthLib RC table."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-commutation-slide-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak-round-commutation-slide-frontier.json; source compiles with Lean 4.36.0 --trust=0 importing Mathlib.Tactic.FinCases, Mathlib.Data.Fintype.Basic, Mathlib.Data.Fintype.Card, Mathlib.Data.Fintype.Pi, Mathlib.Tactic.LinearCombination, Mathlib.Tactic.Ring, Mathlib.Tactic.Abel, Mathlib.Data.ZMod.Basic, EthLib.Cryptography.Hash.Keccak.State (Mathlib fc4f59e, EthLib 212d502f), #print axioms Slide.result = [propext, Classical.choice, Quot.sound], no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x19Cba26820787c43b72f78dC67318864c1a448d5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the round commutation/slide frontier and duplicate round constants, proved theta injectivity by exact column-parity elimination, chi no-linear-structure, the no-constant-derivative lemma for the pre-iota round part, and the four exact frontier statements over pinned EthLib round/State.xorLane; verified locally with axiom checks."
+  },
+  "limitations": "Lane-0 translations only for the slide/translation statements (the derivative lemma itself covers all directions, but conjugation by arbitrary translations is not classified); commutation and equality are for the 24 pinned EthLib rounds as functions on states. No AND-gate/circuit bound, sponge, or RMFE claim. Theta bijectivity and chi linear-structure facts overlap prior art and are used as internal lemmas; the claimed novelty is the two-round frontier and duplicate-constant classification."
+}
