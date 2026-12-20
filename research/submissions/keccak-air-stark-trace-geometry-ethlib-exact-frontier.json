@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AIR/STARK trace-geometry frontier for Keccak-f[1600]: width 1200 fits a 32-row domain with zero padding, width 1600 wastes 12800 cells",
+  "claim": "An AIR/STARK arithmetization of Keccak-f[1600] (pinned EthLib: ROUNDS=24, LANES=25, W=64, 1600-bit state; the root statement itself carries ROUNDS * (LANES * W) = 38400) stores the execution trace on a grid of W columns and R rows, one state bit per cell, with R a power of two for the FRI evaluation domain. The 24 round-output states hold 38400 state bits. The theorem AirTraceFrontier.result proves the exact trace-geometry frontier. First, every injective placement of the 38400 round-state bits into the grid forces 38400 <= W * R, by exact fiber counting (each cell holds at most one bit). Second, the bound is sharp: for every width W > 0 a minimal row count attains it with an explicit injective placement. Third, exact-fit geometries under the power-of-two row constraint are classified: W * 2^t = 38400 if and only if t <= 9 and W = 38400 / 2^t, so no exact-fit trace is taller than 512 rows and each height 2^t with t <= 9 has exactly one exact-fit width. Fourth, the canonical one-state-per-row width 1600 needs height at least 32, giving 51200 cells and 12800 padding cells, while width 1200 fits the same 32-row domain exactly with zero padding and width 2400 fits height 16 exactly.",
+  "novelty": "This is the first AIR/STARK arithmetization result in this track: GitHub search over open and closed keccak-proving PRs (2026-12-20) returns only the author's own closed, never-judged reserve PR #1625 for AIR/STARK trace geometry, and 0 for trace geometry 38400 / AirTraceFrontier. The new content is the exact geometry classification, not a padding heuristic: the capacity lower bound for arbitrary injective placements, sharpness at the minimal row count for every width, the complete exact-fit classification W * 2^t = 38400 iff t <= 9 with unique width, and the concrete Keccak consequence that the natural width-1600 trace wastes 12800 of 51200 cells (25 percent) to power-of-two domain padding while width 1200 is exact-fit at the same height. This is not batch-instance padding, not field-element packing width, and not local-constraint width: it prices the trace grid itself that every AIR/STARK Keccak prover must commit to.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving closed PR #374 (Keccak batch padding sizing invariants: block minimum, power-of-two batch padding)",
+      "relationship": "Closed PR on padding a batch of Keccak instances up to a power-of-two instance count. The present result is about a single execution trace grid: width-height capacity for the 38400 round-state bits, the exact-fit classification W * 2^t = 38400 iff t <= 9, and width 1200 versus 1600 at height 32. No batching, no instance count."
+    },
+    {
+      "reference": "research/submissions/keccak-chi-local-constraint-width-staircase.json",
+      "relationship": "Credited local-constraint width staircase: chi checking by width-3 constraints is impossible, width 4-5 needs exactly 1600 constraints, width 6 exactly 960. That width is the support size of a constraint; the present width is the AIR trace column count, and the result classifies trace geometries and domain padding, not constraint supports."
+    },
+    {
+      "reference": "research/submissions/exact-binary-packing-64.json",
+      "relationship": "Credited binary packing: how many state bits pack into one field element. The present model is one state bit per trace cell and classifies the grid shape (width, power-of-two height, exact fit, padding cells); it does not pack bits into field elements or bound packing rates."
+    },
+    {
+      "reference": "ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 EthLib/Cryptography/Hash/Keccak.lean (ROUNDS, LANES, W)",
+      "relationship": "Pinned EthLib Keccak-f[1600]: 24 rounds over 25 lanes of 64 bits; anchored in the artifact source, fixing the 38400 round-state bits whose trace geometry is classified."
+    }
+  ],
+  "research_direction": "AIR/STARK Keccak arithmetization: exact trace-geometry and power-of-two domain padding frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2018/046",
+        "title": "Scalable, transparent, and post-quantum secure computational integrity",
+        "authors": [
+          "Eli Ben-Sasson",
+          "Iddo Bentov",
+          "Yinon Horesh",
+          "Michael Riabzev"
+        ],
+        "relationship": "Introduces STARKs over AIR arithmetizations: an execution trace on a width-by-height grid with power-of-two evaluation domain; the present result classifies the exact trace geometries available for Keccak-f[1600].",
+        "priority_evidence": "IACR ePrint 2018/046."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-f[1600] state, rounds and chi (ROUNDS, LANES, W, round, chi)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the 24-round permutation over a 1600-bit state at the pinned revision; anchored in the artifact source.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416 named in the track policy libraries."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines Keccak-p[1600,24] whose 24 round-output states hold the 38400 bits placed on the trace grid.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search on 2026-12-15: 381 merged keccak-proving submissions/artifacts grepped for algebraic intermediate representation, STARK trace, trace geometry, exact-fit width and AIR trace (zero hits; batch padding, packing and local-constraint width results distinguished in prior_art); pnp bricks index (388 bricks) query AIR STARK trace geometry and symbol AirTrace both matched 0; GitHub API search over open and closed PRs: AIR arithmetization 0, STARK trace 0, algebraic intermediate representation 0, trace geometry exact frontier 0, exact-fit width 0, AirTraceFrontier 0 (power-of-two domain padding hits are batch-instance padding, distinguished). Objective check: proving-cost frontier for Keccak with a concrete exact structural classification (injective-placement capacity bound 38400 <= W * R, sharp minimal height for every width, exact-fit classification W * 2^t = 38400 iff t <= 9, width 1600 wastes 12800 padding cells at height 32 while width 1200 is exact-fit), anchored to pinned EthLib Keccak parameters; not a chi readout variant, not RMFE width, not sponge rate/capacity, not GKR/batch folding, not MQ/XL, not relaxed-R1CS folding, not ZK blinding."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-air-stark-trace-geometry-ethlib-exact-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 against EthLib@212d502f, then audit AirTraceFrontier.result; axioms propext/Quot.sound only, no sorry/native_decide/bv_decide. Also run pnp format and pnp check on the submission record."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB3e80F177f631a8776a5027E6Cf833612f9e445E",
+    "contributions": "Formalized for linlin116226-blip.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The model stores one state bit per trace cell for the 24 round-output states (38400 bits); it does not pack several bits into one field element, does not add auxiliary/helper columns (for example chi product witnesses), and does not price transition-constraint degree, boundary constraints, or FRI blowup beyond the power-of-two height constraint. Placements are arbitrary injective maps, so the capacity bound is necessary for every layout but a layout attaining it need not respect AIR transition locality between adjacent rows; the exact-fit classification is about grid capacity, and realizing width 1200 with low-degree transitions is a separate arithmetization question. Including the initial state (25 states, 40000 bits) changes the constants and is not classified here."
+}
