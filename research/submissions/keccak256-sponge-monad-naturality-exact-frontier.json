@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact monad-naturality frontier of the pinned EthLib Keccak-256 sponge entry points keccak256With and keccak256ToLanesWith (formal)",
+  "claim": "Contribution.result proves the exact effect-model naturality frontier of the pinned EthLib Keccak-256 sponge entry points EthLib.Cryptography.Hash.Keccak.keccak256With and keccak256ToLanesWith (rate 136 pad10*1 sponge over a permutation oracle f : State -> m State in an arbitrary lawful monad m, the form used for ideal-permutation and query-counting models of Keccak-256): for every pair of lawful monads m and n and every family phi : forall {alpha}, m alpha -> n alpha preserving pure and bind, and for every oracle f and every message msg of any length, transporting the whole sponge computation along phi is exactly the sponge computation over the transported oracle: phi (keccak256ToLanesWith f msg) = keccak256ToLanesWith (fun S => phi (f S)) msg and phi (keccak256With f msg) = keccak256With (fun S => phi (f S)) msg. So the multi-block absorb schedule, the final pad10*1 block and the squeeze are unchanged when the permutation oracle is moved between effect models; only the oracle calls themselves are transported, with no extra or dropped call. No indifferentiability or collision bound is claimed.",
+  "novelty": "Duplicate sweep 2026-12-20: live keccak-proving bricks index (495 credited bricks) has no naturality, monad-morphism or functorial item and no item for this slug (0 hits); the only bricks hit for keccak256With is credited PR #525, a two-block ideal-permutation advantage bound. GitHub PR search of this track for keccak256With returned two open PRs, #2430 on permutation-call budget and #2633 on degenerate (identity/constant) permutations, both distinguished in prior_art; naturality/monad/functorial searches returned no competing item. The exact naturality of both pinned sponge entry points under every pure/bind-preserving transport, for messages of every length, is the contribution.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited PR #525 ideal-permutation EthLib sponge exact optimum advantage at padded cost at most two",
+      "relationship": "Two-block (136 to 272 byte) construction-only advantage of the ideal-permutation sponge versus a random oracle, stated over keccak256With in Id. It proves a security bound for a bounded length window, not transport of the sponge computation between arbitrary lawful monads for every message length, which is proved here."
+    },
+    {
+      "reference": "keccak-proving open PR #2430 Keccak-256 exact permutation-call budget frontier (cost <= N iff len < 136N)",
+      "relationship": "Counts how many permutation calls the sponge makes as a function of message length. Here no count is stated: the whole computation, digest included, is shown equal after transporting the oracle along any pure/bind-preserving family between lawful monads."
+    },
+    {
+      "reference": "keccak-proving open PR #2633 degenerate-permutation EthLib Keccak-256 exact frontier (identity digest is block-lane XOR plus pad bit, constant digest is constant squeeze)",
+      "relationship": "Evaluates keccak256With at two specific oracles (identity and constant permutations) inside one fixed effect model. This lemma fixes no oracle: for every oracle and every pure/bind-preserving transport between lawful monads, the whole sponge computation is shown equal after transporting the oracle."
+    },
+    {
+      "reference": "keccak-proving closed PR #966 exact oracle-dependence of the EthLib Keccak sponge at every rate and closed PR #1510 sponge absorb trajectory exactness",
+      "relationship": "Which oracle inputs are read and how absorb trajectories first diverge, inside one fixed effect model. This lemma instead compares two effect models and shows the pinned entry points commute exactly with transport of the oracle."
+    },
+    {
+      "reference": "keccak-proving open PR #805 EthLib Hasher256 streaming exactness and closed PR #1881 Keccak-256 lane-input entrypoint exact law",
+      "relationship": "Streaming absorb associativity / digest-equals-one-shot for Hasher256, and the lane-array reader entry point law. Neither transports keccak256With or keccak256ToLanesWith along a monad morphism; the streaming hasher and its chunking are not used here."
+    },
+    {
+      "reference": "keccak-proving open PR #2420 lane-native sponge entrypoint exactness and open PR #2423 cross-rate pre-permutation exact frontier",
+      "relationship": "Agreement of lane-array and byte readers, and rate-72 versus rate-136 pre-permutation states below 72 bytes. This lemma fixes the rate-136 byte entry points and varies only the effect model of the permutation oracle."
+    }
+  ],
+  "research_direction": "Ideal-permutation Keccak-256 sponge: exact naturality of the pinned keccak256With entry points under monad transport of the permutation oracle",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned Policy v7 EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416 (keccak-proving open-policy libraries); EthLib/Cryptography/Hash/Keccak.lean keccak256With/keccak256ToLanesWith/Internal.keccak256Read/spongeAbsorb/stateBeforeLastPermutation/absorbBlocks read from the pinned source and compiled locally against its closure.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Defines Keccak-256 over a permutation oracle in an arbitrary monad: absorbBlocks permutes each completed 136-byte block, stateBeforeLastPermutation XORs the pad10*1 final block, spongeAbsorb applies the last permutation, and keccak256With/keccak256ToLanesWith squeeze the digest as bytes or lanes.",
+        "title": "EthLib Cryptography.Hash.Keccak: keccak256With and keccak256ToLanesWith sponge entry points"
+      }
+    ],
+    "discovery_basis": "Three-gate sweep 2026-12-20 (live keccak-proving bricks 495 zero hits for naturality/monad-morphism/functorial/slug and only credited #525 for keccak256With; GitHub PR search for keccak256With two open PRs #2430 call-budget and #2633 degenerate-permutation, naturality/monad/functorial zero competing hits, re-swept 2026-12-20 before submission) found no monad-transport naturality for the pinned sponge entry points; the pinned definitions were read and the exact transport equality formulated and proved directly over the imported declarations by induction on the absorbed block count."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-sponge-monad-naturality-exact-frontier.json",
+    "reproduce": "Local Lean 4.36.0 --trust=0 against the pinned EthLib@212d502f Keccak closure: exit 0 in assembled imports+source form, axioms propext/Quot.sound, no sorry/admit/native_decide/bv_decide/decide. Hosted: pnp preflight PR_NUMBER --wait after opening the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf60c5bec42a8c2d5fbdcb4c49c7c79d2e006b051",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted (Muse Spark via Muse harness, directed by the wallet owner): chose the sponge monad-naturality target after the duplicate sweep, formulated the exact transport equality for both pinned entry points, and proved and locally verified it over the pinned declarations.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Honest scope: exact equality of the pinned rate-136 Keccak-256 sponge entry points under transport of the permutation oracle along a pure/bind-preserving family between lawful monads, for every message length. No indifferentiability, collision or circuit bound is claimed; the connection is that ideal-permutation and query-counting models of Keccak-256 can be exchanged without changing the sponge computation."
+}
