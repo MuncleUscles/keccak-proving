@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "PolyRMFE packing Keccak chi AND gates: polynomial substitution preserves packing iff nonconstant, exact least-width scaling frontier",
+  "claim": "For a binary polynomial RMFE packing Keccak chi AND gates -- a linear encoder emb : (Fin k -> ZMod 2) -> Polynomial (ZMod 2) whose codewords have all coefficients vanishing in degree >= d, and a linear decoder proj recovering, from the single unreduced binary polynomial product emb u * emb v, the chi AND gate vector chiAnd u v, whose channel i is lane 0 of EthLib Keccak chi on the state with lane 1 = complement of u i and lane 2 = v i (so chiAnd u v = fun i => u i * v i) -- we classify polynomial substitution of the encoder, u |-> (emb u).comp h for a fixed binary polynomial h. First, if h is nonconstant, the substituted encoder is again a chi-packing RMFE, at width (d-1) * natDegree h + 1: the substituted product is (emb u * emb v).comp h, composition with a nonconstant h is injective, and a linear left inverse of composition followed by proj recovers chiAnd u v. Second, the least width scales exactly: minWidth (substEnc h emb) = (minWidth emb - 1) * natDegree h + 1 for every encoder and every h, where minWidth is one more than the largest codeword degree. Third, constant substitution never packs two or more channels: if natDegree h = 0 and k >= 2, no decoder at any width makes substEnc h emb a chi-packing RMFE, for any encoder, because every substituted codeword is a constant polynomial and the two single-channel recovery equations force the decoder value on 1 to be two different channel vectors. So substitution preserves packed chi-AND recovery exactly for nonconstant h, at exactly degree-scaled least width.",
+  "novelty": "First polynomial-substitution classification for the PolyRMFE encoder on this track: live bricks (generated 2026-12-20, 3800 indexed; substEnc/substitution frontier/minWidth/theorem name 0, the sole 'polynomial substitution' hit is a verified-ethereum WHIR result), research-branch slugs (substitution/subst/minwidth 0 of 1086 paths), code search (substEnc/theorem name/minWidth 0), and open+merged PR searches (substitution encoder RMFE 0, polynomial composition encoder 0, substEnc/minWidth/theorem name/slug 0) return no substitution result. The packed operation is the EthLib chi nonlinear term itself: the decoder must recover chiAnd u v, defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi in the core RMFE definition, from the unreduced product, and substitution acts on that unreduced product by (emb u * emb v).comp h -- composition is forced by the product operation, not decorative anchoring. New content: nonconstant substitution always preserves chi packing at width (d-1)*natDegree h + 1 via a linear left inverse of composition, least width scales exactly by natDegree h, and constant substitution packs at most one channel for any encoder/decoder.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2273, PolyRMFE packing Keccak chi AND gates: encoder code never MDS beyond redundancy one (credited, 150 points)",
+      "relationship": "Same chi-packing PolyRMFE class and chiAnd anchoring, different invariant: minimum distance / Singleton defect of codewords. Substitution preservation and least-width scaling are not determined by minimum distance."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2450, PolyRMFE packing Keccak chi AND gates: product space has dimension at least 2k-1 (credited, 150 points)",
+      "relationship": "Same class, different invariant: dimension of the span of unreduced products. The substitution frontier concerns composing every codeword with a fixed polynomial; neither statement implies the other."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2466, PolyRMFE packing Keccak chi AND gates: common-factor shift costs exactly its degree, trivial stabilizer frontier (closed, merit-rejected, 0 points)",
+      "relationship": "Closest transformation result: multiplying every codeword by a fixed factor p (shift), priced additively by natDegree p, with trivial multiplier stabilizer. Here every codeword is composed with h, least width scales multiplicatively by natDegree h, and constant h is impossible for k >= 2; shift is not a substitution and substitution is not a shift."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1315, Squaring-closed binary polynomial RMFE is trivial: k<=1 at every width (closed, not merged)",
+      "relationship": "Closure of the encoder code under squaring its own codewords. Here the substituted encoder u |-> (emb u).comp h is a new encoder for the same channels (h = X^2 is one nonconstant case); no code-closure is claimed and k is unrestricted for nonconstant h."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2063, Palindromic binary RMFE exact width 2k-1: reflection-symmetric Keccak AND packing (open)",
+      "relationship": "Reflection/reciprocal symmetry of the encoder code and its exact width. Polynomial substitution is a different transformation (composition, not coefficient reversal), with a nonconstant/constant dichotomy and multiplicative least-width scaling."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1394, generic packing claim (closed, merit-rejected)",
+      "relationship": "Generic coordinatewise-AND packing with decorative anchoring. Here the recovery target is chiAnd defined from EthLib chi inside the core RMFE definition, and the substituted decoder inverts composition on the unreduced polynomial product itself."
+    }
+  ],
+  "research_direction": "GF(2) PolyRMFE encoder transformations for packed Keccak chi AND gates: polynomial substitution and exact least-width scaling.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi, and the RMFE recovery target in the root statement is chiAnd u v.",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-20 before submission: live bricks (generated 2026-12-20T08:10Z, 3800 indexed) substEnc/substitution frontier/minWidth/theorem name 0; research-branch tree 1086 paths substitution/subst/minwidth 0; GitHub PR search (open+merged) substitution encoder RMFE / polynomial composition encoder / substEnc / minWidth / theorem name / slug all 0; code search substEnc/theorem name/minWidth 0.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2450",
+        "title": "PolyRMFE chi-AND product-space dimension frontier (credited, 150 points)",
+        "relationship": "Same class, different invariant: dimension of the span of unreduced products, not encoder substitution.",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-20 before submission: live bricks (generated 2026-12-20T08:10Z, 3800 indexed) substEnc/substitution frontier/minWidth/theorem name 0; research-branch tree 1086 paths substitution/subst/minwidth 0; GitHub PR search (open+merged) substitution encoder RMFE / polynomial composition encoder / substEnc / minWidth / theorem name / slug all 0; code search substEnc/theorem name/minWidth 0.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2466",
+        "title": "PolyRMFE chi-AND common-factor shift/stabilizer frontier (closed, merit-rejected)",
+        "relationship": "Closest transformation result; distinguished as multiplication by a fixed factor, not polynomial substitution.",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-20 before submission: live bricks (generated 2026-12-20T08:10Z, 3800 indexed) substEnc/substitution frontier/minWidth/theorem name 0; research-branch tree 1086 paths substitution/subst/minwidth 0; GitHub PR search (open+merged) substitution encoder RMFE / polynomial composition encoder / substEnc / minWidth / theorem name / slug all 0; code search substEnc/theorem name/minWidth 0.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2273",
+        "title": "PolyRMFE chi-AND encoder Singleton-defect dichotomy (credited, 150 points)",
+        "relationship": "Same-class credited result; distinguished as minimum distance, not substitution.",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-20 before submission: live bricks (generated 2026-12-20T08:10Z, 3800 indexed) substEnc/substitution frontier/minWidth/theorem name 0; research-branch tree 1086 paths substitution/subst/minwidth 0; GitHub PR search (open+merged) substitution encoder RMFE / polynomial composition encoder / substEnc / minWidth / theorem name / slug all 0; code search substEnc/theorem name/minWidth 0.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Polynomial-substitution classification for binary PolyRMFE packing chi AND gates: substituting a nonconstant h into every codeword always preserves chi packing at width (d-1)*natDegree h + 1 via a linear left inverse of composition on the unreduced product, least width scales exactly by natDegree h, and constant substitution packs at most one channel; chiAnd is lane 0 of EthLib chi on the gate state, anchored in the core RMFE definition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/poly-rmfe-chi-substitution-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/poly-rmfe-chi-substitution-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment, axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (10,763 declarations, no _private.Candidate), and the canonical theorem-plus-definitions rendering (bundle-wrapped, verifier semantics) measures 19,066 bytes, below the 32,768-byte pilot limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the polynomial-substitution frontier for chi-packing PolyRMFE encoders with the recovery target anchored in EthLib Keccak chi (chiAnd in the core RMFE definition, following the #2273/#2450 pattern), ran the three-gate duplicate check (live bricks, research slugs, code search, open+merged PRs), verified lean --trust=0, axioms, canonical size (19,066 bytes, bundle-wrapped verifier semantics) and nanoda locally, and assembled the candidate with AI agent assistance."
+  },
+  "limitations": "Linear PolyRMFE encoders/decoders over ZMod 2 packing chi AND gates via the unreduced polynomial product only; nonlinear encoders, quotient-ring or extension-field products, and channel-dependent substitutions are not covered. The nonconstant-substitution decoder is obtained from a linear left inverse of composition (existence, not a closed-form coefficient formula). Constant-substitution impossibility is stated for k >= 2 (for k <= 1 a constant substituted encoder can pack the single channel). The result transforms a given encoder; it does not determine the minimum width d*(k) over all encoders."
+}
