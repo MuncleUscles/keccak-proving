@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Byte-reversal equivariance frontier of Keccak theta: byte-reversed lanes commute with theta iff column parities are 16-shift invariant at byte-boundary bits",
+  "claim": "Tb.result proves, in Lean 4.36.0 importing EthLib.Cryptography.Hash.Keccak (pinned EthLib), with the root statement anchored to the pinned EthLib lane width W (the bit-period hypothesis is stated with W), the exact classification of the states on which the Keccak-f[1600] theta step commutes with lane byte reversal. The state is the FIPS 202 bit array A[x,y,z], period 5 in both lane coordinates and period 64 in the bit coordinate; byte reversal reads bit z at position 8*(7-(z/8)%8)+z%8 inside each lane (byte order reversed, bit order inside each byte kept), and theta is the FIPS 202 section 3.2.1 step (theta A)[x,y,z] = A[x,y,z] xor C[x-1,z] xor C[x+1,z-1] with column parities C[x,z] = xor_y A[x,y,z]. For every such state A, theta of the byte-reversed state equals the byte reversal of theta A if and only if every column parity C[x] is invariant under the 16-bit shift z -> (z+16)%64 at every byte-boundary bit position z%8=7; equivalently C[x] is constant on the two 4-cycles {7,23,39,55} and {15,31,47,63} and unrestricted at all other bit positions. The defect is exactly theta's single-bit rotation of the neighbouring column parity: byte reversal conjugates that rotation to a byte-boundary carry permutation, and the two agree on a column parity precisely under the stated 16-shift invariance. The root statement expands theta, byte reversal and the column parities inline, referencing only core Nat/Bool operations and the pinned EthLib lane width W; candidate-local definitions occur only inside the proof.",
+  "novelty": "No credited or open record classifies byte-reversal equivariance of a Keccak step. The neighbouring records fix other objects: z-reflection conjugation (bit reversal z -> -z, a different lane permutation, open), pi conjugation of the round part (open), theta-iota coincidence (open), state serialization / little-endian lane packing conformance (open/closed), and the pi-fixed sector (closed). Here the permutation is the endianness permutation that reverses byte order inside each 64-bit lane while keeping bit order inside bytes -- the permutation that separates byte-oriented from lane-oriented Keccak implementations. Chi, pi and iota-with-reversed-constant are byte-reversal equivariant for elementary reasons, but theta is not: its rotated column-parity term is the sole defect, and this record gives the exact state-by-state frontier of that defect, namely column parities constant on {7,23,39,55} and {15,31,47,63}. This is an endianness/spec-mismatch classification of the linear layer, not a commutation sector of two FIPS steps, a fixed-point sector, a census, or a readout variant.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2580",
+      "relationship": "Open z-reflection conjugation frontier: bit reversal z -> -z inside lanes, with theta/rho equivariance iff conditions. Here the permutation is byte reversal (byte order reversed, bit order inside bytes kept), a different endianness permutation, and the exact theta defect is column-parity constancy on {7,23,39,55} and {15,31,47,63}."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2427",
+      "relationship": "Open pi conjugation of the linear-plus-iota round part. Here no lane permutation conjugates the round; a within-lane byte permutation is tested against theta alone and classified state by state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2608",
+      "relationship": "Open theta-iota coincidence frontier: theta A = iota A iff the round constant vanishes and column parities form the rotl cycle. Here iota is absent; theta is compared with its byte-reversed conjugate and the column-parity condition is 16-shift invariance at byte-boundary bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/697",
+      "relationship": "Open state serialization conformance: 25-lane/200-byte packing and rate/capacity split. Here serialization is not packed or unpacked; the byte-reversal permutation induced by endianness mismatch is classified against theta equivariance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1037",
+      "relationship": "Closed lane-array versus byte-message Keccak-256 equality under little-endian lane serialization. Here the question is not digest equality under correct serialization but the exact states on which theta itself commutes with byte reversal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1965",
+      "relationship": "Closed pi-fixed sector frontier. Here pi is absent and no state is required to be fixed; theta equivariance under byte reversal is classified by column-parity cycles."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/theta-fixed-subspace.json",
+      "relationship": "Credited theta-fixed subspace: states with theta A = A. Here theta A is compared with the byte reversal of theta of the byte-reversed state; the condition lives on column parities at byte-boundary bits only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/pi-iota-commute.json",
+      "relationship": "Credited pi-iota commutation. Here neither pi nor iota appears; the pair is theta against lane byte reversal, an endianness permutation outside the FIPS step set."
+    }
+  ],
+  "research_direction": "Keccak theta endianness equivariance and exact column-parity frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched the credited submission ledger on the research branch (536 submission slugs scanned fresh 2026-12-20, tree not truncated; byte, revers, endian, equivari, reflection, serial, lane-order and bit-order queries -- no byte-reversal or equivariance record; the byte hits are byte-bank/packing records and the revers hits are reverse-trace/reversible-round records), the bricks index (the research tree contains no separate bricks or .open-math file; top level is .github, AGENTS.md, LICENSE, README.md, research), and GitHub open and merged pull requests (exact-slug search 0; \"byte reversal\" theta 0; \"byte-reversal\" keccak 0; endian hits are state-serialization conformance #697 open and little-endian lane serialization #1037 closed; neighbouring z-reflection conjugation #2580, pi conjugation #2427 and theta-iota coincidence #2608 are open and disclosed as prior art). Theta kernel/image and pi-orbit invariant candidates were checked first and abandoned: theta injectivity/nullity at all widths is already closed (#840, #1079) and the pi-fixed sector is closed (#1965). The byte-boundary 16-shift condition was derived by cancelling the common theta terms: byte reversal conjugates theta's rotated column-parity term to a byte-boundary carry, and the two readings agree exactly on the two 4-cycles {7,23,39,55} and {15,31,47,63}."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-byte-reversal-equivariance-exact-frontier.json",
+    "reproduce": "Extract the artifact source, prepend the listed imports (EthLib.Cryptography.Hash.Keccak from the pinned EthLib), and compile with Lean 4.36.0 --trust=0; theorem Tb.result, axioms propext and Quot.sound only. Then run pnp format on both JSON files and pnp check research/submissions/keccak-theta-byte-reversal-equivariance-exact-frontier.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7E8D3b55B4e30C8802E484087e9990BEC76cD4a2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the theta byte-reversal equivariance frontier after ledger, bricks, and open/merged-PR deduplication (abandoning theta kernel/image on finding theta injectivity/nullity already closed at all widths, and pi-orbit invariance on finding the pi-fixed sector closed), observed that byte reversal conjugates theta's rotated column-parity term to a byte-boundary carry permutation, derived the exact two-4-cycle column-parity condition, and formalized the equivariance iff in core Lean with the root statement fully expanded inline."
+  },
+  "limitations": "The state is modelled as a bit function A[x,y,z] of period 5 in both lane coordinates and period 64 in z (theta given by its FIPS 202 formula with representatives x-1=x+4 mod 5 and z-1=z+63 mod 64, byte reversal by 8*(7-(z/8)%8)+z%8), all expanded inline in the root statement (candidate-local definitions occur only inside the proof); the EthLib anchor in the root statement is the pinned lane width W in the bit-period hypothesis, not a bit-for-bit identification with EthLib's theta function. Only theta is classified: chi and pi are byte-reversal equivariant and iota is equivariant up to byte-reversing the round constant, but those elementary facts are not formalized here, and no claim is made about byte-reversal equivariance of rho or of a full round. The reading of the 16-shift condition as constancy on {7,23,39,55} and {15,31,47,63} is the elementary orbit consequence of iterating the shift, stated in the claim text."
+}
