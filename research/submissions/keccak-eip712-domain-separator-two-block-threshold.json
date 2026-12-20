@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EIP-712 domain separator crosses the keccak256 rate: two permutations, contract word split at byte 8",
+  "claim": "Contribution.result prices the two keccak256 hashes of EIP-712 typed-data signing at the pinned EthLib sponge parameters (RATE_256 = 136, blockCount, paddingByte). The domain separator preimage is five 32-byte words (type hash, name hash, version hash, chain id, verifying contract), 160 bytes: blockCount RATE_256 160 = 2, so exactly two Keccak-f[1600] permutations, with 112 padding bytes (0x01, then zeros, then 0x80). The word-count threshold is exact: m 32-byte words fit one block iff m <= 4 (128 bytes), so the deployed five-word separator is the first word count that crosses the 136-byte rate. Byte placement is exact: bytes 0..31 are the type hash, bytes 128..135 are contract[0..7] (end of the first block) and bytes 136..159 are contract[8..31] (start of the second block): the verifying-contract word is split by the block boundary after its 8th byte. The signing digest preimage 0x19 0x01 || domainSeparator || structHash is 66 bytes: one permutation, 70 padding bytes, with the separator at offsets 2..33 and the struct hash at offsets 34..65. Length thresholds are exact both ways: one block iff L <= 135, two blocks iff 136 <= L <= 271.",
+  "novelty": "Prior Keccak work prices fixed-length digest circuits (20/64/200-byte inputs), the pad10*1 frontier in general, and permutation-call budgets in general; none prices the deployed EIP-712 separator/digest pair. Title searches across credited and open PRs for EIP-712 and domain separator found no such result. Here the objects are the concrete five-word separator preimage and the 66-byte signing digest preimage: exact permutation counts (two and one), exact padding shapes, the exact word-count threshold m <= 4 that the deployed five words cross, and the exact split of the contract word across the block boundary. Nearest neighbours are listed in prior_art.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+      "relationship": "pad10*1 frontier for keccak256 lengths in general. Here the padding is instantiated at the deployed EIP-712 lengths 160 and 66 with exact byte placement of every word across the block boundary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2430",
+      "relationship": "Permutation-call budget accounting in general. Here the budget is instantiated at the EIP-712 separator (two calls) and signing digest (one call) with the exact word-count threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/404",
+      "relationship": "Fixed-length 64-byte Merkle-node keccak256 circuit cost. Here the deployed objects are the 160-byte EIP-712 separator preimage and 66-byte digest preimage, priced by permutation count, padding and byte placement rather than AND gates."
+    }
+  ],
+  "research_direction": "keccak: EIP-712 domain separator and signing digest permutation count, padding and byte placement.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600], the sponge construction and pad10*1 padding whose cost is computed here; the Lean statement anchors to the pinned EthLib keccak256 parameters.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Five 32-byte words are 160 bytes, past the 136-byte rate, while four words (128 bytes) fit one block; the contract word therefore straddles the boundary 8/24. The 66-byte digest preimage fits one block with 70 padding bytes. All constants were computed independently and then proved in Lean."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact permutation counts, padding shapes, word-count threshold and byte placement for the EIP-712 domain separator and signing digest preimages in Lean 4.36.0, anchored at the pinned EthLib keccak256 parameters.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Permutation count, padding and byte placement only: AND-gate circuit cost of the two separator permutations and the digest permutation is not priced here, and struct-hash preimages of arbitrary typed data are out of scope.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-eip712-domain-separator-two-block-threshold.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
