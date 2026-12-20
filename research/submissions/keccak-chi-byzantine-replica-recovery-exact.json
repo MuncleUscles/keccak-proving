@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Byzantine-replicated EthLib Keccak chi layer recovers the input iff n > 2t: exact fault-tolerance threshold",
+  "claim": "n replicas each report a claimed EthLib Keccak chi layer (ethereum/EthLib@212d502f, EthLib.Cryptography.Hash.Keccak.State/chi/State.zero) for the same input A, and at most t of the n reports differ from the true chi A (Byzantine replicas may report arbitrary states). A decoder that sees only the report list recovers the original input A, for every A and every such report list, iff 2t < n (equivalently n >= 2t+1). Sufficiency: when 2t < n, at most one state can lie within t disagreements of the reports, because every report disagrees with at least one of any two distinct candidate states, so the within-t state is forced to be chi A; the bundle then applies an explicit inverse chi formula (row-wise y_i ^ (~y_{i+1} & y_{i+2}) ^ (~y_{i+3} & y_{i+4} & ~y_{i+1}), kernel-checked lane by lane against the EthLib chi definition) to recover A. Necessity: when n <= 2t, splitting the reports between chi State.zero and the chi layer of a second input (lane a0 = 1, rest zero) makes one report list lie within t disagreements of both inputs, so no decoder output can equal both. The exact Byzantine fault-tolerance threshold for replicated Keccak chi evaluation with input recovery is therefore n = 2t+1, for all n and t.",
+  "novelty": "Crowding check 2026-12-15: credited research tree refreshed (435 submissions; byzantine/replica/consensus/majority/fault slugs: 0), bricks index 388 (byzantine, majority, consensus, fault tolerance: 0 matches each; fault: 1 match, shared-weight iota/state-link error across rounds; replica: 3 unrelated suffix/layout/replay matches), and GitHub PR titles (887 open + 508 merged of 1,687 total; byzantine/replica/consensus: 0 titles; majority titles are RMFE/gate results; fault titles are checksum/test-length/identification results; issue and code search for byzantine and the theorem name: 0). The cost model is new for the track: Byzantine fault tolerance of replicated chi evaluation, measured by the exact replica threshold for recovering the input (not just the output) from adversarially corrupted chi-layer reports, with an iff frontier at every n and t. The mechanism -- disagreement counting forcing a unique within-t candidate, composed with the explicit inverse chi formula -- is distinct from fault checksum/test-length results (detecting or identifying a fault in one layer), erasure frontiers (known-position losses), masking/probing privacy (share randomness), and multiparty broadcast communication (bits exchanged by parties holding input bits).",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 EthLib/Cryptography/Hash/Keccak.lean (State, chi, State.zero)",
+      "relationship": "Upstream definitions used under their own names, single import EthLib.Cryptography.Hash.Keccak; the root statement quantifies over reports differing from chi A and recovers A. Upstream states no fault-tolerance or replica threshold; the exact Byzantine threshold and the explicit inverse chi formula used by the decoder are proved here."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open #998/#1203 single-bit fault detection checksum bits; #1008 fault identification; #779 stuck-at-fault test length; #1212 two-bit fault checksum",
+      "relationship": "Fault detection/identification inside one chi layer via checksum bits or test patterns. Here whole chi-layer reports from n replicas are adversarially wrong in up to t positions and the decoder must recover the input; no checksum or test pattern is involved and the threshold is in replicas, not syndrome bits."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited keccak-gkr-erasure-frontier; open #1434 chi erasure frontier (unique decodability iff no matched pair erased)",
+      "relationship": "Erasure models lose known positions. Byzantine reports are wrong at unknown positions with arbitrary values, which is exactly why the threshold is 2t+1 rather than t+1; the split-report impossibility has no erasure analogue."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open #1374 exact multiparty broadcast frontier for Keccak chi (five parties, five broadcast bits); open #1536 additive secret sharing locally computable iff affine; closed #1589 probing-private masked chi randomness",
+      "relationship": "Nearest multiparty results: broadcast communication when parties hold input bits, local computability under additive sharing, and masking randomness under probing. None replicates the chi evaluation with Byzantine reporters or recovers the input from corrupted output reports; the resource here is replica count against an adversarial corruption budget."
+    },
+    {
+      "reference": "Lamport-Shostak-Pease Byzantine generals / classical majority decoding threshold n >= 2t+1 for replicated computation",
+      "relationship": "Classical context for the threshold shape. This bundle formalizes it for the EthLib Keccak chi layer with recovery of the input itself, which additionally requires the explicit inverse chi formula kernel-checked against the upstream definition; no prior track record states a Byzantine replica threshold for Keccak chi."
+    }
+  ],
+  "research_direction": "Keccak chi layer fault tolerance: exact Byzantine replica threshold for input recovery from corrupted chi-layer reports",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the chi step whose replicated evaluation is being made fault-tolerant; the theorem is anchored in the EthLib formalization of that step.",
+        "priority_evidence": "Track search 2026-12-15 (435 credited slugs, 388 bricks, 887 open + 508 merged PR titles) found no Byzantine/replica fault-tolerance result for the chi layer; FIPS 202 states no replica threshold."
+      },
+      {
+        "reference": "https://en.wikipedia.org/wiki/Byzantine_fault",
+        "title": "Byzantine fault tolerance",
+        "authors": [
+          "classical distributed computing"
+        ],
+        "relationship": "Source of the Byzantine replica model transcribed in the bundle; the exact threshold for EthLib chi input recovery, including the inverse-chi decoder, is proved here.",
+        "priority_evidence": "No prior track record states Byzantine fault tolerance, replica thresholds, or majority decoding for Keccak chi reports."
+      }
+    ],
+    "discovery_basis": "Refreshed credited research tree (435 submissions), bricks index queries (388 bricks; byzantine/majority/consensus/fault tolerance all 0), and GitHub PR title search (887 open, 508 merged) plus issue/code search on 2026-12-15; nearest families are fault checksums/test length, erasure frontiers, multiparty broadcast and masking, none with Byzantine chi-layer reports."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-byzantine-replica-recovery-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-byzantine-replica-recovery-exact.json --lean. Locally, the identical proof script was verified on a same-shape stub transcription of EthLib State/chi/State.zero (chi copied lane-for-lane from the pinned commit) with Lean 4.36.0 core --trust=0 exit 0, axioms exactly propext, Classical.choice, Quot.sound; EthLib oleans are not installed locally, so the real source (imports [EthLib.Cryptography.Hash.Keccak]) awaits the hosted Lean check."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x41562fea8d28f4Ae94410079733594E3FE1a44D6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Refreshed credited slugs, searched bricks index and open/merged PR titles for fault-tolerance/replica cost models, formulated the exact Byzantine replica iff over EthLib chi-layer reports, derived the explicit inverse chi formula, and wrote the proof; proof logic kernel-checked locally on a same-shape EthLib stub with Lean 4.36.0. AI-assisted formalization; the Keccak definitions are the EthLib authors'."
+  },
+  "limitations": "Exact for a decoder seeing only the unordered report list (length n) with at most t reports differing from chi A, arbitrary wrong states, and perfect recovery of A for every input, as stated. Authenticated/signed reports, equivocation between different decoders, partial (row/lane) reports, randomized decoders, and recovery of chi A without inverting chi are outside the statement. Local verification used a same-shape stub because EthLib oleans are unavailable locally; the submitted source imports EthLib.Cryptography.Hash.Keccak for the hosted check."
+}
