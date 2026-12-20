@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact rooted-path freshness frontier for the sponge path-value simulator",
+  "claim": "For the pinned EthLib path-value simulator bookkeeping VStruct P iv σ c, the rooted paths form an exact freshness frontier: every prefix of a rooted path is rooted; for a nonempty path β, the oracle-on-paths cache has already answered at β iff β is a rooted path, so the value at any unrooted nonempty path is necessarily a fresh draw; and a rooted path determines its state uniquely. No extra hypotheses beyond VStruct itself.",
+  "novelty": "Upstream EthLib defines VStruct with one-way fields (tFresh: answered paths are rooted; chainEdge: one parent step; pathsNodup) and proves rootedPath_notMem, but never prefix closure of rooted paths, never the converse that every nonempty rooted path has been answered by the oracle on paths, and never path-determines-state. This is a different construction and event from the combined-game diff/bad flags (sponge combined game), the duplex shadow-book capacity collisions, sponge absorb extraction and firstForward transcript extraction. Three-gate search 2026-12-21: PR searches VStruct/rootedPath/tFresh/chainVal 0.",
+  "prior_art": [
+    {
+      "reference": "EthLib Proofs/Sponge/Fresh.lean VStruct, rootedPath_notMem, vStruct_idealT (EthLib 212d502f)",
+      "relationship": "Upstream invariant with one-way fields and preservation; no prefix closure, no cache-answered-iff-rooted exact frontier, no path uniqueness."
+    },
+    {
+      "reference": "EthLib Proofs/Sponge/Bound.lean cachedPathValue_cap, Coll, hiddenSet (EthLib 212d502f)",
+      "relationship": "Upstream collision bound using VStruct freshness one way; this result isolates the exact freshness boundary itself."
+    },
+    {
+      "reference": "Combined-game divergence/bad frontier (open #2810), duplex book CapCollision first-lighting (open #2837), absorbBlocks extraction (merit-rejected #2653), firstForward first-answer (triviality-terminal #2678)",
+      "relationship": "Combined-game flags, duplex book capacity collisions, sponge extraction and transcript first answer; none classifies rooted paths of the path-value simulator."
+    }
+  ],
+  "research_direction": "Keccak sponge indifferentiability: exact rooted-path freshness frontier of the path-value simulator",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "PR search 2026-12-21 VStruct/rootedPath/tFresh/chainVal total 0; research-tree evidence in candidates/keccak-ethlib-vstruct-rooted-path-freshness-frontier.md.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Fresh.lean",
+        "relationship": "Pinned upstream VStruct invariant whose exact rooted-path freshness consequences this result adds.",
+        "title": "EthLib Proofs/Sponge/Fresh.lean at pin 212d502f: simulator over path values"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Signatures verified in local pinned EthLib 212d502f checkout; anchored proof compiled against its oleans, 2026-12-21.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Bound.lean",
+        "relationship": "Pinned upstream cachedPathValue_cap used for the cache-answered direction; import anchor module.",
+        "title": "EthLib Proofs/Sponge/Bound.lean at pin 212d502f: visible-game collision bound"
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-21: PR search repo:MuncleUscles/keccak-proving type:pr VStruct 0, rootedPath 0, tFresh 0, chainVal 0, rooted path prefix 0, svC 0; research tree recursive untruncated 1118 paths, vstruct/rooted/tfresh/chainval/svc slugs 0. Pinned EthLib 212d502f signatures verified in local pinned checkout and by anchored compile."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-vstruct-rooted-path-freshness-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-vstruct-rooted-path-freshness-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD56F4FF59aDc02f38B6C28fA769EDBbc23607D37",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the VStruct rooted-path family after the three-gate check showed VStruct/rootedPath/tFresh/chainVal unoccupied while combined-game diff/bad flags and duplex book capacity collisions are in flight and sponge extraction and firstForward are rejected or terminal; formulated the exact prefix-closure, cache-answered-iff-rooted and path-determines-state frontier over the pinned VStruct/SimState.chains/ACache declarations with no self-defined types in the root statement; proved prefix closure by strong induction iterating the chainEdge parent step, the cache iff from tFresh and chainVal via cachedPathValue_cap, and uniqueness from pathsNodup. AI assistance used for search and drafting; machine-checked anchored proof."
+  },
+  "limitations": "Statement is about states σ and caches c satisfying VStruct only; it does not bound collision probabilities (upstream Bound) and does not classify hidden paths. Anchored proof compiled locally against EthLib 212d502f oleans (lean --trust=0, axioms within propext/Classical.choice/Quot.sound, 2026-12-21); hosted Lean remains decisive. Merit risk medium: jury could read invariant consequences as bookkeeping; counterweight is the exact reverse direction upstream lacks (cache answered iff rooted, plus prefix closure), which is precisely the freshness boundary that makes a new rooted state's value a fresh uniform draw in the indifferentiability proof."
+}
