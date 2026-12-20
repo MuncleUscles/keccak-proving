@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND packing has at least 3^k-2^k+1 distinct packed products (formal)",
+  "claim": "KeccakChiDistinctProducts.distinct_packed_products_ge proves a distinct-product lower bound for packing Keccak chi AND channels by one field multiplication. Let k be the number of selected bit positions of the Keccak-f[1600] state, so k <= LANES * W for the EthLib constants LANES and W, with the selected positions enumerated by Fin k. Let K be any field, let E, F : (Fin k -> GF(2)) -> K be arbitrary encoders, and let D : K -> (Fin k -> GF(2)) be an arbitrary decoder, not assumed linear, additive, or equal to either encoder. If D (E x * F y) = (x_i * y_i)_i for all x y (one field multiplication decodes the AND product at every selected state position, the nonlinear term of the chi step), then the packed products E x * F y take at least 3^k - 2^k + 1 distinct values in K. The count is exact per nonzero output family: for each nonzero z, the 2^(#{i : z_i = 0}) products E x * F z with x covering the support of z are pairwise distinct and all decode to z, the families for distinct z are disjoint, and E 0 * F 0 decodes to 0; summing 2^(#{i : z_i = 0}) over all z gives 3^k, and removing the z = 0 term 2^k and adding the zero product gives the bound. Distinctness cancels the factor F z, which is nonzero for z nonzero (otherwise decoding against x = 1 and x = 0 collides), and uses injectivity of E (decode against the all-ones operand); no dimension, algebra, or linearity hypothesis on K or D is used. The bound is sharp at k = 1 (identity packing in GF(2) has exactly the two products 0 and 1). Proved in Lean 4.36.0 with Mathlib and EthLib; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked 2026-12-21 against all 388 records in contrib-keccak-proving/research/submissions/ (slugs, titles and claims; no record states a distinct-packed-product count, a 3^k - 2^k bound, or a per-output covering-family fiber count for AND packing), and GitHub PR search in MuncleUscles/keccak-proving (open PRs: 'distinct products keccak' 9 hits, 'product set RMFE' 3, 'fiber AND channels' 1, none stating this bound; the slug matches only the unrelated closed PR #2447 by tokenization, and the theorem name has 0 hits). Prior RMFE records for this track bound the width (GF(2)-dimension d) of the packing field by encoder/decoder type: asymmetric arbitrary encoders 2k-1 (credited #1211), joint AND-XOR readout 3k-2, shared-linear and never-vanishing variants at 2k+1, division packing at 2k. This record bounds a different quantity, the cardinality of the packed-product set {E x * F y} itself, with no dimension or algebra hypothesis and an arbitrary nonlinear decoder; it is not a width variant and does not repeat the merit-rejected division (2k) or never-vanishing (2k+1) width families. The exact per-output covering-family count 2^(#{i : z_i = 0}) and the summed floor 3^k - 2^k + 1 are, to our knowledge, unrecorded for binary AND packing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-asymmetric-field-rmfe-width-2k-minus-1.json",
+      "relationship": "Credited record (#1211): two arbitrary encoders and a linear decoder need field width at least 2k-1. Distinct quantity: that bounds the dimension of K; this bounds the number of distinct packed products E x * F y, assumes no dimension or algebra structure, and allows an arbitrary nonlinear decoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-joint-and-xor-field-rmfe-width-3k-minus-2.json",
+      "relationship": "Merged record: joint AND-XOR readout from one multiplication needs width at least 3k-2. Distinct readout and quantity: only the AND output is decoded here, and the conclusion counts distinct products rather than bounding width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2186",
+      "relationship": "Merit-rejected division-packing width record (floor 2k) by the same author. This record does not repeat that width family: the packing operation is multiplication, no width is bounded, and the conclusion is a product-set cardinality floor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2187",
+      "relationship": "Merit-rejected never-vanishing-encoder width record (floor 2k+1) by the same author. No nonvanishing hypothesis is made here and no width is bounded; the counted quantity is the distinct packed products."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines Keccak-f[1600]; its chi step (Section 3.2.4) is the source of the parallel AND channels that binary RMFE packings encode, and LANES * W is the number of state bit positions."
+    }
+  ],
+  "research_direction": "Binary RMFE packing for Keccak chi: distinct packed-product count",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] chi step (Section 3.2.4) whose parallel AND channels binary RMFE packings encode.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the chi nonlinear step (Section 2.3.4) whose AND channels binary RMFE packings encode.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "For a nonzero output z, every operand x covering the support of z gives a product E x * F z decoding to z; these are pairwise distinct because F z is nonzero (else decoding against x = 1 and x = 0 collides) and E is injective (decode against all-ones). There are 2^(#{i : z_i = 0}) such x, the families are disjoint across z since the decoder separates them, and E 0 * F 0 decodes to 0. Summing over z: sum_z 2^(#{i : z_i = 0}) = 3^k (three choices per coordinate: (z_i, x_i) != (1, 0)), minus the z = 0 term 2^k, plus one zero product. Channels are k selected Keccak state positions, k <= LANES * W from EthLib.Cryptography.Hash.Keccak."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-and-distinct-packed-products.json",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-chi-and-distinct-packed-products.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89",
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This is a lower bound on the distinct packed-product count, sharp at k = 1; the exact minimum over all packings for general k is not determined, and the zero-output fiber is counted only once although it can contain more distinct products. The hypothesis k <= LANES * W only records that the k channels are selected from the Keccak-f[1600] state positions; the bound itself holds for every k, every field K, and every decoder. No width, circuit, or prover-cost claim is made."
+}
