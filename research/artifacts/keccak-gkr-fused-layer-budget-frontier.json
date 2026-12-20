@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic.IntervalCases",
+    "Mathlib.Tactic.Linarith",
+    "EthLib.Cryptography.Hash.Keccak"
+  ],
+  "source": "\nopen EthLib.Cryptography.Hash.Keccak\n\nnamespace Contribution\n\n/-- Soundness-budget numerator when `s` consecutive Keccak-f[1600] chi\nlayers are fused into one GKR layer: `ceil(ROUNDS / s)` fused layers,\n11 sumcheck variables for the `LANES * W = 1600` state bits, and round\npolynomials of degree `2^s`. -/\ndef budget (s : Nat) : Nat :=\n  11 * ((ROUNDS + s - 1) / s) * 2 ^ s\n\ntheorem result :\n    ∀ s : Nat, 1 ≤ s →\n      528 ≤ budget s ∧ (budget s = 528 ↔ s = 1 ∨ s = 2) := by\n  intro s hs\n  have hR : ROUNDS = 24 := rfl\n  by_cases hs7 : 7 ≤ s\n  · have hceil : 1 ≤ (ROUNDS + s - 1) / s := by\n      rw [hR]\n      exact Nat.div_pos (by omega) (by omega)\n    have hpow : 128 ≤ 2 ^ s := by\n      calc (128 : Nat) = 2 ^ 7 := by norm_num\n        _ ≤ 2 ^ s := Nat.pow_le_pow_right (by norm_num) hs7\n    have hbudget : 528 < budget s := by\n      unfold budget\n      nlinarith [hceil, hpow]\n    exact ⟨le_of_lt hbudget, by omega⟩\n  · have hs7' : s < 7 := by omega\n    interval_cases s <;> decide\n\nend Contribution",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
