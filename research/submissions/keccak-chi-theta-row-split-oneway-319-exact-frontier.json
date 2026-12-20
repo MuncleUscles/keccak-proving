@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact one-way 319-bit frontier for chi-after-theta across the Keccak row split {0,1}|{2,3,4}, 0 hypotheses",
+  "claim": "Contribution.result, anchored on the pinned EthLib KeccakBits theta and chi steps (EthLib@212d502f4cdecf59985e427a7c31e5a623be5416, EthLib.Cryptography.Models.KeccakBits.theta/chi/column/State via EthLib.Cryptography.Proofs.Models.KeccakBits). Split a Keccak state by rows: Alice holds rows 0,1 and Bob holds rows 2,3,4. For Bob's three output rows of chi (theta A), 0 hypotheses: a one-way message of exactly 319 bits from Alice is necessary and sufficient. Sufficiency: Alice sends her partial column parity p(x,z) = A(x,0,z) xor A(x,1,z) normalized by its value at (0,0) -- a pattern on the 5x64 columns vanishing at (0,0), i.e. 2^319 possible messages -- and Bob rebuilds his theta rows from his own bits, the theta correction of the normalized pattern and the correction of his own partial column parity, then applies the chi row formula; this works because the theta correction corr(p)(x,z) = p(x-1,z) xor p(x+1,z-1) kills global constants, so normalization loses nothing. Necessity: for every message type M, encoder msg from Alice's rows and decoder dec from Bob's rows and the message that computes Bob's chi-after-theta rows for all states, the encoder is injective on the 2^319 normalized parity patterns (realized with Bob's rows zero): equal messages force equal chi rows, chi row inversion (explicit inverse formula) forces equal theta corrections, and the correction kernel is exactly the constants -- the step r(x,z) = r(x+2,z-1) iterated 64 times gives x-invariance under +3, hence under +1, and z-connectivity then forces the xor of two normalized patterns to vanish at (0,0) and everywhere. So no one-way scheme with fewer than 2^319 messages computes these rows, and 319 bits are attained: the naive 320-bit partial-parity message is exactly one bit wasteful, the waste being the constant mode of the theta correction.",
+  "novelty": "Three-gate search on 2026-12-20: GitHub PR search in MuncleUscles/keccak-proving finds the slug phrase 0, 'chi theta row split one-way' 1 hit (theta lane-bank index coding, a bank-width model), 'is:open one-way communication chi theta' 0, 'one-way communication keccak' 8 hits (lambda across a column partition 512 bits, chi across the column cut {0,1}|{2,3,4} ternary 3^320, inverse chi across a column cut quinary 5^320 merged, chi parity communication-matrix rank), and merged research submissions (544 slugs at research 9d4c5407) contain no 319/row-split/one-way slug; the only communication slug merged is theta communication complexity 256 across a column partition. Closest work: open #1697 prices a fused chi-iota-theta trace seam at 319 bits with trace-equation counts -- a witness-representation seam inside a full trace, not a one-way communication lower bound across a row split for chi-after-theta output rows, and it has no encoder-injectivity statement over normalized patterns; merged #712 deterministic communication 256 for theta across a column partition and closed #747 chi layer communication 508 across a column partition use column cuts and two-party protocols, not the row split {0,1}|{2,3,4} one-way message for the composed chi-after-theta rows. Mechanism here: partial column parity modulo the one-dimensional constant kernel of the theta correction, with necessity by chi row inversion plus the (x+2,z-1) connectivity of the correction kernel.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving open PR #1697 (exactly 319 bits at a fused Keccak chi-iota-theta seam, 23,028 instead of 38,400 trace equations)",
+      "relationship": "Trace-seam witness representation between chi-iota and theta inside a full-round trace, priced by equation count. This artifact is a one-way communication frontier across the row split {0,1}|{2,3,4} for Bob's chi-after-theta output rows: an explicit 319-bit encoder/decoder and a proof that every valid encoder is injective on all 2^319 normalized Alice parity patterns. Different model, direction (chi after theta) and statement. Not imported."
+    },
+    {
+      "reference": "keccak-proving merged PR #712 (exact deterministic communication complexity 256 bits for Keccak theta diffusion across a column partition)",
+      "relationship": "Two-party communication for theta alone across a column cut. Here the cut is by rows, the function is the composed chi-after-theta restricted to Bob's rows, the model is one-way message size, and the exact value 319 comes from the constant kernel of the theta correction. Not imported."
+    },
+    {
+      "reference": "keccak-proving closed PR #747 (exact deterministic communication complexity 508 bits for a Keccak chi layer across a column partition)",
+      "relationship": "Chi layer alone across a column partition. No theta correction, no row split, no normalized-parity message. Not imported."
+    },
+    {
+      "reference": "keccak-proving closed PR #2182 (exact one-way 512-bit frontier for Keccak lambda across a column partition) and merged PR #2407 (exact quinary one-way frontier 5^320 for inverse Keccak chi across the column cut {0,1,2}|{3,4})",
+      "relationship": "One-way frontiers across column cuts for lambda and inverse chi. This artifact is the row-split one-way frontier for chi-after-theta, where the message is a parity pattern modulo constants rather than boundary columns or row symbols. Not imported."
+    },
+    {
+      "reference": "EthLib@212d502f4cdecf59985e427a7c31e5a623be5416, EthLib.Cryptography.Models.KeccakBits.theta/chi/column/xy/zcoord/State via EthLib.Cryptography.Proofs.Models.KeccakBits",
+      "relationship": "Pinned upstream theta and chi steps whose composed output rows are priced. Imported."
+    }
+  ],
+  "research_direction": "Exact one-way communication frontier of chi-after-theta across the Keccak row split",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 EthLib KeccakBits model defines State/column/theta/chi with theta A x y z = A x y z xor column A (x-1) z xor column A (x+1) (z-1) and chi A x y z = A x y z xor ((not A (x+1) y z) and A (x+2) y z), predating this submission.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream specification whose theta/chi composition is priced here.",
+        "title": "EthLib Cryptography.Models.KeccakBits"
+      }
+    ],
+    "discovery_basis": "Self-contained formalization chosen after three-gate duplicate search (GitHub PR search, 544 merged research submission slugs at research 9d4c5407, slug check) found no row-split one-way pricing of chi-after-theta, while column-cut communication (theta 256 merged, chi 508, lambda one-way 512, inverse-chi one-way 5^320 merged) and a chi-iota-theta trace seam (open #1697) price neighbouring models. Key observations: Bob's theta rows depend on Alice only through the theta correction of her partial column parity; that correction kills exactly the global constants (kernel connectivity via the step (x,z) -> (x+2,z-1), whose 64-fold iterate is x -> x+3), so the 320-bit parity pattern compresses to 319 bits by normalization at (0,0); and necessity follows because chi rows are invertible (explicit inverse formula with the cubic correction term), so a valid encoder must separate all 2^319 normalized patterns. Proof written from scratch, verified locally with lean --trust=0 on Lean 4.36.0 against a pinned transcription (hosted verifier compiles the real EthLib.Cryptography.Proofs.Models.KeccakBits import), axioms propext/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-theta-row-split-oneway-319-exact-frontier.json",
+    "reproduce": "Extract the artifact source (imports: EthLib.Cryptography.Proofs.Models.KeccakBits) and compile with the pinned Lean 4.36.0 Policy v7 environment: lean --trust=0 exits 0; #print axioms Contribution.result reports only propext and Quot.sound. Locally (no upstream build) the same source was verified against a pinned transcription of EthLib KeccakBits State/xy/zcoord/column/theta/chi, including in verifier-assembled form under a B_test namespace. Then run pnp check research/submissions/keccak-chi-theta-row-split-oneway-319-exact-frontier.json for the static bundle check."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b46395482D22F5CDAF0E033D561BD9883F7eeef",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement selection, proof and local verification by the contributor's agent (Muse Spark, Meta AI) on Lean 4.36.0, over pinned EthLib.Cryptography.Models.KeccakBits.theta/chi."
+  },
+  "limitations": "One-way message from Alice's rows {0,1} to Bob's rows {2,3,4} for the composed chi-after-theta output rows only: not a two-party interactive protocol, not the full round (rho/pi/iota are not priced; rho-pi mixing destroys the row-split parity structure), and not a trace-seam witness count. Necessity is encoder injectivity on the 2^319 normalized parity patterns, i.e. no message type with fewer than 2^319 values works; the attained message is the normalized pattern type itself."
+}
