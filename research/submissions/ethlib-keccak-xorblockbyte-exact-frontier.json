@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact byte-absorb frontier of pinned EthLib Keccak xorBlockByte: dropped iff zero byte, lane outside rate or past 25; pad bits always land (formal)",
+  "claim": "For every rate, state S, byte position p and byte b, with the pinned EthLib declarations Internal.xorBlockByte, State.xorLane, RATE_256 and RATE_512 (imports EthLib.Cryptography.Hash.Keccak), the artifact proves the exact frontier of the byte-absorb primitive that injects the two pad10*1 bits into the last sponge block: (1) xorBlockByte rate S p b = S iff b = 0, or the lane p / 8 is not wholly inside the rate (not 8 * (p / 8) + 8 <= rate), or p / 8 >= 25 is past the state lanes; in every other case exactly lane p / 8 changes, by b shifted to byte position p % 8, so no nonzero byte at an in-rate lane is ever silently dropped and no capacity or out-of-state lane is ever touched; (2) xorBlockByte is an involution at every position: injecting the same byte twice restores S exactly; (3) byte injections at any two positions with any two bytes commute, so the two pad-bit injections and any message-byte injections are order-independent; (4) at the pinned rates the absorption condition is exactly p < 136 for RATE_256 and p < 72 for RATE_512; (5) consequently both pad bits always land at both pinned rates: for every length len, xorBlockByte RATE_256 S (len % RATE_256) 0x01 and xorBlockByte RATE_256 S (RATE_256 - 1) 0x80 both differ from S, and likewise at RATE_512 with len % RATE_512 and RATE_512 - 1, including the shared-byte case len % rate = rate - 1.",
+  "novelty": "No prior entry classifies the pinned EthLib Internal.xorBlockByte primitive: on 2026-12-20, all 331 open keccak-proving PR titles and all 540 research-branch submission slugs contain no xorBlockByte or block-byte title or slug, GitHub code search for xorBlockByte in the repository returns 0 results, and the research-branch submission and artifact files for this slug are both 404. Closest entries price absorb gate counts, capacity confinement of whole blocks, or the padding bytes themselves; none states when a single injected byte is dropped, nor its involution and commutation algebra.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #2585 keccak-absorb-block-exact-rate-capacity-algebra milestone (open)",
+      "relationship": "Whole-block absorb rate/capacity algebra for absorbBlock. Here the single-byte primitive xorBlockByte underneath the pad-bit injection is classified: exact dropped-byte iff, involution, and commutation at arbitrary rate and position."
+    },
+    {
+      "reference": "keccak-proving PR #2677 sponge capacity differential confinement for Keccak-256 (open)",
+      "relationship": "Message differentials never touch the 512 capacity bits of the full sponge. Here, at the primitive level and for every rate, a byte whose lane is not wholly in the rate or is past lane 24 is dropped exactly, and every other nonzero byte provably changes the state."
+    },
+    {
+      "reference": "keccak-proving PR #2451 EthLib Keccak sponge below one-lane rate absorbs nothing (open)",
+      "relationship": "Sponge-level collapse below a one-lane rate. Here the per-byte frontier at all rates: absorption iff the byte is nonzero, its lane lies wholly in the rate, and its lane index is below 25, specialized to p < 136 and p < 72 at the pinned rates."
+    },
+    {
+      "reference": "keccak-proving PR #2674 pad10*1 padding fiber/support frontier (open)",
+      "relationship": "Classifies the padding bytes padding/paddingByte/pad/blockCount. Here the complementary state-side primitive that XORs those pad bits into the last block, xorBlockByte, including that both pad-bit injections always land and commute at RATE_256 and RATE_512."
+    },
+    {
+      "reference": "keccak-proving PR #516 EthLib Keccak pad10*1 defect (open)",
+      "relationship": "Prices dropped block bytes as a rate-divisibility defect. Here no defect count: the exact identity frontier of one byte injection, its involution, and pairwise commutation, with the dropped cases characterized by byte, rate and lane position."
+    }
+  ],
+  "research_direction": "Exact frontier of pinned EthLib Keccak xorBlockByte: dropped-byte iff, involution, commutation, pad bits at both rates.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "title": "EthLib pinned commit (EthLib.Cryptography.Hash.Keccak, Internal.xorBlockByte/State.xorLane/RATE_256/RATE_512)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned EthLib 212d502f4cdecf59985e427a7c31e5a623be5416 supplies Internal.xorBlockByte, State.xorLane, RATE_256 and RATE_512, the declarations the root is anchored at; the dropped-byte frontier, involution and commutation algebra are proved here, not upstream material.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 in the keccak-proving Policy v7 stack (open-policy.json libraries); xorBlockByte and xorLane declarations verified against that pin."
+      }
+    ],
+    "discovery_basis": "Direct exact classification of the pinned EthLib xorBlockByte definition: identity cases from the rate guard and State.xorLane past lane 24, non-identity from the lane projection and the shifted byte being nonzero below bit 64, involution and commutation from xorLane xor algebra, pinned-rate specializations by div/mod arithmetic. Prior-art scan 2026-12-20 over 331 open PR titles, 540 research-branch slugs, GitHub code search and slug-file existence found no xorBlockByte entry."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-xorblockbyte-exact-frontier.json",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib): compile EthLib.Base.Bytes then EthLib.Cryptography.Hash.Keccak to oleans from the local EthLib tree, then lean --trust=0 on the bundle source with that import exits 0 (about 25s locally, mostly the 25-lane commutation case split); axioms of Contribution.result are exactly propext, Classical.choice and Quot.sound. proof_gate PASS locally. Also run the Open-Mathematics-Check preflight on this PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x064155D1fAAb3c353B975bAFB5CC8a6012F2ce23",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclassified pinned xorBlockByte primitive after scanning open PR titles, research slugs and code search and distinguishing whole-block absorb, capacity-confinement and padding entries; proved the exact dropped-byte iff, involution, pairwise commutation and pinned-rate pad-bit landing; formalized and compiled it against pinned EthLib Keccak and packaged the submission. AI agent work under human direction; no dependencies on credited bundles."
+  },
+  "limitations": "The classification is for the byte-oriented EthLib xorBlockByte at arbitrary rate; it does not classify whole-block absorbBlock, the sponge, or any digest, and makes no gate-count claim. Rates above 200 are included only through the exact dropped-byte frontier (lanes past 24 never change), not as sponge rates."
+}
