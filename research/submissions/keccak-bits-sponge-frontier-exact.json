@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib KeccakBits bit-sponge exact frontier: block count, one-block pre-state, empty sparse/truncation, keccak256/512 thresholds (formal)",
+  "claim": "For the pinned EthLib KeccakBits bit-level sponge (FIPS 202 Algorithms 8/9), the composition absorbAll/sponge is classified exactly at every positive bit rate r. The padded message has length r*((8*size+1)/r+1), so absorbAll applies the permutation exactly (8*size+1)/r+1 times, and one block iff 8*size+1<r. In the one-block regime absorbAll is the permutation of the explicit pre-state whose bit at linear index i is the message bit for i<8*size, true exactly at i=8*size and i=r-1, and false elsewhere, so every capacity bit i>=r vanishes before the permutation. The empty message at rate r>=2 has sparse pre-state with true bits exactly {0,r-1}; above the 1600-bit width the final pad bit is dropped and the true set collapses to {0}, while at the degenerate rate 1 the empty message takes two permutations with an index-0 flip between them. The bit-model keccak256 (rate 1088) is one block iff size<=135 and two blocks iff 136<=size<=271, keccak512 (rate 576) is one block iff size<=71 and two blocks iff 72<=size<=143, each equal to squeezeBytes of absorbAll, and sponge output is prefix-stable in the output length.",
+  "novelty": "Three-gate scan 2026-12-20: live bricks index (504 keccak bricks) symbol absorbAll matches 0 and squeezeBytes matches only an unrelated own definition (#578); evidence index (1917 entries) titles contain no absorbAll, KeccakBits sponge, bit-level sponge or squeezeBytes result; GitHub PR search in MuncleUscles/keccak-proving for quoted \"absorbAll\" returns only closed #768 (GKR link check, different statement), \"KeccakBits absorbAll frontier\" and \"absorbAll frontier\" return 0, and the slug artifact/submission files are 404/404 on research. Nearest neighbours are open #2393 (KeccakBits state serialization/ofString fibers), closed #2276 (KeccakBits pad10*1 codec), closed #2109 (single-block absorb fiber), closed #2243 (squeeze aliasing/outputByte period) and open #2691 (VCVio absorb padByte boundary), none of which states the absorbAll block-count formula, the one-block pre-permutation state classification, the empty-message sparse/truncation/rate-1 behaviour, or the bit-model keccak256/512 block thresholds.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2393: Exact EthLib KeccakBits state-serialization frontier",
+      "relationship": "Classifies ofString/stateBit serialization fibers. This submission classifies the sponge composition absorbAll/sponge built on the same model: block count, pre-state, thresholds."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #2276: EthLib KeccakBits pad10*1 exact frontier",
+      "relationship": "Classifies the padding codec itself. This submission goes through absorbAll: how many permutations run, the exact pre-permutation state in the one-block regime, and where the pad bits land after absorption."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #2109: EthLib KeccakBits absorb exact fiber law",
+      "relationship": "Single-block absorb fiber/injective iff rate at most 1600. This submission classifies the full absorbAll fold over padded blocks and the rate>1600 empty-message truncation of the final pad bit."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #2243: Exact KeccakBits squeeze aliasing",
+      "relationship": "outputByte period/fiber of the readout. This submission only uses squeezeBytes for the sponge prefix law and the keccak256/512 composition equations."
+    }
+  ],
+  "research_direction": "pad10*1 keccak256 sponge: exact frontier of pinned EthLib KeccakBits bit-level absorbAll/sponge composition (block count, pre-state, thresholds)",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Keccak reserve scan 2026-12-20 with the slot occupied by #2713 (VCVio SHA-3 digest) and the absorb reserve blocked by open #2691: the pinned EthLib Proofs.Models.KeccakBits absorbAll/sponge/keccak256/keccak512 declarations were found unclaimed by the three-gate scan while the neighbouring pad codec, absorb fiber, squeeze aliasing and serialization topics are occupied. The frontier was derived from the padded-length arithmetic (blocks = (8*size+1)/r+1), the finRange fold collapse in the one/two-block regimes, the pad10*1 bit positions in the pre-permutation state, the 1600-bit index bound for truncation, and the squeezeBytes ofFn prefix law.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits bit-level FIPS 202 model (permutation, padding, absorbAll, sponge, keccak256/512)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines messageBits, padding, padded, absorb, absorbAll, squeezeBytes, sponge and the bit-model keccak256/keccak512 at the pinned revision; the root theorem is stated directly over those definitions.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416 named in the keccak-proving policy libraries; the zero-import module was compiled from that revision for the hosted-equivalent check."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving",
+        "title": "keccak-proving research ledger and pull requests",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Priority scan target: live bricks symbols, evidence index titles and open/merged PR titles searched for absorbAll, KeccakBits sponge and squeezeBytes before choosing this statement.",
+        "priority_evidence": "2026-12-20 scan: live bricks 504 with absorbAll 0 matches; evidence index 1917 titles with no absorbAll/KeccakBits sponge; PR quoted absorbAll only closed #768, absorbAll frontier 0, slug files 404/404 on research."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-bits-sponge-frontier-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-bits-sponge-frontier-exact.json --lean. Locally the source was compiled hosted-equivalently (import Init, import EthLib.Cryptography.Proofs.Models.KeccakBits, source wrapped in namespace B_<hash>) against EthLib compiled from pinned revision 212d502f with lean --trust=0, exit 0, axioms [propext, Classical.choice, Quot.sound], no sorry/native_decide; KeccakBitsSpongeFrontier.result is the root theorem."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1F6D3A6E9dbE4F3c5F9839120B0F8E8c8410BaB0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Identified the unclaimed pinned EthLib KeccakBits absorbAll/sponge composition in the three-gate scan, derived the block-count formula, one-block pre-permutation state classification, empty-message sparse/truncation/rate-1 behaviour, bit-model keccak256/512 block thresholds and sponge prefix law, and formalized all parts in Lean 4.36 against the pinned EthLib module."
+  },
+  "limitations": "Only the pinned EthLib KeccakBits bit-model sponge composition is classified; equivalence with the lane implementation, absorb/squeeze fiber laws, serialization, and any AND-gate, collision or indifferentiability bound are not claimed. The permutation is treated as the model's own round fold and is not unfolded; sharpness is in the block thresholds and pad-bit positions, not injectivity of the permutation or of the digests."
+}
