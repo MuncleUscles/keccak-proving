@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact VCVio Keccak sponge-domain frontier: rate-zero collapse, pad-byte merge fiber, SHA-3/SHAKE separation, sharp squeeze threshold",
+  "claim": "VcvioKeccakSpongeDomain.main, Lean 4.36, import VCVio.Algorithms.Keccak (VCVio@de1c84d6). For every input, 0 hypotheses beyond the stated size conditions: (1) rate-zero collapse: absorb input 0 p = Array.replicate 25 0 for every pad byte p, so at rate 0 neither message nor domain byte is read; (2) pad-byte merge fiber: whenever rate - input.size % rate = 1 (exactly one padding byte, i.e. input.size % rate = rate - 1 at positive rate), absorb input rate p = absorb input rate q for all p q with p ||| 0x80 = q ||| 0x80, and in particular absorb input rate p = absorb input rate (p ^^^ 0x80) with p ^^^ 0x80 ≠ p, so the domain byte is read only through its low 7 bits merged with the final pad bit; (3) at rate 1 the merge is unconditional; (4) domain separation at rate 136 is exactly the pad byte: keccak256, sha3Digest256 and shake256 at 32 bytes are squeeze (absorb input 136 p) 32 for p = 0x01, 0x06, 0x1f respectively, and at input.size % 136 = 135 they equal the same squeeze with merged pad bytes 0x81, 0x86, 0x9f; (5) sharp squeeze-block threshold: shake128 input n = squeeze (absorb input 168 0x1f) n for all n ≤ 168 and shake256 input n = squeeze (absorb input 136 0x1f) n for all n ≤ 136, while at n = 169 resp. 137 the output is the full first block appended with squeeze (f1600 state) 1, so one extra permutation enters exactly past the rate; (6) squeezeXof s 0 n = ByteArray.empty for every state and length.",
+  "novelty": "GitHub issue search on MuncleUscles/keccak-proving (2026-12-20) returns 0 PRs for sha3Digest224, 0 for sha3Digest512, 0 for sha3Digest and 0 for VCVio shake; the local novelty index returns 0 for squeezeXof and shake128. The pinned VCVio SHA-3/SHAKE/Keccak digest entrypoints have no prior exact frontier. Nearest neighbours: open #2581 (VCVio array-state normalization: input width of round/f1600/absorb, not the rate or domain byte), open #2528 (VCVio squeeze lane split and read set on a fixed state), closed #2169 (VCVio XOF block-semigroup and state continuation, not the digest domain bytes or the rate-zero collapse), closed #1165 (FIPS 202 parameter census of rates/capacities, not the pinned entrypoints' merge fiber or squeeze threshold), open #516 (EthLib pad10*1 rate defect in a different library and entrypoint). Present result is the missing domain frontier of the pinned VCVio sponge: exactly when the rate and the domain pad byte are read, the one-padding-byte merge fiber, and the sharp output length at which a second permutation enters SHAKE.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Algorithms/Keccak.lean",
+      "relationship": "Pinned upstream: defines absorb/squeeze/squeezeXof and the keccak256, sha3Digest224/256/384/512, shake128 and shake256 entrypoints, proving only output sizes. Present result adds the exact rate/domain-byte read frontier, merge fiber and squeeze-block threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2581",
+      "relationship": "Open neighbour: VCVio Keccak array-state normalization, output width and input-lane dependence of round/f1600/absorb. Present result instead classifies the rate parameter and domain pad byte of absorb and the SHAKE output-length threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2528",
+      "relationship": "Open neighbour: VCVio Keccak squeeze lane split, zero-tail defect, fiber and read set for squeeze on a fixed state. Present result is about absorb's rate/domain inputs and when squeezeXof crosses into a second permuted block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2169",
+      "relationship": "Closed neighbour: VCVio Keccak XOF squeeze block-semigroup and state-continuation law for SHAKE128/256. Present result adds the digest entrypoints' domain separation, the pad-byte merge fiber and the rate-zero collapse, which the semigroup law does not state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1165",
+      "relationship": "Closed neighbour: FIPS 202 SHA-3/SHAKE parameter census of rates, capacities, alignment and suffix separation. Present result is about the pinned VCVio entrypoints themselves: exactly when their rate and suffix byte are read and when a second permutation enters."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 defines the sponge, pad10*1 with delimited suffix, SHA-3 and SHAKE rates. Present result is about the pinned implementation's exact behaviour at rate 0, at one padding byte, and past one squeeze block."
+    }
+  ],
+  "research_direction": "Keccak sponge domain exactness: rate and delimited-suffix read frontier for pad10*1 keccak256, SHA-3 and SHAKE over the pinned VCVio stack",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-20 before submission: local novelty index 0 for squeezeXof/sponge-domain; GitHub search squeezeXof found open #2706 (VCVio squeeze readout lane-split/fiber, distinct from absorb pad-byte merge fiber, rate-zero collapse and SHA-3/SHAKE domain separation here), closed #2169/#2528 distinguished in prior_art. Pinned source: https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Algorithms/Keccak.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-keccak-sponge-domain-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/vcvio-keccak-sponge-domain-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['VCVio.Algorithms.Keccak']) compiles with lean --trust=0 and #print axioms VcvioKeccakSpongeDomain.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS 2026-12-19)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact sponge-domain frontier of VCVio.Algorithms.Keccak absorb/squeezeXof and its keccak256, sha3Digest256, shake128 and shake256 entrypoints: rate-zero total collapse, the one-padding-byte domain-byte merge fiber p ~ p ^^^ 0x80 with the rate-1 unconditional case, rate-136 domain separation as exactly the pad byte with merged values 0x81/0x86/0x9f at size % 136 = 135 and the sharp SHAKE squeeze-block threshold at n = rate with the second-permutation decomposition at rate + 1; swept keccak-proving PRs and the local novelty index for sha3Digest/shake/squeezeXof prior art."
+  },
+  "limitations": "Domain and threshold classification only: this does not prove injectivity of absorb or f1600, so it does not show distinct pad bytes give distinct digests away from the merge case, does not evaluate any digest, and says nothing about byte-level read sets inside a rate block or about rates above the 200-byte state width."
+}
