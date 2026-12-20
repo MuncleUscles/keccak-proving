@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak Lanes4/Lanes2 read frontier: zero-extended 32/16-byte window at every offset, fiber/collapse iff, sharp past end",
+  "claim": "EthlibKeccakLanesReadOffset.main, Lean 4.36, import EthLib.Cryptography.Hash.Keccak (EthLib@212d502f). For every ByteArray b c and every offset, 0 hypotheses: (1) exact zero-extended window: (Lanes4.read b offset).bytes is the Vector.ofFn of byteAtOrZero b (offset+j) for j<32 and (Lanes2.read b offset).bytes is the same for j<16, with no offset+32<=b.size side condition, so bytes past the end of b read as zero and bytes before offset or at offset+32 and beyond are never read; (2) exact fiber: Lanes4.read b offset = Lanes4.read c offset iff byteAtOrZero b (offset+j) = byteAtOrZero c (offset+j) for all j<32, and Lanes2.read b offset = Lanes2.read c offset iff the same agreement for all j<16; (3) exact zero classification: Lanes4.read b offset = <0,0,0,0> iff all 32 window bytes are zero, and Lanes2.read b offset = <0,0> iff all 16 window bytes are zero; (4) collapse past the end: b.size <= offset implies both reads are zero, and this is sharp at the first past-end byte: Lanes4.read (b ++ #[1]) b.size and Lanes2.read (b ++ #[1]) b.size are both nonzero for every b; (5) prefix-shift invariance: for every a, Lanes4.read (a ++ b) (a.size+offset) = Lanes4.read b offset and Lanes2.read (a ++ b) (a.size+offset) = Lanes2.read b offset, so the read depends only on the zero-extended window starting at offset.",
+  "novelty": "GitHub issue search on MuncleUscles/keccak-proving (2026-12-21) returns 2 PRs for Lanes4.read, 2 for Lanes2.read and 0 for byteAtOrZero keccak lanes; the local novelty index returns 0 for byteAtOrZero, Lanes4.read, Lanes2.read and zero-extension. Nearest neighbours: closed #947 (Lanes4 read/write are two-sided inverses on the 32-byte window, i.e. offset 0 on an exactly-32-byte buffer, not arbitrary offsets or past-end zero extension), closed #1685 (Lanes2 128-bit byte bijection and read/write inverses, again the exact-size window), open #2877 (squeeze256/squeeze512 readout semantics on a state, not the Lanes2/Lanes4 buffer readers). Upstream itself only proves (Lanes4.read b offset).bytes = readBytes b offset 32 under the side condition offset+32<=b.size. Present result removes that side condition at every offset and classifies the exact fiber, zero set, past-end collapse with sharpness at the first past-end byte, and prefix-shift invariance of both pinned readers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream: defines Lanes2.read/Lanes4.read as Internal.laneAt at offset, offset+8, ... and Lanes2.bytes/Lanes4.bytes; its proof library only identifies the read bytes under offset+16/32<=b.size. Present result classifies every offset with zero extension past the end."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/947",
+      "relationship": "Closed neighbour: Lanes4 read/write are two-sided inverses on the 32-byte window. Present result is the arbitrary-offset regime: fiber, zero set, past-end collapse and sharpness, prefix shift."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1685",
+      "relationship": "Closed neighbour: EthLib Lanes2 128-bit frontier, byte bijection and read/write inverses on the exact-size window. Present result covers Lanes2.read at every offset into an arbitrary buffer, jointly with Lanes4.read."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2877",
+      "relationship": "Open neighbour: squeeze256/squeeze512 readout semantics on a Keccak state. Present result is about the buffer readers Lanes4.read/Lanes2.read and their zero-extended window, not state squeeze."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 Appendix B.1 fixes the little-endian byte order within lanes that Lanes2/Lanes4 read and write. Present result classifies the pinned readers' exact behaviour at and past the end of the buffer."
+    }
+  ],
+  "research_direction": "Keccak sponge readout exactness: zero-extended digest-window readers Lanes4.read/Lanes2.read of the pinned EthLib stack at arbitrary offsets",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-21 before submission: local novelty index byteAtOrZero/Lanes4.read/lanes-read 0 hits; GitHub all-state Lanes4.read only open #2877 squeeze readout and closed #947 exact-size window, byteAtOrZero only unrelated closed #2310; neighbours distinguished in prior_art. Replaces invalid #2741 with a distinct family. Pinned source: https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-lanes-read-offset-zero-extension-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccak-lanes-read-offset-zero-extension-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Keccak', 'Mathlib.Tactic.IntervalCases', 'Mathlib.Data.UInt']) compiles with lean --trust=0 and #print axioms EthlibKeccakLanesReadOffset.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS 2026-12-19)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact all-offset frontier of EthLib Lanes4.read and Lanes2.read: bytes equal the zero-extended 32/16-byte window byteAtOrZero b (offset+j) with no size side condition, fiber iff window agreement, zero iff window all zero, collapse iff past the end in the sharp sense that appending a single 1 byte at b.size makes both reads nonzero, and prefix-shift invariance under concatenation; swept keccak-proving PRs and the local novelty index for Lanes4.read/Lanes2.read/byteAtOrZero prior art."
+  },
+  "limitations": "Readout classification only: this does not evaluate keccak256/keccak512, does not show the digest lanes of a squeezed state agree with any particular buffer, and says nothing about offsets inside the sponge absorb path or about readers wider than the 32-byte digest window."
+}
