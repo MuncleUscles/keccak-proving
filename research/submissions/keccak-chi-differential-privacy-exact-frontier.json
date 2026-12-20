@@ -1,0 +1,95 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact differential-privacy frontier of EthLib Keccak chi row mask release: ln 9 iff no three consecutive coordinates (formal)",
+  "claim": "Exact differential-privacy frontier for releasing selected coordinates of a Keccak chi row under randomized response, anchored to the pinned EthLib chi: a row x<32 is placed in the first five lanes of an EthLib state and component i is bit i read back from EthLib.Cryptography.Hash.Keccak.chi. For a release mask T<32 and outcome y<32, the weight W in the statement is 3 raised to the number of released coordinates i in T where the chi component of x agrees with y; this is the unnormalized probability of outcome y when each released bit is flipped independently with probability 1/4, so outcome probabilities are W divided by 4^(popcount T). Neighbouring rows differ in one coordinate j<5, x versus x xor 2^j. Predicate C T says T contains three cyclically consecutive coordinates, and D T is 3 when C T holds and min(popcount T,2) otherwise. Theorem ChiDP.result: (1) for every mask, neighbouring pair and outcome, W at x is at most 3^(D T) times W at the neighbour, so the release is ln(3^(D T))-differentially private; (2) the exponent D T is sharp, attained by some neighbouring pair and outcome for every mask; (3) the release is ln 9-differentially private if and only if T contains no three cyclically consecutive coordinates, and ln 3-differentially private if and only if T releases at most one coordinate. In particular releasing the full chi row costs exactly ln 27, releasing any two coordinates costs exactly ln 9, and the jump from ln 9 to ln 27 is caused precisely by three consecutive released coordinates, matching the three components a single input flip can move.",
+  "novelty": "Keccak chi has been priced by AND gates and circuit timing, fault masking, energy encodings, broadcast index coding, partial-coordinate observability of its iterates, canalizing restrictions and statistical independence of output masks from input masks, and its components have been studied through sensitivity and certificates, avalanche derivatives and linear structures, but the differential-privacy cost of releasing chi output coordinates has not been classified: searches of open and merged PRs on 2026-12-20 for differential privacy, randomized response, Laplace mechanism and local differential return no hits in keccak-proving. The result is an exact dichotomy with a sharp exponent, not a parameter adjustment: under randomized response with flip probability 1/4, the privacy loss of a release mask is ln(3^(D T)) with D T equal to 3 exactly when the mask contains three cyclically consecutive coordinates and min(popcount T,2) otherwise, so ln 9 privacy holds if and only if no three released coordinates are consecutive and ln 3 privacy holds if and only if at most one coordinate is released. This separates a privacy guarantee for a noisy release mechanism, where neighbouring input rows must induce close outcome distributions for every outcome, from sensitivity and certificate questions about how many output bits one flip can move in the worst case, from correlation immunity, where selected output bits are jointly uniform given selected input bits with no noise and no neighbouring-row ratio, and from observability, where an observer watching iterate coordinates tries to identify the starting row exactly.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving merged PR #1789: keccak-chi-arrival-delay-frontier (credited)",
+      "relationship": "Exact arrival-delay frontier for AND circuits computing chi. Circuit timing does not address privacy loss of a noisy release of chi coordinates under neighbouring input rows."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2631: keccak-chi-correlation-immunity-exact-frontier",
+      "relationship": "Closest statistical neighbour: selected output bits jointly uniform given selected input bits iff the masks are disjoint. Correlation immunity is exact independence with no noise; here a randomized-response release is classified by the worst outcome-probability ratio between neighbouring rows, and the frontier is three consecutive released coordinates."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2439: keccak-chi-observability-exact-dichotomy",
+      "relationship": "Which coordinate masks observed over chi iterates identify the starting row. Observability is exact identifiability over time; differential privacy bounds how much one coordinate change can shift a noisy outcome distribution in a single release."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2428: Exact index-coding frontier of EthLib Keccak chi row",
+      "relationship": "Broadcast index-coding frontier: receivers with side information decoding demanded chi components. Decoding demands are not neighbouring-row outcome ratios and no privacy exponent is classified there."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2601: Exact canalizing-permutive frontier of Keccak chi components (liuyucc01)",
+      "relationship": "Competing open PR occupying the canalizing/permutive family. Canalizing asks whether fixing input coordinates forces a restricted component to have a canalizing variable; the present release mechanism, neighbouring relation and ln 9 versus ln 27 dichotomy are unrelated."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2397: Exact certificate and block-sensitivity frontier of one Keccak-f[1600] round bit",
+      "relationship": "Certificate and block-sensitivity frontier for a full-round bit. Sensitivity counts output movement under flips; this result prices a randomized-response release of one chi row mask, with sharp outcome ratios and an exact mask classification by three consecutive coordinates, which sensitivity alone does not state."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2508: Exact SAC/BIC dichotomy for EthLib Keccak chi avalanche",
+      "relationship": "Strict avalanche and bit-independence criteria for single-bit input flips. Derivative balance under differences does not bound outcome-probability ratios of a noisy release between neighbouring rows."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving merged PR #1300: keccak-chi-differential-readout-exact-and",
+      "relationship": "Nearest merged slug by title: differential readout AND frontier for chi under input differences. That prices gate cost of derivative readout; here neighbouring rows induce randomized-response outcome distributions and the exact privacy exponent is classified by three consecutive released coordinates."
+    }
+  ],
+  "research_direction": "Keccak chi differential privacy: exact randomized-response mask-release frontier by three-consecutive-coordinate structure",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative Keccak-f[1600] chi step whose row components are released here.",
+        "priority_evidence": "FIPS 202, chi step definition."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib: Ethereum specification library in Lean (pinned Keccak module)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned upstream library whose EthLib.Cryptography.Hash.Keccak.chi and State declarations anchor the root statement.",
+        "priority_evidence": "Track open-policy.json libraries entry for EthLib at commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      },
+      {
+        "reference": "https://doi.org/10.1007/11681878_14",
+        "title": "Calibrating Noise to Sensitivity in Private Data Analysis",
+        "authors": [
+          "Cynthia Dwork",
+          "Frank McSherry",
+          "Kobbi Nissim",
+          "Adam Smith"
+        ],
+        "relationship": "Differential privacy: outcome probabilities under neighbouring inputs differ by a bounded factor, here classified exactly for randomized-response release of a chi row mask.",
+        "priority_evidence": "Dwork, McSherry, Nissim and Smith, definition of epsilon-differential privacy."
+      }
+    ],
+    "discovery_basis": "Open and merged PR searches on 2026-12-20 for differential privacy, randomized response, Laplace mechanism, local differential, pseudorandom and Markov returned zero hits in keccak-proving; privacy matched only a private information retrieval item and an MPC-in-the-head item, and sensitivity matched certificate/block-sensitivity items for round bits. Neighbouring occupied families checked and avoided include arrival-delay, correlation immunity, observability, index coding, canalizing/permutive (open PR #2601), sensitivity/certificate, avalanche/SAC, linear structures, differential/DDT/boomerang, division property, cube superpoly, pebbling/reversible/Toffoli/ancilla, R1CS/lookup/sumcheck, masking/probing, Walsh/Fourier, branch number, symmetry/automorphism, polymorphism, approximate degree, garbled/Beaver, TFHE, tensor rank, GF(32), stuck-at, OBDD, LUT, AIG/XAG, CNF/DNF, majority, teaching/VC/matroid, transparency, multicollision, list decoding and streaming."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-differential-privacy-exact-frontier.json",
+    "reproduce": "Run `pnp check research/submissions/keccak-chi-differential-privacy-exact-frontier.json --lean`; selected theorem is `ChiDP.result`. Imports [EthLib.Cryptography.Hash.Keccak] from the pinned EthLib; verified locally with Lean 4.36.0, lean --trust=0 -DwarningAsError=true, axioms propext/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the unoccupied differential-privacy frontier, wrote the Lean proof and drafted this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "One chi row with the row placed in the first five lanes and components read back from the pinned EthLib chi; neighbouring rows differ in exactly one of the five coordinates, the release is the mask T of chi components under independent randomized response with flip probability 1/4 per released bit, expressed by the integer weight W, and the privacy loss is the exact worst outcome ratio. Differential privacy of the full 1600-bit state, of chi iterates, under other neighbouring relations or noise mechanisms, and approximate (epsilon,delta) guarantees are not claimed."
+}
