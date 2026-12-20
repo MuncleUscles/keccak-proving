@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\nopen EthLib.Cryptography.Hash.Keccak\nnamespace Contribution\ntheorem rc_collision (ir jr : Fin ROUNDS) :\n    RC[ir] = RC[jr] ↔ ir = jr ∨ (ir.val = 5 ∧ jr.val = 22) ∨\n      (ir.val = 22 ∧ jr.val = 5) ∨ (ir.val = 6 ∧ jr.val = 20) ∨\n      (ir.val = 20 ∧ jr.val = 6) := by\n  revert ir jr; decide\ntheorem rc_ne_zero (ir : Fin ROUNDS) : RC[ir] ≠ 0 := by\n  revert ir; decide\ntheorem result :\n    (∀ ir jr : Fin ROUNDS, RC[ir] = RC[jr] ↔ ir = jr ∨\n      (ir.val = 5 ∧ jr.val = 22) ∨ (ir.val = 22 ∧ jr.val = 5) ∨\n      (ir.val = 6 ∧ jr.val = 20) ∨ (ir.val = 20 ∧ jr.val = 6)) ∧\n    (∀ (ir jr : Fin ROUNDS) (A : State), iota ir A = iota jr A ↔\n      ir = jr ∨ (ir.val = 5 ∧ jr.val = 22) ∨ (ir.val = 22 ∧ jr.val = 5) ∨\n      (ir.val = 6 ∧ jr.val = 20) ∨ (ir.val = 20 ∧ jr.val = 6)) ∧\n    (∀ (ir : Fin ROUNDS) (A : State), iota ir A ≠ A) := by\n  refine ⟨fun ir jr => rc_collision ir jr, ?_, ?_⟩\n  · intro ir jr A\n    constructor\n    · intro h\n      have h0 : A.a0 ^^^ RC[ir] = A.a0 ^^^ RC[jr] := congrArg State.a0 h\n      exact (rc_collision ir jr).mp ((UInt64.xor_right_inj A.a0).mp h0)\n    · intro h\n      have hrc : RC[ir] = RC[jr] := (rc_collision ir jr).mpr h\n      show iota ir A = iota jr A\n      unfold iota\n      rw [hrc]\n  · intro ir A h\n    have h0 : A.a0 ^^^ RC[ir] = A.a0 := congrArg State.a0 h\n    have : RC[ir] = 0 := by\n      have h1 : A.a0 ^^^ RC[ir] = A.a0 ^^^ 0 := by\n        rw [h0]; exact (UInt64.xor_zero (a := A.a0)).symm\n      exact (UInt64.xor_right_inj A.a0).mp h1\n    exact rc_ne_zero ir this\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
