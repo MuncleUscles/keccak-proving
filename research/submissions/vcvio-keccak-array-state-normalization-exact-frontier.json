@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact VCVio Keccak array-state normalization frontier: round, f1600 and absorb always 25 lanes, tail dropped, missing lanes zero-filled",
+  "claim": "VcvioKeccakNormalization.main, Lean 4.36, import VCVio.Algorithms.Keccak (VCVio@de1c84d6). For the pinned VCVio Keccak-f[1600] array entrypoints, with no size hypothesis anywhere: (1) (round s rc).size = 25 for every array s and round constant rc; (2) (f1600 s).size = 25 for every s; (3) (absorb input rate padByte).size = 25 for every message, rate and pad byte; (4) round and f1600 depend on the input array only through its first 25 default lanes: if s.getD i 0 = t.getD i 0 for all i < 25 then round s rc = round t rc and f1600 s = f1600 t; (5) every input has the same round and f1600 output as its 25-lane normalization Array.ofFn (fun i : Fin 25 => s.getD i.val 0); (6) tail dichotomy: if 25 <= s.size then appending any tail changes neither round nor f1600 output; (7) zero-fill dichotomy: if s.size <= 25 then appending Array.replicate (25 - s.size) 0 changes neither output; (8) at s.size = 25 the normalization is s itself. No other hypotheses.",
+  "novelty": "GitHub issue search on MuncleUscles/keccak-proving (2026-12-20) returns 0 PRs for VCVio normalization and 0 for zero-filled Keccak; the local novelty index returns 0 for normalization. The nearest neighbours are open #2535 (VCVio round iota separation, exact output width and constant recoverability, which does not classify input-array normalization), open #2528 (VCVio squeeze lane split and read set, the output side), closed #1879 (VCVio/EthLib round equivalence on 25-lane states) and closed #2169 (SHAKE XOF squeeze semigroup). The present result is the missing input-side exact frontier: round, f1600 and absorb normalize every array state to exactly 25 lanes, lanes past 24 are never read, and missing lanes below 25 are read as zero, with the tail/zero-fill dichotomy at width 25.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Algorithms/Keccak.lean",
+      "relationship": "Pinned upstream: defines rhoLUT/piLUT/roundConstants/rotl64/round/f1600/absorb/squeeze and the SHAKE/SHA-3/Keccak domains, proving only squeeze and digest sizes. Present result adds the exact input-array normalization frontier for round, f1600 and absorb."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2535",
+      "relationship": "Open neighbour: VCVio Keccak round iota separation, exact output width and constant recoverability. Present result instead classifies input dependence: only the first 25 default lanes are read, with tail-dropped and zero-filled dichotomies, and covers f1600 and absorb width as well."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2528",
+      "relationship": "Open neighbour: VCVio Keccak squeeze lane split, zero-tail defect, fiber and read set on the output side. Present result is the input side for round/f1600/absorb array states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1879",
+      "relationship": "Closed neighbour: cross-library equivalence of VCVio array round/f1600 with EthLib structure round/keccakF lane by lane on 25-lane states. Present result needs no EthLib comparison and covers arbitrary-width input arrays, where the equivalence does not apply."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 defines Keccak-f[1600] on a 1600-bit state of 25 lanes and the sponge absorb phase. Present result is about the pinned array implementation's exact behaviour off that width."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] array entrypoint exactness: input-state width normalization for round, f1600 and sponge absorb over the pinned VCVio stack",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-20 before submission: local novelty index (normalization 0) plus GitHub open/merged/closed search repo:MuncleUscles/keccak-proving VCVio normalization 0 hits; nearest neighbours open #2535/#2528 and closed #1879/#2169 distinguished in prior_art. Replaces merit-rejected #2352. Pinned source: https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Algorithms/Keccak.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-keccak-array-state-normalization-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/vcvio-keccak-array-state-normalization-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['VCVio.Algorithms.Keccak']) compiles with lean --trust=0 and #print axioms VcvioKeccakNormalization.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS 2026-12-19)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact input-width normalization frontier of VCVio.Algorithms.Keccak round/f1600/absorb: unconditional 25-lane output width for all three entrypoints, dependence only on the first 25 default lanes, normalization to the 25-lane ofFn form, tail-dropped and zero-filled dichotomies at width 25, and identity of the normalization at exactly 25 lanes; swept keccak-proving PRs and the local novelty index for normalization/zero-fill prior art."
+  },
+  "limitations": "Normalization only: this classifies which input lanes are read and the output width, but does not prove injectivity or a fiber law on 25-lane states, does not evaluate any digest, and says nothing about absorb byte-level read sets inside the rate or about rates above the 200-byte state width."
+}
