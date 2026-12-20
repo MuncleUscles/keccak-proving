@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact permutation-call frontier of pinned EthLib Keccak spongeAbsorb: blockCount calls, sharp rate-multiple jump, padded size, exact read points (formal)",
+  "claim": "For the pinned EthLib declarations Internal.stateBeforeLastPermutation, Internal.spongeAbsorb, Internal.keccak256Read, keccak256LanesWith, keccak256ToLanesWith, keccak256With, blockCount, pad, padding and RATE_256 (imports EthLib.Cryptography.Hash.Keccak), the artifact proves the exact permutation-call frontier of the absorbing phase of FIPS 202 Algorithm 8: (1) running the permutation action in a counting state monad that applies g and increments a counter, stateBeforeLastPermutation has made exactly len / rate calls before the last permutation and spongeAbsorb makes exactly blockCount rate len calls in total, for every g, rate, suffix, len and lane reader; (2) for rate > 0, blockCount rate len = len / rate + 1, it equals 1 iff len < rate, it equals n + 1 iff n * rate <= len < (n + 1) * rate, and extending the message by one byte raises the count by exactly 1 iff rate divides len + 1 and by 0 otherwise, so the call count jumps exactly at rate multiples and nowhere else; (3) the padded message has exactly (pad rate msg).size = blockCount rate msg.size * rate bytes, with padding size between 1 and rate inclusive; (4) in an arbitrary monad only the read points k * rate + 8 * i with k <= len / rate, i < 25 and 8 * i + 8 <= rate can matter: two readers agreeing there give identical spongeAbsorb results; (5) the Keccak-256 entry points keccak256Read, keccak256LanesWith, keccak256ToLanesWith and keccak256With each make exactly blockCount RATE_256 calls for their message length (8 * lanes.size for the lane form).",
+  "novelty": "No prior entry classifies the pinned EthLib Internal.spongeAbsorb or Internal.stateBeforeLastPermutation entry points: on 2026-12-21, all 323 open keccak-proving PR titles contain no spongeAbsorb, stateBeforeLast, keccak256Read or last-permutation title, none of the 558 research-branch submission slugs contains spongeabsorb, statebeforelast or blockcount, GitHub code search for spongeAbsorb, stateBeforeLastPermutation and keccak256LanesWith in the repository each returns 0 results, and the research-branch submission and artifact files for this slug are both 404. Closest entries count the absorbBlocks loop given its block number, Hasher256 streaming, monad naturality of the entry points, or classify padding and squeeze; none derives the call count of the whole absorbing phase as blockCount with its sharp rate-multiple jump, the padded size, or the exact read points of spongeAbsorb.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #2833 absorbBlocks block-split exact frontier (open, in judging)",
+      "relationship": "Counts the absorbBlocks loop itself: absorbing n given blocks calls the permutation exactly n times, with a split law and parity fiber. Here the layer above: how many blocks the sponge actually runs, namely len / rate before the last permutation and blockCount rate len = len / rate + 1 in total, where that count jumps, the padded size, and the read points of spongeAbsorb including the last block."
+    },
+    {
+      "reference": "keccak-proving PR #805 EthLib Hasher256 streaming exactness (open)",
+      "relationship": "Hasher-level absorb associativity, digest equals one-shot, and its permutation count for streamed pieces. Here the one-shot absorbing phase itself at arbitrary rate, suffix, len and reader, and the Keccak-256 entry points keccak256Read/keccak256LanesWith/keccak256ToLanesWith/keccak256With."
+    },
+    {
+      "reference": "keccak-proving PR #2775 monad-naturality of keccak256With and keccak256ToLanesWith (open)",
+      "relationship": "Naturality of the entry points across monads. Here their exact permutation-call count blockCount RATE_256 of the message length in a counting monad, which naturality does not state."
+    },
+    {
+      "reference": "keccak-proving credited ethlib-keccak-padding-fiber-support-exact-frontier (merged, PR #2674)",
+      "relationship": "Classifies the padding bytes and their fiber. Here only the size consequences needed for the call count: (pad rate msg).size = blockCount rate msg.size * rate and padding size in [1, rate], tied to the number of permutation calls and its jump at rate multiples."
+    },
+    {
+      "reference": "keccak-proving PR #2879 EthLib KeccakBits bit-sponge exact frontier (open)",
+      "relationship": "Block count and thresholds for the separate KeccakBits bit-level sponge. Here the byte/lane sponge Internal.spongeAbsorb of EthLib.Cryptography.Hash.Keccak with arbitrary suffix and reader."
+    }
+  ],
+  "research_direction": "Exact permutation-call frontier of pinned EthLib Keccak spongeAbsorb: blockCount calls, sharp jump, padded size, read points.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "title": "EthLib pinned commit (EthLib.Cryptography.Hash.Keccak, Internal.spongeAbsorb/stateBeforeLastPermutation/keccak256Read, blockCount/pad/padding/RATE_256)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned EthLib 212d502f4cdecf59985e427a7c31e5a623be5416 supplies Internal.spongeAbsorb, Internal.stateBeforeLastPermutation, Internal.keccak256Read, keccak256LanesWith, keccak256ToLanesWith, keccak256With, blockCount, pad, padding and RATE_256, the declarations the root is anchored at; the call-count frontier, jump classification, padded size and read-point sufficiency are proved here, not upstream material.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 in the keccak-proving Policy v7 stack (open-policy.json libraries), as recorded for the absorbBlocks reserve of 2026-12-21."
+      }
+    ],
+    "discovery_basis": "Open PR titles, research-branch submission slugs and GitHub code search in MuncleUscles/keccak-proving were scanned on 2026-12-21 (323 open titles, 558 slugs, code search spongeAbsorb/stateBeforeLastPermutation/keccak256LanesWith total_count 0 each, slug files 404 on research); the closest entries are the absorbBlocks, Hasher256 streaming, monad-naturality, credited padding and KeccakBits entries distinguished in prior_art, none of which classifies spongeAbsorb."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-spongeabsorb-permutation-count-exact-frontier.json",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib): compile the bundle source assembled after that import with lean --trust=0 against the pinned EthLib oleans; it exits 0 in about 2s locally. Axioms of Contribution.result are propext and Quot.sound, a subset of the allowed propext, Classical.choice and Quot.sound. proof_gate PASS locally. Also run the Open-Mathematics-Check preflight on this PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x064155D1fAAb3c353B975bAFB5CC8a6012F2ce23",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclassified pinned spongeAbsorb/stateBeforeLastPermutation layer after scanning open PR titles, research slugs and code search and distinguishing absorbBlocks, Hasher streaming, monad-naturality, padding and KeccakBits entries; proved the exact call counts len / rate and blockCount rate len, the sharp jump at rate multiples, the padded size, the exact read points including the last block, and the Keccak-256 entry-point counts; formalized and compiled it against pinned EthLib Keccak and packaged the submission. AI agent work under human direction; no dependencies on credited bundles."
+  },
+  "limitations": "The count is for a counting state monad applying a fixed g; the read-point statement is sufficiency in an arbitrary monad, since a general permutation can identify more readers. It does not classify the digest, squeeze, padding bytes beyond size, or gate counts, and rates are arbitrary naturals for the count, positive for the threshold and size statements."
+}
