@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Shear conjugation frontier of Keccak theta-chi-iota: theta becomes slope-t diagonal-parity theta, chi and iota commute, unchanged iff slope zero",
+  "claim": "KeccakShearConjugation.ethlib_shear_conjugation_exact. For every slope t : Fin 5, the shear S_t B[x][y][z] = B[x + t*y][y][z] (inverse B[x - t*y][y][z]) on a Keccak-f[1600] state A[x][y][z] over ZMod 2 conjugates the theta-chi-iota part of a round to the same shape with diagonal-parity theta: S_t (iota c (chi (theta (S_t^-1 A)))) = iota c (chi (diagTheta_t A)) for every round-constant lane c : Fin EthLib.Cryptography.Hash.Keccak.W -> ZMod 2 and every state A, where theta, chi, iota and diagTheta_t are inlined as lambdas in the statement (no auxiliary definitions). Here diagTheta_t replaces theta's column parities C[u][z] = sum_v B[u][v][z] by the diagonal parities P_t[u][z] = sum_v B[u - t*v][v][z], the parity of the diagonal line x + t*y = u, with correction P_t[x + t*y - 1][z] + P_t[x + t*y + 1][z - 1] at (x, y, z). Chi commutes with every shear because it reads along rows, which a shear only shifts; iota commutes because the shear fixes lane (0, 0). Sharp classification: diagTheta_t = theta as operators if and only if t = 0; for every nonzero slope the single-bit state at lane (0, 1), bit 0, separates them at (t + 1, 0, 0), where the diagonal correction is 1 and the column correction is 0. The column direction is thus one of five parity directions for theta, and the theta-chi-iota round part is shear-conjugation invariant in shape along each of them.",
+  "novelty": "Theta is usually presented as reading column parities only, and lane permutations such as pi are presented as bare routing. This result identifies a five-element family of parity directions for theta: conjugating by the row shear of slope t turns theta into diagonal-parity theta reading the parities of the lines x + t*y = u, while chi and iota are exactly shear-invariant, so the whole theta-chi-iota part of a round keeps its shape with diagonal theta. The slope-zero classification is sharp: no nonzero slope gives back column theta, witnessed by a single bit. This transfers theta facts (fixed spaces, order, correction image) to four further diagonal directions and shows the round's nonlinear step chi is compatible with all five shear symmetries, a constraint on any shear-based trail or invariant-subspace argument.",
+  "prior_art": [
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, Keccak specification / FIPS 202 SHA-3 standard: theta, chi, iota step definitions",
+      "relationship": "Defines the steps analysed here; the shear-conjugation closed form and slope classification are proved from first principles."
+    },
+    {
+      "reference": "Pi conjugation rotates Keccak theta to row parities, permutes rho offsets, fixes iota (this track, open PR 2427; earlier closed PR 1727)",
+      "relationship": "Conjugation by the pi lane permutation: theta becomes row-parity theta and rho offsets permute. The present result conjugates by row shears S_t, a different lane-permutation family: theta becomes slope-t diagonal-parity theta, chi and iota commute outright, and no rho statement is claimed."
+    },
+    {
+      "reference": "Exact x-reflection mirror conjugation census for Keccak theta, rho, pi, chi, iota and one round (this track, closed PR 2215)",
+      "relationship": "Conjugation by the x-reflection. Shears are not reflections: they fix every row setwise, which is exactly why chi commutes, and they produce diagonal rather than reflected column parities."
+    },
+    {
+      "reference": "Exact joint AND frontier of EthLib Keccak chi and its transpose (this track, closed PR 1991); rotational-equivariance frontier of one Keccak-f[1600] round (closed PR 1688)",
+      "relationship": "Transpose chi (chi along columns) AND cost, and z-rotation equivariance. The present result is lane-shear conjugation of theta-chi-iota; chi itself is unchanged, and no AND count or z-rotation statement is claimed."
+    },
+    {
+      "reference": "Exact fixed-point subspace of Keccak theta (credited on this track); theta-chi joint fixed subspace (closed PR 1272)",
+      "relationship": "Fixed states of column-direction theta. The present classification is about when diagonal-parity theta equals column theta as an operator (iff slope zero), not about fixed states of either."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-shear-conjugation-diagonal-theta.json",
+    "reproduce": "Run pnp check research/submissions/keccak-shear-conjugation-diagonal-theta.json --lean under Policy v7. Select KeccakShearConjugation.ethlib_shear_conjugation_exact. The root statement inlines shear, inverse shear, theta, chi, iota and diagonal-parity theta as lambdas, so it has no auxiliary definitions. Locally verified Lean 4.36.0 + pinned Mathlib in the EthLib environment (lake env lean check.lean in work/lean-env-ethlib): exit 0, #print axioms is [propext, Classical.choice, Quot.sound], no sorry/native_decide/bv_decide."
+  },
+  "limitations": "This conjugates theta, chi and iota by row shears; rho and pi are not claimed, so the full round including rho-pi routing is not asserted to be shear-invariant in shape. Iota is stated for an arbitrary round-constant lane c indexed by Fin W rather than the 24 FIPS 202 constants individually. No order, dimension, branch-number, trail-weight or AND-gate value is computed; the classification is exactly when diagonal-parity theta coincides with column theta.",
+  "research_direction": "Keccak shear conjugation: theta becomes slope-t diagonal-parity theta, chi and iota commute, unchanged iff slope zero",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Lean formalization of shear conjugation of the Keccak theta-chi-iota round part (root statement with shear, inverse shear, theta, chi, iota and slope-t diagonal-parity theta all inlined as lambdas and the iota lane indexed by Fin EthLib.Cryptography.Hash.Keccak.W; pointwise proof via the iota-lane condition x + t*y = 0 and y = 0 iff x = 0 and y = 0 and Fin 5 index identities; sharpness by the single-bit witness at lane (0, 1), bit 0, separated at (t + 1, 0, 0) for each nonzero slope by fin_cases and decide; slope zero reduces diagonal parities to column parities)."
+  },
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Searched this track (repo MuncleUscles/keccak-proving, open and closed PRs, 2026-12-20): shear Keccak theta 0 hits, diagonal parity theta 0 direct hits, slug 0, theorem name diagTheta 0, diagonal parity correction theta only the pi-conjugation PRs 2427/1727 (row parities). Adjacent covered families checked and distinguished: pi conjugation (open 2427), x-reflection conjugation census (closed 2215), chi transpose joint AND frontier (closed 1991), rotational equivariance (closed 1688), theta-chi commutator defect (open 1110), chi-rho and theta-pi joint fixed frontiers (closed 2610, open 2564). No shear-conjugation or diagonal-parity theta result found.",
+    "sources": [
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "title": "Keccak specification / FIPS 202 SHA-3 standard",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Defines the Keccak-f[1600] theta, chi and iota steps analysed here; the shear-conjugation laws are proved from first principles.",
+        "priority_evidence": "Standard definition of the Keccak steps; no priority claimed for Keccak itself."
+      }
+    ]
+  }
+}
