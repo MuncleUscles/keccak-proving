@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak duplex overwrite width cliff: capacity kept iff k<=17 lanes, 64 bits lost per extra lane, k=25 collapse",
+  "claim": "Contribution.result proves the exact duplex overwrite-width frontier for Keccak-256 over the pinned EthLib state (EthLib.Cryptography.Hash.Keccak.State.overwrite, State.get, keccakF, Internal.squeeze256, and EthLib.Cryptography.Indifferentiability.spongeBound). A duplex call overwriting the first k lanes preserves every capacity lane 17-24, for every prior state and every block, if and only if k <= 17, the rate width: at k >= 18 the caller sets lane 17, a capacity lane. As the prior state varies with the block fixed, the reachable capacity suffixes number exactly 2^(64*(25-max k 17)), so the remaining capacity entropy is the full 512 bits up to the rate width and then drops by exactly 64 bits per extra overwritten lane, reaching zero at k = 25. At k = 25 the squeeze256 output after keccakF is independent of the prior state, a one-call collapse of indifferentiability regardless of the nominal 512-bit capacity, while every k <= 24 leaves two prior states with different post-overwrite states for the same block. The Bertoni closed form at the remaining capacity, spongeBound 1088 (64*(25-max k 17)) 1, equals exactly 2^(-64*(25-max k 17)), crossing the single-query 128-bit line exactly between k = 23 (2^-128) and k = 24 (2^-64). Hence a duplex implementation may overwrite at most the 17 rate lanes; wider overwrites spend capacity at exactly 64 bits per lane and full-width overwrite spends all of it in one call.",
+  "novelty": "Sponge indifferentiability thresholds at the fixed Keccak-256 parameters (rate 1088, capacity 512) are known, including the exact Bertoni Lemma-5 term and closed-form frontiers, and the admissible duplex call set after a history is classified by kept suffixes. Neither prices the duplex overwrite width itself: here k is the parameter, capacity preservation is proved necessary and sufficient at k <= 17, the remaining capacity entropy is counted exactly as 64*(25-max k 17) bits, full-width overwrite is shown to make the squeezed output independent of the prior state in one call, and the Bertoni bound at the remaining capacity crosses the single-query 128-bit line exactly between k = 23 and k = 24. Searches over open, closed and merged PRs for overwrite duplex capacity Keccak, State.overwrite Keccak, overwrite lanes capacity sponge, duplex overwrite width and capacity preserved overwrite found no overwrite-width frontier; the nearest results are the fixed-parameter bound thresholds and the duplex call-set classification, whose statements have no width parameter and no necessity direction.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #2264: Exact classification of the EthLib Keccak-256 duplex call set",
+      "relationship": "Classifies admissible next duplex calls after a history by kept suffixes (lanes 16-24). Here the overwrite width k is the parameter: capacity lanes 17-24 are preserved for all states and blocks iff k <= 17, with exact remaining-capacity count and the k = 25 collapse."
+    },
+    {
+      "reference": "keccak-proving PR #411: Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound: EthLib Keccak256Indifferentiable proved",
+      "relationship": "Proves indifferentiability at the fixed parameters rate 1088, capacity 512 with bound spongeBound 1088 512 N. Here the same closed form is evaluated at the capacity remaining after a width-k duplex overwrite, 64*(25-max k 17) bits, giving the exact single-query value and the k = 23/24 crossing of the 128-bit line."
+    },
+    {
+      "reference": "keccak-proving PR #2260: Exact 128-bit query frontier of the Bertoni Lemma 5 term for Keccak-256",
+      "relationship": "Exact query-cost frontier at fixed capacity 512. Here capacity itself is the variable, driven by overwrite width: each lane past the 17-lane rate removes exactly 64 capacity bits, and at k = 25 no capacity remains."
+    },
+    {
+      "reference": "keccak-proving PR #1644: Adaptive permutation-query collision against EthLib Keccak-256 squeeze256: exactly (2^256)_q (2^1344)^q failing transcripts",
+      "relationship": "Counts failing adaptive collision transcripts through squeeze256 digest fibers. Here squeeze256 appears on the impossibility side: at full overwrite width its output after keccakF is independent of the prior state, while below full width the prior state provably still matters."
+    }
+  ],
+  "research_direction": "keccak: duplex overwrite-width capacity frontier, necessity iff k<=17, exact remaining capacity and one-call collapse",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-256 with rate 1088 and capacity 512, the 17-lane rate and 8-lane capacity split whose overwrite-width frontier is proved here over the pinned EthLib state.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/SpongeDuplex.pdf",
+        "title": "Duplexing the sponge: single-pass authenticated encryption and other applications of the sponge construction",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Introduces the duplex construction and overwriting known rate lanes by XORing their difference (section 6.2), the call whose width is priced here; the capacity-preservation necessity at the rate width is the delta.",
+        "priority_evidence": "Published by the Keccak team in 2011 (SAC 2011)."
+      }
+    ],
+    "discovery_basis": "EthLib State.overwrite replaces the first k lanes and keeps the rest (State.get_overwrite), and Keccak-256 capacity is lanes 17-24. Preservation for all states and blocks therefore holds exactly when no capacity lane is reached, k <= 17; at k >= 18 a constant block sets lane 17 against the zero state. Reachable capacity suffixes are exactly those agreeing with the block on reached capacity lanes, a product over the 8 capacity lanes of 1 (reached) or 2^64 (free), giving 2^(64*(25-max k 17)). At k = 25 every lane is replaced, so keccakF and squeeze256 see a state independent of the prior state; at k <= 24 lane 24 survives and two prior states differ there. The Bertoni closed form spongeBound 1088 c 1 simplifies to 2^(-c) in ENNReal, and substituting the remaining capacity c = 64*(25-max k 17) gives the exact single-query value and the k <= 23 iff for the 128-bit line. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-duplex-overwrite-width-capacity-cliff.json",
+    "reproduce": "pnp check research/submissions/keccak-duplex-overwrite-width-capacity-cliff.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, exact frontier arithmetic, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is a single duplex overwrite call on the pinned EthLib Keccak-256 state, overwriting a prefix of lanes as EthLib State.overwrite defines it; multi-call composition, non-prefix overwrite patterns, and a full indifferentiability proof for the width-restricted duplex are separate regimes. The Bertoni bound is evaluated at the remaining capacity as the pricing of the width, not re-proved for the duplex."
+}
