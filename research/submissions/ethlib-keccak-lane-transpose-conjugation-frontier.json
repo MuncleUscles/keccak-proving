@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact lane-transpose conjugation frontier of EthLib Keccak: chi becomes column-chi, theta row-parity, iota alone preserved",
+  "claim": "Exact conjugation frontier of the pinned EthLib Keccak step mappings under the lane-grid transpose T, the diagonal reflection (x, y) |-> (y, x) of the 5x5 lane array, zero hypotheses. T is an involution on states. Conjugating chi by T gives the column chi: lane (x, y) of T (chi A) is (T A)[x, y] xor ((not (T A)[x, y+1]) and (T A)[x, y+2]), so the only nonlinear AND layer is transported from rows to columns with the same one AND term per lane, 25 AND terms in all. Conjugating theta by T gives the row-parity theta: lane (x, y) of T (theta A) is (T A)[x, y] xor (P[y-1] xor rotl P[y+1] 1), where P[k] is the xor of the five lanes (T A)[0..4, k], so the column-parity correction of theta becomes a correction read off the transposed columns. Conjugating rho by T keeps a lane-wise rotation but with the transposed offset table: lane (x, y) of T (rho A) is rotl ((T A)[x, y]) (RHO[y + 5x]). Conjugating pi by T gives the lane permutation lane (x, y) |-> (T A)[y, (y + 3x) mod 5], which is neither pi nor its inverse. Iota is the unique step preserved exactly: T (iotaWith rc A) = iotaWith rc (T A) for every constant rc, because transpose fixes lane (0, 0). Sharpness: T commutes with none of chi, theta, rho or pi, with explicit one-lane witnesses for each. Hence a full round conjugated by T is the transposed round iota o column-chi o pi-transpose o rho-transpose o row-parity-theta, an exact symmetry transport of the Keccak-f[1600] round to a column-AND variant with identical AND-term count, and the diagonal reflection is not a symmetry of any single step except iota.",
+  "novelty": "The diagonal reflection of the lane grid is the remaining lane-grid symmetry whose conjugation action on the EthLib step mappings is unclassified on this track: search API 'transpose' returns only the lambda adjoint transpose (#1841), lane-transpose Hadamard RMFE (#1541) and GKR/witness transposes; the credited ledger (538 slugs) has no conjugation/reflection/shear/column-chi slug; live bricks (501 keccak-proving) match 0 for 'lane transpose conjugation'. Closest neighbours are distinct conjugations: #2427 conjugates by pi itself (theta to row parities, rho offsets permuted, iota fixed) but chi is not transported to a column chi there and the conjugating map is the pi lane permutation, not the grid transpose; #2634 shear conjugation keeps chi and iota commuting, whereas here chi does not commute and becomes column-chi; #2215 x-reflection and #2580 z-reflection are different reflections (chi/pi commute under z-reflection, here neither commutes); #2644 rho conjugation of theta is a skew-parity theta under a different conjugator; #1541 lane-transpose Hadamard is an RMFE capacity statement, not step conjugation. The new content is the exact transported form of every step under transpose, iota as the unique preserved step, and sharp one-lane noncommutation witnesses. Root statement is anchored on pinned EthLib declarations chi, theta, rho, pi, iotaWith, rotl, RHO, State.get, State.ofFn and laneIndex with no self-defined types.",
+  "prior_art": [
+    {
+      "reference": "EthLib Cryptography/Hash/Keccak.lean, Hash/Keccak/State.lean and Hash/Keccak/Steps.lean (pinned EthLib@212d502f)",
+      "relationship": "Defines State, theta, rho, pi, chi, rotl, RHO, State.get, State.ofFn, laneIndex and iotaWith; states no conjugation action of the lane-grid transpose."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2427: pi conjugation rotates Keccak theta to row parities, permutes rho offsets, fixes iota (closed)",
+      "relationship": "Closest neighbour: conjugation by the pi lane permutation itself. It does not transport chi to a column chi, and the conjugator is pi, not the diagonal reflection of the lane grid; the transported pi and rho forms also differ."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2634: shear conjugation frontier of Keccak theta-chi-iota (closed)",
+      "relationship": "Conjugation by a shear, under which chi and iota commute. Under transpose chi does not commute and becomes column-chi; only iota is preserved."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2215: x-reflection mirror conjugation census for Keccak theta, rho, pi, chi, iota and one round (closed)",
+      "relationship": "A different lane-grid reflection (x-mirror). The diagonal reflection transpose and its column-chi transport are not covered."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2580: z-reflection conjugation frontier of EthLib Keccak (open)",
+      "relationship": "Reflection in the bit direction, under which chi and pi commute. Transpose acts on lane coordinates, and neither chi nor pi commutes with it."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2644: rho conjugation turns Keccak theta into skew-parity theta (open)",
+      "relationship": "Conjugation of theta by rho, giving skew-parity taps. Here theta is conjugated by transpose to a row-parity correction, and all five steps are transported."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1541: lane-transpose Hadamard RMFE capacity is exactly 960 (closed)",
+      "relationship": "An RMFE capacity statement using a lane-transpose Hadamard encoder; no step-mapping conjugation classification."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1841: Keccak linear layer transpose, lambda^T = theta^T rho^-1 pi^-1 (open)",
+      "relationship": "The adjoint (dual) transpose of the linear layer for mask propagation, a different notion from conjugating the step mappings by the lane-grid transpose."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] step-mapping symmetry transport: conjugation of theta/rho/pi/chi/iota by lane-grid symmetries",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Triple dedup 2026-12-20: GitHub search API open+closed MuncleUscles/keccak-proving 'transpose' total 66 (nearest lambda adjoint transpose #1841 open, lane-transpose Hadamard RMFE #1541, GKR/witness transposes; none lane-grid transpose conjugation), 'diagonal reflection' total 23 (no diagonal-reflection card), 'pi conjugation theta row parities' total 5 (#2427 pi conjugation, #2634 shear, #2215 x-reflection, #2644 rho conjugation open), 'z-reflection conjugation' total 5 (#2580 open). Credited ledger research tree recursive untruncated, 538 submission slugs: transpose 5 (annex-c/leanvm-x86/transpose64/verifier-linear/witness-bit), diagonal 1 (diagonal-rmfe), column-chi 0, conjugation 0, reflection 0, shear 0. Live bricks keccak-proving 501: query 'lane transpose conjugation' matched 0; 'transpose' matched 9 (GKR/witness/adjoint, none lane-grid conjugation). Anchored modules Keccak/State/Steps byte-identical local vs pinned EthLib@212d502f (keccak-proving-config-e6e2db87). Local Lean 4.36.0 lake env lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound only, no sorry/decide/native_decide/bv_decide, artifact source has no import lines. Rejected same round: joint-fixed (open #2564/#2698/#2485/#2697), centralizer/commutation, parity-popcount (main #2635), RMFE capacity (checklist #36), helper classification (#28), complement defect (#622/#1150), theta image/kernel (#1026/#1107), rho/pi orders (#2477), padding (#2674 open), round constants (#1237/#2620), Hasher256 streaming (#805/#2576 open), squeeze (#2289 open), theta/rho/pi/chi displacement (#1026/#2454/#2369/#965), Boolean-lane sector (#2222), VCVio rotl64/squeeze/absorb (#2378/#2528/#2669)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-lane-transpose-conjugation-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-keccak-lane-transpose-conjugation-frontier.json --lean. Locally verified with Lean 4.36.0; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAF070ddA24c646Ba2C56317490Ab49BcBE52bd7E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Selected the uncovered lane-grid transpose (diagonal reflection) conjugation, proved the involution and the exact transported forms of chi, theta, rho and pi lane by lane, proved iota is preserved exactly, gave one-lane noncommutation witnesses for chi/theta/rho/pi, prior-art search, record. Assistance: Muse Spark agent (Muse harness)."
+  },
+  "limitations": "Classifies conjugation of the five step mappings by the lane-grid transpose only; the transposed round is stated as the composition of the transported steps in the claim, not as a separate formal clause, and the AND-term count is the count of AND terms in the transported chi formula, not a circuit lower bound. It does not classify other lane-grid symmetries (x/z-reflection, shear and pi/rho conjugation are prior cards) or fixed states of the transpose."
+}
