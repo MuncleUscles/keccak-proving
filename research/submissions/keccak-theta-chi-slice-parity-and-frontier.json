@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND frontier of the Keccak theta-chi slice parity: exactly 10 AND gates, bilinear kernel the row-constant slices",
+  "research_direction": "Multiplicative (AND) complexity of the parity of one theta-chi slice of Keccak-f[1600]: exact gate count 10 with kernel classification",
+  "claim": "Let a : ZMod 5 x ZMod 5 -> ZMod 2 be one bit-plane slice of a Keccak state, C[x] = sum_y a[x][y], theta b[x][y] = a[x][y] + C[x-1] + C[x+1], and Q5 a = sum_{x,y} b[x+1][y] * b[x+2][y], which equals the parity of the 25 theta-chi output bits of the slice because the linear chi terms cancel in pairs over the 5-cycle. In the sequential circuit model where affine/XOR combinations of the input and earlier wires are free and each of the m wires is a product of two affine combinations of the input and earlier wires, the bundle proves with no hypotheses: (1) Q5 has exact AND complexity 10: it is computed with 10 AND gates and with no fewer. The lower bound is gate elimination: the second-difference bilinear form B f s t = f(s+t)+f(s)+f(t)+f(0) of a quadratic f computed with m AND gates has rank at most 2m, and B Q5 has rank 20. The construction splits Q5 into a row part and a column-parity part and shares affine factors across the five rows. (2) The kernel of B Q5 is exactly the row-constant slices s[x][y] = r[y] (dimension 5, so rank 25-5 = 20). (3) For every a there is a pinned EthLib State A whose lane y*5+x has bit 0 equal to the theta output b[x][y], and Q5 a is the parity of the bit-0 lanes of EthLib.Cryptography.Hash.Keccak.chi A.",
+  "novelty": "Searched 2026-12-20 the keccak-proving credited/research slug ledger (423 slugs: no theta-chi slice parity AND result; AND neighbours are the full-round and chi-field multiplicative-complexity slugs), the live bricks index via pnp bricks (keccak-proving, 498 indexed: 'theta chi slice parity AND', 'slice parity multiplicative' and 'theta_chi_slice' all zero matches) and GitHub open+merged PR search ('theta chi slice parity AND' 0, 'theta_chi_slice_frontier' 0). The closest results measure different objects, distinguished in prior_art: #2436 is the chi correction parity alone (one row, exactly 2 AND gates, no theta); #2627 is the Walsh/correlation spectrum of this same slice parity, not its gate complexity; #2363 counts AND gates for all 25 chi-after-theta slice outputs jointly (25 gates), not the single parity output, whose exact price 10 is strictly below the joint price and needs the rank-20 bilinear form of the parity itself; #1455 prices chi after an arbitrary affine layer as a whole layer. Composing theta before chi raises the parity price from 2 (chi row) to exactly 10, with kernel exactly the row-constant slices.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2436",
+      "relationship": "Credited exact AND frontier of the chi correction parity: general cycle, chi row exactly 2 AND gates, no theta step and one row only. Here theta is composed before chi on the full 25-bit slice; the parity price is exactly 10 and the bilinear kernel is the 5-dimensional row-constant space, neither of which follows from the row result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2627",
+      "relationship": "Exact Walsh frontier of the same theta-chi slice parity (correlation 2^-10 on column-odd masks), currently in judging. Same parity function, different measure: linear-approximation spectrum versus here multiplicative gate complexity exactly 10 in the sequential affine-free circuit model. Neither implies the other."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2363",
+      "relationship": "Exact AND frontier of the chi-after-theta slice as a whole: 25 gates for all 25 slice outputs jointly with a rank certificate. Here the single parity output of that slice costs exactly 10 AND gates; a joint-output price does not determine the parity price, which needs the rank-20 second-difference form of the parity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1455",
+      "relationship": "Chi after an arbitrary affine layer: exact AND price of the whole layer equals a rank. Whole-layer multi-output pricing for a general affine layer, not the exact price 10 and kernel classification of the single theta-chi slice parity output."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1875",
+      "relationship": "Exact AND complexity of single-bit functions of Keccak chi iterates (chi 1, chi^2 and beyond). Single output bits of chi iterates without theta, not the parity of all 25 theta-chi slice outputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/824",
+      "relationship": "Complete Keccak round with arbitrary invertible linear diffusion costs exactly the chi-layer AND price. A full-round multi-output result; it does not price the single theta-chi slice parity or classify its bilinear kernel."
+    }
+  ],
+  "limitations": "The result is for one bit-plane slice through theta then chi only (no rho, pi or iota; theta/chi do not mix bit planes) and for the stated sequential circuit model with affine/XOR combinations free, which is the standard multiplicative-complexity model; formula size, depth and AND gates with restricted fan-in are not addressed. Part (3) identifies Q5 with the pinned EthLib chi step under the stated lane-bit-0 encoding of the theta output. Local verification used a transcribed same-shape EthLib State+chi stub (partial); the hosted checker on real EthLib is authoritative.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-chi-slice-parity-and-frontier.json",
+    "reproduce": "Lean 4.36.0 with imports [\"EthLib.Cryptography.Hash.Keccak\", \"Mathlib.Tactic.Ring\", \"Mathlib.Tactic.LinearCombination\", \"Mathlib.Tactic.Abel\", \"Mathlib.Tactic.FinCases\", \"Mathlib.LinearAlgebra.FiniteDimensional.Lemmas\", \"Mathlib.LinearAlgebra.Dimension.Constructions\", \"Mathlib.Algebra.Field.ZMod\", \"Mathlib.Data.ZMod.Basic\"] against pinned EthLib 212d502f4cdecf59985e427a7c31e5a623be5416: run lean --trust=0 on the bundle source; #print axioms theta_chi_slice_frontier gives only propext, Classical.choice, Quot.sound. No sorry, native_decide or bv_decide. Locally verified against a transcribed same-shape EthLib State+chi stub plus Mathlib (stub partial, hosted checker on real EthLib authoritative). Each root part separately tested against basic tactics (rfl/decide/simp with definitions/omega/tauto), none closes (triviality 0/3)."
+  },
+  "attribution": {
+    "wallet": "0x569C543DDF84726c5Ddc4623c4eABcBd8d072841",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original exact AND frontier of the Keccak theta-chi slice parity: gate-elimination rank lower bound for the sequential affine-free circuit model, rank-20/kernel classification of the slice-parity bilinear form, explicit 10-gate construction sharing affine factors, and identification with the pinned EthLib chi step, written for this submission."
+  },
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Three-gate collision scan 2026-12-20 (423 credited/research slugs: no theta-chi slice parity AND slug; live bricks via pnp bricks on keccak-proving, 498 indexed: 'theta chi slice parity AND', 'slice parity multiplicative', 'theta_chi_slice' all 0 matches; GitHub PR search open+merged: 'theta chi slice parity AND' 0, 'theta_chi_slice_frontier' 0, neighbours #2436/#2627/#2363/#1455/#1875/#824 distinguished in prior_art). Root theorem stated over pinned EthLib chi/State; locally compiled Lean 4.36.0 --trust=0 against transcribed EthLib stub (partial) plus Mathlib, axioms [propext, Classical.choice, Quot.sound], basic-tactics triviality 0/3 root parts re-measured on the packaged 28,344-byte source (rfl/decide/simp[E,C,Q,T,I,B]/omega/tauto/decide+kernel, all fail).",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-f[1600] state and step mappings (pinned)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream library: root theorem uses EthLib.Cryptography.Hash.Keccak.chi and State; row y lane x output is A[x,y] xor ((not A[x+1,y]) and A[x+2,y]), so with lane bit 0 equal to the theta output b[x][y] the parity of the 25 output lane bit 0s is Q5. No upstream code copied into the bundle.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 as recorded in the keccak-proving track configuration."
+      }
+    ]
+  },
+  "dependencies": []
+}
