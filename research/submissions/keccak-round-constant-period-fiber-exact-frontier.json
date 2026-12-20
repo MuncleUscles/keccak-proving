@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact period, image and fiber frontier of the EthLib Keccak round-constant generator (formal)",
+  "claim": "Anchored to the pinned upstream EthLib Keccak iota (first conjunct: lane 0 of iota ir A is A.a0 xor Internal.roundConstant ir.val, so the table RC is the FIPS 202 Algorithm 6 generator). For the generator Internal.roundConstant on all natural round indices, with zero hypotheses and zero self-definitions in the root statement: (1) d is a period, roundConstant (ir + d) = roundConstant ir for every ir, iff 255 divides d, so the exact period is 255; (2) every value is supported on bits 0, 1, 3, 7, 15, 31, 63 (mask 0x800000008000808B); (3) every one of the 128 support patterns, written inline as cond b0 1 0 or cond b1 2 0 or cond b2 8 0 or cond b3 128 0 or cond b4 32768 0 or cond b5 2147483648 0 or cond b6 9223372036854775808 0, is attained at some index ir < 255; (4) roundConstant ir = 0 iff ir % 255 = 73, a single zero in each period; (5) every nonzero value at an index ir < 255 has exactly one partner index jr < 255, jr different from ir, with the same round constant. Hence over one full period the generator takes each of the 128 support patterns, zero once and every nonzero pattern exactly twice. The mechanism is the seven-bit rc window: roundConstant ir is the window starting at 7*ir, the window is a GF(2)-linear map phi of the LFSR state with kernel {0, 2}, and the LFSR state cycles through all 255 nonzero bytes.",
+  "novelty": "First exact classification of the full-period behaviour of the EthLib round-constant generator itself: exact period 255 (periods are exactly the multiples of 255), image exactly the 128 support patterns, unique zero at index 73 mod 255, and every nonzero fiber over one period of size exactly two with a unique partner. A fresh sweep found zero round-constant slugs among the 561 research submission slugs, zero period-fiber hits among the 322 open PR titles, and bricks live index (521 bricks) roundConstant query returned only an unrelated interactive-game brick. This is not the credited LFSR/rc census (keccak-lfsr-rc-exact: lfsrStep is one 255-cycle plus 0, rc has period exactly 255 with 128 ones; here the object is the seven-bit window roundConstant, whose period, image and fibers are not consequences stated there), not the 24-round RC collision classification (open #2886/#2826/#2852 and closed #2333: duplicate pairs (5,22) and (6,20) inside the 24 used constants; here all 255 indices of the generator, where the fiber dichotomy is zero once versus nonzero twice), not the span of the 24 constants (#2579, linear span), and not iota commutation or schedule-cost results. The new step is the window map phi with kernel {0,2} composed with multiplication by 7 modulo 255.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving credited keccak-lfsr-rc-exact: LFSR one 255-cycle plus fixed point 0, rc period exactly 255 with 128 ones per period",
+      "relationship": "Classifies the one-bit rc sequence and the LFSR state cycle; here the seven-bit window roundConstant is classified by exact period, image of 128 support patterns, unique zero at 73 mod 255, and two-element nonzero fibers over a period."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2886 exact commutation/slide frontier of EthLib Keccak rounds, duplicate constants (5,22),(6,20); closed #2333 exact fiber dichotomy of EthLib Keccak round constants",
+      "relationship": "Those concern collisions among the 24 constants actually used by iota in Keccak-f[1600]; here the generator is evaluated on all natural indices over its full 255 period, giving attainability of every support pattern and the unique-partner fiber law, which restricts to the 24-round duplicates but is not stated by them."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2852 FIPS 202 KeccakBits LFSR 255-period, round-constant support/distinctness, and rho 24-cycle offset bijection",
+      "relationship": "Support and distinctness inside the 24 used constants; here support is paired with surjectivity onto all 128 support patterns over 255 indices, exact period iff 255 divides d, and the zero locus ir % 255 = 73."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2579 exact span of the 24 Keccak round constants: support positions 0,1,3,7,15,31,63 and a seven-round span",
+      "relationship": "Linear span of the 24 constants; here the actual image of the generator over a full period is all 128 support patterns, with exact fiber sizes, a nonlinear attainability statement rather than a span computation."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] iota step: exact period, image, zero locus and fiber classification of the FIPS 202 round-constant generator over its full 255 period.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept the 561 research submission slugs (round-constant and period-fiber zero hits; iota slugs are commutation/schedule/chain results), the 322 open PR titles (nearest #2886 commutation/slide with duplicate constants, #2852 support/distinctness, #2162 iota commutation), GitHub issue search in the track repository (roundConstant period/image/fiber queries returned only the 24-constant fiber and span results disclosed), and the live bricks index with 521 bricks (roundConstant query: one unrelated brick). The classification was found by computing the 255 generator values, observing 128 distinct support patterns with fiber sizes 1 for zero and 2 otherwise, and then proved through the GF(2)-linear seven-bit window map with kernel {0,2} and the LFSR state cycle through the nonzero bytes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-constant-period-fiber-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib): run lean --trust=0 -DmaxHeartbeats=2000000 with EthLib on LEAN_PATH on the artifact source with the import prepended (source has no import head; imports are in the bundle array), and in verifier-assembled wrapped form (import Init + imports + bundle namespace wrapping); both compile exit 0 with zero warnings in about 23s and axioms propext/Classical.choice/Quot.sound only. The root statement has zero self-definitions: the support pattern is written inline with cond, and no match or let defines a function in the statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the round-constant generator classification after dedup sweeps (research slugs, open PR titles, GitHub search, live bricks), computed the 255 values and the fiber dichotomy, identified the seven-bit rc window as a GF(2)-linear map of the LFSR state with kernel {0,2}, and stated and proved the exact period/image/zero/fiber frontier in Lean 4.36.0 anchored to pinned EthLib.Cryptography.Hash.Keccak iota and Internal.roundConstant."
+  },
+  "limitations": "Exactness is for the generator Internal.roundConstant on natural indices and its restriction to the 24 iota rounds via the first conjunct; it does not classify collisions beyond the fiber law, does not bound AND-gate cost of iota or of a full round, and says nothing about slide or commutation properties of rounds with these constants."
+}
