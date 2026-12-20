@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Models.KeccakBits"
+  ],
+  "source": "namespace Contribution\nopen EthLib.Cryptography.Models.KeccakBits\n\ndef pc (n : Nat) : Nat :=\n  (List.range 5).foldl (fun a i => a + (if n.testBit i then 1 else 0)) 0\n\ndef coeff (m s : Nat) : Int :=\n  (List.range 32).foldl\n    (fun a t => a + (if t &&& s == t then\n      (if (pc s - pc t) % 2 == 0 then 1 else -1) *\n      (((List.finRange 5).foldl\n        (fun b i => b + (if m.testBit i.val && chi (fun c _ _ => t.testBit c.val) i 0 0 then 1 else 0)) 0) % 2)\n      else 0)) 0\n\ntheorem result : ∀ m : Nat, m < 32 →\n    (List.range 32).foldl (fun a s => a + (coeff m s).natAbs) 0 =\n    match pc m, (List.range 5).foldl\n        (fun a i => a + (if m.testBit i && m.testBit ((i + 1) % 5) then 1 else 0)) 0 with\n      | 1, 0 => 7 | 2, 1 => 28 | 2, 0 => 22 | 3, 2 => 55\n      | 3, 1 => 13 | 4, 3 => 30 | 5, 5 => 29 | _, _ => 0 := by\n  intro m hm\n  have h : m = 0 ∨ m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 ∨ m = 5 ∨ m = 6 ∨ m = 7 ∨\n      m = 8 ∨ m = 9 ∨ m = 10 ∨ m = 11 ∨ m = 12 ∨ m = 13 ∨ m = 14 ∨ m = 15 ∨\n      m = 16 ∨ m = 17 ∨ m = 18 ∨ m = 19 ∨ m = 20 ∨ m = 21 ∨ m = 22 ∨ m = 23 ∨\n      m = 24 ∨ m = 25 ∨ m = 26 ∨ m = 27 ∨ m = 28 ∨ m = 29 ∨ m = 30 ∨ m = 31 := by omega\n  rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|\n    rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> rfl\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
