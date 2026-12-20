@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "PolyRMFE packing Keccak chi AND gates: single decoder recovers the full chi row iff the linear term is squared",
+  "claim": "For a binary polynomial RMFE packing Keccak chi AND gates -- a linear encoder emb : (Fin k -> ZMod 2) -> Polynomial (ZMod 2) whose codewords have all coefficients vanishing in degree >= d, and a linear decoder proj recovering, from the single unreduced binary polynomial product emb u * emb v, the chi AND gate vector chiAnd u v, whose channel i is lane 0 of EthLib Keccak chi on the state with lane 1 = complement of u i and lane 2 = v i (so chiAnd u v = fun i => u i * v i) -- we classify single-decoder recovery of the full Keccak chi row chiRow a b c, whose channel i is lane 0 of EthLib chi on the state with lane 0 = a i, lane 1 = complement of b i and lane 2 = c i (so chiRow a b c = a + chiAnd b c). First, squaring the linear term always works with the RMFE decoder itself: for every such RMFE and all a b c, proj ((emb a)^2 + emb b * emb c) = chiRow a b c, because proj reads the diagonal product (emb a)^2 as chiAnd a a = a and the cross product as chiAnd b c. Second, the square cannot be dropped in general: there is an explicit width-five four-channel chi-packing RMFE (two width-two blocks, the second shifted by X^3) for which no single linear decoder phi satisfies phi (emb a + emb b * emb c) = chiRow a b c for all a b c, since two inputs give the same sum X^4 but different chi rows. So one linear decoder recovers the whole chi row exactly when the linear term enters through its square in this classification, and the unsquared sum already fails.",
+  "novelty": "First single-decoder full-chi-row classification for the PolyRMFE encoder on this track: live bricks (generated 2026-12-20, 3846 indexed; 'single decoder' / 'row decoder' / 'single-decoder' 0, 'chi row' with RMFE or decoder 0), research-branch slugs (1090 paths; row-single/single-decoder/row-decoder 0; chi-row slugs are the two-product field-width, DLCT and formula-frontier results), and open+merged PR searches (theorem name 0; 'chi row' decoder and 'single decoder' hits are width/capacity results, none a PolyRMFE row-decoder classification) return no row single-decoder result. The packed operation is the full EthLib chi row itself: chiRow a b c is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi and the RMFE recovery target chiAnd u v sits in the core RMFE definition. New content: the squared-linear-term decoder identity for every chi-packing RMFE, with an explicit width-five four-channel counterexample showing the unsquared sum admits no single linear decoder in general.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2273, PolyRMFE packing Keccak chi AND gates: encoder code never MDS beyond redundancy one (credited, 150 points)",
+      "relationship": "Same chi-packing PolyRMFE class and chiAnd anchoring, different invariant: minimum distance / Singleton defect of codewords. Single-decoder recovery of the full chi row is not determined by minimum distance."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2450, PolyRMFE packing Keccak chi AND gates: product space has dimension at least 2k-1 (credited, 150 points)",
+      "relationship": "Same class, different invariant: dimension of the span of unreduced products of two codewords. Here the input is one sum (emb a)^2 + emb b * emb c or emb a + emb b * emb c and the question is linear recovery of the full chi row."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2466, PolyRMFE packing Keccak chi AND gates: common-factor shift costs exactly its degree, trivial stabilizer frontier (closed, merit-rejected, 0 points)",
+      "relationship": "Encoder transformation by multiplying every codeword by a fixed factor. Here the encoder is fixed and the decoder input mixes a linear term with one product; no encoder transformation is classified."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2675, PolyRMFE packing Keccak chi AND gates: polynomial substitution preserves packing iff nonconstant, exact least-width scaling frontier (closed, merit-rejected, 0 points)",
+      "relationship": "Encoder transformation by composing every codeword with a fixed polynomial. Here no substitution is applied; the statement is decoder existence for the squared sum versus impossibility for the unsquared sum at an explicit encoder."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2692, PolyRMFE packing Keccak chi AND gates: Frobenius power decoders always exist, cubic power decoder frontier (open, in flight)",
+      "relationship": "Closest decoder result: recovery of the channel vector u from a power (emb u)^(2^t) or (emb u)^3 of one codeword. Here the target is the full chi row chiRow a b c = a + chiAnd b c from a sum mixing a linear term with a cross product; the shared diagonal identity chiAnd a a = a is used, but neither the squared-sum identity nor the unsquared-sum impossibility follows from power decoding."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving, chi-row two-product field width / width dichotomy (credited, research slugs chi-row-two-product-field-width and chi-row-two-product-width-dichotomy)",
+      "relationship": "Two multiplications in a binary field GF(2^w) with arbitrary linear operand maps recover the five cyclic adjacent ANDs of one chi row, exact width three with a linear bypass and four without. Here the algebra is the unreduced binary polynomial product of a PolyRMFE packing k channels at arbitrary k, the target includes the linear lane a, and the dichotomy is squared versus unsquared linear term for a single linear decoder, not field width."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1394, generic packing claim (closed, merit-rejected)",
+      "relationship": "Generic coordinatewise-AND packing with decorative anchoring. Here chiRow and chiAnd are defined lane-wise from EthLib chi inside the core definitions, and the decoder inverts the diagonal unreduced product itself."
+    }
+  ],
+  "research_direction": "GF(2) PolyRMFE single-decoder full chi row recovery: squared linear term frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd and chiRow are defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi, and the RMFE recovery target in the root statement is chiAnd u v.",
+        "priority_evidence": "Three-gate duplicate check 2026-12-20, refreshed 2026-12-21 before submission: live bricks (generated 2026-12-20T10:28Z, 3846 indexed) single decoder/row decoder/single-decoder 0, chi row with RMFE or decoder 0; research-branch slugs row-single/single-decoder/row-decoder 0 and slug file 404 on 2026-12-21; GitHub PR search theorem name 0 on 2026-12-21, nearest open chi-row width results #2655/#2739/#2683/#2695/#2039 are width/capacity results, none a PolyRMFE row single-decoder classification; code search chiRow/theorem name 0 (2026-12-20).",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2692",
+        "title": "PolyRMFE chi-AND Frobenius power decoder frontier (in flight)",
+        "relationship": "Closest decoder result; distinguished as single-codeword power recovery of u, not full chi row recovery from a mixed sum.",
+        "priority_evidence": "Three-gate duplicate check 2026-12-20, refreshed 2026-12-21 before submission: live bricks (generated 2026-12-20T10:28Z, 3846 indexed) single decoder/row decoder/single-decoder 0, chi row with RMFE or decoder 0; research-branch slugs row-single/single-decoder/row-decoder 0 and slug file 404 on 2026-12-21; GitHub PR search theorem name 0 on 2026-12-21, nearest open chi-row width results #2655/#2739/#2683/#2695/#2039 are width/capacity results, none a PolyRMFE row single-decoder classification; code search chiRow/theorem name 0 (2026-12-20).",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2450",
+        "title": "PolyRMFE chi-AND product-space dimension frontier (credited, 150 points)",
+        "relationship": "Same-class credited result; distinguished as product-space dimension, not row decoding.",
+        "priority_evidence": "Three-gate duplicate check 2026-12-20, refreshed 2026-12-21 before submission: live bricks (generated 2026-12-20T10:28Z, 3846 indexed) single decoder/row decoder/single-decoder 0, chi row with RMFE or decoder 0; research-branch slugs row-single/single-decoder/row-decoder 0 and slug file 404 on 2026-12-21; GitHub PR search theorem name 0 on 2026-12-21, nearest open chi-row width results #2655/#2739/#2683/#2695/#2039 are width/capacity results, none a PolyRMFE row single-decoder classification; code search chiRow/theorem name 0 (2026-12-20).",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Decoder-side classification question for the chi-packing PolyRMFE class of credited #2273/#2450: whether one linear decoder recovers the full EthLib chi row from a mixed linear-plus-product input, distinguished from encoder transformations (#2466/#2675 closed merit-rejected), single-codeword power decoding (#2692 in flight) and chi-row field-width results in prior_art; three-gate duplicate check found no row single-decoder result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/poly-rmfe-chi-row-single-decoder-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/poly-rmfe-chi-row-single-decoder-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment, axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (10,763 declarations, no _private.Candidate), and the canonical theorem-plus-definitions rendering (bundle-wrapped, verifier semantics) measures 19,066 bytes, below the 32,768-byte pilot limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the single-decoder full-chi-row frontier for chi-packing PolyRMFE encoders with chiRow and chiAnd anchored in EthLib Keccak chi (chiAnd in the core RMFE definition, following the #2273/#2450 pattern), constructed the explicit unsquared-sum counterexample encoder and verified it is a width-five four-channel RMFE, ran the three-gate duplicate check (live bricks, research slugs, open+merged PRs), verified lean --trust=0, axioms, canonical size (13,278 bytes, bundle-wrapped verifier semantics) and nanoda locally, and assembled the local candidate with AI agent assistance."
+  },
+  "limitations": "Linear PolyRMFE encoders/decoders over ZMod 2 packing chi AND gates via the unreduced polynomial product only. The squared-sum identity holds for every such RMFE and every k, d; unsquared-sum impossibility is shown for one explicit width-five four-channel encoder, not for every encoder, and other mixed inputs (e.g. scalar multiples or higher Frobenius powers of the linear term) are not classified. The result does not determine the minimum width d*(k) over all encoders."
+}
