@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Packed-lane Keccak arithmetization cliff: extracting one bit from a k-bit limb needs univariate degree exactly 2^k-1",
+  "claim": "Contribution.result proves the exact univariate degree frontier for extracting a bit from a packed limb value in Keccak arithmetization, anchored to the pinned EthLib chi step (EthLib.Cryptography.Hash.Keccak.chi on State). Over every characteristic-zero field F and every limb width k >= 1 and degree budget d, there is a polynomial P in F[X] of degree at most d with P(n) = n mod 2 for every packed k-bit limb value n < 2^k if and only if 2^k - 1 <= d: Lagrange interpolation on the 2^k values attains degree 2^k - 1, and below that degree the alternating values force P(X) + P(X+1) - 1 to vanish at 0..2^k-2, hence to be the zero polynomial, making P periodic with P(x+1) = 1 - P(x), impossible at 0, 1, 2. With lane a0 = 0, lane a2 all ones and lane a1 the packed 64-bit lane value n, the EthLib chi output bit at lane a0 is exactly 1 - n mod 2, so evaluating even one chi bit from the packed 64-bit lane value by a univariate polynomial needs degree exactly 2^64 - 1, against the quadratic bit-level chi formula. A degree budget d therefore caps limb width exactly at 2^k - 1 <= d: byte limbs (k = 8) need degree at least 255 and 16-bit limbs degree at least 65535, which is why prime-field Keccak provers bit-decompose or limb-split lanes instead of packing a whole lane into one field element.",
+  "novelty": "Limb capacity for linear encodings, booleanity-check counts, chi lookup table sizes and RMFE packing widths are known. None prices the univariate polynomial degree of extracting a bit from a packed limb value: here the parameter is limb width k against degree budget d, the frontier is exact at 2^k - 1 with an impossibility side from alternating values forcing a periodic polynomial, and the pinned EthLib chi lane anchors the 64-bit case at degree 2^64 - 1 for a single output bit. Searches over open, closed and merged PRs for packed lane polynomial degree, range check polynomial degree, univariate degree chi lane, interpolation degree Keccak lane, packed lane arithmetization degree, bit extraction polynomial degree and limb width polynomial degree found no packed-lane extraction-degree frontier; the nearest results price linear encoding range, check counts, lookup multiplicity and linear packing width, whose statements have no univariate degree parameter.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #2151: Exact sparse-base linear-encoding frontier, KoalaBear limb capacity, and end-to-end batched EthLib keccak256 LogUp soundness and overflow collapse",
+      "relationship": "Prices linear integer encodings of XOR/chi in a range [0,B) and KoalaBear limb capacity. Here the encoding is a univariate polynomial in the packed limb value itself and the cost is its degree, exact at 2^k - 1 for bit extraction."
+    },
+    {
+      "reference": "keccak-proving PR #1698: Exactly 1,600 Booleanity checks for the 40,000 Keccak state wires under algebraic propagation",
+      "relationship": "Counts booleanity checks needed for state wires. Here booleanity is avoided entirely and the question is the degree of extracting one bit from a packed value, which is exponential in limb width."
+    },
+    {
+      "reference": "keccak-proving PR #627: Sharp off-diagonal multiplicity frontier for hybrid 8- and 16-bit Keccak chi lookups across 24 rounds",
+      "relationship": "Prices chi evaluation by 8/16-bit lookup tables. Here chi bit evaluation from a packed lane value by a univariate polynomial is priced instead, and the same limb widths 8 and 16 appear as degree thresholds 255 and 65535."
+    },
+    {
+      "reference": "keccak-proving PR #273: leanVM's pinned RMFE_EMBED and RMFE_PROJECT: a 16-in-24 packing for every input, and the sixteen masks are forced",
+      "relationship": "Packs AND channels by linear RMFE maps of width 24. Here packing is a single field element holding a k-bit limb value and the obstruction is univariate polynomial degree, not linear encoder width."
+    }
+  ],
+  "research_direction": "keccak: packed-lane bit-extraction polynomial degree frontier, exact 2^k-1, chi lane anchor",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] with 64-bit lanes and the chi step whose lane formula anchors the packed-lane degree frontier over the pinned EthLib state.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.SP.800-185",
+        "title": "SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash and ParallelHash",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Keccak-derived functions over the same 64-bit lane permutation; prime-field provers limb-split those lanes because a packed lane value does not admit low-degree bit extraction, priced here exactly as 2^k - 1.",
+        "priority_evidence": "Published by NIST as SP 800-185 in December 2016."
+      }
+    ],
+    "discovery_basis": "Bit 0 of a packed k-bit limb value alternates at consecutive integers. A univariate polynomial P over a characteristic-zero field agreeing with parity on 0..2^k-1 makes Q(X) = P(X) + P(X+1) - 1 vanish at 0..2^k-2; if deg P <= 2^k - 2 then Q has more roots than its degree, so Q = 0 and P(x+1) = 1 - P(x) for all x, contradicting P(0) = 0, P(1) = 1, P(2) = 0 (k = 1 is the nonconstant case). Lagrange interpolation on the 2^k limb values attains degree at most 2^k - 1. EthLib chi lane a0 is a0 xor ((not a1) and a2); at a0 = 0 and a2 all ones this is the complement of the packed lane a1, whose low bit is 1 - n mod 2. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-packed-lane-bit-extraction-degree-cliff.json",
+    "reproduce": "pnp check research/submissions/keccak-packed-lane-bit-extraction-degree-cliff.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, exact degree frontier, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is univariate polynomial extraction of bit 0 from a packed limb value over a characteristic-zero field; multivariate bit-decomposition constraints, lookup arguments and RMFE linear packing are the alternative representations whose costs are priced elsewhere. Finite fields of characteristic at most 2^k identify distinct limb values and are a separate regime."
+}
