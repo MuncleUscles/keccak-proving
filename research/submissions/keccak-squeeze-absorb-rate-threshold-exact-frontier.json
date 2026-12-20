@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak squeeze-absorb rate-threshold exact frontier: re-absorbing squeeze512/squeeze256 bytes XORs exactly lanes 0-7/0-3 iff rate at least 64/32, sharp below",
+  "claim": "Theorem Contribution.keccak_squeeze_absorb_rate_threshold_exact_frontier over the pinned EthLib declarations Internal.absorbBlock, Internal.laneAt, Internal.squeeze512, Internal.squeeze256, Internal.squeezeLanes256, RATE_256 and State, imports listed in the artifact, no import line in source. For every rate at least 64 and all states S and T, absorbing one block read by Internal.laneAt from the 64 squeeze512 bytes of T XORs exactly lanes 0-7 of S with lanes 0-7 of T and leaves lanes 8-24 unchanged, including the ninth Keccak-512 rate lane; the threshold 64 is sharp, since below it some S and T make the lane-7 XOR fail. For every rate at least 32, absorbing the 32 squeeze256 bytes of T XORs exactly lanes 0-3 and leaves lanes 4-24 unchanged, sharp below 32 at lane 3. Also squeezeLanes256 after a rate-136 absorbBlock of a message is exactly lanes 0-3 of S XOR the first four laneAt lanes of the message. Root statement is over pinned EthLib declarations and core Lean only, no auxiliary definition, match, or if-let in the statement.",
+  "novelty": "Dedup 2026-12-20: GitHub org:MuncleUscles open+closed search: theorem name 0, 'laneAt squeeze512' 0, 'squeeze512 absorbBlock' only closed keccak #931 (squeeze fiber: digest determines lanes 0-3/0-7) and closed #1012 (Keccak-512 pad census and 9-lane absorb/16-lane capacity split), neither states re-absorbing squeezed bytes or a rate threshold; 'squeeze256 absorbBlock' only open pq-theory #1711 (output-difference distinguisher), closed pq-theory #2329 (VCVio f1600 input aliasing) and closed #931. Adjacent closed #941 laneAt/bytesOfLane two-sided inverses and closed #510 absorbBlock read fiber do not compose squeeze with absorbBlock. Local candidate-bank/scoreboard grep squeeze-absorb/squeeze_absorb 0. No credited brick states the 64/32 rate thresholds or their sharpness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/931",
+      "relationship": "Closed squeeze frontier: squeeze256/squeeze512 digests determine exactly lanes 0-3/0-7 (fiber); no absorbBlock composition, laneAt re-reading of digest bytes, or rate threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1012",
+      "relationship": "Closed Keccak-512 frontier: pad census, absorbBlock at RATE_512 XORs nine rate lanes, capacity split; fixed rate 72 only, no squeezed-byte re-absorption or sharp 64 threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/941",
+      "relationship": "Closed laneAt/bytesOfLane two-sided inverses on a byte window; no squeeze512/squeeze256 digest bytes fed back through absorbBlock."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2289",
+      "relationship": "Open squeeze512 fiber dichotomy (first eight lanes iff, squeeze256 refinement); fiber statement only, no absorb-after-squeeze law or rate sharpness."
+    }
+  ],
+  "research_direction": "EthLib Keccak sponge squeeze-absorb composition rate-threshold exact frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Dedup 2026-12-20 GitHub org:MuncleUscles open+closed: theorem name 0, 'laneAt squeeze512' 0; adjacent closed #931/#1012/#941 and open #2289 distinguished in prior_art; local grep 0."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Keccak.lean/State.lean at 212d502f unchanged; squeeze512 writes lanes 0-7 little-endian (64 bytes), squeeze256 lanes 0-3 (32 bytes), laneAt reads 8 bytes little-endian with zeros past the end, absorbBlock XORs blockLane per lane gated by 8i+8<=rate. Hence re-absorbing digest bytes recovers exactly the squeezed lanes once the rate reaches the digest length, and the last squeezed lane is dropped below it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-squeeze-absorb-rate-threshold-exact-frontier.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Cryptography.Hash.Keccak.State'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib 212d502f; locally verified 2026-12-20 against an exact pinned replica (Bytes/Keccak/State, module headers stripped only), exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib Keccak declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Exact absorb-after-squeeze law for one block at offset 0 and the stated rate thresholds, plus the squeezeLanes256-after-absorb lane formula at RATE_256; it does not classify multi-block absorption, permutation dynamics, or squeeze fibers."
+}
