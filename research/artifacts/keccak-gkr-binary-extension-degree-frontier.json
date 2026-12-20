@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak",
+    "Mathlib.Tactic.Ring"
+  ],
+  "source": "\nopen EthLib.Cryptography.Hash.Keccak\n\nnamespace Contribution\n\n/-- Exact 128-bit soundness frontier for the quadratic chi GKR reduction\nof Keccak-f[1600] over a binary field of size `2^k`, batched over `b`\ninstances. The sumcheck error budget is `ROUNDS` layers times 11\nvariables (the `LANES * W = 1600` state bits padded to `2^11`) times\nthe quadratic chi round-polynomial degree, per instance; the budget\nmeets `2^-128` exactly when the displayed Nat inequality holds. -/\ndef budgetLE (k b : Nat) : Prop :=\n  ROUNDS * 11 * 2 * b * 2 ^ 128 ≤ 2 ^ k\n\ntheorem result :\n    ∀ k b : Nat, 128 ≤ k →\n      (budgetLE k b ↔ 528 * b ≤ 2 ^ (k - 128)) := by\n  have hR : ROUNDS = 24 := rfl\n  intro k b hk\n  unfold budgetLE\n  rw [hR]\n  have hpos : 0 < 2 ^ 128 := pow_pos (by norm_num) 128\n  constructor\n  · intro h\n    have h1 : 528 * b * 2 ^ 128 ≤ 2 ^ (k - 128) * 2 ^ 128 := by\n      have h2 : 24 * 11 * 2 * b * 2 ^ 128 = 528 * b * 2 ^ 128 := by ring\n      rw [h2] at h\n      have hpowk : (2 : Nat) ^ k = 2 ^ (k - 128) * 2 ^ 128 := by\n        have e : k = (k - 128) + 128 := by omega\n        conv_lhs => rw [e]\n        rw [pow_add]\n      rw [hpowk] at h\n      exact h\n    exact Nat.le_of_mul_le_mul_right h1 hpos\n  · intro h\n    have h1 : 528 * b * 2 ^ 128 ≤ 2 ^ (k - 128) * 2 ^ 128 :=\n      Nat.mul_le_mul_right _ h\n    have h2 : 24 * 11 * 2 * b * 2 ^ 128 = 528 * b * 2 ^ 128 := by ring\n    have hpowk : (2 : Nat) ^ k = 2 ^ (k - 128) * 2 ^ 128 := by\n      have e : k = (k - 128) + 128 := by omega\n      conv_lhs => rw [e]\n      rw [pow_add]\n    rw [h2, hpowk]\n    exact h1\n\nend Contribution",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
