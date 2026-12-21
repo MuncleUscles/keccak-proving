@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND frontier for Keccak chi quadruple-orbit sums: two complemented quadruple orbits cost three gates",
+  "claim": "Contribution.result proves the exact total multiplicative (AND-gate, affine/XOR free, counted from the raw row input x) complexity of two quadruple-orbit sums of one Keccak chi row over GF(2), anchored to the pinned EthLib Keccak chi step by its a0 equation (chi A).a0 = A.a0 xor ((not A.a1) and A.a2). Writing y for the chi output row, two cyclic orbit sums of quadruple conjunctions each cost exactly three AND gates: the fully complemented orbit sum over i of (1+y_i)*(1+y_{i+1})*(1+y_{i+2})*(1+y_{i+3}), of weight 6; and the orbit with the last three factors complemented, sum over i of y_i*(1+y_{i+1})*(1+y_{i+2})*(1+y_{i+3}), of weight 10. Each has an explicit three-gate circuit, and neither is computable with two gates, since each has ANF coefficient 1 on x0*x1*x2*x3 while two-gate circuits have vanishing quartic coefficients. This is a compressed resubmission of the three-orbit statement in PR #2996, whose verification stopped on the 32768-byte canonical statement limit without a merit judgement; the third orbit is dropped here so the canonical statement fits.",
+  "novelty": "Prior chi AND work prices single output bits, output-output pair products (credited PR #2074), the uncomplemented adjacent and gap triple conjunction orbit sums (credited PR #2737), complemented triple-orbit sums, input-weighted pair-orbit sums (rejected PR #2856) and single conjunctions of three to five output bits at one rotation (rejected PR #2711). A search of this repository finds no other quadruple-orbit pricing: 'quadruple-orbit sums' and 'fourfold orbit' have no hits apart from the author's own PR #2996, and the one other 'quadruple orbit' hit is an ANF classification of single output products, not orbit sums or AND complexity. Quadruple orbits are not affine copies of the triple orbits priced before: their weights are 6 and 10, their ANF degree is four, and the lower bound needs the quartic coefficient, a genuinely new rung above the cubic triple-orbit frontier.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #2996: exact AND frontier for Keccak chi quadruple-orbit sums (three orbits, same author)",
+      "relationship": "Same two functions plus a third complemented quadruple orbit; verification stopped on the 32768-byte canonical statement limit, not judged on merit, no retry scheduled. This submission drops the third orbit to fit the canonical limit and will close #2996."
+    },
+    {
+      "reference": "keccak-proving credited PR #2737: exact AND frontier for Keccak chi triple-orbit sums",
+      "relationship": "Prices triple conjunction orbits sum_i y_i*y_{i+1}*y_{i+2} and sum_i y_i*y_{i+1}*y_{i+3}. Here conjunctions of four consecutive output bits are summed over rotations, with complement patterns; distinct functions (weights 6/10/10/6) and a separate exact frontier."
+    },
+    {
+      "reference": "keccak-proving open PR #2889: exact AND frontier for Keccak chi complemented triple-orbit sums",
+      "relationship": "Prices complemented triple conjunctions and gap disjunctions summed over rotations. Here every priced orbit is a quadruple conjunction, one factor wider."
+    },
+    {
+      "reference": "keccak-proving closed PR #2856: exact AND frontier for Keccak chi input-weighted pair-orbit sums (merit rejected)",
+      "relationship": "Weighted pair conjunctions of output bits by raw input bits. Here quadruple conjunctions of output bits only, complemented by pattern, are summed over rotations with no input weighting."
+    },
+    {
+      "reference": "keccak-proving credited PR #2074: exact AND frontier for Keccak chi pair-product readouts",
+      "relationship": "Prices single conjunctions of two output bits. Here quadruple conjunctions are summed over all five rotations in each orbit and priced exactly at three gates."
+    },
+    {
+      "reference": "keccak-proving closed PR #2711: exact AND frontier for Keccak chi row conjunctions (merit rejected)",
+      "relationship": "Priced single conjunctions of three to five output bits at one rotation. Here quadruple conjunctions are summed over the full rotation orbit, a different function class with quartic ANF terms."
+    },
+    {
+      "reference": "keccak-proving open PR #2958: exact ANF classification of Keccak chi triple, quadruple and full output products",
+      "relationship": "Classifies ANF of single output products at one rotation. Here rotation orbit sums of quadruple conjunctions are priced for AND-gate cost; no single-product ANF classification is claimed."
+    }
+  ],
+  "research_direction": "keccak: exact AND-gate frontier of cyclic quadruple-orbit-sum readouts of the Keccak chi row, by complement pattern.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Algorithm 4), whose row output quadruple conjunction orbit sums are priced here; the Lean statement anchors to the pinned EthLib chi declaration.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "ANF computation over the 32 row inputs classified all 16 complement patterns of the quadruple conjunction orbit sum by degree and quartic coefficient: patterns collapsing to degree at most three were discarded, and the three quartic patterns priced here (fully complemented, last three complemented, only the third complemented) each admit an explicit three-gate circuit found by SAT solving over the 51 circuit parameters and verified on all 32 inputs. Lower bounds are ANF-coefficient obstructions proved by Mobius inversion over subcubes: two-gate circuits have no quartic coefficients and each priced orbit has unit x0*x1*x2*x3 coefficient. Formalized in Lean over ZMod 2 with the pinned EthLib Keccak chi anchor; finite checks are only over the 32 row inputs and 5 positions. Duplication checked against research-branch submissions (slug 404 for both files) and PR search ('quadruple-orbit sums' and 'fourfold orbit' no hits; 'quadruple orbit' one hit, an ANF classification of single products); distinct from the credited triple-orbit sums and pair products, the open complemented triple orbits, and the rejected input-weighted pair orbits."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-quadruple-orbit-pair-and-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed imports (Mathlib + EthLib.Cryptography.Hash.Keccak), lean --trust=0; audit Contribution.result axioms: propext, Classical.choice, Quot.sound only; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x117287C246f2Db1dE3c521F6675f8c6268cE1aA6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of research submissions and PR titles; ANF computation and SAT circuit search; exact quadruple orbit-sum classification; Lean formalization with ANF-coefficient lower bounds; submission record drafting."
+  },
+  "limitations": "Two complemented quadruple orbits of one chi row (fully complemented, and last three complemented) priced exactly at three gates in total gates from the raw input with affine/XOR free. Other complement patterns (several collapse to degree at most three), pair and triple orbits, and joint orbit sums across rows are not priced here."
+}
