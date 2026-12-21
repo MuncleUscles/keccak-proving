@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact one-round ANF weight frontier for Keccak-f[1600]: every round output bit has ANF weight exactly 143 = 121 quadratic + 22 linear monomials",
+  "claim": "For the EthLib Keccak-f[1600] round (round ir A = iota ir (chi (lambda A)) with lambda = pi o rho o theta, EthLib.Cryptography.Hash.Keccak) and the pinned lambdaSupport of EthLib.Cryptography.Proofs.Hash.Keccak.Linear, round_anf_weight_frontier proves for every round index ir and every output bit (x, y, z): (1) exact ANF over ZMod 2: the output bit equals S_x + S_{x+2} + S_{x+1} * S_{x+2} + c, where S_c is the sum over ZMod 2 of the input bits in lambdaSupport (bitIndex c y z) and c is the constant term (round ir State.zero).bit (bitIndex x y z), the iota round-constant bit at that position; (2) exact support disjointness: for every x' != x the supports lambdaSupport (bitIndex x y z) and lambdaSupport (bitIndex x' y z) are disjoint, so the three supports feeding a chi output are pairwise disjoint and no monomial cancels; (3) exact monomial counts: the quadratic part has exactly 121 = 11 * 11 distinct monomials (card of the product of the supports at x+1 and x+2, each of card 11) and the linear part exactly 22 = 11 + 11 distinct monomials (card of the symmetric difference of the supports at x and x+2). Hence every one of the 1600 output bits of every EthLib round has ANF weight exactly 143, uniformly, with zero cancellations. The disjointness is created by rho/pi: theta alone leaves a one-bit overlap between neighbouring supports (the 120 quadratic / weight 141 theta-chi frontier), and the pinned rho offsets separate exactly those slices. This no-cancellation geometry is what makes the 1600 quadratic signals of one round linearly independent in multiplicative-complexity lower-bound arguments for Keccak circuits, and it fixes the exact per-round monomial budget a GKR/sumcheck prover pays for one chi layer. Proof: bit_chi and toNat_bit_lambda give the ZMod 2 ANF, bit_iotaWith gives the constant term, and disjointness is proved from the explicit lambdaSupport coordinates (columns x+3y-1, x+3y, x+3y+1 at rho-shifted slices) by a 125-case column analysis against the pinned RHO table.",
+  "novelty": "First exact ANF weight frontier for a full EthLib Keccak round (iota o chi o pi o rho o theta): uniform weight 143 = 121 quadratic + 22 linear at every output bit, via pairwise disjointness of the three lambda supports feeding chi. Nearest neighbours do not state it: PR #1120 (closed, uncredited) proves the theta-chi frontier without rho/pi (120 quadratic, weight 141, supports overlapping in one bit); the present result shows rho/pi removes exactly that overlap, raising the counts to 121/22/143, and the disjointness mechanism is the new content. Credited ANF records pr-81/pr-220/pr-257/pr-270/pr-467 are ANF-coefficient rank lower bounds on restrictions, not monomial censuses; credited pr-26 classifies degree-at-most-2 readouts of chi as affine, a degree classification rather than the round's monomial geometry. Open PR #1841 (lambda transpose column weights) and #1923 (theta-power supports) state different invariants; open PR #2030 (one-round Fourier sparsity) and the judging two-round Walsh frontier #2119 are real Fourier/Walsh invariants over signs, not the GF(2) ANF monomial geometry proved here. Three-gate dedup 2026-12-16: credited ledger (970 records) ANF hits are rank bounds and chi-squared ANF, no round monomial census; bricks index query lambdaSupport matched 0; GitHub PR titles scanned (state=all) with ANF/143/disjoint/support keywords, the only ANF-weight hit being #1120 (theta-chi 141). Slug keccak-round-anf-weight-frontier and theorem round_anf_weight_frontier are unused.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1120",
+      "relationship": "Closest neighbour, closed uncredited: one-round theta-chi output bit has exact ANF weight 141 with 120 quadratic monomials. It omits rho and pi, so its neighbouring theta supports overlap in one bit and one quadratic monomial cancels. The present theorem is for the full pinned round lambda = pi o rho o theta: the rho offsets separate the overlapping slices, the three chi-feeding supports are pairwise disjoint, and the exact counts rise to 121 quadratic, 22 linear, weight 143. Neither statement implies the other; the disjointness mechanism is the new step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2030",
+      "relationship": "Open PR: one-round Fourier sparsity / Walsh plateaued spectrum of the round (real Fourier over signs, sparsity 2^{2k}). The present result is the GF(2) algebraic normal form monomial geometry (121 quadratic + 22 linear monomials, support disjointness), a different invariant with a different proof; Walsh sparsity neither implies nor is implied by ANF weight."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2119",
+      "relationship": "Open PR under judging: exact two-round Walsh correlation frontier (maximum 2^-11) for chi-lambda-chi. Two-round Walsh correlations are sign-valued Fourier data; the present theorem is the one-round GF(2) ANF monomial census (weight 143 via lambda-support disjointness). Distinct invariant, distinct proof route, no overlap in statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1841",
+      "relationship": "Open PR: lambda transpose frontier (column weights of the lambda incidence matrix). Column weights count how many output bits read each input bit; the present disjointness is about pairwise row intersections of the incidence matrix for chi-neighbour rows. Different invariant of the same matrix; the transpose weights do not determine the ANF monomial counts proved here."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "Defines theta/rho/pi/chi/iota and the rho rotation offsets. It states chi has algebraic degree 2 but gives no monomial census for a full round and no support-disjointness statement; the uniform 121/22/143 counts and the rho/pi separation mechanism are the new content."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] one-round ANF geometry: lambda-support disjointness and exact monomial frontiers for circuit lower bounds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1120",
+        "title": "One-round theta-chi output bit has exact ANF weight 141: 120 quadratic monomials (formal)",
+        "relationship": "Theta-chi ANF frontier without rho/pi; the present result adds rho/pi, whose offsets remove the one-bit support overlap and raise the counts to 121/22/143.",
+        "priority_evidence": "PR #1120 closed uncredited before this submission.",
+        "authors": [
+          "MuncleUscles contributors"
+        ]
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "relationship": "Defines theta/rho/pi/chi/iota and the rho offsets used by lambda.",
+        "priority_evidence": "FIPS 202, published 2015.",
+        "authors": [
+          "NIST"
+        ]
+      }
+    ],
+    "discovery_basis": "Computed by direct Python modelling of the pinned EthLib definitions (lambdaSupport coordinates from piSource and the RHO table, bit_chi) on 2026-12-16: all 1600 output positions checked, pairwise support intersections for same-row different-column bits are empty (0 violations), support card 11, product card 121, symmetric-difference card 22; finite-difference ANF extraction at output bits (0,0,0), (2,3,7), (4,4,63), (1,2,33) gives linear 22, quadratic 121, total 143 each. Three-gate dedup 2026-12-16: pnp ledger 970 records grepped for ANF/143/lambdaSupport (ANF hits are rank bounds pr-81 family), bricks query lambdaSupport 0 matched, GitHub PR titles scanned with ANF-weight hits limited to #1120 (theta-chi 141, closed)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-anf-weight-frontier.json",
+    "reproduce": "Lean 4.36.0 (Policy v7 keccak-proving stack, EthLib pinned). Artifact source with imports [EthLib.Cryptography.Proofs.Hash.Keccak.Linear, Mathlib.Data.ZMod.Basic, Mathlib.Tactic.FinCases, Mathlib.Algebra.BigOperators.Group.Finset.Basic, Mathlib.Data.Fintype.Card, Mathlib.Tactic.Ring, Mathlib.Data.Finset.SymmDiff] compiles with lake env lean --trust=0 exit 0; #print axioms KeccakRoundAnf.round_anf_weight_frontier = [propext, Classical.choice, Quot.sound]; no sorry/admit/native_decide/bv_decide. Numerics cross-checked in Python from the pinned definitions: 0 disjointness violations over all 1600 positions, support/product/symmetric-difference cards 11/121/22, finite-difference ANF weight 143 = 22 linear + 121 quadratic at four sampled output bits."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x183D76A7882334550E80f3A09E54b27306e800F6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Computed the one-round ANF geometry in Python from the pinned EthLib lambdaSupport/piSource/RHO definitions (support coordinates in columns x+3y-1, x+3y, x+3y+1 at rho-shifted slices; pairwise disjointness over all 1600 positions; cards 11/121/22; finite-difference ANF weight 143 at sampled bits), then formalized in Lean 4.36 over EthLib round/lambdaSupport/bitIndex: ZMod 2 ANF from bit_chi, toNat_bit_lambda and bit_iotaWith with the constant term read off round applied to State.zero, support-coordinate characterization of lambdaSupport, disjointness by 125-case column analysis against the pinned RHO table, and monomial counts from card_lambdaSupport with product and symmetric-difference cards. Three-gate dedup against the credited ledger, bricks index, and GitHub PRs, with the theta-chi 141 frontier (#1120) disclosed as nearest neighbour."
+  },
+  "limitations": "Scope is exactly one EthLib round (iota o chi o lambda) and its GF(2) algebraic normal form: the theorem fixes the monomial census of each output bit (121 quadratic, 22 linear, weight 143) and the support disjointness behind it, for every round index and output bit. It does not by itself prove a multi-round AND-gate lower bound: composing rounds raises the degree and the monomial counts here are the one-round input to such arguments (linear independence of the 1600 quadratic signals), not the composed bound. The constant term is stated as the output bit of the round applied to State.zero, i.e. the iota round-constant bit at that position, rather than as an explicit RC[ir] bit formula. ANF weight counts monomials of the Boolean function in the 1600 input bits; no claim is made about Walsh/Fourier data, which is the separate invariant of PRs #2030/#2119."
+}
