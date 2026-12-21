@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact laneAt/bytesOfLane frontier of pinned EthLib Keccak: reader fiber and kernel iff, window serialization, inverse, range iff length 8 (formal)",
+  "claim": "For the pinned EthLib declarations Internal.laneAt (the lane reader used by keccak256, keccak512 and Lanes2/Lanes4.read) and Internal.bytesOfLane (FIPS 202 section 3.1.2 / Appendix B.1 little-endian lane serialization), Contribution.result proves the exact frontier: (1) fiber iff: laneAt b i = laneAt c i iff the zero-extended windows agree byte by byte, byteAtOrZero b (i+j) = byteAtOrZero c (i+j) for all j < 8, so exactly those 8 window bytes are visible and every one is detected; (2) kernel iff: laneAt b i = 0 iff all 8 window bytes are zero; (3) window serialization: bytesOfLane (laneAt b i) is exactly the list of the 8 window bytes in order; (4) inverse: laneAt of the byte array of bytesOfLane v at offset 0 is v for every lane v; (5) range iff: a byte list is bytesOfLane v for some v iff its length is exactly 8; (6) injectivity iff: bytesOfLane u = bytesOfLane v iff u = v. No statement about absorb, padding, squeeze or digests beyond this entry/exit lane codec.",
+  "novelty": "No prior entry classifies the pinned Internal.laneAt reader together with Internal.bytesOfLane: on 2026-12-21 all 336 open PR titles, all 595 research-branch submission slugs and GitHub code search in MuncleUscles/keccak-proving were scanned; laneAt, bytesOfLane, lane-at, bytes-of-lane, lane-serial and byte-lane have zero title, slug and code-search hits. Nearest neighbours are the closed Lanes4/Lanes2.read window frontier (multi-lane read, no bytesOfLane inverse or range), the open squeeze512 fiber dichotomy (output lanes of a state, not the entry reader), the closed squeeze readout semantics, the open Hasher256 streaming exactness and the open 25-lane serialization conformance, none of which states this single-lane reader/serializer fiber, kernel, inverse and range classification.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving closed PR #2920 (Lanes4/Lanes2.read zero-extended window frontier)",
+      "relationship": "Fiber/collapse iff for the 32/16-byte multi-lane reads Lanes4.read and Lanes2.read. Here the underlying single-lane reader Internal.laneAt itself, paired with its serializer Internal.bytesOfLane: kernel iff, window serialization formula, exact inverse, range iff length 8 and injectivity, which the Lanes read result does not state."
+    },
+    {
+      "reference": "keccak-proving open PR #2289 (squeeze512 fiber dichotomy)",
+      "relationship": "First eight state lanes iff for the 512-bit squeeze output, with XOR homomorphism and squeeze256 refinement. Here the entry-side reader laneAt on a byte string and the lane serializer bytesOfLane; no squeeze or state-lane statement."
+    },
+    {
+      "reference": "keccak-proving closed PR #2877 (squeeze readout semantics)",
+      "relationship": "Digest byte iff lane byte and squeeze256 as squeeze512 prefix. Here no digest: the exact fiber/kernel of the message lane reader and the exact range of the lane serializer."
+    },
+    {
+      "reference": "keccak-proving open PR #805 (Hasher256 streaming exactness)",
+      "relationship": "Absorb associativity, digest equals one-shot keccak256 for every split, permutation count. Here no hasher or digest equality: only the laneAt/bytesOfLane codec frontier that the entry points share."
+    },
+    {
+      "reference": "keccak-proving open PR #697 (25-lane/200-byte serialization conformance)",
+      "relationship": "Whole-state packing, rate/capacity split, absorb XOR and 32-byte squeeze. Here a single lane: laneAt fiber/kernel iff on the 8-byte window and bytesOfLane range iff length 8, with the two as exact inverses."
+    }
+  ],
+  "research_direction": "Exact laneAt/bytesOfLane frontier of pinned EthLib Keccak: reader fiber/kernel iff, inverse, range iff length 8.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "title": "EthLib pinned commit (EthLib.Cryptography.Hash.Keccak, Internal.laneAt, Internal.bytesOfLane)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned EthLib 212d502f4cdecf59985e427a7c31e5a623be5416 per keccak-proving policy v7 libraries; laneAt and bytesOfLane signatures verified against this commit on 2026-12-21.",
+        "priority_evidence": "keccak-proving .open-math/open-policy.json on main lists EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416; Keccak.lean at that commit (43154 bytes, sha256 416f0d37dda7586e6e46c282760b0d3f9bf4e5fa15bf1c1f0ad8b34d2d3eb249) defines laneAt as the OR of the 8 zero-extended window bytes shifted by 8j and bytesOfLane as the 8 shifted-down bytes, byte-identical to the local blueprints-ethlib copy; the local olean tree differs from the pin only in spongeAbsorb/stateBeforeLastPermutation suffix arguments, which this bundle never references."
+      }
+    ],
+    "discovery_basis": "Open PR titles (336), research-branch submission slugs (595, tree 1200 entries untruncated) and GitHub code search in MuncleUscles/keccak-proving were scanned on 2026-12-21 for laneAt, bytesOfLane, lane-at, bytes-of-lane, lane-serial, byte-lane and window terms, all zero except two unrelated window slugs; the candidate slug files on research return 404. The EthLib pin and both signatures were re-fetched live from the policy and the pinned commit the same day and diffed against the local build tree."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-laneat-bytesoflane-exact-frontier.json",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib): compile the bundle source assembled after the import with lean --trust=0; Contribution.result checks with axioms within propext, Classical.choice and Quot.sound. Locally verified 2026-12-21 against an EthLib build whose Keccak.lean differs from the pin only in spongeAbsorb/stateBeforeLastPermutation suffix arguments, which this bundle never references; laneAt and bytesOfLane are byte-identical to the pinned source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x064155D1fAAb3c353B975bAFB5CC8a6012F2ce23",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclassified pinned laneAt/bytesOfLane codec after scanning open PR titles, research slugs and code search and distinguishing the Lanes read, squeeze and Hasher neighbours; verified the live EthLib pin and both signatures against the pinned commit (avoiding the spongeAbsorb suffix drift); proved the reader fiber and kernel iff classifications, the window serialization formula, the exact inverse, the range iff length 8 and injectivity via a disjoint-OR packing formula and byte extraction; assembled-form compiled under lean --trust=0 and ran the proof gate."
+  },
+  "limitations": "Single-lane codec only: no statement about absorbBlock/absorbBlocks, padding, sponge, squeeze, keccak256/keccak512 digests or Hasher256 beyond laneAt being their shared reader. The window is the zero-extended byteAtOrZero window, so bytes past the end read as zero by definition of the pinned reader."
+}
