@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Bertoni Lemma-5 exact term is strictly rate-sensitive iff cost at least two below saturation",
+  "claim": "Contribution.result proves, for every rate r, capacity c and cost N, the exact rate-sensitivity frontier of the tight indifferentiability term formalized in the pinned EthLib stack: spongeExact r c N, the exact term of Bertoni-Daemen-Peeters-Van Assche Lemma 5 (1 minus the product over i<N of (1-(i+1)/2^c)/(1-i/2^(r+c))), equals spongeExact (r+1) c N if and only if N <= 1 or 2^c <= N. At cost at most one the product sees only the index-zero factor 1-1/2^c, which is rate-independent; at cost at least 2^c the term is saturated at 1 for every rate. At every other cost, 2 <= N < 2^c, raising the rate by one bit at fixed capacity strictly increases the exact term: each Lemma-5 factor (1-(i+1)/2^c)/(1-i/2^(r+c)) strictly shrinks at every index i >= 1 because its denominator grows, so the product strictly shrinks and 1 minus the product strictly grows. At the real pad10*1 deployment parameters this specializes to spongeExact 1088 512 N < spongeExact 1089 512 N exactly for 2 <= N < 2^512 at Keccak-256 parameters (rate 136 bytes, capacity 512), and spongeExact 576 1024 N < spongeExact 577 1024 N exactly for 2 <= N < 2^1024 at Keccak-512 parameters. Hence one extra rate bit strictly worsens the tight Lemma-5 bound at every non-saturated deployed cost at least two, with equality only in the trivial cost and saturation regimes.",
+  "novelty": "Prior sponge-bound work prices each bound against 1, against security thresholds, or against the other bound: the Lemma-5 saturation frontier, the closed-form nontriviality frontier, the 128-bit query frontiers, and the exact-versus-closed-form equality frontier. None prices how the exact term itself moves when the rate changes at fixed capacity. Here the object is the rate sensitivity of spongeExact: equality under r -> r+1 holds iff N <= 1 or 2^c <= N, with strict increase at every cost 2 <= N < 2^c, including the Keccak-256 and Keccak-512 pad10*1 specializations. Title and text searches across credited and open PRs for rate sensitivity, marginal and increment frontiers of the sponge bounds found no such result; nearest neighbours are listed in prior_art.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3025",
+      "relationship": "Exact term versus closed form equality frontier (merged): spongeExact r c N = spongeBound r c N iff N <= 1 or (r = 0 and N <= 2^c). Here spongeExact is compared against itself at rate r+1, with a saturation clause instead of a rate-zero clause."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2208",
+      "relationship": "Saturation frontier of the exact term alone at Keccak-256 parameters: spongeExact 1088 512 N = 1 iff N >= 2^512. Here saturation is one of two equality regimes for rate sensitivity over all r, c, N."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2260",
+      "relationship": "128-bit query frontiers of both bounds at Keccak-256 parameters. Here the object is movement of the exact term under a one-bit rate increase at fixed capacity, at every cost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+      "relationship": "Keccak-256 indifferentiability with the tight Bertoni bound. Here the tight Lemma-5 term inside that bound is shown strictly rate-sensitive at every non-saturated cost at least two."
+    }
+  ],
+  "research_direction": "keccak: exact rate-sensitivity frontier of Bertoni Lemma-5 spongeExact at pad10*1 parameters.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "title": "Sponge Functions",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "priority_evidence": "Published at Eurocrypt 2008; Lemma 5 exact term and equation (6) closed form in Section 4.3.",
+        "relationship": "Defines the Lemma-5 exact term formalized as EthLib spongeExact; this work prices exactly when that term moves under a one-bit rate increase at fixed capacity."
+      }
+    ],
+    "discovery_basis": "Algebra: the index-zero Lemma-5 factor is 1-1/2^c for every rate, and at cost at least 2^c the factor indexed 2^c-1 vanishes so the term is 1; below saturation every factor is positive and the index-i factor strictly shrinks under r -> r+1 for i >= 1 because the denominator 1-i/2^(r+c) strictly grows while the numerator is fixed, so at cost at least two the product strictly shrinks by induction on cost. Collision checked against credited corpus and open PR titles (rate sensitivity, marginal, increment, spongeExact)."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact rate-sensitivity frontier of EthLib's Bertoni Lemma-5 exact term, with Keccak-256/512 pad10*1 specializations, in Lean 4.36.0.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This prices movement of the Lemma-5 upper bound itself under a one-bit rate increase at fixed capacity; it does not improve the indifferentiability theorem, does not quantify the size of the increase, and says nothing about changing rate and capacity together at fixed state size.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-exact-rate-sensitivity-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
