@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact lane-mask equivariance frontier of EthLib Keccak: chi/pi always, theta/rho iff constant mask, iota iff round-constant support (formal)",
+  "claim": "Anchored to the pinned EthLib Keccak step mappings theta, rho, pi, chi and iota and the round-constant table RC. For a lane mask m : UInt64, f masks every lane by AND with m and g masks every lane by OR with m, both given explicitly in the root statement with zero self-definitions. The classification is exact and two-sided throughout: chi and pi commute with both masks for every m and every state; theta commutes with either mask for all states iff m = 0 or m is all-ones, and the same constant-mask dichotomy holds for rho; and for every round ir, iota ir commutes with the AND-mask for all states iff RC[ir] &&& m = RC[ir] (the round constant is supported inside the mask), while iota ir commutes with the OR-mask for all states iff RC[ir] &&& m = 0 (the round constant is disjoint from the mask). The mechanism is that chi is bitwise in each lane and pi only permutes lanes, so no mask bit is ever moved or mixed by them, whereas theta's correction rotl (C[x+1]) 1 and rho's lane-1 rotation by one both move mask bits, forcing a rotation-invariant, hence constant-bit, mask; iota touches only lane (0,0), so its equivariance is exactly the support condition on RC[ir]. Zero hypotheses beyond the two mask definitions.",
+  "novelty": "First exact equivariance classification of lane AND/OR masking across all five EthLib Keccak step mappings in one statement: chi/pi unconditional, theta/rho exactly the constant masks, and iota exactly the round-constant support dichotomy, with the AND and OR masks behaving oppositely at iota. A fresh sweep found zero lane-mask slugs among the 601 research submission slugs (the eleven mask slugs are masked-chi gate/RMFE results), zero hits for the theorem name in GitHub search, no matching title among 341 open PRs, and zero lane-mask or mask-equivariance hits among the 544 keccak-proving bricks. This is not the generalized-iota frontier (open #3046: which steps a lane-(0,0) XOR commutes with, a translation, not a mask), not the binary-polymorphism frontier (open #3106: bitwise operations commuting with theta, where the operation varies and no mask is classified across steps), not masked-chi gate complexity (cost of computing chi under masking, not equivariance of the step mappings), and not the lane-affine centralizer of theta (closed #2697: rotations and translations, no AND/OR masks and no iota support condition). The exact boundary is which lane masks survive each step mapping, the constraint masked/truncated-state Keccak implementations and capacity-masking arguments must respect.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #3046 Keccak generalized iota exact frontier",
+      "relationship": "Classifies which step mappings commute with XORing a constant into lane (0,0); here the commuting map is lane-wise AND/OR masking by m and the classification is over all masks m and all five steps, including the iota support dichotomy."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #3106 Exact binary polymorphism frontier of EthLib Keccak theta",
+      "relationship": "Classifies bitwise binary operations commuting with theta; here a single unary mask map is classified against theta, rho, pi, chi and iota jointly, with chi/pi unconditional and iota governed by RC support."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving credited masked-chi slugs (keccak-dshare-masked-chi-exact, masked-keccak-chi-readout-exact-gates)",
+      "relationship": "Measure AND-gate cost of masked chi readouts; no equivariance classification of masking against the step mappings is claimed there."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #2697 Exact lane-affine centralizer of EthLib Keccak theta",
+      "relationship": "Lane rotations and translations commuting with theta; AND/OR masks are nonlinear lane maps outside that affine family, and rho/pi/chi/iota are classified here as well."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] step mappings: exact lane-mask equivariance sectors for theta, rho, pi, chi and iota.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept the 601 research submission slugs (mask slugs are masked-chi gate/RMFE results only), the 341 open PR titles, GitHub issue search in the track repository (theorem name zero hits; nearest #3046/#3106/#2697 disclosed), and the live bricks index (544 keccak-proving bricks, lane-mask and mask-equivariance zero hits). The classification was derived from chi being lane-bitwise, pi permuting lanes, theta and rho rotating by one in lane 1 / the correction tap, and iota touching only lane (0,0)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lane-mask-equivariance-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak, EthLib.Cryptography.Hash.Keccak.State] (pinned EthLib): run lean --trust=0 -DmaxHeartbeats=2000000 with EthLib on LEAN_PATH on the artifact source with the import prepended (source has no import head; imports are in the bundle array), and in verifier-assembled wrapped form (import Init + imports + bundle namespace wrapping); both compile exit 0 with zero warnings and axioms propext/Classical.choice/Quot.sound only. The root statement has zero self-definitions: the two mask maps f and g are given by State.ofFn lane masks in the hypotheses."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the lane-mask equivariance classification after dedup sweeps (research slugs, open PR titles, GitHub search, live bricks index), derived the constant-mask dichotomy for theta/rho from the rotation-by-one tap, the unconditional chi/pi equivariance from lane-bitwise and lane-permutation structure, and the iota round-constant support dichotomy, and stated and proved the exact iff classifications in Lean 4.36.0 anchored to pinned EthLib.Cryptography.Hash.Keccak."
+  },
+  "limitations": "Exactness is for lane-wise AND/OR masking by a single UInt64 mask applied to all 25 lanes of the pinned EthLib state, classified step by step: it does not classify per-lane masks, affine lane maps, masking composed across a full round (where the iota support condition and theta/rho constant-mask condition interact), or gate cost of masked implementations."
+}
