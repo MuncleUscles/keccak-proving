@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "ERC-7201 namespaced slot: two permutations, exact 248-AND masked readout, 74,104-AND derivation budget",
+  "claim": "Contribution.result prices the ERC-7201 namespaced storage slot derivation keccak256(abi.encode(uint256(keccak256(id)) - 1)) & ~0xff at the pinned EthLib keccak256 parameters (RATE_256 = 136, blockCount, padding, keccakF, chi). The outer preimage is the 32-byte decremented inner hash: blockCount RATE_256 32 = 1 pad10*1 block with 104 padding bytes. The inner namespace-id hash is one block iff the id is shorter than 136 bytes, two iff 136 <= len < 272, and len / 136 + 1 blocks in general. The minus-one step is exact in uint256 arithmetic: the zero hash wraps to 2^256 - 1 and every other hash decrements by one, so the outer preimage is never the inner hash itself except at the wrap point. Because the & ~0xff mask clears the low byte, only 248 of the 256 digest bits of the outer permutation are read: in the XOR-AND straight-line model (affine/XOR free, fanout free) the outer permutation costs at most 36800 + 248 = 37,048 AND gates (23 full rounds plus the final readout, lambda affine, iota constant), and the 248-bit final chi readout is tight at exactly 248 AND gates, no cancellation, by the second-difference rank argument at the 248 neighbour pairs, eight gates below the unmasked 256-bit readout. With a single-block namespace id the whole derivation is two permutations budgeting 37056 + 37048 = 74,104 AND gates. The base slot is the greatest multiple of 256 not exceeding the outer hash: 256-aligned, discarding fewer than 256 slots, and maximal among aligned slots below the hash, so the namespace owns 256 consecutive aligned slots.",
+  "novelty": "No prior piece prices namespaced storage: title and text searches across the credited corpus and open/closed/merged PRs for ERC-7201, namespaced storage and storage slot return no hits. Prior readout work prices the 160-bit address readout and the 256-bit digest readout of one chi layer; none prices a masked 248-bit readout, none composes the double-hash minus-one derivation, and none proves the alignment maximality of the masked base slot. The object is the deployed ERC-7201 formula at its real parameters, including the uint256 wrap edge case of the minus-one step.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "One permutation read through the full 256-bit digest costs 37,056 AND gates. Here the ERC-7201 mask reads only 248 bits, costing 37,048, with the 248-bit readout proved exact."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/156",
+      "relationship": "Exact 160-AND readout of one chi layer for an Ethereum address. Here the readout is the 248-bit masked digest width of the ERC-7201 outer hash, exact by the same second-difference method, composed into the double-hash derivation budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/75",
+      "relationship": "Generic n-block keccak256 ladder. Here the two hashes have different readout widths (256 inner, 248 masked outer) and the inner block count is governed by the namespace-id length threshold."
+    }
+  ],
+  "research_direction": "keccak: ERC-7201 namespaced slot double hash, masked 248-bit readout and alignment frontier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://ercs.ethereum.org/ERCS/erc-7201",
+        "title": "ERC-7201: Namespaced Storage Layout",
+        "authors": [
+          "ERC-7201 contributors"
+        ],
+        "priority_evidence": "ERC-7201 defines the erc7201 formula keccak256(keccak256(id) - 1) & ~0xff and its 256-slot alignment rationale.",
+        "relationship": "Defines the deployed double-hash masked slot derivation priced here."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015.",
+        "relationship": "Defines Keccak-f[1600], the sponge construction and pad10*1 padding; the Lean statement anchors to the pinned EthLib keccak256, RATE_256, blockCount, padding, keccakF and chi."
+      }
+    ],
+    "discovery_basis": "Read the ERC-7201 formula: inner hash of the namespace id, minus one in uint256 (wrap at zero), outer hash of the 32-byte word (one block, 104 padding bytes), mask clearing the low byte. The mask means only 248 digest bits are read, so the final chi readout is 248 AND gates exactly by second-difference rank, and the masked slot is the greatest multiple of 256 below the outer hash. Collision checked against credited and open PRs by title/text search (ERC-7201, namespaced, storage slot, 248)."
+  },
+  "attribution": {
+    "contributions": "Formalized the ERC-7201 slot derivation schedule, uint256 minus-one wrap frontier, exact 248-AND masked readout, 74,104-AND budget and alignment maximality in Lean 4.36.0 against pinned EthLib.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The 74,104 figure assumes a single-block namespace id (shorter than 136 bytes); longer ids add permutations by the exact len / 136 + 1 formula. The budget is composed per permutation in the XOR-AND model and is not the unrestricted multiplicative complexity of the derivation. Collision resistance of the slot assignment itself is not claimed.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-erc7201-namespaced-slot-double-hash-masked-readout.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
