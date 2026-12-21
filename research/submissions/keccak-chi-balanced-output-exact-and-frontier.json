@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact balanced-output AND frontier of Keccak chi row: worst output wrong on 3/32 inputs at four gates, at most 2 iff five gates (EthLib-anchored)",
+  "claim": "Selected theorem S.result, anchored to pinned EthLib chi by an explicit bridge conjunct: for every EthLib.Cryptography.Hash.Keccak.State A and x y : Fin 5, z : Fin 64, (chi A).bit (bitIndex x y z) = A.bit (bitIndex x y z) xor ((not A.bit (bitIndex (x+1) y z)) and A.bit (bitIndex (x+2) y z)), proved by citing upstream State.getD.eq_1..eq_25 (pinned EthLib 212d502f). One Keccak chi row has outputs out i s = b s i xor ((not b s ((i+1)%5)) and b s ((i+2)%5)), i<5, s<32. P m c g alpha a0 i s is the gate-span form of an XOR-AND circuit with m AND gates (affine readout of m gate functions plus affine input terms; every XOR-AND circuit of any AND-depth/sharing has this form), and eI m c g alpha a0 i counts the inputs s<32 on which output i is wrong. Exact balanced-output (worst-output-bit) AND frontier of the chi row: (1) some m-gate approximator has every output wrong on at most 2 of the 32 inputs iff 5<=m; (2) tradeoff dichotomy: every m<5 approximator either has total error at least 12 summed over the five outputs, or some single output wrong on at least 4 inputs -- spreading the error evenly across outputs costs total error; (3) four gate functions attain per-output errors exactly (3,3,2,2,2), worst output 3 and total 12, so both the worst-output bound 3 at four gates and the total-12 branch are sharp; (4) five gates are exact, per-output errors (0,0,0,0,0), with the five chi products. Hence saving even one AND gate below the exact five-per-row frontier forces some chi output bit to be wrong on at least 3 of 32 inputs however evenly the error is spread, and keeping every output at most 3 wrong forces total error at least 12, strictly above the total-error optimum 8.",
+  "novelty": "Triple dedup 2026-12-21: research-branch credited ledger listed fresh via GitHub API (600 submission slugs, tree not truncated), 343 open PR titles scanned (max #3160), local novelty index (3,029 credited) queried; no balanced/minimax/worst-output/per-output chi slug or open title, PR searches 'chi balanced output AND' and 'chi minimax error gates' return 0. Closest credited keccak-chi-approximate-and-frontier prices total Hamming error (at least 8 wrong output bits summed over outputs for m<5), which is attained by concentrating all error on one output (errors 8,0,0,0,0) and therefore says nothing about the worst output bit; here the forced quantity is the maximum per-output error, exactly 3 at four gates, plus the tradeoff that balanced error (every output at most 3) forces total at least 12 > 8. The closed correct-state frontier counts inputs with any wrong bit (at most 24/32 fully correct), which errors rotating across outputs can satisfy while every output is wrong often; it does not bound the worst output. Closed PR #2226 is a worst-row frontier over R rows with depth-one gates (row-summed error), explicitly not per-output-max within one row with arbitrary gate-span approximators. Closed #801 is per-output quarter error for degree-two gates only. The new content is the exact minimax per-output frontier 2-vs-3 at the five-gate threshold and the total-versus-balanced tradeoff dichotomy.",
+  "prior_art": [
+    {
+      "reference": "keccak-chi-approximate-and-frontier (credited, 1200 pts)",
+      "relationship": "Total Hamming bit-error frontier: m<5 gates force at least 8 wrong output bits summed over outputs, attained with errors concentrated as (8,0,0,0,0). It does not bound the worst single output; here every output at most 2 wrong iff m>=5, worst output exactly 3 at four gates, and balanced error forces total at least 12."
+    },
+    {
+      "reference": "keccak-chi-correct-state-exact-and-frontier (closed, cap-closed)",
+      "relationship": "Counts fully correct inputs (at most 24/32 for m<5). Wrong inputs can rotate across outputs, so it does not bound any single output's error count; here the quantity is the maximum per-output wrong-input count."
+    },
+    {
+      "reference": "PR #2226 (closed) balanced approximate chi frontier, worst-row error",
+      "relationship": "Worst-row frontier over R chi rows with depth-one AND gates: row-summed error (5-floor(g/R)) quarters. Here one chi row, arbitrary gate-span approximators (any AND-depth/sharing), and the worst single output bit, with a total-versus-balanced tradeoff dichotomy."
+    },
+    {
+      "reference": "PR #801 (closed) exact approximate AND complexity, degree-two gates",
+      "relationship": "Per-output quarter error for degree-two gates only; here arbitrary gate functions and the exact worst-output threshold 2 versus 3 at five gates."
+    },
+    {
+      "reference": "keccak-chi-layer-exact-and-bijective / exact chi frontier (credited)",
+      "relationship": "Zero-error five gates per row endpoint; here the exact price in worst-output error, and in total error if balanced, of dropping below five gates."
+    }
+  ],
+  "research_direction": "Keccak chi row exact balanced-output (minimax per-output) AND frontier: worst output 3/32 at four gates, total-versus-balanced tradeoff 12-or-4.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Kernel-mask dimension: m<5 gate masks leave a nonzero output mask a orthogonal to all gates, so the masked approximator is affine; every nonzero chi mask component is at distance err a alpha c0 from affine functions with 2*pc(a) < err (pc = mask weight), and 3*pc(a) < err when pc(a)<=3, certified by kernel decide over all masks/affine functions (internal lemma dist_check, not a root conjunct). Masked error inputs are wrong inputs of outputs in the mask support, so err <= sum of per-output errors over the support; hence some output is wrong at least 3 times, and either total error is at least 12 or some output at least 4. Balanced witness splits the weight-12 parity-mask error support as (3,3,2,2,2). Pinned EthLib 212d502f, https://github.com/leanEthereum/EthLib (State module)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-balanced-output-exact-and-frontier.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/keccak-chi-balanced-output-exact-and-frontier.json with --lean. Locally verified assembled (import Init + EthLib.Cryptography.Hash.Keccak.State, pinned EthLib 212d502f oleans) with Lean 4.36.0, lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide, no import lines in source, no open commands, no private declarations, no custom inductive in root dependencies, bridge cites State.getD.eq_1..eq_25 explicitly."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted model design, masked-component enumeration, Lean implementation and verification."
+  },
+  "limitations": "Gate-span model: outputs are affine in the m gate output functions and the input bits, exactly the form of an XOR-AND circuit with m AND gates at any depth and sharing, so the lower bounds and the at-most-2 iff at-least-5 dichotomy apply to every XOR-AND circuit; XOR gates are unpriced, as in the track AND frontier. Per chi row (five outputs, 32 inputs). The four-function balanced witness (3,3,2,2,2) is an explicit gate-span witness; the five-gate exact witness is the explicit XOR-AND circuit of the five chi products. Within the gate-span model the frontier is exact."
+}
