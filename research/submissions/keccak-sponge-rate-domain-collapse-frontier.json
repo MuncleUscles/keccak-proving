@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact rate-domain collapse frontier for EthLib Keccak sponge: rate 0 unread, bytes past 200 invisible, final pad bit lands iff lane rate at most 200 (formal)",
+  "claim": "Contribution.result machine-checks the exact behaviour of the pinned EthLib Keccak absorbing phase Internal.spongeAbsorb (EthLib 212d502f) outside its documented domain of a positive multiple-of-8 byte rate below the 200-byte state width. At rate zero the absorbing phase is a single call of the permutation on the zero state, for every message length and every lane reader, in every lawful monad: the message is never read. At every rate above 200 bytes, message bytes whose position modulo the rate is at least 200 are invisible: two messages of one length agreeing on all other bytes absorb to the same state after the full 24-round Keccak-f[1600] of every block and squeeze to the same 256-bit digest, and in particular distinct one-block messages of length equal to the rate differing only at byte 200 collide at every such rate. The final pad10*1 bit, XORed by Internal.xorBlockByte at byte rate-1, changes every state if and only if the rate is a positive multiple of 8 bytes at most 200; at rate zero, above the width, and at every non-multiple of 8 it is silently dropped.",
+  "novelty": "Upstream EthLib documents the sponge rate as positive, below 200 bytes and a multiple of 8, and proves its theorems inside that domain, but states nothing about the total function outside it, where a caller porting a rate from a bit-level or oversized parameter set gets silent collapse rather than an error. This bundle prices the whole outside domain: rate zero never reads the message at all, in any monad; above the width each block carries an invisible zone of rate-200 bytes that no number of rounds can make visible, giving explicit digest collisions between distinct messages at every such rate; and the closing pad10*1 bit lands exactly on the documented domain, so outside it the padding is not even injective at the bit level. Nearest records stay inside or beside the domain: the pad-bit defect count at rates at most the width, the bit-model absorb fiber above 1600 bits, and the cross-model absorb divergence at non-multiple-of-8 rates; none classifies the lane sponge itself at rate zero or above the width.",
+  "limitations": "The invisible-zone statement fixes one length for both messages: changing the length changes the block count and the first pad position, so no cross-length collision is claimed above the width. The digest statement is the 256-bit squeeze of the absorbed state; the state equality itself is the stronger fact and implies every squeeze. Nothing here contradicts FIPS 202, which defines no sponge outside 0 < r < 1600 bits; the point is the exact behaviour of the pinned total implementation there.",
+  "research_direction": "Rate-domain conformance and collapse frontier for the EthLib Keccak sponge absorbing phase",
+  "prior_art": [
+    {
+      "reference": "EthLib pinned Internal.spongeAbsorb / stateBeforeLastPermutation documentation and spongeAbsorb_eq (Hash/Keccak.lean, Proofs/Hash/Keccak/Basic.lean, EthLib 212d502f)",
+      "relationship": "Documents the rate as positive, below 200 bytes and a multiple of 8, and proves the absorbing phase equals absorbing the padded message. Here the same total function is classified outside that domain: rate-zero collapse, invisible zone above the width, and the exact set of rates where the final pad bit lands."
+    },
+    {
+      "reference": "Open PR #516: EthLib Keccak pad10*1 defect: rate-8*min(25,rate/8) block bytes dropped, pad-bit defect 0 iff 8|rate<=200",
+      "relationship": "Counts dropped pad bytes inside one block absorb at rates around the width. Here the full multi-block absorbing phase is classified at rate zero and above the width, with message-level invisibility and digest collisions, plus the final-bit landing iff."
+    },
+    {
+      "reference": "Closed PR #2109: EthLib KeccakBits absorb exact fiber law: agree iff first min(rate,1600) bits, injective iff rate at most 1600",
+      "relationship": "The bit model's absorb fiber above the 1600-bit width. Here the lane implementation's spongeAbsorb is classified: its threshold is 200 bytes per block with a periodic invisible zone, rate zero collapses entirely, and the pad bit dies outside the lane domain."
+    },
+    {
+      "reference": "Open PR #3016: Exact bit-lane absorb divergence frontier for EthLib Keccak: straddling lane is the only disagreement, agreement iff rate%8=0 or rate>=200",
+      "relationship": "Compares the lane and bit absorbs at one nominal rate. Here only the lane sponge is studied, at rates where the two models agree with each other yet both sit outside the FIPS domain, and the consequence is message invisibility and collisions rather than cross-model divergence."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-sponge-rate-domain-collapse-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-sponge-rate-domain-collapse-frontier.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Post-purge Keccak refill under the merit screen, system/spec-defect family: the spongeAbsorb documentation restricts the rate to positive multiples of 8 below 200 bytes while the function is total, and GitHub/corpus search found no rate-zero, oversized-rate, invisible-zone or final-pad-bit-landing classification of the lane sponge. Local Lean 4.36 --trust=0 compile, standard axioms only."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}
