@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "contributions": "Proved the leaf/node ambiguity dichotomy for binary Merkle trees over pinned EthLib keccak256: for every pair of child hashes and every authentication path, the 64-byte concatenation of the child hashes is a leaf message whose leaf hash equals the internal node hash and folds to the same root (empty proof at the root), while 0x00/0x01 prefix separation or a 32-byte leaf-length restriction makes the same equality an explicit keccak256 collision between distinct messages.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "Theorem KeccakMerkleLeafNodeAmbiguity.result prices leaf/node domain separation in a binary Merkle tree over pinned EthLib keccak256. A leaf is hashed as keccak256(msg) and an internal node as keccak256(left ++ right) over the two 32-byte child hashes, a 64-byte preimage. For every child pair and every authentication path, presenting that 64-byte concatenation as a leaf message reproduces the node hash exactly and folds through the remaining path to the same root, so membership for data never committed as a leaf is forgeable with probability one and the proof truncates by one level, with an empty proof against the root itself. With 0x00 leaf and 0x01 node prefix bytes, or with leaf messages restricted to at most 32 bytes, the same equality is instead an explicit keccak256 collision between distinct messages. Domain separation is the whole leaf-membership soundness of the tree, not an encoding convenience.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-merkle-leaf-node-ambiguity.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-merkle-leaf-node-ambiguity.json --lean. The selected theorem is KeccakMerkleLeafNodeAmbiguity.result."
+  },
+  "kind": "lemma",
+  "limitations": "Binary Merkle trees where internal nodes hash the 64-byte concatenation of two 32-byte child hashes with pinned EthLib keccak256 and leaves hash the raw message; authentication paths are sibling hashes with left/right position bits. The forgery needs the two child hashes of some internal node, which are public in any Merkle proof or tree disclosure. The separated and length-restricted directions extract an explicit collision pair; they do not prove collision resistance of keccak256, which remains the assumed security of the separated scheme. Sorted-pair (commutative) node hashing has the same ambiguity with the sorted concatenation as the forged leaf.",
+  "novelty": "Defect-witness dichotomy for 64-byte Merkle-node keccak256: unconditional leaf-membership forgery by presenting a node preimage as a leaf, priced against prefix domain separation and leaf-length restriction, under either of which the forgery is exactly a keccak256 collision. Credited Merkle multi-proof work bounds permutation counts and collision soundness of batch verification assuming leaf/node encodings as given; credited delimited-suffix work separates sponge suffixes inside pad10*1, a different layer from the leaf/node message encoding; credited 64-byte Merkle-node circuit work bounds AND gates for the node hash. None states the leaf/node ambiguity, the empty-proof truncation, or the separation dichotomy.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/915",
+      "relationship": "Credited delimited-suffix domain-separation frontier: pad10*1 suffix encoding injective iff suffix-free, separating FIPS 202 sponge suffixes. That is separation inside the sponge padding; here the ambiguity is between leaf and node message encodings fed to the same keccak256 call, and the dichotomy is prefix-byte or leaf-length separation versus unconditional forgery."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-merkle-multiproof-dag.json",
+      "relationship": "Credited DAG-deduplicated Merkle multi-proof permutation bound and collision soundness for batch verification over pinned keccak256. It verifies batches of leaf queries under the given encoding; here a single internal node preimage is shown to be a forged leaf with a truncated or empty proof when leaf/node encodings are unseparated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak256-64byte-merkle-circuit-upper-36992.json",
+      "relationship": "Credited XOR-AND circuit upper bound for 64-byte Merkle-node keccak256. It prices computing the node hash; here the same 64-byte node preimage is the forged leaf message, a soundness defect of the unseparated encoding rather than a circuit cost."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Searched GitHub PRs (open, closed and merged) in the keccak-proving track by operation names and title concepts: Merkle second preimage, leaf node ambiguity, domain separation Merkle leaf, Merkle proof forgery 64 byte leaf, capacity absorb, booleanity, transcript binding, lookup multiplicity, pad coordinates. Nearest neighbours are credited #915 (delimited-suffix sponge separation), credited Merkle multi-proof DAG batch verification, and credited 64-byte Merkle-node circuit bounds, all read at statement level. No paper states the leaf/node ambiguity or empty-proof truncation. No prior merit rejection of this result is known.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "keccak-proving contributor"
+        ],
+        "priority_evidence": "Credited track PR #915 merged 2026-12-13, predating this submission.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/915",
+        "relationship": "Credited delimited-suffix domain-separation frontier for pad10*1 sponge suffixes, disclosed to distinguish sponge-suffix separation from leaf/node message-encoding separation.",
+        "title": "Exact delimited-suffix domain-separation frontier for Keccak: injective at every rate iff suffix-free"
+      },
+      {
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib revision 212d502f predates this submission.",
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "relationship": "Pinned upstream library defining KeccakBits keccak256, the leaf and node hash function.",
+        "title": "EthLib at the pinned revision"
+      }
+    ]
+  },
+  "research_direction": "Keccak-256 Merkle-node security: leaf/node domain-separation dichotomy for 64-byte node preimages",
+  "schema_version": 3,
+  "title": "Keccak-256 Merkle leaf/node ambiguity: 64-byte node preimage is a leaf with empty proof, prefix separation forces a collision"
+}
