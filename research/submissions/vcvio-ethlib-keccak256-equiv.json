@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact cross-library equivalence of Keccak-256: VCVio round, f1600 and keccak256 equal EthLib's on every state and every input",
+  "claim": "Over pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 and pinned Verified-zkEVM/VCVio@de1c84d6a948a3f7f6b379d94dd4358904188b34, one theorem proves three exact equalities with no self-defined names in the statement (the lane bridge #[A.a0, ..., A.a24] is written inline): (1) for every round index ir : Fin EthLib.Cryptography.Hash.Keccak.ROUNDS and every EthLib Keccak State A, VCVio.Algorithms.Keccak.round #[A.a0,...,A.a24] roundConstants[ir.val]! is the lane array of EthLib.Cryptography.Hash.Keccak.round ir A; (2) VCVio.Algorithms.Keccak.f1600 #[A.a0,...,A.a24] is the lane array of EthLib.Cryptography.Hash.Keccak.keccakF A; (3) for every input : ByteArray, (VCVio.Algorithms.Keccak.keccak256 input).data = (EthLib.Cryptography.Hash.Keccak.keccak256 input).toArray, i.e. the two Keccak-256 implementations return the same 32 digest bytes on every message. Part (3) covers padding (VCVio's 0x01/0x80 pad bytes equal EthLib's pad10*1 padding 136 len), the block count, every 136-byte absorb block (VCVio's 136 byte-wise XORs into a 25-lane array equal EthLib's lane-wise absorbBlock with laneAt reads), the permutation (part 2) after each block, and the 32-byte squeeze (VCVio's mask-and-truncate bytes equal EthLib's Lanes4.bytes of squeezeLanes256). It reuses EthLib's own spongeAbsorb_eq, padding_data and size_pad.",
+  "novelty": "Closes the limitation named by closed PR #1879 (permutation only; sponge, padding, absorb/squeeze and digest equality not claimed) and fixes its rejection: #1879's serialized proof was rejected by the nanoda kernel checker. Root cause (reproduced in a 4-line file): closing (chi (pi (rho (theta A)))).get 7 = (round ir A).get 7 by rfl makes nanoda evaluate the concrete chi/pi/rho/theta lane terms and exhaust its 8 GB memory (exit 137, empty stderr), while the same fact through an opaque-state lemma (iota ir B).get 7 = B.get 7 := rfl passes in under a second. This proof states every per-lane fact on a free state variable. The new mathematics is the sponge bridge: the byte-wise XOR of eight shifted bytes equals EthLib's OR-built laneAt lane (bit extensionality), a generic fold lemma for 136 set! updates of a lane array, the induction matching VCVio's block for-loop with EthLib's absorbBlocks, and the padding and squeeze equalities. This makes VCVio's executable Keccak-256 interchangeable with EthLib's specification-level Keccak-256 (FIPS 202 Keccak[512], Ethereum KECCAK256) in proofs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1879",
+      "relationship": "Closed (not credited): same permutation-layer target, rejected by the nanoda kernel checker. This record proves the permutation equivalence in a proof shape nanoda accepts (per-lane facts on opaque states) and adds the keccak256 sponge/digest equivalence that #1879 named as its limitation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1113",
+      "relationship": "Exact Keccak-p rounds frontier inside EthLib only (split/nest, keccakF = keccakP 24). No VCVio/EthLib cross-library equivalence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/697",
+      "relationship": "Keccak-f[1600] state serialization conformance within one convention. Different object: cross-library permutation function equality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/31",
+      "relationship": "Merged: proves a transcription of leanVM's keccak_hash equals the FIPS 202 sponge over an arbitrary permutation (core Lean, no library imports). Different objects: this record equates the pinned VCVio and pinned EthLib Keccak-256 implementations, including their concrete permutations."
+    }
+  ],
+  "research_direction": "Cross-library proving-stack bridge: VCVio and EthLib Keccak-256 implementations are interchangeable in proofs.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived from the pinned EthLib Keccak definitions and proofs (Hash/Keccak.lean, Proofs/Hash/Keccak/Basic.lean: spongeAbsorb_eq, padding_data, size_pad) and the pinned VCVio Keccak definitions (Algorithms/Keccak.lean). The nanoda failure of #1879 was isolated by kernel-checking single lemmas with the verifier's own nanoda stage."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-ethlib-keccak256-equiv.json",
+    "reproduce": "Replay with the Policy v7 full-Lean verifier (keccak-proving, protocol da044c0f): the bundle compiles in the pinned v7 image and passes all six kernel checkers (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron); #print axioms Contribution.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "Isolated the nanoda rejection of #1879, rebuilt the permutation proof on opaque states, and proved the Keccak-256 sponge equivalence (padding, absorb blocks, squeeze) between the pinned VCVio and EthLib implementations.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Keccak-256 (rate 136, pad byte 0x01, 32-byte digest) only; VCVio's SHA3-224/256/384/512, SHAKE128/256 and EthLib's keccak512 are not compared. Parts (1) and (2) are stated on arrays that are the 25-lane arrays of EthLib states, not on arbitrary arrays of other sizes, where VCVio's get! defaults would differ. The digest equality compares VCVio's ByteArray data with EthLib's Vector UInt8 32 as arrays (the ByteArray.mk/Vector.toArray bridge). No circuit, gate-count or cryptanalytic claim is made: this is an implementation-equivalence result."
+}
