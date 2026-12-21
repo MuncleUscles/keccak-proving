@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact theta parity-rotation frontier of EthLib Keccak: column parities rotate iff all equal, correction vanishes iff all zero or all-ones (formal)",
+  "claim": "Anchored to the pinned upstream EthLib Keccak theta by single-lane probes at lane 0 (first conjunct): a lane-1 input v reaches lane 0 as rotl v 1, a lane-4 input reaches it as v, and a lane-0 input is preserved, identifying the theta correction taps D[x] = C[x-1] xor rotl (C[x+1]) 1 for the five column parities C[0..4] : UInt64, written c0..c4 in the root statement with zero self-definitions. The transported column parity at column x is c_x xor c_{x-1} xor rotl c_{x+1} 1. Second conjunct: every transported column parity equals rotl c_x 1 iff c0 = c1 = c2 = c3 = c4, so theta rotates the whole column-parity vector by one exactly on the diagonal sector where all column parities agree. Third conjunct: the correction vanishes at every column, c_{x-1} = rotl c_{x+1} 1 for all x, iff all five column parities are 0 or all five are all-ones. Fourth conjunct is the total-parity dichotomy: p = rotl p 1 iff p = 0 or p is all-ones. Zero hypotheses; both classifications are two-sided iff with no extra assumptions. The mechanism is the difference cycle e_x = c_x xor c_{x-1} satisfying e_x = rotl e_{x+1} 1 in the rotation case, hence rotl e_0 5 = e_0, forcing e_0 constant-bit since 5 is coprime to 64, and the five differences xor to zero, forcing e_0 = 0; in the vanishing-correction case the same five-step rotation cycle forces c0 constant-bit and then every c_x equal to c0.",
+  "novelty": "First exact classification of when theta rotates, respectively preserves, the column-parity vector of Keccak-f[1600]: rotation of every column parity iff all five column parities are equal, and vanishing correction at every column iff they are all zero or all all-ones. A fresh sweep found zero parity-rotation hits in the 601 research submission slugs, zero hits for the theorem name in GitHub search, and no matching open PR title among 341 open PRs; the live bricks index (521 bricks) has three theta-parity matches, none classifying parity rotation or preservation. This is not the theta fixed subspace (theta A = A, dimension 1281, which is a condition on the full state, not on its column-parity vector alone), not the column-parity constraint-degree frontier (polynomial degree of the parity constraint over a field), not the parity-zero differential trail frontier (trails through rounds), and not the open rotation-xor tap-injectivity frontier #3048 (injectivity of xor-of-rotl taps, theta correction as corollary, no parity-vector rotation iff), not the open theta-rho joint fixed sector #3094, not the open theta parity-kernel characterization #3105, and not the closed unmerged parity-transport record #1346 (transport formula, same-column invariance and rotation commutation, without the iff classification of the rotation and vanishing-correction sectors). No AND-gate count, differential trail, or state fixed-point claim is made; the exact boundary is which column-parity vectors theta rotates or preserves, the parity-plane invariant sector that differential and integral attacks on the linear layer must respect.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving credited theta-fixed-subspace and brick pr-350 KeccakThetaFix.theta_fixed_iff",
+      "relationship": "Classifies states fixed by theta itself; here the object is the five-lane column-parity vector alone, classified by whether theta rotates it by one or leaves every correction zero, with no condition on the remaining 1280 state bits."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2268 theta column-parity constraint-degree frontier (brick pr-2268)",
+      "relationship": "Measures the polynomial degree needed to express a column-parity constraint over a field; no rotation or preservation classification of the parity vector is claimed there."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1115 parity-zero differential trail frontier (brick pr-1115)",
+      "relationship": "Differential trails with zero parity through rounds; here a single theta step's parity transport is classified exactly by iff conditions on the five column parities."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #1346 Keccak theta exact: column-parity transport, same-column invariance and rotation commutation",
+      "relationship": "States the transport formula and commutation properties without classifying when transport is a rotation of the whole vector or when the correction vanishes everywhere; those two iff sectors are the new content here."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2761 exact singular kernel of generalized Keccak theta by rotation offset",
+      "relationship": "Generalizes theta over grid size, lane width and rotation offset and classifies its kernel; here theta is the pinned EthLib step and the classification is of parity-vector rotation and correction vanishing at the pinned offset 1."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] theta step: exact parity-plane sectors where column parities rotate or are preserved.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept the 601 research submission slugs on the research branch (parity-rotation zero hits; theta slugs are order, depth, communication, transpose and fixed-subspace results), the 341 open PR titles, GitHub issue search in the track repository (theorem name and 'column parities rotate iff all equal theta' zero relevant hits; nearest #1346/#2268/#1115/#2761 disclosed), and the live bricks index (521 bricks, theta parity three matches: constraint-degree, parity-zero trail, theta fixed iff). The classification was derived from the difference cycle e_x = c_x xor c_{x-1} and the five-step rotation identity rotl e_0 5 = e_0 with gcd(5,64)=1."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-parity-rotation-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib): run lean --trust=0 -DmaxHeartbeats=2000000 with EthLib on LEAN_PATH on the artifact source with the import prepended (source has no import head; imports are in the bundle array), and in verifier-assembled wrapped form (import Init + imports + bundle namespace wrapping); both compile exit 0 with zero warnings in about 5s and axioms propext/Classical.choice/Quot.sound only. The root statement has zero self-definitions: single-lane theta probes anchor the correction taps, and the column parities c0..c4 are plain UInt64 variables."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the theta parity-rotation classification after dedup sweeps (research slugs, open PR titles, GitHub search, live bricks index), derived the diagonal rotation sector and the zero/all-ones vanishing-correction sector from the difference cycle and the five-step rotation identity, and stated and proved the exact iff classifications in Lean 4.36.0 anchored to pinned EthLib.Cryptography.Hash.Keccak theta by single-lane probes."
+  },
+  "limitations": "Exactness is for the column-parity vector of the pinned EthLib theta step at rotation offset 1: it classifies when theta rotates every column parity by one and when its correction vanishes at every column, in terms of the five column parities alone. It does not classify states fixed by theta, generalized theta over other grids, widths or offsets, row-parity transport beyond the total-parity dichotomy, or differential trails through multiple rounds."
+}
