@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact complement conjugation of pinned EthLib Keccak: theta/rho/pi/iota commute, chi and round defect is adjacent-lane XOR, commute iff row-constant (formal)",
+  "claim": "Contribution.result determines exactly how lane-wise bitwise complement N (quantified in the root and pinned by (N A).get i = ~~~(A.get i), so the root is baseline-only with no candidate definition) conjugates the pinned EthLib Keccak step mappings and full round. Complement commutes with theta, rho, pi and iota ir for every state A and round index ir: theta because each column parity of the complement is the complement of the column parity (five lanes, odd) and rotl commutes with complement, so the theta correction is unchanged; rho because rotl commutes with complement at every lane offset; pi because it only permutes lanes; iota because complementing lane 0 before or after XORing RC[ir] agrees. The chi defect is exact at every lane (x,y): (chi (N A)).get (laneIndex x y) XOR (N (chi A)).get (laneIndex x y) equals A.get (laneIndex (x+1) y) XOR A.get (laneIndex (x+2) y), the adjacent-lane difference of the two chi correction neighbours. Hence chi commutes with complement iff every adjacent pair in every row agrees, i.e. every row of A is lane-constant. For a full round the same defect formula holds with A replaced by the linear-layer output pi (rho (theta A)) and the iota constant cancelling in the XOR, so round ir commutes with complement iff pi (rho (theta A)) is row lane-constant, for every ir and A.",
+  "novelty": "Scouted 2026-12-21 over merged, open and closed keccak-proving PRs (complement conjugation, complemented chi defect, row-constant chi complement, complement chi, bitwise not chi, complement round, ones complement): no complement-conjugation record for the step mappings or the round exists, and the slug is absent from research (404 before posting). The only neighbour is #622 (closed, unmerged), the chi-only complement defect and its row-constant commutation condition. This record strictly extends that brick to the whole round: it proves theta, rho, pi and iota each commute with complement, transports the chi defect through the linear layer with the iota constant cancelling, and gives the exact round commutation iff in terms of pi (rho (theta A)) being row lane-constant, none of which #622 states. Reflection-conjugation records such as #3153 (open, x-reflection) and the z-reflection frontier are different symmetries and do not determine complement conjugation.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving #622 (closed): Keccak chi complement defect is the adjacent-difference row, commutation iff every row constant",
+      "relationship": "Chi-only brick, closed unmerged. This record adds theta/rho/pi/iota commutation with complement, the exact round defect formula on pi (rho (theta A)), and the round commutation iff; #622 states none of those."
+    },
+    {
+      "reference": "keccak-proving #3153 (open): chi x-reflection exceptional sector, reflection commutes with chi iff every row constant or a rotation of 00011",
+      "relationship": "A lane-permutation reflection symmetry, not bitwise complement. Its exceptional sector does not determine complement conjugation of chi or of a round."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Hash.Keccak.State (theta, rho, pi, chi, iota, round, State.get, State.ofFn, laneIndex, RC), pinned Policy v7 library for keccak-proving",
+      "relationship": "Every conjunct is anchored to the pinned step mappings and round; complement is quantified in the root and pinned by its lane formula, with no candidate definition in the statement."
+    }
+  ],
+  "research_direction": "Complement conjugation and exact defect of Keccak step mappings and rounds",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Theta correction is complement-invariant because column parities complement (odd width five) and rotl commutes with complement; rho/pi/iota commute lane-wise; the chi defect simplifies to the adjacent-lane XOR A[x+1,y] XOR A[x+2,y], giving row-constant commutation iff for chi and, after transport through pi-rho-theta with iota cancelling, for every round. Scout 2026-12-21: slug absent, only chi-only closed neighbour #622.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-complement-conjugation-round-defect.json",
+    "reproduce": "pnp check research/submissions/keccak-complement-conjugation-round-defect.json under Policy v7 (bundle imports [\"EthLib.Cryptography.Hash.Keccak.State\", \"Mathlib.Tactic\"] from pinned EthLib@212d502f; source has no import lines), then hosted preflight before signing. Locally verified 2026-12-21: assembled source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against a faithful stub of the pinned EthLib Keccak declarations (State, theta, rho, pi, chi, iota, round, rotl, RC, State.get/ofFn, laneIndex), axioms exactly propext, Classical.choice, Quot.sound, root free of candidate definitions, canonical pp.all 8778 non-whitespace bytes, triviality self-test 0 (simp/decide/omega/rfl all fail on the root)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact complement-conjugation frontier of pinned EthLib Keccak (theta/rho/pi/iota commute, chi adjacent-lane XOR defect, row-constant commutation iff for chi and every round), Lean formalization with baseline-only root, duplicate check against merged/open/closed keccak-proving PRs on 2026-12-21."
+  },
+  "limitations": "Complement is lane-wise bitwise NOT on the 25-lane EthLib state; the round statement is for a single pinned round ir (any of the 24), not the 24-fold keccakF composition, whose iterated defect is not classified here. Row lane-constant means adjacent lanes in each row agree, equivalently all five lanes of a row are equal."
+}
