@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Ethash light verifier: 258 single-permutation Keccak evaluations, 9,626,240-AND schedule budget",
+  "claim": "Contribution.result prices the Keccak work of the pinned EthLib Ethash light verifier (EthLib.Cryptography.Ethash.hashimotoLight, Yellow Paper Appendix J.4). The schedule is exact: 64 accesses, each reading two dataset items, each dataset item being two Keccak-512 digests of 64-byte items, plus the 40-byte Keccak-512 seed digest of header hash and reversed nonce and the 96-byte Keccak-256 final digest of seed item and mix digest, for 1 + 64*2*2 + 1 = 258 Keccak evaluations. Every one is a single Keccak-f[1600] permutation: blockCount RATE_512 len = 1 iff len < 72 and blockCount RATE_256 len = 1 iff len < 136, and the deployed input lengths are 40, 64 and 96 bytes, with mixDigest and result both 32 bytes. In the XOR-AND straight-line model (affine/XOR free, fanout free), one Keccak-f[1600] permutation whose input state bits are affine in the input variables, read through m output bits, costs at most 36800 + m AND gates: 23 full rounds at 1,600 chi products each plus an m-gate final readout, lambda being affine (each output bit the sum of the eleven bits it reads) and iota a constant. At the Keccak-512 digest width m = 512 that is 37,312 AND gates per evaluation and at the Keccak-256 width m = 256 it is 37,056, so the 257 Keccak-512 evaluations plus the one Keccak-256 evaluation budget 257*37,312 + 37,056 = 9,626,240 AND gates for the whole light-verifier Keccak schedule. The final layer is tight at the Keccak-512 width: the 512-bit chi readout of lanes 0 to 7 costs exactly 512 AND gates in the same model, with no cancellation, because the second differences at the 512 neighbour pairs are the standard basis. The epoch cache behind the verifier is also priced structurally: initialCache n has exactly n items, a RandMemoHash cacheRound preserves the item count while rewriting each item as one Keccak-512 digest, and the epoch cache has cacheSize / 64 items after CACHE_ROUNDS = 3 rounds, four Keccak-512 evaluations per item, with deployment parameters ACCESSES = 64, DATASET_PARENTS = 256, HASH_BYTES = 64, MIX_BYTES = 128 and EPOCH_LENGTH = 30000.",
+  "novelty": "No prior piece prices Ethash: title and text searches across the credited corpus and open/closed/merged PRs for Ethash, hashimoto, light verifier, dataset item and cache round return no hits. Prior readout work prices a 160-bit address readout of one chi layer and a 256-bit last-layer readout for Keccak-256, and an open piece prices the 1024-bit Keccak-512 digest-plus-capacity readout; none composes a full 24-round permutation upper bound at the 512-bit Keccak-512 width (37,312 AND gates), none proves the 512-bit digest readout exact as the final layer of that composition, and none counts the 258 single-permutation evaluations of the deployed Ethash light verifier or the four-evaluations-per-item epoch cache behind it. The object is the pinned EthLib Ethash schedule at its real deployment parameters, not a generic sponge, RMFE or GKR shape.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/156",
+      "relationship": "Exact 160-AND readout of one chi layer for an Ethereum address. Here the readout is the 512-bit Keccak-512 digest width, proved exact by the same second-difference method, and composed with 23 full rounds into a 37,312-AND permutation bound inside the Ethash schedule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2684",
+      "relationship": "Open piece pricing the 1024-bit Keccak-512 digest-plus-capacity chi readout at exactly 1024 AND gates. Here only the 512-bit digest readout is priced, as the tight final layer of a full-permutation upper bound, and the main object is the 258-evaluation Ethash light-verifier schedule and its 9,626,240-AND budget."
+    }
+  ],
+  "research_direction": "keccak: Ethash light-verifier Keccak schedule, exact evaluation count and AND-gate budget at deployment parameters.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/yellowpaper/blob/beacfbd29ccc04dfd790f2282d4c4b1c0afc9b5a/Paper.tex",
+        "title": "Ethereum Yellow Paper, Appendix J (Ethash)",
+        "authors": [
+          "Gavin Wood"
+        ],
+        "priority_evidence": "Appendix J.2-J.4 defines the Ethash sizes, cache, dataset items and hashimoto loop that EthLib formalizes; the pinned EthLib Ethash modules cite it directly.",
+        "relationship": "Defines the deployed schedule priced here: 64 accesses, two dataset items per access, two Keccak-512 digests per dataset item, three cache rounds."
+      }
+    ],
+    "discovery_basis": "Read the pinned EthLib Ethash modules (Sizes, Cache, Hashimoto) and counted the Keccak evaluations in hashimotoLight: seed digest, 64 accesses times two dataset items times two hashItem digests, final digest. Input lengths 40/64/96 against rates 72/136 give single-permutation thresholds via blockCount. The AND budget composes a generic round step in the XOR-AND straight-line model: lambda affine by the eleven-bit support lemma, chi one product per read bit, iota constant; 23 full rounds plus final readout. The 512-bit readout lower bound is the second-difference rank argument at the 512 neighbour pairs. Collision checked against credited and open PRs by title/text search (Ethash, hashimoto, light verifier, dataset item, 37,312)."
+  },
+  "attribution": {
+    "contributions": "Formalized the Ethash light-verifier Keccak schedule count, single-permutation thresholds, a 37,312-AND Keccak-512-width permutation upper bound, exact 512-AND final readout, and epoch-cache structure in Lean 4.36.0 against pinned EthLib.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The 9,626,240 figure is the AND budget of the Keccak evaluations in the EthLib schedule, composed per evaluation; it is not the unrestricted multiplicative complexity of hashimotoLight as a whole, and the FNV mixing, parent selection and memory accesses are not priced. The per-permutation upper bound assumes the permutation input state bits are affine in the input variables, which holds for a single absorbed block. The cache count is structural (items and rounds), not a lower bound on cache generation.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-ethash-light-verifier-schedule-and-gate-budget.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
