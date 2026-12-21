@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Models.KeccakBits"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n\n/- Exact collision frontier of the Keccak rho rotation offsets.\n\nThe pinned EthLib `rhoOffset` assigns to each of the 25 lanes the\nrotation offset used by the `rho` step: offset `0` at lane `(0, 0)`\nand the triangular numbers `(t + 1) * (t + 2) / 2 % 64` for\n`t = 0, ..., 23` along the rho walk through the 24 nonzero lanes.\nThose 25 values are pairwise distinct, so two lanes have the same\nrho offset if and only if they are the same lane. In particular the\nzero offset occurs exactly at lane `(0, 0)`: every other lane is\ngenuinely rotated by `rho`, and no two lanes share a rotation\namount. -/\n\nnamespace RhoOffsetCollision\n\nopen EthLib.Cryptography.Models.KeccakBits\n\n/-- Exact rho-offset collision frontier, zero hypotheses: lanes\n`(x, y)` and `(x', y')` have the same pinned EthLib `rhoOffset`\nif and only if `x = x'` and `y = y'`. -/\ntheorem result (x y x' y' : Fin 5) :\n    rhoOffset x y = rhoOffset x' y' ↔ x = x' ∧ y = y' := by\n  have h : ∀ a b c d : Fin 5,\n      rhoOffset a b = rhoOffset c d ↔ a = c ∧ b = d := by\n    decide\n  exact h x y x' y'\n\n/-- The zero rho offset occurs exactly at lane `(0, 0)`. -/\ntheorem eq_zero_iff (x y : Fin 5) :\n    rhoOffset x y = 0 ↔ x = 0 ∧ y = 0 := by\n  have h00 : rhoOffset 0 0 = 0 := by decide\n  constructor\n  · intro h\n    exact (result x y 0 0).mp (by rw [h, h00])\n  · rintro ⟨rfl, rfl⟩\n    exact h00\n\nend RhoOffsetCollision\n",
+  "theorem": "RhoOffsetCollision.result",
+  "dependencies": []
+}
