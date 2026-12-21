@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Ring Keccak chi booleanity cliff: x^2=x modulo m forces a bit iff m is a prime power or at most 1",
+  "claim": "Contribution.result proves the exact modulus frontier for transporting Keccak chi booleanity from a field to a ring, anchored to the pinned EthLib chi step (EthLib.Cryptography.Models.KeccakBits.chi on State, with xy neighbour indexing). First, every EthLib chi bit is the integer polynomial a + (1-b)*c - 2*a*(1-b)*c in its three input bits, so a ring-based prover represents witness bits modulo its ring modulus m and checks booleanity by x^2 = x (mod m). Second, that check is sound -- every solution satisfies x = 0 or x = 1 modulo m -- if and only if m <= 1 or m is a prime power. For a prime power p^k, x^2 = x (mod p^k) means p^k divides x*(x-1); the consecutive factors are coprime, so the whole prime power divides one factor and x is 0 or 1 modulo p^k. At every other modulus m >= 2, splitting m into coprime factors a*b with a,b > 1 (the p-part and its complement for a prime divisor p) gives a Chinese-remainder idempotent that is 0 modulo a and 1 modulo b: it passes x^2 = x (mod m) but is neither bit, and feeding it into the chi AND term (1-x)*1 = 1-x produces another non-bit value that also passes booleanity. Booleanity therefore does not transport from fields to composite CRT moduli for free: prime-power moduli are exactly the sound ring moduli, and composite moduli need an extra constraint beyond x^2 = x.",
+  "novelty": "Booleanity check counts for Keccak witness wires, booleanity elimination in characteristic two, and the benefit of x^2 = x for prime-field chi multiplication counts are known. None prices the ring modulus itself: here the parameter is the modulus m of a ring-arithmetized chi witness, the frontier is exact at prime powers with an impossibility side from a Chinese-remainder idempotent, and the pinned EthLib chi polynomial shows the spurious value propagates through the AND term. Searches over open, closed and merged PRs for idempotent modulus, composite modulus booleanity, ring booleanity Keccak, ZMod booleanity, CRT booleanity, spurious idempotent, prime power booleanity and booleanity equation ring found no modulus frontier; the nearest results count or eliminate booleanity checks over fields, whose statements have no composite-modulus parameter.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #2900: Exact booleanity-elimination frontier for the pinned EthLib Keccak witness table in characteristic two (formal)",
+      "relationship": "Eliminates booleanity checks for the witness table in characteristic two. Here booleanity is kept but transported to a ring modulus m, and soundness of x^2 = x (mod m) is characterized exactly by m being a prime power."
+    },
+    {
+      "reference": "keccak-proving PR #1698: Exactly 1,600 Booleanity checks for the 40,000 Keccak state wires under algebraic propagation",
+      "relationship": "Counts booleanity checks needed for state wires over a field. Here a single booleanity equation is studied over ZMod m, where composite m admits spurious idempotent solutions that no field admits."
+    },
+    {
+      "reference": "keccak-proving PR #814: Keccak chi layer over any field costs exactly five multiplications per row: 1,600 for the full layer, any characteristic",
+      "relationship": "Prices chi over any field, where x^2 = x has only the two Boolean roots. Here the chi polynomial is evaluated over a ring modulus, and the root set of x^2 = x is exactly Boolean iff the modulus is a prime power."
+    }
+  ],
+  "research_direction": "keccak: ring-arithmetized chi booleanity transport, prime-power modulus cliff, spurious idempotent",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and the chi step whose AND term (1-b)*c is the nonlinear part a ring-arithmetized prover checks with booleanity equations modulo its ring modulus.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.SP.800-185",
+        "title": "SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash and ParallelHash",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Keccak-derived functions over the same permutation; ring/CRT arithmetization of their chi layers inherits the prime-power booleanity frontier proved here.",
+        "priority_evidence": "Published by NIST as SP 800-185 in December 2016."
+      }
+    ],
+    "discovery_basis": "The EthLib chi bit a xor ((not b) and c) equals a + (1-b)*c - 2*a*(1-b)*c over the integers by case analysis on the three bits. For booleanity x^2 = x modulo m: if m = p^k is a prime power, p^k divides x*(x-1) and coprimality of consecutive factors forces p^k to divide x or x-1. If m >= 2 is not a prime power, write m = a*b with a the p-part of m for a prime divisor p and b = m/a; then a,b > 1 are coprime and the Chinese-remainder element 0 mod a, 1 mod b is idempotent but neither 0 nor 1 mod m. Moduli 0 and 1 are degenerate sound cases. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-ring-booleanity-prime-power-cliff.json",
+    "reproduce": "pnp check research/submissions/keccak-ring-booleanity-prime-power-cliff.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, exact modulus frontier, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is the single booleanity equation x^2 = x modulo m for ring-arithmetized chi witness bits; packed CRT witnesses intended to hold different bits in different components are a different semantics, and extra constraints that exclude mixed idempotents are not priced. Field booleanity counts and elimination are priced elsewhere."
+}
