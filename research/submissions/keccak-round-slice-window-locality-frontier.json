@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact slice-window locality frontier of one Keccak round: depth-one AND operands need a 33-slice window",
+  "claim": "For the pinned EthLib Keccak round bit (chi (lambda A)).bit (bitIndex x y z), consider depth-one AND circuits over ZMod 2 with free affine readout and any number of gates, where both operands of every gate are affine forms supported on a common window of W consecutive slices (cyclically in the 64 slice coordinates, window chosen per gate). Contribution.result proves this is possible for every round bit (x,y,z) if and only if W >= 33. Lower bound: the two chi operands of bit (3,1,0) read slices {2,3} and {35,36} through lambdaSupport; the second finite difference in directions (1,0,3) and (4,4,35) is 1, while any gate whose common window has W <= 32 slices misses slice 3 or slice 35 and contributes 0, as does the affine readout. Upper bound: each round bit is a single gate (1 + lambda bit x+1) * (lambda bit x+2) plus the lambda bit x; each operand reads two adjacent slices, the two operand slice pairs are never exactly antipodal (cyclic offset 32 never occurs for the 25 lane positions, checked over all slices), so they always fit in a cyclic 33-slice window. This is the exact slice locality any windowed or slice-parallel Keccak circuit/prover must respect: 32 slices provably do not suffice at any gate count.",
+  "novelty": "No open or merged keccak-proving PR states a slice-window locality threshold for depth-one AND operands of a full Keccak round: searches 2026-12-21 for 'slice window', 'slice locality', '33 slices', 'window locality keccak' returned no same result (nearest disclosed below). The new content is the exact iff W >= 33 driven by the rho-offset geometry of lambda (operand slice pairs {2,3} vs {35,36} at bit (3,1,0), antipodal offset 32 excluded for all lane positions), with a gate-count-unbounded lower bound via second finite differences, not a gate-count or support-size census.",
+  "prior_art": [
+    {
+      "reference": "PR #2363 (merged): chi-after-theta single-slice depth-one AND frontier, 25 gates",
+      "relationship": "That fixes one slice and counts gates without rho/pi; this work lets the window move per gate over all 64 slices of the full round (lambda = pi rho theta) and determines the exact window width threshold at any gate count."
+    },
+    {
+      "reference": "PR #2246 (closed): Keccak chi S-local multiplier operand exact frontier",
+      "relationship": "S-locality for the chi layer alone with a fixed set S; here locality is a cyclic slice window for both operands jointly in the full round, and the threshold 33 comes from rho offsets, which the chi-only model does not see."
+    },
+    {
+      "reference": "PR #2595 (open): joint gate-sharing frontier of chi after theta and theta-squared on one slice",
+      "relationship": "Gate sharing on a fixed slice; no window-width threshold and no rho geometry. Disclosed as the nearest open locality-flavoured work."
+    },
+    {
+      "reference": "Credited cut-width / erasure / interactive-communication frontiers (#2446, #2913, #3064)",
+      "relationship": "Those measure bits crossing round-boundary cuts or communication partitions for the 24-round permutation; this measures slice locality of depth-one operands inside one round, a different resource with a different obstruction."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] circuit bounds: exact slice-window locality of depth-one AND operands in one round",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scout 2026-12-21: computed lambda operand slice sets for all 25 lane positions (max cyclic window 33, unique at (3,1,0) with slices {2,3} and {35,36}); dedup via GitHub search on slice window/locality/33 slices/window locality (no same result) and credited ledger scan for locality families; lower-bound witness directions (1,0,3) and (4,4,35) verified by finite differences in Python and in Lean via lambdaSupport membership."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-slice-window-locality-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-round-slice-window-locality-frontier.json (static), or compile the bundle source assembled after its imports with Lean 4.36.0 --trust=0 in the EthLib workspace; it exits 0 and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x84E033762a0386dF7F2434aA27ad071Bb03ba708",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the slice-window locality gap by scout computation over lambda operand slice geometry; found the (3,1,0) antipodal witness and the offset-32 exclusion; designed the second-finite-difference lower bound and one-gate upper bound; formalized affine forms, window support, lambdaSupport slice analysis and the exact iff in Lean against pinned EthLib."
+  },
+  "limitations": "Scope is depth-one AND circuits for a single round bit with both operands of each gate sharing a cyclic slice window; deeper circuits, per-operand different windows, and multi-round locality are not classified. The result does not improve the unrestricted AND-count lower bound; it prices slice locality exactly, which is the constraint windowed/slice-parallel implementations and provers actually face."
+}
