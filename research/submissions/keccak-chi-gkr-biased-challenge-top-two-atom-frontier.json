@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact biased-challenge frontier for Keccak chi GKR sumcheck: top-two atom mass, uniform optimality, 264-round 128-bit budget (formal)",
+  "claim": "KeccakBiasedChallenge.result proves in Lean 4.36.0, with zero candidate-defined definitions in the root statement (only pinned EthLib KeccakBits chi/xy/State and Mathlib Finset/Polynomial/Fintype.piFinset symbols), the exact biased-challenge frontier for the quadratic chi layers of a Keccak-f[1600] GKR sumcheck (policy rung 3: >=128-bit soundness-backed sumcheck and GKR layer reductions for Keccak-f[1600] and keccak_gkr witness tables; 24 chi layers x 11 variables indexing the 1600-bit witness table padded to 2^11 = 264 rounds). For every field K, finite challenge set S with |S| >= 2 and arbitrary weights w : K -> Nat of total W, there exist distinct a, b in S with tau = w a + w b (the two heaviest atoms) such that: (1) b is second-heaviest and every bad set of at most two challenges has weight at most tau, attained by {a, b} -- not twice the largest atom mass; (2) uniform optimality 2W <= tau|S|, strict unless w is constant on S or |S| = 2, so no biased challenge distribution on S beats uniform sampling; (3) a nonzero discrepancy polynomial of natDegree <= 2 has at most two roots in S; (4) the pinned EthLib chi output bit, read in any field, equals u + (1-v)t - 2u(1-v)t in the input bits at columns x, x+1, x+2, so the chi discrepancy is genuinely quadratic; (5) over r adaptive rounds (bad set may depend on the challenge history) the accepting tape weight is at most W^r - (W-tau)^r, attained exactly by the constant bad set {a, b}; and (6) 264*tau*2^128 <= W forces 128-bit soundness over the 264 rounds (uniform case tau = 2: the classical 528*2^128 <= |S| budget, now proved optimal among all challenge distributions on S).",
+  "novelty": "Surveyed 2026-12-21 the full keccak-proving PR corpus by title and body (3,133 PRs up to #3142, open and closed): 'biased challenge', 'biased-challenge', 'top-two', 'atom mass', 'uniform optimal', 'uniform-optimal', 'two heaviest', 'two largest atom' and KeccakBiasedChallenge each return 0 hits. Sumcheck/GKR soundness is saturated in general, but the biased-distribution question is empty: the closest records are #94 (merged weighted-challenge research note, exact weighted probability for fresh distributions, no top-two atom quantity and no uniform-optimality), #1922 (closed: history-dependent distributions controlled by conditional max mass m for cubic chi rounds, frontier 1-(1-3m/W)^264 -- a single-atom max-mass bound, strictly weaker than the exact two-atom tau for quadratic rounds, and no statement that uniform sampling is optimal), #2540 (merged entropy-budget frontier (2/q)^min(t,m), seed-coordinate mechanism), #2522 (closed biased binary batching of round claims, batching bits not challenge distributions), #2728 (closed base-field challenges, coefficient proportionality) and #953/#1632 challenge reuse. None prices a biased challenge distribution exactly, none identifies tau = sum of the two largest atom masses as the exact worst-case bad weight, and none proves uniform sampling is the unique optimum. This is not a continuation of the credited RMFE frontier #1981, the rejected single-row chi UBCT table #2687, or the rejected pad10*1 padding frontier #2988/#2674: different rung (GKR/sumcheck soundness), different quantity (challenge-distribution optimum), different obstacle (exact two-atom extremal combinatorics plus adaptive tape counting).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1922",
+      "relationship": "Closed: history-dependent challenge distributions for cubic chi sumcheck bounded by conditional max mass m, accepting weight at most W^264-(W-3m)^264. Single-atom max-mass control for degree-3 rounds; the present result is the exact two-atom quantity tau for quadratic chi rounds under a fixed biased distribution, with strict uniform-optimality and exact attainment by {a,b}, none of which follows from a max-mass bound (tau can be strictly below 2m)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/94",
+      "relationship": "Merged research note: exact weighted probability that a discrepant interactive sumcheck claim becomes correct for weighted challenges, composed across rounds. It does not formalise the extremal distribution question: no top-two atom mass, no proof that uniform sampling minimises the worst-case bad weight, no 264-round 128-bit budget in terms of tau."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2540",
+      "relationship": "Merged: challenge-entropy budget frontier (2/q)^min(t,m) for seed-derived challenges. Different mechanism (entropy budget / seed coordinates) and different quantity; it does not compare biased versus uniform sampling on a fixed challenge set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2522",
+      "relationship": "Closed: biased binary batching of Keccak GKR round claims, frontier max(1-p, p^2+(1-p)^2). Bias there is in batching coefficients for round claims, not in the challenge sampling distribution."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Proofs.Models.KeccakBits: chi, xy, State (pinned upstream)",
+      "relationship": "Upstream defines the KeccakBits chi step and state. This submission adds the field-valued quadratic identity for the chi output bit and the exact biased-challenge soundness frontier built on the resulting degree-2 discrepancy."
+    }
+  ],
+  "research_direction": "Keccak-specific GKR/sumcheck reductions: >=128-bit soundness-backed challenge sampling for the 264 quadratic chi sumcheck rounds of Keccak-f[1600]",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "GKR/sumcheck soundness for Keccak chi is usually quoted for uniform challenges (error 2/|S| per quadratic round, 528/|S| over 264 rounds) or bounded through a single max atom mass. Whether biasing the challenge distribution can beat uniform -- e.g. sampling from a smaller or weighted set for cheaper Fiat-Shamir grinding resistance accounting -- is decided by the exact worst-case bad weight, which is the sum of the two largest atom masses tau, not twice the largest. The extremal combinatorics (second-heaviest atom controls every pair), the strict uniform-optimality inequality 2W <= tau|S|, and the adaptive tape count W^r-(W-tau)^r with exact attainment together close the question: uniform is the unique optimum and the classical 528*2^128 <= |S| budget cannot be improved by any biased distribution on the same set."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-gkr-biased-challenge-top-two-atom-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 -DwarningAsError=true with the listed imports prepended against the pinned EthLib/Mathlib stack; #print axioms KeccakBiasedChallenge.result gives exactly propext, Classical.choice, Quot.sound. Canonical statement size 32,491/32,768 bytes with 0 appended candidate definitions; triviality probe first|rfl|decide|omega|simp does not prove the statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD29C8D9A14baa2139C81fdBc5f458874302858C1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: identification of the biased-challenge-distribution gap in the keccak-proving corpus, exact top-two-atom frontier formulation, and the Lean formalisation."
+  },
+  "limitations": "Abstract tape-weight model of the sumcheck game: bad sets of size at most two per history encode the quadratic chi discrepancy (anchored by the EthLib chi field identity and the degree-2 root bound), but the full GKR verifier, MLE wiring predicate, oracle openings and a concrete Fiat-Shamir instantiation are not formalised. The distribution is fixed across rounds (the bad set adapts to history); history-dependent distributions are the separate max-mass regime of #1922. The 264 = 24 x 11 round count is stated in the 128-bit clause, not derived from a fold of the EthLib permutation in the statement."
+}
