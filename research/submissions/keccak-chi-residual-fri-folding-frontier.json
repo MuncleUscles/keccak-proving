@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "FRI folding of the Keccak chi residual polynomial: exact bad frontier k-1, 128-bit iff |S|>=(k-1)2^128",
+  "claim": "Contribution.result proves the exact FRI-folding frontier for the univariate residual polynomial of one EthLib Keccak chi layer. The 1600 chi output-bit equations, interpolated as a univariate residual polynomial over 2048 slots, are degree-tested by folding: writing the residual in stride parts g_0, ..., g_{k-1} (residual = g_0(X^k) + X g_1(X^k) + ... + X^{k-1} g_{k-1}(X^k)), the fold-factor-k fold at challenge r is g_0 + r g_1 + ... + r^{k-1} g_{k-1}, and the test accepts the degree bound d when the fold has degree below d. Over every field and every finite challenge set S: if some stride part reaches degree at least d, so the residual genuinely exceeds the bound, at most k-1 challenges in S are bad, because a bad challenge is a root of the leading-coefficient polynomial sum_i (g_i).coeff(D) X^i at the largest stride-part degree D, which is nonzero of degree at most k-1; in particular the standard fold factor 2 has at most one bad challenge. The frontier is attained: prescribed distinct challenges a_0, ..., a_{k-2} are exactly the bad challenges of the stride parts C(P.coeff i) X^d built from P = prod_j (X - a_j), whose fold is C(P(r)) X^d, so k-1 bad challenges really occur and no fold factor beats the k-1 frontier. The 128-bit threshold is two-sided: (k-1) 2^128 <= |S| makes the bad rate at most 2^-128 for every residual above the bound, while |S| < (k-1) 2^128 with k-1 prescribed challenges inside S leaves a residual whose bad rate exceeds 2^-128. Hence a fold-factor-k degree test of the chi residual is sound at 128 bits exactly at challenge-set size (k-1) 2^128: larger fold factors buy fewer folding rounds at a linearly larger challenge set, and no smaller set suffices. The root theorem also binds the quadratic gate polynomial x + (1-y) z to the pinned EthLib chi step (EthLib.Cryptography.Models.KeccakBits.chi, State and xy): on Boolean inputs it equals the chi output bit plus twice the defect x (1-y) z.",
+  "novelty": "Bad-challenge frontiers for Keccak proving are known for multilinear eq-polynomial batching of the 1600 chi equations (exact grid frontier s^11-(s-1)^11, ten variables impossible), for Frobenius-orbit eq batching, for quadratic and cubic chi sumcheck rounds (root counts of the discrepancy polynomial), and for challenge-entropy budgets in GKR sumcheck layers. None prices univariate FRI folding of the chi residual polynomial: here the mechanism is degree reduction of a univariate polynomial by stride-part folding, the bad challenges are roots of the leading-coefficient polynomial in the fold challenge, the exact frontier is k-1 at fold factor k with attainment by prescribed bad challenges, and the 128-bit threshold is (k-1) 2^128, a fold-factor tradeoff with no analogue in the multilinear or sumcheck quantities. Searches over open, closed and merged PRs for FRI, fold factor, degree test polynomial Keccak, low degree test, residual polynomial folding and even odd polynomial fold found no FRI folding frontier for the chi residual.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #2468: Eq-polynomial batching of 1600 Keccak chi equations: exact frontier s^11-(s-1)^11, ten variables impossible",
+      "relationship": "Multilinear eq-weighted batching of the chi equations over 11 challenge variables, exact grid zero count and 11*2^128 threshold. Here a univariate residual polynomial is degree-tested by fold-factor-k FRI folding with one challenge: exact bad frontier k-1, attained at prescribed challenges, threshold (k-1) 2^128."
+    },
+    {
+      "reference": "keccak-proving PR #2540: Keccak GKR challenge entropy budget: exact adaptive frontier (2/q)^min(t,m), attained",
+      "relationship": "Entropy budget for GKR sumcheck challenges derived from a seed, adaptive prover, quadratic discrepancy polynomials. Here a single folding challenge for a univariate degree test: bad challenges are roots of the leading-coefficient polynomial, at most k-1 at fold factor k, with exact attainment."
+    },
+    {
+      "reference": "keccak-proving PR #2088: Exact bad-challenge frontier for arbitrary-degree characteristic-two Keccak chi sumcheck rounds, anchored on the pinned fused double-chi cubic",
+      "relationship": "Attainable bad-challenge sets for one characteristic-two sumcheck round of arbitrary degree. Here every characteristic, univariate FRI folding rather than a sumcheck round: the frontier is k-1 in the fold factor, not the round-polynomial degree, and the extremal residual is built from prescribed roots."
+    },
+    {
+      "reference": "keccak-proving PR #2018: EthLib Keccak chi nonzero-coefficient batching: exact weight spectrum, worst 1/(q-1) at weight two, 128-bit iff q > 2^128",
+      "relationship": "Independent uniform nonzero coefficients batching the chi equations, worst rate 1/(q-1). Here coefficients are the geometric powers 1, r, ..., r^{k-1} of one folding challenge applied to stride parts of a univariate residual polynomial; the bad set is a root set of size at most k-1."
+    }
+  ],
+  "research_direction": "keccak: FRI fold-factor-k degree test of the chi residual polynomial, exact bad frontier k-1 and 128-bit threshold",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the Keccak chi step whose pinned EthLib form KeccakBits.chi supplies the 1600 equations whose residual polynomial is degree-tested here and the gate-polynomial binding.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://eccc.weizmann.ac.il/report/2017/134/",
+        "title": "Fast Reed-Solomon Interactive Oracle Proofs of Proximity",
+        "authors": [
+          "Eli Ben-Sasson",
+          "Iddo Bentov",
+          "Yinon Horesh",
+          "Michael Riabzev"
+        ],
+        "relationship": "FRI folding of a univariate polynomial by stride parts, whose fold-factor-k degree test for the chi residual polynomial is priced exactly here.",
+        "priority_evidence": "ECCC Report TR17-134, 2017."
+      }
+    ],
+    "discovery_basis": "A bad fold challenge must kill the top coefficient of the fold: at the largest stride-part degree D, the coefficient of X^D in g_0 + r g_1 + ... + r^{k-1} g_{k-1} is the value at r of the leading-coefficient polynomial sum_i (g_i).coeff(D) X^i, which is nonzero (some stride part attains D) of degree at most k-1, so at most k-1 challenges in any finite set are bad. Attainment: with P = prod_j (X - a_j) over prescribed distinct challenges and stride parts C(P.coeff i) X^d, the fold is C(P(r)) X^d, of degree below d exactly when P(r) = 0, i.e. exactly at the prescribed challenges; the top stride part reaches degree d since P is monic of degree k-1. The two-sided 128-bit threshold is then arithmetic from the exact bad count k-1. The chi binding is checked on the eight Boolean input cases against EthLib.Cryptography.Models.KeccakBits.chi. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-residual-fri-folding-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak-chi-residual-fri-folding-frontier.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, exact frontier arithmetic, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is one fold-factor-k FRI folding step of the univariate chi residual polynomial over a field, with challenges drawn from a finite set S and attainment stated for prescribed distinct challenges; multi-round FRI composition, query-phase proximity, Fiat-Shamir grinding and PCS compilation are separate regimes."
+}
