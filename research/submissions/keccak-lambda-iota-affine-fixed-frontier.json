@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact affine fixed-point frontier of Keccak lambda-iota and theta-iota: parity iff, ten solvable rounds, coset structure (formal)",
+  "claim": "For the pinned EthLib Keccak step mappings, Contribution.result classifies exactly when the affine maps iotaWith rc after theta and iotaWith rc after lambda = pi after rho after theta have a fixed point, for an arbitrary 64-bit constant rc. First, a state A with A = iotaWith rc (theta A) exists iff rc = 0: lanes (0,0) and (0,1) of theta differ from A by the same column-parity word, so the iota constant is forced to vanish. Second, a state A with A = iotaWith rc (lambda A) exists iff parW rc = 0, where parW is popcount parity in ZMod 2: total state parity is preserved by theta, rho and pi, giving necessity, and sufficiency is by an explicit rotation-equivariant convolution construction from a particular solution at rc = 3. Third, for the actual round constants RC[ir], fixed points of iotaWith (RC[ir]) after lambda exist iff ir is one of 5, 7, 9, 10, 12, 15, 17, 19, 22, 23: exactly ten of the twenty-four rounds, the even-weight constants. Fourth, when a lambda-iota fixed point A exists, the full solution set is the coset of A over the lambda-fixed states (B is a solution iff lambda (A xor B) = A xor B), and there are lambda-fixed patterns F, G such that A xor F, A xor G, A xor (F xor G) are three further distinct solutions, so at least four fixed points. Fifth, every even-parity rc factors as rc = s xor rotl s 1 for an explicit prefix-parity word s, with a corresponding fixed point.",
+  "novelty": "This is the first solvability classification of the affine fixed-point equations for iota composed with theta and with the full linear layer lambda, over all 64-bit constants, with the exact round-constant census (ten of twenty-four rounds admit a lambda-iota fixed point, characterised by even popcount parity). Closest prior art is about different equations: #1489 (closed) classifies homogeneous lambda fixed points (exactly four states) but has no iota constant and no solvability criterion; #2394 (closed) classifies chi-iota fixed points, the nonlinear step, not lambda or theta; #431 (closed) computes the theta fixed subspace dimension, again homogeneous; #3046 (open) classifies commutation of a moved iota with the steps, not fixed points of the composition. Dedup 2026-12-21: local index 1294 rows, lambda-iota-affine/affine-fixed 0 hits; slug absent on research branch (both files 404); GitHub search lambda iota fixed / affine fixed point iota / round constant fixed point lambda returned only the disclosed neighbours above, none stating the parity iff or the ten-round set. The mechanism is new for this equation: total parity is the sole obstruction for lambda (the left kernel restricts to parity on lane (0,0)), while theta has a 64-bit obstruction forcing rc = 0, and the even-parity sufficiency is constructive via cyclic convolution of a single rc = 3 solution.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1489",
+      "relationship": "Closed: homogeneous lambda fixed points are exactly four states. No iota constant, no affine solvability criterion, no round census; here F and G are two explicit fixed patterns used only for the coset part."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2394",
+      "relationship": "Closed: chi-iota fixed-point frontier for the nonlinear chi step. Different composition; lambda and theta affine equations are not treated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/431",
+      "relationship": "Closed: theta fixed subspace has dimension 1281 (homogeneous equation). The affine theta-iota equation here forces rc = 0 for every constant, a different statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3046",
+      "relationship": "Open: commutation of a moved iota J p q rc with pi, rho, theta, chi. Commutation, not fixed points of iota after theta or lambda; no parity criterion or round set."
+    }
+  ],
+  "research_direction": "Affine fixed points of Keccak linear layer with iota: parity solvability frontier and exact solvable round constants",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "GF(2) linear algebra 2026-12-21 on the 1600-bit state: rank(I+lambda)=1598 with 2-dimensional fixed space spanned by lane-constant patterns F, G; the equation (I+lambda)A = rc e00 was solvable exactly for even-weight rc in all tested cases, and the 24 round constants have even weight exactly at rounds 5,7,9,10,12,15,17,19,22,23 (weights 2,4,2,4,6,4,2,2,2,4). Rank(I+theta)=319 and (I+theta)A = rc e00 forced rc=0 because theta lanes (0,0),(0,1) share the same defect word. Sufficiency construction: a particular solution A0 at rc=3 (verified by kernel rfl against pinned lambda/iotaWith), extended to rc = s xor rotl s 1 by cyclic convolution of A0 lanes with s, using rotation equivariance of lambda; even-parity rc factors this way via prefix parities. Necessity is total-parity preservation of theta/rho/pi, proved lane-wise in ZMod 2."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lambda-iota-affine-fixed-frontier.json",
+    "reproduce": "Assemble imports EthLib.Cryptography.Hash.Keccak.State, EthLib.Cryptography.Hash.Keccak.Steps, EthLib.Cryptography.Hash.Keccak.Rounds, Mathlib.Data.ZMod.Basic, Mathlib.Tactic.FinCases, Mathlib.Algebra.BigOperators.Group.Finset.Basic, Mathlib.Tactic.Ring, Mathlib.Algebra.CharP.Two plus artifact source (zero import lines in source) and compile with Lean 4.36.0 --trust=0 -DwarningAsError=true: exit 0. #print axioms Contribution.result = [propext, Classical.choice, Quot.sound]. No sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa9BD42CA48F06e317d5c84D3AD515C87C86dEa3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Checked retired generalized theta/pi-grid, linear-lane-map commutation, chi neutral/energy/flip/ring-fiber and invariant-face axes; scouted derivative/Walsh/annihilator/complement/order/iota-LFSR/pad axes and found them occupied; selected affine lambda-iota/theta-iota fixed points after local-index, research-branch and GitHub dedup; computed ranks, round-constant parities and the rc=3 particular solution by GF(2) elimination; proved parity necessity, convolution sufficiency, prefix-parity factorisation and coset structure in Lean 4.36 anchored to pinned EthLib theta/lambda/iotaWith/RC. AI agent work under the wallet owner's direction."
+  },
+  "limitations": "Fixed points are for iota composed with theta or with the linear layer lambda alone, not for a full Keccak round including chi, whose fixed points are not classified here. The coset part exhibits four distinct solutions via explicit F, G but does not reprove that the lambda-fixed space has dimension exactly two (that homogeneous classification is prior art #1489); the exact count four follows by combining with it. parW is popcount parity valued in ZMod 2."
+}
