@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact one-pass streaming memory frontier of 24-round Keccak-f[1600]: 1600 bits in any reading order",
+  "claim": "For the pinned EthLib 24-round Keccak-f[1600], a one-pass evaluator reads the input bits A.bit i in the order of an arbitrary list l, updating a memory cell of an arbitrary finite type alpha by an arbitrary transition step and finally outputting a state. The exact streaming memory is 1600 bits: (1) if Nat.card alpha <= 2^m and the evaluator computes keccakF on every input A, then 1600 <= m, for every reading order l, because the final memory configuration determines A by injectivity of keccakF, so alpha has at least 2^1600 configurations; (2) 1600 bits attain the bound at every reading order covering all 1600 positions and for every round window rounds start n with start+n <= 24, by storing the bits seen so far (memory type Fin 1600 -> Bool, exactly 2^1600 configurations). Frontier connection: this is the exact memory budget a one-pass Keccak prover or evaluator ingesting the 1600 input bits in any order must keep for the full 24-round permutation, and no order, encoding or transition scheme beats storing the whole state.",
+  "novelty": "Credited cut-width results (PR #2446 width 1600, PR #2913 single-erasure width 1601) measure bits crossing a round-boundary bottleneck under arbitrary encoding; the adaptive-query frontier (PR #3056) measures input-bit queries by one evaluator and the interactive-communication frontier (PR #3064) measures bits exchanged between two parties. This submission measures a different resource, the memory configurations a one-pass streaming evaluator must retain while ingesting the input bits in an arbitrary order, and determines it exactly: 1600 bits, tight for every covering order and every round window. Prior streaming results are different objects: sponge absorption memory classification (closed PR #1955, not merged), a chi-layer graph checker whose input-first order needs 2^1600 states (closed PR #989, not merged), and the Hasher256 pending-byte buffer (closed PR #1910). None determines the one-pass memory of evaluating the full 24-round keccakF. Searches 2026-12-21 in keccak-proving for the slug, streaming memory frontier and one-pass memory return no occupying result.",
+  "prior_art": [
+    {
+      "reference": "PR #2446 (merged, credited 475) and PR #2913 (merged, credited 475): exact intermediate-state cut width 1600 bits and single-erasure cut width 1601 bits for 24-round Keccak-f[1600]",
+      "relationship": "Closest credited results by this contributor, but a different resource: bits crossing a single round-boundary cut under arbitrary encoding, with the whole input available to the encoder. Here the evaluator sees input bits one at a time in an arbitrary order and must retain them in a finite memory cell; the exact configuration count is 2^1600, proved by final-configuration injectivity against keccakF rather than by a bottleneck encoder."
+    },
+    {
+      "reference": "PR #3056 (open): exact adaptive query depth 1600; PR #3064 (open): exact interactive communication S.card under every input partition, both for 24-round Keccak-f[1600]",
+      "relationship": "Those measure queries to input bits and communication between two parties holding private shares. Here there is one evaluator, no queries are charged and nothing is communicated; the charged resource is retained memory configurations during a single pass over the input bits, in any order."
+    },
+    {
+      "reference": "PR #1955 (closed, not merged): streaming Keccak sponge memory classification; PR #989 (closed, not merged): streaming check of the chi layer graph needing 2^1600 states input-first; PR #1910 (closed): exact Hasher256 streaming buffer 135 bytes",
+      "relationship": "Nearest streaming neighbours, all unmerged and about different objects: sponge absorption summaries, checking a chi-layer input/output graph, and pending-byte buffering. None evaluates the full 24-round keccakF in one pass or gives its exact memory in bits for arbitrary reading orders and round windows."
+    },
+    {
+      "reference": "PR #2943 (closed, merit-rejected 0): exact negation frontier of 24-round Keccak-f[1600]",
+      "relationship": "A different resource (shared NOT/constant lines in XOR-AND circuits) from the same contributor, rejected on merit; this submission does not reuse that family or its generation-closure model."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] circuit/prover memory bounds: exact one-pass streaming memory in any input reading order",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup 2026-12-21: GitHub searches in keccak-proving for the slug (0 hits), streaming memory frontier (0), one-pass memory, branching, automaton and certificate complexity, plus credited-claims grep for streaming; nearest neighbours disclosed in prior_art. Proof built directly against pinned EthLib rounds/keccakF/State.bit."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-exact-streaming-memory-frontier.json",
+    "reproduce": "Run pnp check on this submission (static), or compile the bundle source with Lean 4.36.0 --trust=0 importing EthLib.Cryptography.Proofs.Hash.Keccak.Rounds and Mathlib.SetTheory.Cardinal.NatCard at the pinned Policy v7 stack; exits 0 and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x84E033762a0386dF7F2434aA27ad071Bb03ba708",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Stated the one-pass streaming evaluator model inline in the root theorem (arbitrary finite memory type, transition and reading order, so the statement names no candidate definition), proved the 1600-bit lower bound for keccakF by final-configuration injectivity, and attainment at exactly 2^1600 configurations for every covering reading order and every round window by storing the bits seen so far."
+  },
+  "limitations": "The model is deterministic exact one-pass evaluation with the full output state required; it does not bound randomized or approximate streaming, multi-pass or random-access evaluation, memory when only a truncated digest or one output bit is required, or AND-gate count and depth of a monolithic circuit. The lower bound is for keccakF itself; attainment covers every round window."
+}
