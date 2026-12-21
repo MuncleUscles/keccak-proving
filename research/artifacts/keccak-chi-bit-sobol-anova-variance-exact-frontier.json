@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "source": "namespace ChiSobol\n\nopen EthLib.Cryptography.Hash.Keccak\n\ntheorem result :\n    ∀ f : Bool → Bool → Bool → Nat,\n      (∀ a b c : Bool, f a b c =\n        if (chi ⟨if a then ~~~0 else 0, if b then ~~~0 else 0,\n            if c then ~~~0 else 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,\n            0, 0, 0, 0, 0, 0, 0, 0, 0⟩).a0 = ~~~0 then 1 else 0) →\n      (∀ b c : Bool, f false b c + f true b c = 1) ∧\n      (∀ a b : Bool, f a b false + f a b true =\n        if b then (if a then 2 else 0) else 1) ∧\n      (∀ a c : Bool, f a false c + f a true c =\n        if c then 1 else (if a then 2 else 0)) := by\n  intro f hf\n  have h : ∀ a b c : Bool, f a b c =\n      if (a != ((b == false) && c)) then 1 else 0 := by\n    intro a b c\n    rw [hf]\n    cases a <;> cases b <;> cases c <;>\n      simp [chi, show (0 : UInt64) ≠ -1 by decide]\n  have h000 : f false false false = 0 := by rw [h]; norm_num\n  have h001 : f false false true = 1 := by rw [h]; norm_num\n  have h010 : f false true false = 0 := by rw [h]; norm_num\n  have h011 : f false true true = 0 := by rw [h]; norm_num\n  have h100 : f true false false = 1 := by rw [h]; norm_num\n  have h101 : f true false true = 0 := by rw [h]; norm_num\n  have h110 : f true true false = 1 := by rw [h]; norm_num\n  have h111 : f true true true = 1 := by rw [h]; norm_num\n  refine ⟨?_, ?_, ?_⟩\n  · intro b c\n    cases b <;> cases c <;>\n      simp [h000, h001, h010, h011, h100, h101, h110, h111]\n  · intro a b\n    cases a <;> cases b <;>\n      simp [h000, h001, h010, h011, h100, h101, h110, h111]\n  · intro a c\n    cases a <;> cases c <;>\n      simp [h000, h001, h010, h011, h100, h101, h110, h111]\n\nend ChiSobol\n",
+  "theorem": "ChiSobol.result",
+  "dependencies": []
+}
