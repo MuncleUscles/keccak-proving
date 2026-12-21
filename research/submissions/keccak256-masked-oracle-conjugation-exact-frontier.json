@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact masked-oracle conjugation frontier of the pinned EthLib Keccak-256 sponge entry points keccak256With and keccak256ToLanesWith (formal)",
+  "claim": "Contribution.result proves the exact masked-oracle conjugation frontier of the pinned EthLib Keccak-256 sponge entry points EthLib.Cryptography.Hash.Keccak.keccak256With and keccak256ToLanesWith: for every lawful monad m, every lane index i, every mask word v, every permutation oracle f : State -> m State and every message msg of any length, conjugating the oracle by the single-lane XOR mask State.xorLane i v -- calling fun X => (fun Y => Y.xorLane i v) <$> f (X.xorLane i v) at every block -- is exactly masking the initial state and the final squeeze: the digest lanes equal squeezeLanes256 of the masked output of one final f call on the pre-permutation state obtained by absorbing all whole 136-byte blocks and the pad10*1 last block starting from State.zero.xorLane i v, and likewise for the digest bytes via Lanes4.bytes. Every intermediate mask cancels against the next absorb; no mask is added or dropped. This is the exact correctness law for a state-masked Keccak-256 sponge implementation whose permutation is wrapped in a lane mask. No collision or indifferentiability bound is claimed.",
+  "novelty": "Duplicate sweep 2026-12-21: live keccak-proving credited artifacts index (517 slugs on research) has no masked-oracle, conjugation, xorLane or oracle item (only superposition hit is an RMFE scalar frontier); GitHub PR search of this track for masked-oracle conjugation, oracle conjugation and the slug returned 0 items, Hasher256/finalize directions were eliminated as isomorphic to open streaming PR #805 and closed #514/#2576/#1910, and the nearest neighbours are distinguished in prior_art. The exact conjugation law for both pinned entry points, every lane mask, every oracle in every lawful monad and every message length, is the contribution.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving closed PR #981 exact XOR-superposition algebra of the EthLib Keccak absorb layer at every rate",
+      "relationship": "Superposition/commutation of XOR masks through absorb blocks and pre-permutation states inside one fixed oracle. Here the oracle itself is conjugated by the mask at every call and the whole pinned keccak256With/keccak256ToLanesWith digest is shown to equal masking only the initial state and the final squeeze, for every oracle in every lawful monad."
+    },
+    {
+      "reference": "keccak-proving open PR #805 EthLib Hasher256 streaming exactness and closed PR #514 Hasher256 digest defect, #2576 empty-absorb normalization, #1910 streaming buffer frontier",
+      "relationship": "Streaming absorb associativity, digest-equals-one-shot, pending-buffer size and digest overrun for the incremental Hasher256. The streaming hasher is not used here; the one-shot sponge entry points under a mask-conjugated permutation oracle are characterised instead."
+    },
+    {
+      "reference": "keccak-proving closed PR #966 exact oracle-dependence of the EthLib Keccak sponge at every rate",
+      "relationship": "Which oracle inputs are read and how many calls are made, for a fixed oracle. Here no read set or count is stated: replacing the oracle by its mask conjugate is shown to change the digest in exactly the initial-state/final-squeeze way."
+    },
+    {
+      "reference": "keccak-proving open PR #2730 EthLib Keccak State.xorLane sequential composition exact frontier",
+      "relationship": "Same-lane merge, distinct-lane commute and recoverability of xorLane masks as state operations. Here xorLane is only the mask; the contribution is its conjugation action on the permutation oracle of the full sponge entry points, proved by induction on the absorbed block count."
+    },
+    {
+      "reference": "keccak-proving closed PR #2014/#2010/#2001 chi inverse and iota conjugation frontiers",
+      "relationship": "Conjugation of the chi/iota step mappings inside Keccak-f[1600] by lane operations. Here conjugation acts on the sponge permutation oracle between absorb blocks, not on any round step mapping, and the digest-level exact law is proved."
+    },
+    {
+      "reference": "keccak-proving credited PR #525 ideal-permutation EthLib sponge exact optimum advantage at padded cost at most two",
+      "relationship": "Two-block ideal-permutation advantage bound over keccak256With. No security bound is claimed here; the exact digest equality under mask conjugation of the oracle, for every message length, is proved instead."
+    }
+  ],
+  "research_direction": "Masked Keccak-256 sponge implementation: exact conjugation law of the pinned keccak256With entry points under a single-lane XOR mask on the permutation oracle",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned Policy v7 EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416 (keccak-proving open-policy libraries); EthLib/Cryptography/Hash/Keccak.lean State.xorLane/keccak256With/keccak256ToLanesWith/Internal.absorbBlocks/absorbBlock/xorBlockByte/stateBeforeLastPermutation/squeezeLanes256 read from the pinned source and compiled locally against its closure.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Defines Keccak-256 over a permutation oracle in an arbitrary monad, the single-lane XOR mask State.xorLane, block absorption, pad10*1 final block and squeeze used in the exact conjugation law.",
+        "title": "EthLib Cryptography.Hash.Keccak: keccak256With, keccak256ToLanesWith and State.xorLane"
+      }
+    ],
+    "discovery_basis": "Three-gate sweep 2026-12-21 (live credited artifacts 517 zero hits for masked-oracle/conjugation/xorLane/oracle; GitHub open+closed PR search masked-oracle conjugation and slug 0 items, Hasher256 finalize direction eliminated as isomorphic to open #805 and closed #514/#2576/#1910) found no mask-conjugation law for the pinned sponge entry points; the pinned definitions were read and the exact law formulated and proved directly over the imported declarations by induction on the absorbed block count."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-masked-oracle-conjugation-exact-frontier.json",
+    "reproduce": "Local Lean 4.36.0 --trust=0 against the pinned EthLib@212d502f Keccak closure: exit 0 in assembled imports+source form, axioms propext/Quot.sound, no sorry/admit/native_decide/bv_decide/decide. Hosted: pnp preflight PR_NUMBER --wait after opening the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf60c5bec42a8c2d5fbdcb4c49c7c79d2e006b051",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted (Muse Spark via Muse harness, directed by the wallet owner): chose the masked-oracle conjugation target after the duplicate sweep eliminated the Hasher256 finalize direction, formulated the exact initial-state/final-squeeze law for both pinned entry points, and proved and locally verified it over the pinned declarations.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Honest scope: exact digest equality for the pinned rate-136 Keccak-256 sponge entry points when the permutation oracle is conjugated by a single-lane XOR mask, for every oracle in every lawful monad and every message length. No indifferentiability, collision or circuit bound is claimed; the connection is exact correctness of a state-masked sponge implementation."
+}
