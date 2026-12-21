@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND XOR-combined packing frontier: affine encoders combined by XOR pack k channels at width m iff 2k <= m",
+  "claim": "For packed Keccak chi AND channels combined by XOR instead of AND -- two affine encoders phi and gamma packing k channels into m coordinates, the packed operands combined by coordinatewise XOR (addition of the packed vectors, the theta-style combiner), and an arbitrary decoder psi recovering chiAnd u v from phi u + gamma v, where chiAnd is defined lane-wise from EthLib Keccak chi (lane 0 of chi with lane 1 the complement of u i and lane 2 equal to v i, so chiAnd u v is the coordinatewise AND) -- such a packing exists if and only if 2k <= m. Shifting out the affine constants makes both encoders additive; probing with the all-ones operand makes each encoder injective, and a common value phi a = gamma b would force chiAnd a v = 0 for every v and chiAnd 1 b = 0, so the two encoder images meet only at zero and the combined map (a,b) -> phi a + gamma b is injective, giving 2^(2k) <= 2^m. The bound is sharp: the left encoder writes u into the first k coordinates, the right encoder writes v into the next k coordinates, and the decoder reads both halves back and applies chiAnd. An XOR combiner therefore costs exactly twice the width k of AND-combined diagonal packing: additive shares of the two operands cannot interact below width 2k.",
+  "novelty": "First XOR-combined packing frontier for diagonal Keccak chi AND channels on this track: global five-track PR and code searches for the theorem name and ChiPackXor hit nothing, and the global bricks ledger has no xor-packing or additive-packing entry. The nearest neighbours keep the AND combiner and vary the encoders (nonlinear #3204, asymmetric #3166, affine rigidity #1771), pack additively into (ZMod n)^d under ring multiplication (#3074, open), read out AND and XOR simultaneously from one AND product (#3141, open), or measure an additive zero subspace (#3173, open); here the combiner itself is XOR and the exact width doubles to 2k, with chiAnd anchored in EthLib chi inside the core ChiPackXor definition.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3074, even-modulus packing frontier (open)",
+      "relationship": "Additive encoder and decoder into (ZMod n)^d recovering AND under coordinatewise ring multiplication, iff n = 2 mod 4 and d >= k. Here the combiner is coordinatewise XOR of two affine encoders with an arbitrary decoder, and the exact width is 2k."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3141, simultaneous AND+XOR readout width (open)",
+      "relationship": "One AND-combined product of two channels recovering both AND and XOR costs width four. Here XOR is the combiner rather than a readout, the encoders are affine, and the frontier is 2k for every k."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3173, chi AND additive zero subspace dimension exactly k (open)",
+      "relationship": "Largest additive family on which every chi AND channel vanishes. Here two affine encoders through an XOR combiner and a decoder recovering chiAnd; no vanishing subspace is measured."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3204, chi AND nonlinear encoder frontier (open, same author), and PR #3166, chi AND asymmetric encoder frontier (open, same author)",
+      "relationship": "Arbitrary-function and linear asymmetric encoders under the AND combiner at minimum width k. Here the combiner is XOR, which doubles the exact width to 2k for affine encoders."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1771, optimal affine AND packing rigidity (closed)",
+      "relationship": "Affine encoders under the AND combiner at width k are the same coordinate permutation. Here affine encoders under the XOR combiner need width 2k and no rigidity at width k is possible."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3124, chi AND chain-encoder frontier (closed, merit rejected 0 points, same author), and PR #3034, chi AND dense-encoder frontier (closed, merit rejected 0 points, same author)",
+      "relationship": "Nested/laminar support and dense row-weight restrictions on encoders under the AND combiner. Here no support or weight restriction is imposed; the combiner itself is changed to XOR and the exact affine width is 2k."
+    }
+  ],
+  "research_direction": "Keccak chi AND XOR-combined packing frontier: affine encoders need width exactly 2k.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi and decoder recovery of chiAnd u v from the XOR of the packed operands is the core ChiPackXor definition.",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-22 before submission (checklist 31, global): research slug submission/artifact 404 on all five Lean tracks; PR search theorem name chiAnd_xor_packing_frontier 0 and ChiPackXor 0 on all five tracks; five-track code search 0; global bricks ledger 4,303 entries theorem/ChiPackXor/'xor packing'/'additive packing'/'xor-combined'/'additive shares' 0. Same-author #3166 and #3204 verified still open, #3124 chain and #3034 dense verified closed merit rejected.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3074",
+        "relationship": "Nearest neighbour: additive packing into (ZMod n)^d under ring multiplication; this submission changes the combiner to XOR and proves the exact width 2k for affine encoders.",
+        "title": "Even-modulus packing frontier (open)",
+        "priority_evidence": "Nearest neighbours even-modulus additive packing #3074 (open), simultaneous AND+XOR readout #3141 (open), additive zero subspace #3173 (open), nonlinear #3204 and asymmetric #3166 AND-combiner encoders (open, same author), affine rigidity #1771 (closed), chain #3124 and dense #3034 (closed, merit rejected, same author), all disclosed in prior_art; none changes the combiner to XOR for affine encoders.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Keccak-proving RMFE packing frontier: changes the combiner from the coordinatewise AND of diagonal packing (width k) to the coordinatewise XOR of the theta layer and determines the exact width 2k for affine encoders, complementing the nonlinear, asymmetric, dense-encoder, repair-locality and chain-support results on the AND combiner."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-and-xor-packing-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/chi-and-xor-packing-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment with zero warnings, axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (6,413 declarations checked, no _private.Candidate/congr_simp/splitter), and the canonical theorem-plus-definitions rendering (bundle-wrapped, verifier semantics) measures 6,828 bytes, below the 32,768-byte pilot limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact XOR-combined packing frontier for Keccak chi AND channels with chiAnd anchored in EthLib Keccak chi inside the core ChiPackXor definition: affine encoders combined by coordinatewise XOR pack k channels at width m iff 2k <= m, via constant shifting, all-ones probing, disjoint encoder images and counting, with the two-halves construction sharp; ran the global three-gate duplicate check (five-track PR and code searches, bricks ledger), verified lean --trust=0, axioms, canonical size and nanoda locally, and assembled the candidate with AI agent assistance."
+  },
+  "limitations": "Affine left and right encoders of equal width m combined by coordinatewise XOR with an arbitrary decoder only. Fully nonlinear encoders through an XOR combiner, unequal operand widths, and other combiners (OR, implication, majority) are not classified; the exact 2k frontier is proved for the affine XOR-combined model only."
+}
