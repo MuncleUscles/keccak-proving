@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak theta lane is the integer sum of its three xor words iff pairwise carry-free",
+  "claim": "Contribution.result proves the exact frontier for transporting the pinned EthLib Keccak theta step from xor to integer addition: on every lane i, the theta lane value equals the integer sum of the lane value, the previous column parity, and the rotated next column parity if and only if those three words are pairwise carry-free, i.e. no two share a set bit. The mechanism is the carry identity x + y = (x xor y) + 2*(x and y) applied twice: the integer sum overshoots the theta lane by twice the two carry masks, so equality holds exactly when both masks vanish, which given the first mask vanishes is pairwise disjointness of the three words. The consequence is a sharp dichotomy for arithmetic-circuit verification of Keccak: a theta lane can be checked by plain integer addition (or addition in a field of characteristic above the sum) exactly on carry-free lanes, and on every other lane such an addition check is unsound and the xor must be priced with explicit carry or bit decomposition.",
+  "novelty": "Theta constraint degree, theta essential variables, theta-squared fixed sectors and prime-field parity/carry-cut counts are known. None asks when theta itself is integer addition: here the parameter is the lane's three xor words, the frontier is exact pairwise carry-freeness, and both sides are sharp via the carry identity. Searches over open, closed and merged PRs for theta carry-free, theta integer addition, xor addition carry, theta arithmetic addition, carry mask theta and theta addition iff found no addition characterisation of theta; the nearest results price constraint degree, read positions, iteration fixed sectors or carry-cut counts, none of which transports a theta lane into an addition check.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1226: Exactly 960 prime-field equalities for all 24 Keccak theta parity and carry cuts",
+      "relationship": "Counts prime-field equalities for theta parity and carry cuts across rounds. Here a single theta lane is compared with the integer sum of its three xor words, with equality characterised exactly by pairwise carry-freeness."
+    },
+    {
+      "reference": "keccak-proving PR #3004: Keccak theta column-parity GKR constraint degree frontier, all fields: cubic always, quadratic iff char 2, one auxiliary wire drops degree 3 to 2 (formal)",
+      "relationship": "Prices the constraint degree of theta by field characteristic. Here the question is whether addition itself computes theta, answered by carry-freeness of the three words on the lane."
+    },
+    {
+      "reference": "keccak-proving PR #3205: Exact essential-variable frontier of EthLib Keccak theta: inessential input bits are exactly those outside the eleven read positions, 0 hypotheses",
+      "relationship": "Classifies which input bits theta reads. Here the read words are fixed and the frontier is when their xor equals their integer sum, namely exactly when no two share a set bit."
+    },
+    {
+      "reference": "keccak-proving PR #3224: Exact theta-squared fixed frontier of EthLib Keccak: column parity depends only on plane parity, period two attained (formal)",
+      "relationship": "Studies iteration of theta and its fixed sector. Here one theta step is transported into arithmetic, with the carry masks measuring exactly how far integer addition overshoots."
+    }
+  ],
+  "research_direction": "keccak: theta xor-to-integer-addition transport, exact carry-free frontier, arithmetic-circuit check",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and the theta step whose lane xor is transported into integer addition exactly on carry-free lanes here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak Reference",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Reference description of the Keccak permutation steps including theta column parities and the rotated parity term used in the pinned EthLib state.",
+        "priority_evidence": "Keccak reference version 3.0, published by the Keccak team in January 2011."
+      }
+    ],
+    "discovery_basis": "For naturals x and y, x + y = (x xor y) + 2*(x and y), proved by halving induction. Applying it to the lane word and previous column parity, then to their xor and the rotated next column parity, shows the integer sum of theta's three xor words exceeds the theta lane by twice the two carry masks; equality holds iff both masks vanish, equivalently the three words are pairwise carry-free. The formal statement is anchored to EthLib.Cryptography.Hash.Keccak.theta, State.column, rotl and State.get on every lane. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-addition-carry-free-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak-theta-addition-carry-free-frontier.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, exact carry-free frontier, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is the theta step alone, lane by lane, as equality of the lane value with the integer sum of its three xor words; rho, pi, chi and iota transport, addition modulo 2^64 with wraparound, and carry-decomposition checks on non-carry-free lanes are not priced here."
+}
