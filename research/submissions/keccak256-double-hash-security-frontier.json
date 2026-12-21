@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Double Keccak-256 loses no security order: exact collision, preimage and second-preimage bounds",
+  "claim": "For the pinned EthLib one-block Keccak-256 H over a uniform permutation of the 1600-bit state, composing H with itself on 32-byte digests loses no security order. For every adversary with at most q permutation queries, with no hypothesis on q: (1) collision advantage of H(H(m)) is at most ((q+4 choose 2)*2^1344 + (q+4)*2^1088)/(2^1600-(q+4)); (2) preimage advantage at most (q+2)(2^1344+2^1088)/(2^1600-(q+2)); (3) second-preimage advantage at most the collision bound. The proof is an exact reduction to the pinned one-block bounds: a double-hash adversary is turned into a one-block adversary with at most two extra forward queries, outputting the inner pair when the inner digests collide and the outer pair otherwise, so the capacity term 2^1088 and the rate term 2^1344 keep exactly their one-block exponents. (4) Exact dichotomy for every function pi and messages: H(H(m1))=H(H(m2)) iff the inner digests collide, or they differ and the outer hashes collide. (5)(6) Both branches are sharp: explicit pi and distinct messages realize an inner-only collision and an outer-only collision. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Triple dedup 2026-12-21: the research ledger (612 keccak-proving submission slugs) has no double-hash slug; the bricks index (574 keccak bricks) has no collisionAdvantage, hash-of-hash or composite entry and 'double' only for double-chi; GitHub search returns 0 PRs for keccak256_double_hash and no double-hash security title. The pinned EthLib OneBlock module proves one-block collision and preimage bounds but never composes the hash with itself, although H(H(m)) is the iterated digest step of hash chains and Merkle-style commitments over Keccak-256. Neighbours are disjoint axes: #806 is a circuit AND-count for hash-of-hash, #3096 an inner/capacity collision equivalence, #3130 a duplex birthday bound, #2926 second-preimage of the single hash. This is the first exact statement that iteration preserves the one-block security exponents, with the exact collision dichotomy and both branches sharp.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/806",
+      "relationship": "Closed unmerged PR: circuit upper bound (74,112 AND) for hash-of-hash. Distinct axis: gate count of the composed circuit versus ideal-permutation security advantages of the composed hash; no advantage bound, dichotomy or sharpness there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3096",
+      "relationship": "Open PR: inner/capacity collision equivalence for one sponge call. Distinct: single-call state collision criterion versus iterated-digest collision, preimage and second-preimage advantage bounds with exact inner/outer dichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3130",
+      "relationship": "Open PR: duplex birthday bound. Distinct construction (duplexing) and no composition of the one-block hash with itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2926",
+      "relationship": "Open PR: second-preimage bound for the single one-block hash. Distinct: here second-preimage, collision and preimage are for the iterated hash H(H(m)), reduced exactly to the pinned one-block bounds with at most two extra queries."
+    }
+  ],
+  "research_direction": "Keccak-256 composition security: iterated digest H(H(m)) exact advantage bounds and collision dichotomy.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Cryptography/Proofs/Hash/Keccak/OneBlock.lean and Cryptography/Proofs/LazyPermutation.lean at pinned commit 212d502f",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array (EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock): oneBlockState, ShortMessage, keccak256_collisionAdvantage_le, keccak256_preimageAdvantage_le, oneBlockState_injective, and the LazyPermutation PermComp/forward/collisionAdvantage/preimageAdvantage model.",
+        "priority_evidence": "EthLib pin 212d502f4cdecf59985e427a7c31e5a623be5416 in the track library set; OneBlock.lean proves the one-block collision bound ((Q choose 2)*2^1344+Q*2^1088)/(2^1600-Q) and preimage bound Q*(2^1344+2^1088)/(2^1600-Q) that this reduction composes."
+      }
+    ],
+    "discovery_basis": "The pinned one-block bounds are stated for a single call, but hash chains iterate the digest. A double-hash adversary can be converted into a one-block adversary with two extra forward queries by outputting whichever of the inner or outer pair collides, so iteration costs only a constant query shift and no exponent; the dichotomy and explicit sharpness witnesses show neither branch can be removed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-double-hash-security-frontier.json",
+    "reproduce": "Bundle v2 with imports [EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock]; compile source with Lean 4.36.0 against pinned EthLib@212d502f (lean --trust=0, exit 0) and check #print axioms Contribution.keccak256_double_hash_security_frontier gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec",
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "default"
+    }
+  },
+  "limitations": "Ideal-permutation model over one-block 32-byte messages only: no claim about multi-block messages, the concrete Keccak-f[1600] permutation, or tightness of the pinned one-block bounds themselves; the bounds inherit the pinned exponents and only the composition step is exact."
+}
