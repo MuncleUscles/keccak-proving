@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak",
+    "Mathlib.Data.Real.Basic",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Algebra.Group.Indicator",
+    "Mathlib.MeasureTheory.Integral.Bochner.Set",
+    "Mathlib.MeasureTheory.Measure.Lebesgue.Basic"
+  ],
+  "source": "namespace ChiLovasz\n\nopen EthLib.Cryptography.Hash.Keccak MeasureTheory Set\n\ntheorem result :\n    ∀ x y z : Real, 0 ≤ x → x ≤ 1 → 0 ≤ y → z ≤ 1 →\n      ∫ t in Ico 0 1, (if (chi ⟨if t < x then ~~~0 else 0, if t < y then ~~~0 else 0, if t < z then ~~~0 else 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0⟩).a0 = ~~~0 then (1 : Real) else 0) =\n        x + max 0 (z - max x y) - max 0 (min x z - y) := by\n  intro x y z hx0 hx1 hy0 hz1\n  -- Pointwise, the thresholded chi bit is the signed sum of three interval\n  -- indicators: [t < x] + [max x y ≤ t < z] - [y ≤ t < min x z].\n  have hpoint : ∀ t ∈ Ico (0 : Real) 1,\n      (if (chi ⟨if t < x then ~~~0 else 0, if t < y then ~~~0 else 0, if t < z then ~~~0 else 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0⟩).a0 = ~~~0 then (1 : Real) else 0) =\n        (Ico 0 x).indicator 1 t + (Ico (max x y) z).indicator 1 t -\n          (Ico y (min x z)).indicator 1 t := by\n    intro t ht\n    by_cases hx : t < x <;> by_cases hy : t < y <;> by_cases hz : t < z <;>\n      simp [chi, hx, hy, hz, Set.indicator, ht.1, max_le_iff,\n        show (0 : UInt64) ≠ -1 by decide] <;>\n      split_ifs <;> norm_num at * <;> linarith\n  rw [setIntegral_congr_fun measurableSet_Ico hpoint]\n  have hint : ∀ s : Set Real, MeasurableSet s →\n      IntegrableOn (s.indicator (1 : Real → Real)) (Ico 0 1) := by\n    intro s hs\n    have hconst : IntegrableOn (fun _ => (1 : Real)) (Ico (0 : Real) 1) :=\n      integrableOn_const (by simp [Real.volume_Ico])\n    exact hconst.indicator hs\n  rw [integral_sub (by exact (hint _ measurableSet_Ico).add (hint _ measurableSet_Ico))\n        (hint _ measurableSet_Ico),\n      integral_add (hint _ measurableSet_Ico) (hint _ measurableSet_Ico)]\n  have hmeas : ∀ a b : Real, ∫ t in Ico (0 : Real) 1, (Ico a b).indicator 1 t =\n      max (min 1 b - max 0 a) 0 := by\n    intro a b\n    rw [integral_indicator measurableSet_Ico]\n    simp only [Pi.one_apply]\n    rw [setIntegral_const, measureReal_restrict_apply measurableSet_Ico]\n    simp [Set.Ico_inter_Ico, Real.volume_Ico, measureReal_def, max_comm, min_comm,\n      ENNReal.toReal_ofReal']\n  rw [hmeas, hmeas, hmeas]\n  simp only [min_eq_right hx1, min_eq_right hz1,\n    min_eq_right (le_trans (min_le_left x z) hx1),\n    max_eq_right (le_trans hx0 (le_max_left x y)), max_eq_right hy0,\n    max_self, sub_zero, max_eq_left hx0]\n  rw [max_comm (z - max x y) 0, max_comm (min x z - y) 0]\n\nend ChiLovasz\n",
+  "theorem": "ChiLovasz.result",
+  "dependencies": []
+}
