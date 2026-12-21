@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND packing update locality: one is impossible for repairable packing, two attained at width k+ceil(k/r)",
+  "claim": "For packed Keccak chi AND channels -- a linear encoder phi of width n for k>=1 channels and a decoder psi with psi(prodVec (phi u) (phi v)) = chiAnd u v for all u v, where chiAnd is defined lane-wise from EthLib Keccak chi so chiAnd u v is the coordinatewise AND -- we price update locality jointly with repair locality. Update locality u means flipping any single channel changes at most u packed coordinates. If every packed coordinate is repairable from at most r>=1 other coordinates, then update locality one is impossible at every width n and every r: a coordinate sensitive to a channel is repaired from other coordinates, and the repair equation applied to the single-channel input forces a second coordinate sensitive to the same channel. Update locality two is attained at the exact repair-curve width: the grouped-parity encoder of width k+ceil(k/r) (k channels plus one parity per group of at most r channels) has repair locality r and flipping a channel changes only its own coordinate and its group parity. So repairable chi AND packing has exact update-locality threshold two, with no width penalty beyond the repair-locality curve optimum.",
+  "novelty": "The credited repair-locality endpoints for chi AND packing (keccak-proving PR #2998) and the full width-versus-locality curve k+ceil(k/r) price repair locality only; neither states any update-locality bound. This submission adds the update dimension with an exact threshold: update locality one is impossible for repairable packing at any width, and update locality two is attained at the curve-optimal width for every repair locality r, so the two resources do not trade off beyond the threshold. The impossibility is not a corollary of the width curve (which is silent on per-channel sensitivity) and uses the repair equation on single-channel inputs. Searches of keccak-proving for update locality return no hits; the nearest encoder-side resource is the open local-encoder bandwidth frontier (how many channels a coordinate reads, the dual direction), which does not bound how many coordinates a channel writes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2998",
+      "relationship": "Credited repair-locality endpoints for chi AND packing (width k+1 repairable, width 2k at locality one). No update-locality statement; this submission proves update locality one impossible for repairable packing and two attained at curve width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3303",
+      "relationship": "In-review full width-versus-repair-locality curve k+ceil(k/r) with grouped-parity attainment. This submission adds the exact update-locality threshold on the same model and shows the curve-optimal encoder already has update locality two."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2655",
+      "relationship": "Open local-encoder RMFE bandwidth frontier: how many input channels a packed coordinate reads. Update locality is the dual direction, how many packed coordinates one channel writes; bandwidth bounds do not imply the update threshold proved here."
+    }
+  ],
+  "research_direction": "Keccak chi AND packing update locality: threshold two for repairable packing, attained at repair-curve width k+ceil(k/r)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak.State at the keccak-proving track pin",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines State and chi used lane-wise in the chiAnd definition inside the core ChiPack encoder definition; the decoder hypothesis against EthLib chi forces encoder injectivity used in the impossibility proof.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 is the Policy v7 EthLib revision for the keccak-proving track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2998",
+        "title": "Keccak chi AND packing repair locality: width k+1 forces global repair and even-weight image, locality one forces width 2k",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Credited repair-locality frontier on the same ChiPack model; it prices repair width only, leaving the update-locality dimension priced here unclassified.",
+        "priority_evidence": "Merged 2026-12-21 on keccak-proving research; duplicate search for update locality on the track returned no records."
+      }
+    ],
+    "discovery_basis": "Repair locality for chi AND packing was priced at the endpoints and on the full curve, but the dual update resource -- how many packed coordinates flipping one channel changes -- was unpriced. The repair equation on a single-channel input forces a second sensitive coordinate, giving an exact threshold of two attained by grouped parity at curve width."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-and-repair-update-locality-frontier.json",
+    "reproduce": "Run pnp check research/submissions/chi-and-repair-update-locality-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof: sensitivity characterization for linear encoders, update-locality-one impossibility from the repair equation, grouped-parity encoder with repair locality r and update locality two at width k+ceil(k/r), anchored to EthLib chi."
+  },
+  "limitations": "Diagonal binary packing with a linear encoder and arbitrary decoder only; update locality counts coordinates changed by flipping one channel, repair is exact reconstruction from at most r others. Polynomial-product RMFE update cost, approximate/list repair, repair bandwidth, availability (disjoint repair sets), and simultaneous multi-channel update cost are not classified here."
+}
