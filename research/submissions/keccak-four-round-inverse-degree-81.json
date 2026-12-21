@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact inverse algebraic degree 81 of four Keccak-f[1600] rounds (27-variable moment certificate)",
+  "claim": "ReverseDegree81.reverseFourExactDegree, conditional on the explicit finite moment certificate MomentCert stated in the source: for every choice of four round indices r1,r2,r3,r4, the inverse of the composition of the pinned EthLib KeccakBits rounds round r4 (round r3 (round r2 (round r1))) has Boolean algebraic degree exactly 81. Precisely, there is an inverse map inv (both inverse identities proved) such that for every d, all 1,600 output coordinates of inv have squarefree ANF representations of degree at most d if and only if 81<=d; the bit at (0,0,1) has no representation of degree at most 80. MomentCert says bit (0,0,1) of the reduced ground iterate (ground = unmix after the cubic inverse-chi leading part; seed = 27 group variables on lane (0,0) bits 0..26) has odd parity over all 2^27 assignments, coordinate i = bit i of the assignment index. The proof isolates 27 disjoint cubic inverse-chi monomials (81 cube variables in 27 groups of three at x=1,3,4, y=0, z=0..26), propagates their leading parts through the inverse linear diffusion for four rounds (degrees 1,3,9,27,81), and reduces the degree-81 coefficient to that 27-variable parity; affine round constants are removed only at the leading degree. In particular the inverse of any four rounds has multiplicative depth at least 7 in the levelled XOR-AND model, since depth at most 6 forces algebraic degree at most 64.",
+  "novelty": "Survey 2026-12-13 (research head afc040ed, 352 credited submission files, 248 open PRs title-searched): exact inverse degree 27 for three rounds is credited (keccak-three-round-inverse-degree-27, kernel-checked 9-variable parity); no credited slug or open PR claims inverse degree 81, four-round inverse degree, or inverse depth at least 7. This is the first inverse-degree result above 64, crossing the depth-6 degree ceiling: the 27-group seed and four-round leading-degree chain are new, and the 2^27 moment parity is computed by a chunked AVX-512 bitsliced evaluator validated against the credited 9-variable case (target bit (0,0,1) odd, 767 moment bits) and an independent scalar evaluator.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-three-round-inverse-degree-27.json",
+      "relationship": "Credited exact inverse degree 27 for three rounds; machinery adapted with attribution, extended from 9 groups/three rounds to 27 groups/four rounds, kernel parity replaced by explicit MomentCert hypothesis with chunked computational evidence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/inverse-chi-six-per-row.json",
+      "relationship": "Credited inverse chi cubic formula and six-AND-per-row cost; the cubic leading part used here is the same inverse-chi monomial."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/448",
+      "relationship": "Credited multiplicative depth at least 5 forward; degree-versus-depth relation depth<=6 => degree<=64 is the standard consequence used for the depth-at-least-7 corollary stated in the claim."
+    }
+  ],
+  "research_direction": "Inverse Keccak algebraic degree ladder 3^n and multiplicative depth of inverse round windows.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-three-round-inverse-degree-27.json",
+        "title": "Exact inverse ANF degree of three Keccak-f[1600] rounds",
+        "authors": [
+          "Keccak Proving Optimization contributors"
+        ],
+        "relationship": "Leading-degree/moment machinery, unmix/ground formalization and inverse identities adapted with attribution; seed enlarged 9->27 groups, one more ground iterate, packed kernel parity replaced by MomentCert.",
+        "priority_evidence": "Merged and credited formal contribution keccak-three-round-inverse-degree-27 on the keccak-proving ledger; inverse degree 81 unclaimed at survey head afc040ed."
+      }
+    ],
+    "discovery_basis": "Inverse chi is cubic, so inverse degree multiplies by 3 per round at the leading degree: 3,9,27,81. The credited three-round proof isolates nine disjoint cubic monomials and reduces the top coefficient to a 9-variable parity. Enlarging the seed to 27 disjoint cubic monomials (81 cube variables) and adding one ground iterate reduces the four-round degree-81 coefficient to a 27-variable parity, computed bitsliced over 2^27 assignments and validated on the credited 9-variable case."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-four-round-inverse-degree-81.json",
+    "reproduce": "Replay ReverseDegree81.reverseFourExactDegree (MomentCert -> exact degree 81). MomentCert is the finite computation: seed lane (0,0) bits 0..26 = assignment bits, other bits 0; apply unmix, then ground=unmix(cub) three times, where cub(x,y,z)=a(x+1,y,z)&a(x+3,y,z)&a(x+4,y,z) and unmix is inverse theta-rho-pi as defined in the source; XOR bit (0,0,1) over all 2^27 assignments. Computed chunked AVX-512 bitsliced (1024 chunks of 2^17 assignments, per-chunk 200-byte parity vectors over all 1,600 bits, spot-checkable): chunk-hash root sha256 07bf4141dc8ff46fac9755575f003c0867d8d616e2d1829baf0232662d8dff31; total moment bits 779; target bit (0,0,1) parity 1. Validation: same evaluator at 9 groups/two grounds reproduces the credited three-round case (target odd, 767 moment bits), matching an independent scalar Python evaluator over all 512 assignments."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9203a15542B2EF852097742d9759BDc7f23DA5e1",
+    "contributions": "27-group seed design, four-round leading-degree extension of credited inverse-27 machinery with attribution, MomentCert formalization, chunked AVX-512 moment computation and validation.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Conditional: the 2^27-assignment moment parity is supplied as reproducible chunked evidence, not kernel-decided (the credited three-round case kernel-checked 2^9; 2^27 exceeds that budget). Four inverse rounds and maximum coordinate degree only; not the full 24-round inverse, not every coordinate, and no AND-count bound. Depth-at-least-7 is stated as the degree consequence, not as a separate circuit-model theorem in the source."
+}
