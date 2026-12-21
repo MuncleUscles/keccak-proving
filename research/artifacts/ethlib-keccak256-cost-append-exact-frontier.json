@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Indifferentiability"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n\nnamespace Contribution\n\nopen EthLib.Cryptography.Hash.Keccak\n\n/-- Exact append frontier for the pinned Keccak-256 permutation-call cost:\nhashing a concatenation costs either one call less than hashing the parts\nseparately or exactly the same, and which case holds is decided exactly\nby whether the two length residues modulo the 136-byte rate sum below\nthe rate.  A single call suffices iff the message is below one rate\nblock. -/\ntheorem result : ∀ a b : ByteArray,\n    (keccak256Cost (a ++ b) =\n      keccak256Cost a + keccak256Cost b - 1 +\n        (a.size % 136 + b.size % 136) / 136) ∧\n    (keccak256Cost (a ++ b) = keccak256Cost a + keccak256Cost b - 1 ↔\n      a.size % 136 + b.size % 136 < 136) ∧\n    (keccak256Cost (a ++ b) = keccak256Cost a + keccak256Cost b ↔\n      136 ≤ a.size % 136 + b.size % 136) ∧\n    (keccak256Cost a = 1 ↔ a.size < 136) := by\n  intro a b\n  simp only [keccak256Cost, blockCount, RATE_256, ByteArray.size_append]\n  omega\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
