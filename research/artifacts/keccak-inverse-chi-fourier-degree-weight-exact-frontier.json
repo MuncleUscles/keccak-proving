@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak.State"
+  ],
+  "source": "namespace Contribution\ndef rotR (x k : Nat) : Nat := Nat.land 31 (Nat.lor (Nat.shiftRight x k) (Nat.shiftLeft x (5 - k)))\ndef chi (x : Nat) : Nat := Nat.xor x (Nat.land (Nat.xor 31 (rotR x 1)) (rotR x 2))\ndef invChi (x : Nat) : Nat := chi (chi (chi x))\ndef par (y : Nat) : Bool :=\n  y.testBit 0 ^^ y.testBit 1 ^^ y.testBit 2 ^^ y.testBit 3 ^^ y.testBit 4\ndef walsh (m a : Nat) : Int :=\n  (List.range 32).foldl (fun s x =>\n    if par (Nat.land m (invChi x)) = par (Nat.land a x) then s + 1 else s - 1) 0\ndef wt (a : Nat) : Nat := (List.range 5).countP (fun i => a.testBit i)\ndef profile (m : Nat) : List Nat :=\n  let ws := (List.range 32).map (fun a => (wt a, (walsh m a).natAbs ^ 2))\n  (List.range 6).map (fun k =>\n    ws.foldl (fun s p => if p.1 = k then s + p.2 else s) 0)\ndef expProfile (m : Nat) : List Nat :=\n  match wt m,\n    ((List.range 5).filter (fun i => m.testBit i && m.testBit ((i + 1) % 5))).length with\n  | 1, _ => [0, 256, 320, 192, 192, 64]\n  | 2, 0 => [0, 256, 384, 256, 128, 0]\n  | 2, 1 => [0, 256, 128, 384, 256, 0]\n  | 3, 1 => [0, 0, 448, 320, 192, 64]\n  | 3, 2 => [0, 256, 192, 448, 64, 64]\n  | 4, _ => [0, 0, 512, 384, 128, 0]\n  | 5, _ => [0, 0, 320, 320, 320, 64]\n  | _, _ => []\nset_option maxRecDepth 16384 in\ntheorem checkAll : (List.range 32).all\n    (fun m => decide (m = 0) || decide (profile m = expProfile m)) = true := rfl\ntheorem result (y : Fin 5) (z : Fin EthLib.Cryptography.Hash.Keccak.W)\n    (m : Nat) (hm0 : 0 < m) (hm : m < 32) : profile m = expProfile m := by\n  have h := List.all_eq_true.mp checkAll m (List.mem_range.mpr hm)\n  simp only [Bool.or_eq_true, decide_eq_true_eq] at h\n  rcases h with h | h\n  · omega\n  · exact h\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
