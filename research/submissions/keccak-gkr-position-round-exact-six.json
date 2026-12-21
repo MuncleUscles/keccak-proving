@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact 6-multiplication complexity and round equivalence for leanVM Keccak GKR Step 4",
+  "claim": "KeccakPositionRoundExactSix.result proves that the exact non-scalar multiplicative complexity per table pair of Step 4 (position_round in leanVM d3228718 layer.rs:150-197 and local_round in leanVM ce9d18fe prover.rs:712-729, 858-875) is 6 multiplications, improving pinned leanVM (12 muls/pair; 24,564 per 2,047-pair sweep, 19,224 per 1,602-pair sweep) and credited PR #659 (9 muls/pair; 18,423 / 14,418) to the sharp optimum (12,282 / 9,612 + O(1)). Over every field K and every fixed kappa in K, Part 1 gives (1a) a 6-multiplication straight-line program (SLP) for the sumcheck evaluation triple (H(0), H(alpha), H(infinity)) for any alpha in K, (1b) a field-generic 7-multiplication SLP computing (h0, h2, h3) directly without the running claim V or an evaluation point alpha, and (1c-1d) unconditional lower bounds 6 <= m for arbitrary-depth, arbitrary-fan-out non-scalar SLPs computing either (H(0), H(alpha), H(infinity)) (for any alpha != 0) or (h0, h2, h3) directly. Over every characteristic-2 field K and every fixed alpha not in {0, 1}, Part 2 proves exact round-level coefficient equality (h0, h1, h2, h3) = pinned for arbitrary pair lists under both kappa != 0 (via one-time kappa^-1 rescaling of the t-columns, 6 muls/pair on normalized pairs, and round-end kappa^2 scaling plus linear interpolation from V) and kappa = 0 (6 muls/pair with zero rescaling), together with the division-free GF(4) specialization (alpha^2 + alpha + 1 = 0), exact preservation of the next-round sumcheck claim V' = H(c), and commutativity of kappa^-1 rescaling with table folding. An independent Python replay over leanVM's exact F128 tower field (times_x for alpha = x) matched all 11 rounds (44 coefficients) and all 3 final openings identically against pinned prove_positions.",
+  "novelty": "The closest prior result is credited PR #659, which dropped the unsent h1 coefficient and applied Karatsuba to t1*t2 to cut Step 4 from 12 to 9 multiplications per pair (saving 6,141 muls per 2,047-pair sweep) without proving a lower bound. PR #175 and PR #554 analyze Step 4 soundness and transcript semantics rather than its multiplicative complexity; PR #2803 and PR #565 optimize Step 5 (verifier lane fold and next-layer weights). Here we eliminate all per-pair kappa multiplications via one-time kappa^-1 normalization (commuting with all 11 folding rounds; when applied to the 16 instance weights mu in Step 2 it also removes the 1,600 kappa*w products in Summand::new), combine evaluation at {0, alpha, infinity} with the running claim V = H(0)+H(1) to reach 6 muls/pair (and 7 muls/pair directly over any field without V), and prove the matching unconditional 6 <= m SLP lower bound over every field and every fixed kappa via an algebraic ideal obstruction: specializing to 6 variables, centering gates, bounding dim span{g_k^(2)} <= m - 3 from linear independence of the 3 cubic outputs, and showing via polynomial-ring kernel probes that no two rank-1 quadratics can generate (w0 u0 v0, q, w1 u1 v1).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L150-L197",
+      "relationship": "Pinned Step 4 position_round loop using 12 multiplications per table pair (24,564 per 2,047-pair sweep). Our Part 2 proves exact round-level equivalence with a 6-multiplication-per-pair algorithm."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/table.rs#L34-L46",
+      "relationship": "Pinned Summand::new setup multiplying 1,600 weights by kappa and initializing the Step 4 tables; one-time kappa^-1 normalization of the folded/mu table eliminates both per-pair kappa products and the 1,600 setup products."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/field.rs#L119",
+      "relationship": "Pinned F128::times_x gives a constant-time non-full-multiplication implementation of multiplication by alpha = E::GEN = x in the {0, alpha, infinity} evaluation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/keccak_gkr/src/prover.rs#L712-L729",
+      "relationship": "Unpacked prover local_round (lines 712-729 and 858-875) performing the same 12-mul/pair inner loop over 1,602 pairs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/659",
+      "relationship": "Closest prior result: reduced Step 4 from 12 to 9 muls/pair by dropping h1 and applying Karatsuba to t1*t2, without a lower bound. We improve 9 to 7 (direct, any field) and 6 (char 2 with claim V) and prove 6 is unconditionally optimal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/175",
+      "relationship": "Formalizes Keccak GKR layer/sumcheck semantics without optimizing or bounding the per-pair multiplicative cost of Step 4."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/554",
+      "relationship": "Analyzes Step 4 / sumcheck prover properties rather than the exact non-scalar multiplicative complexity of position_round."
+    }
+  ],
+  "research_direction": "I-D. Minimize and prove the exact per-pair non-scalar multiplicative complexity of Step 4 (position_round / local_round) in the pinned leanVM Keccak GKR prover.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/layer.rs#L150-L197",
+        "title": "position_round in stable_prover/keccak_gkr",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Directly transcribes the pinned per-pair cubic sumcheck accumulation loop (w0, w1, t0, t1, t2, kappa) and proves exact equivalence with the 6-mul/pair normalized evaluation algorithm.",
+        "priority_evidence": "Pinned leanVM commit d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/crates/prover/keccak_gkr/src/prover.rs#L712-L729",
+        "title": "local_round in prover/keccak_gkr",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Matches the identical 12-mul/pair cubic accumulation loop in the newer prover commit.",
+        "priority_evidence": "Pinned leanVM commit ce9d18fe2679781bd3e575182234dc4372b176ea."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/659",
+        "title": "Keccak GKR Step 4 9-multiplication optimization",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Prior 9-mul/pair upper bound improved here to 7 (direct, field-generic) and 6 (char 2 with running claim V), matched by a sharp 6 <= m unconditional SLP lower bound.",
+        "priority_evidence": "Credited keccak-proving PR #659."
+      }
+    ],
+    "discovery_basis": "Inspected all open and merged keccak-proving PRs touching keccak_gkr Step 4 (including #659, #175, #554) and the pinned leanVM source in layer.rs, table.rs, field.rs, and prover.rs. No prior PR proved a Step-4 multiplicative lower bound or went below 9 multiplications per pair."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-position-round-exact-six.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-position-round-exact-six.json --lean using the enrolled verifier image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Antigravity",
+      "model": "Gemini",
+      "effort": "high"
+    },
+    "contributions": "Derived the one-time kappa^-1 normalization and {0, alpha, infinity} 6-mul/pair round algorithm, the field-generic 7-mul/pair direct circuit, and the unconditional 6 <= m non-scalar SLP lower bound via degree-2/3 decomposition and polynomial-ring ideal obstruction; formalized all parts in self-contained Lean 4.36.0 with zero self-definitions in the public statement and verified against leanVM's F128 prove_positions loop via Python replay."
+  },
+  "limitations": "The lower bound counts non-scalar multiplications (with K-affine combinations and multiplications by fixed constants such as alpha free) for a single generic table pair (8 independent field inputs) over any field K and fixed kappa. It does not claim a lower bound on multi-pair cross-term sharing when inputs are restricted to a proper structured subset, nor does it model hardware bit-level latency or SIMD throughput. Part 2 proves exact algebraic equivalence of the round polynomial and next-round claim invariant in Lean 4 without formally verifying the compiled Rust binary; the F128 replay is a local Python check."
+}
