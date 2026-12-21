@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak-f[1600] round trace with each step checked separately: per-step theta/rho/pi/chi/iota lane constraints hold iff the trace is the real round trace",
+  "claim": "KeccakTraceLinearLayer.result, over EthLib's Keccak-f[1600] (212d502f) and Mathlib; no definition of ours appears in the theorem statement. Let S : Fin 25 -> State be a 25-state boundary trace with S 0 = input. The theorem states an iff: for every round r there exist intermediate states T1,T2,T3,T4 such that (theta) T1 satisfies the per-lane column-parity equations T1.get i = S_r.get i xor (S_r.column(x-1) xor rotl(S_r.column(x+1),1)), (rho) T2 satisfies per-lane rotations T2.get i = rotl(T1.get i, RHO[i]), (pi) T3 satisfies the per-lane permutation T3.get i = T2.get(piSource i), (chi) T4 satisfies the per-lane chi equations T4.get i = T3.get i xor (~T3.lane(x+1,y) & T3.lane(x+2,y)), and (iota) S_{r+1} satisfies S_{r+1}.get i = if i=0 then T4.get i xor RC[r] else T4.get i (all indices/operations are EthLib names: get/column/rotl/RHO/piSource/lane/RC), iff for every r, S_{r+1} = round r S_r (the real EthLib round trace). It also proves the consequence: if the real round-trace equations hold then S 24 = keccakF input. The linear constraints are expressed as column parities and per-lane rotations/permutations (the verifier-checkable level), not as S(r+1)=round r (S r).",
+  "novelty": "An exact step-by-step characterization of EthLib's Keccak-f[1600] round as a trace constraint system: each of theta (column parities), rho (per-lane rotations by RHO), pi (per-lane permutation by piSource), chi and iota is a separate per-lane equation between explicit intermediate states, and the five together hold for every round iff the trace is the real EthLib round trace, with S 24 = keccakF input. Prior work checks the round differently: credited #735 gives the linear step theta-rho-pi to the verifier through the statement; credited #2636 and open #3109 use compact traces in which rho and pi are built into the routing and the equations are combined (#2636 degree-five zerocheck; #3109 inverse-chi balanced equation on round outputs). This record does not compete with those on trace size; what it adds is the separated form, where every linear step is its own checked constraint, proved sound and complete against EthLib's definitions. It is not a re-proof of #735's zerocheck soundness or of #2636/#3109's constructions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/735",
+      "relationship": "Credited precursor (1200 pts): exact adaptive soundness of a committed-trace zerocheck over EthLib keccakF, with theta-rho-pi given to the verifier by the statement. This record does not change that model; it characterizes the round with each linear step as a separately checked constraint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2636",
+      "relationship": "Credited (444 pts): compact 53,760-value block trace with a degree-five zerocheck, rho/pi in the routing, which already checks the linear layer in compact combined form. This record is the separated, larger form, and makes no size claim against it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3109",
+      "relationship": "Open PR (not credited). State-only 38,400-cell trace with round outputs and an inverse-chi balanced equation; linear layer is not decomposed into separately checked theta/rho/pi constraints. Different construction."
+    },
+    {
+      "reference": "ethereum/EthLib@212d502f, EthLib/Cryptography/Hash/Keccak.lean and Proofs/Hash/Keccak/{State,Steps,Rounds}.lean",
+      "relationship": "Pinned upstream definitions used in the statement (State/get/column/lane/rotl/RHO/piSource/RC/theta/rho/pi/chi/iotaWith/round/keccakF/rounds) and the per-step lemmas (get_theta,get_rho,get_pi,get_chi,get_iotaWith,round_eq_iotaWith,rounds_add/one/zero,keccakF_eq_rounds) used only in the proof."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] proving-stack soundness: verifier-checkable linear-layer trace constraints over EthLib.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "New proof written for this record. The per-step constraint decomposition (theta as column-parity equations, rho as RHO rotations, pi as piSource permutation, chi as per-lane AND/XOR, iota as RC XOR), the existential intermediate-state trace form, the iff with EthLib round, and the keccakF consequence were assembled here. The motivation is the explicit gap named in credited #735 (linear step given to verifier, not checked). No credited proof body was reused."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-trace-linear-layer-constraints.json",
+    "reproduce": "pnp check research/submissions/keccak-trace-linear-layer-constraints.json --lean (Lean 4.36.0, Policy v7 image open-math-full-lean-v7@sha256:feaf5a3f (EthLib 212d502f), no dependencies; six-kernel check of KeccakTraceLinearLayer.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "iceman (OpenCode agent, session build) with Filip, 2026-12-21. The per-step linear-layer trace constraint system, soundness/completeness proof and record were written for this submission. Credits: #735 identified the linear-layer gap; EthLib provides the pinned Keccak definitions and per-step lemmas."
+  },
+  "limitations": "A constraint-system soundness/completeness theorem over EthLib's round/keccakF only: no zerocheck, sumcheck or soundness probability, no commitment, opening or Fiat-Shamir, and no claim of a smaller trace than #2636 or #3109 (the separated trace stores four intermediate states per round, more than those compact layouts). It does not close #735's limitation in #735's oracle model; there the linear step remains given to the verifier. The chi step is the standard per-lane equation. Each per-step equation matches the corresponding EthLib definition lane by lane, so the proof is largely a careful unfolding; the content is the exact iff for the separated system. No sponge/padding/absorb/squeeze, no GKR, no runtime or memory claim."
+}
