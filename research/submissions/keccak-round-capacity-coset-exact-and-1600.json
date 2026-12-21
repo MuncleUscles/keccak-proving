@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND frontier of a Keccak round on capacity cosets: 1600 gates, no saving from known rate bits",
+  "claim": "Exact AND-gate frontier for one Keccak round restricted to a sponge capacity coset, over the pinned EthLib KeccakBits model. Fix any round index i and any base state s0 (arbitrary fixed rate bits). A representation of the round on the coset s0 + {capacity states} (lanes x + 5y >= 17 free, the 17 Keccak-256 rate lanes zero in the variable part) as an affine map plus an XOR sum of m gate terms g k s * v k, with arbitrary Boolean gate values g k and constant output vectors v k -- the output form of every XOR-AND circuit with m AND gates, any depth, sharing or cross-row mixing -- exists if and only if 1600 <= m. The bound is attained by the standard chi gates: each gate is the AND of two affine forms in s, one per output coordinate, with output vector the corresponding basis state. In particular fixing all 1088 rate bits saves no AND gates at all: the round on any fixed-rate capacity coset costs exactly 1600 AND gates.",
+  "novelty": "Crowding check 2026-12-22 (control query 'zero-capacity rate cosets 1600' returns merged PR #3078; 'capacity coset', 'capacity-only round AND', 'fixed rate round gates', 'known rate bits save' return no hits): the merged rate-coset frontier #3078 restricts the input to the 1088-bit rate subspace, and open #3247/#3244 restrict rate-coset inputs to rate/capacity readouts (1088/512). The remaining quadrant -- capacity-coset input (512 free bits) with full 1600-bit output -- was unclaimed. It is not a routine dual: every second-difference probe pair must lie inside the 512-bit capacity subspace, single-bit capacity probes isolate only 1536 of the 1600 output coordinates directly, and lane (4,2) needs an extra basis-state subtraction (the probe polar value there is E(4,2,z) + E(1,3,z+9), and E(1,3,z+9) is itself isolated by its own capacity probe pair). The 25 lane patterns are transported in z by rotation equivariance of theta-rho-pi and the chi polar form, forcing the gate output vectors to span the whole state space; the standard chi gates attain 1600.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3078",
+      "relationship": "Merged exact 1600 AND frontier of a round on zero-capacity rate cosets (1088 free rate bits, capacity fixed). This is the dual restriction: input free only on the 512 capacity bits with all rate bits fixed, full output. The probe geometry differs materially -- capacity probes isolate 1536 coordinates directly and lane (4,2) requires an extra basis-state subtraction -- and the conclusion is that known rate bits save nothing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3247",
+      "relationship": "Open exact 1088 AND frontier of the rate readout on rate cosets. Different input restriction (rate, not capacity) and different output (1088-bit readout, not the full state); together with #3244 and #3078 it leaves the capacity-input/full-output quadrant proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3244",
+      "relationship": "Open exact 512 AND frontier of the capacity readout on rate cosets. Different input restriction (rate, not capacity) and different output (512-bit readout, not the full state); the present result is the complementary capacity-input, full-output frontier 1600."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/exact-keccak-round-and-complexity.json",
+      "relationship": "Credited exact 1600-AND complexity of one round on all 1600-bit states via mixed-difference probes over the full input space. Here the input is restricted to a 512-bit capacity coset, all probes lie inside the capacity subspace, and the conclusion is that the restriction saves no AND gates at all."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] AND-gate cost under sponge capacity restriction: exact round frontier on fixed-rate cosets",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: round, chi, theta, rho, pi and iota step mappings",
+        "relationship": "The root theorem quantifies over EthLib KeccakBits.round transitions at every round index and every base state; the capacity restriction is lanes x + 5y >= 17 of the Keccak-256 sponge, and the proof uses the pinned theta-rho-pi linear layer and chi polar form.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-22 for the unclaimed quadrant of the coset/readout AND-frontier family after the rate-coset result merged (#3078) and the two readout variants opened (#3247, #3244). Computing the polar rank of one round restricted to capacity-only inputs gave full rank 1600; single-bit capacity probe pairs isolate 1536 output coordinates, with lane (4,2) recovered by subtracting the separately isolated basis state E(1,3,z+9). The 25 probe patterns (one per lane, transported in z by rotation equivariance) force the gate output vectors to span the whole state space, while the standard chi gates attain 1600."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-capacity-coset-exact-and-1600.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified with Lean 4.36.0 against a stub KeccakBits module with identical definitions and Mathlib Fintype cardinality lemmas: full source compiles clean (about 5 minutes, dominated by the 25-lane probe-table decide checks), no sorry/native_decide/bv_decide, and #print axioms KeccakCapAnd.result gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2d488ad69619dbd68061f8C7130F242387AA2c1b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact 1600 AND-gate frontier of a Keccak round on fixed-rate capacity cosets: round polar identity, explicit capacity probe pairs isolating every output coordinate (with the lane-(4,2) extra-basis subtraction), span/cardinality lower bound, and the matching chi-gate construction with affine gate forms."
+  },
+  "limitations": "The frontier is for one round restricted to a capacity coset in the XOR-AND model (affine output part plus gate-value terms, arbitrary depth and sharing). It does not bound multi-round sponge computations where gates are shared across rounds, nor arithmetic-circuit multiplication counts over extension fields."
+}
