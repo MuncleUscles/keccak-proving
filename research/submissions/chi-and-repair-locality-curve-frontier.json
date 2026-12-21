@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND packing repair-locality curve: locality r forces width k+ceil(k/r), grouped parity attains it",
+  "claim": "For packed Keccak chi AND channels -- a linear encoder phi of width n for k>=1 channels and a decoder psi with psi(prodVec (phi u) (phi v)) = chiAnd u v for all u v, where chiAnd is defined lane-wise from EthLib Keccak chi (lane 0 of chi with lane 1 the complement of u i and lane 2 equal to v i, so chiAnd u v is the coordinatewise AND) and prodVec is the coordinatewise product of the packed operands -- we classify the full width-versus-repair-locality curve. If every packed coordinate is repairable from at most r>=1 other coordinates of the same packed operand (a repair set S not containing j, |S|<=r, with phi u j = sum_{t in S} phi u t for all u), then the width is at least k + ceil(k/r), written k + (k+r-1)/r. The grouped-parity encoder -- the k channels plus one parity coordinate per group of at most r consecutive channels -- attains exactly that width with repair locality r: a channel is repaired from its group parity and the other channels of its group, and a parity coordinate from the channels of its group. This interpolates the credited endpoints (repairable forces width k+1, locality one forces width 2k) and is strictly stronger for 1<r<k; for example k=64 channels at locality 8 need width at least 72, not merely 65. The lower bound is a shortening induction on the encoder dimension: shortening on a repair set drops the dimension by at most the repair-set size while removing the repaired coordinate and its repair set.",
+  "novelty": "The credited repair-locality frontier for packed Keccak chi AND channels (keccak-proving PR #2998, merged 2026-12-21) proves the two endpoints -- repairable packing has width at least k+1 with global repair and even-weight image at width k+1, and locality one forces width at least 2k -- and its limitations explicitly state that the general width-versus-locality curve between the two endpoints is not classified. This submission classifies exactly that curve: locality r forces width at least k+ceil(k/r) for all k>=1 and r>=1, attained by grouped parity. The intermediate values are not a corollary of the endpoints: for 1<r<k the bound exceeds both endpoint bounds (k=64, r=8 gives 72 versus 65), and the proof needs a shortening induction rather than the annihilator-dimension argument of the endpoint piece. Searches of keccak-proving for repair locality and locality curve return only the endpoint piece and unrelated nonlinear/asymmetric packing pieces; no intermediate-locality width bound for chi AND packing exists on the track.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2998",
+      "relationship": "Credited endpoint frontier for the same chiAnd packing model: repairable implies width at least k+1 (global repair, even-weight image at k+1) and locality one implies width at least 2k. Its limitations leave the general width-versus-locality curve unclassified; this submission proves the full curve k+ceil(k/r) with attainment, strictly stronger for 1<r<k."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1770",
+      "relationship": "Credited locally decodable binary RMFE classification: decoder-side locality, recovering one AND channel by querying one bit per operand. Here encoder-side storage locality at every repair radius r, with the exact width curve; a different resource from decoder query locality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2655",
+      "relationship": "Open local-encoder RMFE bandwidth frontier: how many input channels a packed coordinate reads. Here how many surviving packed coordinates rebuild a lost one, priced exactly against width for all r; bandwidth and repair locality are different resources with different extremal encoders."
+    }
+  ],
+  "research_direction": "Keccak chi AND packing repair locality: exact width curve k+ceil(k/r) at repair locality r, grouped-parity attainment",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak.State at the keccak-proving track pin",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines State and chi used lane-wise in the chiAnd definition inside the core ChiPack encoder definition; the decoder hypothesis against EthLib chi is what forces encoder injectivity in the lower bound.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 is the Policy v7 EthLib revision for the keccak-proving track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2998",
+        "title": "Keccak chi AND packing repair locality: width k+1 forces global repair and even-weight image, locality one forces width 2k",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Credited endpoint frontier whose limitations explicitly leave the general width-versus-locality curve between the endpoints unclassified; this submission closes that stated gap for every intermediate locality r.",
+        "priority_evidence": "Merged 2026-12-21 on keccak-proving research; duplicate search over credited and open records found no intermediate-locality curve piece."
+      }
+    ],
+    "discovery_basis": "The credited chi AND packing repair-locality frontier proves only the endpoints (width k+1 repairable, width 2k at locality one) and states in its limitations that the general width-versus-locality curve between the endpoints is not classified. Duplicate search found no curve piece, so this submission proves the exact curve k+ceil(k/r) by shortening induction, with grouped-parity attainment, anchored to EthLib chi in the ChiPack definition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-and-repair-locality-curve-frontier.json",
+    "reproduce": "Run pnp check research/submissions/chi-and-repair-locality-curve-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof: shortening-induction lower bound (r+1)k<=rn for injective linear encoders with repair locality r, grouped-parity encoder construction with group-size bound and repair sets, and the exact curve frontier anchored to EthLib chi."
+  },
+  "limitations": "Diagonal (coordinatewise-product) binary packing with a linear encoder and arbitrary decoder only; repair is exact reconstruction of one packed coordinate as the sum of at most r other coordinates of the same packed operand, for all inputs. Polynomial-product RMFE repair, approximate/list repair, repair bandwidth with helper downloads of linear combinations, multiple disjoint repair sets (availability), and simultaneous repair of two or more erasures are not classified here."
+}
