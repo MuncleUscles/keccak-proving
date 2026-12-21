@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "research-note",
+  "title": "Witnessing every Keccak round state saves no constraints: exactly 38,400 rank-1 GF(2) constraints for the full permutation",
+  "claim": "Proving cost model: rank-1 constraints A(w)*B(w)=C(w) over GF(2) (R1CS rows with affine A, B, C), variables = the 25 FIPS 202 states s_0..s_24 of Keccak-f[1600], each constraint reading at most two consecutive states, cost = number of nonzero constraints, and the system must cut out exactly the 24-round graph. Result: exactly 38,400 constraints are necessary and sufficient. Steps: (1) exhaustive: over one chi row's 10 input/output bits exactly 300 nonzero rank-1 functions vanish on the 32-point graph and no 4 of them cut it out, so 5 are needed (5 suffice); (2) proof: every nonzero rank-1 function vanishing on the full chi-layer graph is local to one 5-bit row, because quadratics vanishing on a product of row graphs have no cross-row terms and a rank-2 product cannot split across rows; hence 1,600 per round; (3) proof: since every round is a permutation, the constraints of each transition must cut out that round's graph, giving 24 x 1,600 = 38,400, matched by pr-10's circuit read as R1CS. Meaning: using chi outputs as witnesses (nondeterministic checking instead of computing) gives no saving in this layout; a sub-38,400 proving cost needs auxiliary witness bits, constraints over three or more states, or non-rank-1 constraints. A stdlib Python script in the note reproduces every number in about 30 s.",
+  "novelty": "All credited cost bounds on this track concern computing circuits (Cost Model A: pr-10 upper 38,400; pr-13 exact 1,600 per round; pr-19, pr-44, pr-69 lower bounds), committed-word shapes of the leanVM prover (pr-3/pr-79/pr-105 line) or polynomial packing. None treats the verifier-side constraint count where chi outputs are witnesses rather than computed. A search of all research-branch files and every open and closed PR head (#1-#106) for R1CS, rank-1 constraint and nondeterministic checking found no prior treatment. New here: the exhaustive minimum of 5 rank-1 constraints for one chi row (counting gives only 3), the no-cross-row lemma for the chi layer, and the transition-local reduction that pins the full 24-round permutation at exactly 38,400 in this model, the first exact full-permutation value on the track, in a restricted proving model rather than Model A.",
+  "prior_art": [
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "Specification: Keccak-p step mappings (sections 3.2.1-3.2.5, Algorithm 4 chi), Rnd (3.3) and Keccak-f[1600] = Keccak-p[1600,24] (3.4). The script transcribes them and checks SHA3-256 against Python hashlib."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "Credited 38,400-AND circuit; its five products per row read as rank-1 constraints give the matching upper bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/13",
+      "relationship": "Credited exact 1,600-AND bound for one round in Cost Model A (computing). This note shows the same 1,600 per round when outputs are witnesses, in the rank-1 model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/44",
+      "relationship": "Credited 1,606-AND lower bound for 24 rounds in Cost Model A; context for the gap that remains open there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/99",
+      "relationship": "Open PR auditing common subexpressions of the Model A 38,400 composition; different model (deterministic circuits), no overlap."
+    }
+  ],
+  "research_direction": "Proving-cost lower bounds for constraint systems that witness Keccak round states: what nondeterministic checking can and cannot save over Cost Model A.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS PUB 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Pinned specification of Keccak-f[1600] used throughout.",
+        "priority_evidence": "Published standard, August 2015."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+        "title": "Construct a 38,400-AND straight-line circuit for the full Keccak-f[1600] permutation",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Upper-bound construction reused as R1CS.",
+        "priority_evidence": "Merged credited contribution pr-10-aa398be78c2d-f6c115ff234a."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/13",
+        "title": "Prove the exact 1,600-AND complexity of one Keccak round with sparse mixed-difference probes",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Computing-model counterpart of the per-round result; also uses invertibility of the linear step.",
+        "priority_evidence": "Merged credited contribution pr-13-e39b5ed8dd88-b151da09f12f."
+      },
+      {
+        "reference": "https://en.wikipedia.org/wiki/Reed%E2%80%93Muller_code",
+        "title": "Reed-Muller code (minimum distance 2^(m-r) of RM(r,m); van Lint, Introduction to Coding Theory, section 4.5)",
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "relationship": "Minimum distance 2^(m-r) of RM(r,m), used for the counting bound k >= (V - log2 #solutions)/2.",
+        "priority_evidence": "Standard coding-theory result, textbook since the 1970s."
+      }
+    ],
+    "discovery_basis": "Prior-art search on 2026-12-05: pnp list (46 ledger records), every file on the research branch at 55f24a4, and the added files of every PR head #1-#106 fetched by git, searched for R1CS, rank-1 constraint, nondeterministic and quadratic-relation terms; only unrelated uses of rank-one (Hankel squares in #38, #87) appeared. Open notes #45, #79, #82, #99, #105 and #106 were read for overlap; none treats constraint counts with witnessed chi outputs. The row search, the lemma and the reduction were done for this note; an earlier separate implementation and both modes of the included script agree."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/chi-r1cs-witness-floor.md",
+    "reproduce": "Copy the python block at the end of research/notes/chi-r1cs-witness-floor.md to r1cs_chi.py (SHA-256 bb27b72b7c23d7eaf036dc683c5d2c25b0709cddeeba369e97dc87f0e48dfd1f) and run python3 r1cs_chi.py (stdlib only, about 30 s). It prints: 300 valid constraints with sizes [256, 512]; k = 1..4 False (127,551 search nodes at k = 4) and k = 5 True; quadratic-ideal dimensions 25 and 50; SHA3-256 equal to hashlib; rank of L 1600; floor 38400. python3 r1cs_chi.py plain repeats the search without the coverage bound (6,378,343 nodes at k = 4, same verdicts)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf69A259a7DfA29322e0a5F85477ba76aD8AE4F02",
+    "contributions": "Work in this contribution: the rank-1 constraint model for witnessed Keccak states, the exhaustive chi-row search and its second independent implementation, the no-cross-row lemma and its proof, the transition-local reduction to 38,400, the FIPS 202 transcription checked against hashlib, and the written note. Prior results are credited to their authors as listed."
+  },
+  "limitations": "Restricted model: (a) no auxiliary witness variables beyond the 25 states (with t extra bits per row the counting bound is only (5+t)/2, so the per-row value is open in [3, 5]); (b) every constraint reads at most two consecutive states; (c) rank-1 constraints over GF(2) only, not general degree-2 polynomials, custom gates, lookups, AIR, or larger fields where booleanity costs extra; (d) GKR-style provers that never witness chi outputs (leanVM's keccak_gkr) are outside the model. Theorem 1 is an exhaustive computer search (two search modes), the rest are written proofs; no Lean formalization and no timing claim. The Model A gap [1,606, 38,400] for 24 rounds is untouched."
+}

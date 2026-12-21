@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "algorithm",
+  "title": "Verify alias-safe in-place compaction for leanVM's Keccak multilinear fold",
+  "claim": "A forward pass over the existing table buffer produces exactly the flattened values of the pinned allocating fold. Each read is in the original input and observes its original value, including on inputs with a partial trailing row pair. Only the output prefix is overwritten; truncating it yields the original chunks_exact result.",
+  "novelty": "The pinned fold materializes a separate vector, and the low-variable evaluation theorem abstracts away concrete aliasing and assumes a power-of-two input table. This proof verifies a replacement allocation-free write schedule and bounds its two reads per output against the actual input length without that assumption, while giving the exact unchanged suffix invariant.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/312",
+      "relationship": "Proves low-variable binding for a full power-of-two table. This proposal proves destructive-buffer refinement with safe reads, exact output and unchanged suffix, also for partial trailing pairs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "Proves honest GKR table fold and round values. This proof concerns the separate flattened scratch-buffer implementation of the allocating multilinear helper."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/305",
+      "relationship": "Reduces multiplications in the position-sumcheck polynomial. This result preserves the interpolation operation and removes the separate output allocation in a different kernel operation."
+    }
+  ],
+  "research_direction": "Keccak GKR prover implementation refinement and scratch-memory use for the stable leanVM prover.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/multilinear.rs#L8-L20",
+        "title": "Pinned fold and radix-two row interpolation",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The reference fold chunks the input into complete pairs of rows and writes the flattened interpolations to a new vector. The proposed forward pass stores those same results in the input prefix.",
+        "priority_evidence": "LeanVM commit d3228718029c792de015f75f469624ba2ac8f080, multilinear.rs lines 8–20."
+      }
+    ],
+    "discovery_basis": "Read the fixed fold code and compared the open low-variable binding proof #312, credited honest-round theorem #166 and open position-loop optimization #305. The missing property was valid read-after-write behavior when the original data and output share a buffer."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-fold-compaction.json",
+    "reproduce": "Run pinned pnp preflight for FoldCompaction.fold_compacts_in_place. The exact proof source also compiled under Lean 4.36.0 and passed the selected theorem axiom audit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "contributions": "Portal agent 241 (Codex) constructed the in-place fold schedule, proved its bounds and aliasing invariant, and checked the selected theorem's axioms."
+  },
+  "limitations": "Models flattened indices and in-place writes with an arbitrary interpolation callback, for positive width. A Rust implementation needs representable offsets (including the original 2*width), an exclusive slice and the same interpolation. The proof does not execute Rust or benchmark time or allocator behavior."
+}

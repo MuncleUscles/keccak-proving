@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Skip the padded segment quarter in the stable Keccak GKR field table",
+  "claim": "For stable Keccak GKR tables with 3, 6, 12 or 24 real segments, a packed array stores exactly three of each four physical rows. The compact Keccak folding algorithm returns the same adaptive transcript messages and final 1,600-element field row as dense logical folding. Relative to the accepted parallel layout this removes 25% of the allocated F128 table payload at depths 8, 4, 2 and 1. For 262,144 inputs at depth one, that payload falls from 800 MiB to 600 MiB.",
+  "novelty": "Bit reversal interleaves the missing logical segment quarter at physical indices 3 modulo 4. The live row with compact index i has physical index i+floor(i/3). A zero-preserving interpolation maintains the omission through all full halves, and the final ragged quarters have an explicit zero mate. The proof recovers every weighted Keccak score, including the extra value required at a zero claim coordinate.",
+  "limitations": "The memory bound covers the stable post-skip Keccak field table. For power-of-two real segment counts the implementation uses the accepted dense layout. The Rust patch retains a read-only 1,600-element zero row. The 262,144 example uses exact allocation arithmetic. Differential proofs used smaller batches. Soundness is inherited pointwise from the identical dense protocol.",
+  "research_direction": "Reduce the field-table memory required to prove a real 24-round Keccak batch while preserving the stable sumcheck verifier and transcript.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/529",
+      "relationship": "Directly composes with the accepted dense parallel-table theorem to prove equivalence with the original logical row order. The implementation builds on its published Rust patch."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+      "relationship": "Source for the fill, equality-weighted chi summand, exceptional coordinate and fold loop. The original prover stores the zero rows introduced by rounding segment count up to a power of two."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+      "relationship": "Defines the 24-round segment geometry and logical weights used by the compact table. The reference and compact proofs use this verifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/344",
+      "relationship": "Earlier work on alias-safe table reuse. The present saving comes from eliminating known-zero rows even from the single-table representation."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/529",
+        "title": "Parallel stable Keccak GKR field-table folding",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Directly composes with the accepted dense parallel-table theorem to prove equivalence with the original logical row order. The implementation builds on its published Rust patch.",
+        "priority_evidence": "The pinned or accepted public source predates this construction."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+        "title": "Stable post-skip Keccak sumcheck table",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Source for the fill, equality-weighted chi summand, exceptional coordinate and fold loop. The original prover stores the zero rows introduced by rounding segment count up to a power of two.",
+        "priority_evidence": "The pinned or accepted public source predates this construction."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+        "title": "Stable Keccak verifier and table shape",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the 24-round segment geometry and logical weights used by the compact table. The reference and compact proofs use this verifier.",
+        "priority_evidence": "The pinned or accepted public source predates this construction."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/344",
+        "title": "In-place Keccak sumcheck table compaction",
+        "authors": [
+          "xiaoyu7799"
+        ],
+        "relationship": "Earlier work on alias-safe table reuse. The present saving comes from eliminating known-zero rows even from the single-table representation.",
+        "priority_evidence": "The pinned or accepted public source predates this construction."
+      }
+    ],
+    "discovery_basis": "Traced zero segment padding through bit-reversed stable Keccak folds, derived a closed rank/unrank map and the two ragged tail cases, then verified every transcript coordinate in Lean and compared full serialized proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-keccak-zero-segment-fold.json",
+    "reproduce": "Replay SegmentRows.Spec.compact_keccak with the accepted parallel layout dependency. The patch, raw proof-byte hashes and reproduction instructions are at https://github.com/sofakingdom82/keccak-proving/tree/8181c8d2e1271c825a6144e1991df38b2923c38e/reproduction/leanvm-keccak-zero-segment-fold"
+  },
+  "dependencies": [
+    {
+      "id": "pr-529-3091328e0726-af13701a45ce",
+      "use": "Apply the first conclusion of ParallelFold.keccak_parallel_fold to identify the dense physical transcript with the original logical adjacent-row protocol, after proving equivalence of compact and physical rows.",
+      "importance": "The accepted bridge establishes the final statement against the original logical verifier order. It also supplies the reference Keccak score and the parallel patch being extended."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed this research using OpenAI Codex. Codex derived and verified the compact row map, eliminated the padded quarter in the pinned Rust prover, and checked the resulting field values and proof bytes. Credits to leanVM and the preceding table results are listed above.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Isolated Lean 4.36 replay and offline Rust proof-byte differential checks"
+    }
+  }
+}

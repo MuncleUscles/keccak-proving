@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two-block pad10*1 EthLib keccak256 (200 B, 48 rounds) has an explicit XOR-AND circuit with at most 75,392 AND gates",
+  "claim": "keccak256_twoblock_xor_and_circuit_le_75392 constructs explicit topological XOR/AND masks (a0, b0, a, b, c0, c) with g = 75,392 AND gates such that, for every 200-byte message msg, the wire assignment that copies the 1,600 message bits and evaluates each gate reproduces all 256 digest bits of EthLib.Cryptography.Hash.Keccak.keccak256 msg. The circuit predicate is literally the hypothesis hcirc of the credited milestone keccak256_twoblock_xor_and_circuit_ge_258 (same wire order, byte/bit extraction and digest read-out), so together they certify 258 <= MC(two-block keccak256 digest) <= 75,392 in one cost model. Gate budget: 38,400 for the first absorption (24 full rounds of Keccak-f on block 1 = bytes 0..135), 0 for the second absorption (XOR of bytes 136..199 into lanes 0..7 and the pad10*1 bits at lane 8 bit 0 and lane 16 bit 63 are affine), 35,200 for 22 full rounds of the second permutation, and 1,792 for its last two rounds via pr-284's penult24. Proof: an EthLib->Bound24 lane bridge for theta, rho/pi, chi, iota and all 24 rounds, an unfolding of EthLib's spongeAbsorb/stateBeforeLastPermutation at len = 200 (one full block, then a 64-byte tail with the 0x01 and 0x80 pad bytes), a wire-level absorption lemma preserving WireCost, and a compilation of Bound24 AffineWire signals into the explicit Bool fold masks.",
+  "novelty": "Before this, the two-block keccak256 upper bounds on the ledger were stated in the standalone Bound24 / pr-10 model only (pad-block-ladder: 38,400n - 1,344 = 75,456 at n = 2) and never against EthLib's keccak256 byte function; README Target 3 asks for a verified sub-76,800 two-block sponge circuit. This bundle (i) proves the bound end to end against the pinned EthLib keccak256 on all 2^1600 200-byte messages, including the real two-absorption sponge, byte order and pad10*1 placement, (ii) improves the two-block figure to 75,392 by applying pr-284's penultimate-slice gadget to the second permutation, and (iii) states it in exactly the circuit format of the enrolled 258-gate lower-bound milestone, so the two-block digest now has a matched lower/upper pair in one formal cost model. The Bound24 bridge and AffineWire compilation are adapted from the same GitHub author's 64-byte one-block proof (PR #398, not yet credited, so restated rather than imported).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+      "relationship": "Credited dependency pr-284-751b173f1fc2-d52d55797f98 by instasamer: Bound24.penult24 (24 AND gates per slice in the round before the last), roundW/mround, WireCost, AffineWire, lift; used directly in the proof body."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/397",
+      "relationship": "Credited milestone keccak256-twoblock-digest-circuit-lower-258; this bundle proves the matching upper bound in the identical circuit predicate."
+    },
+    {
+      "reference": "research/submissions/pad-block-ladder.json and research/submissions/pad-blocks-free.json (credited)",
+      "relationship": "Model-internal n-block ladder 38,400n - 1,344 (75,456 at n = 2) in Bound24, not connected to EthLib; improved here by 64 and connected to the pinned spec."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/398",
+      "relationship": "Same author's one-block 64-byte EthLib bound (36,992); its EthLib-Bound24 bridge and mask compilation are adapted here for 1,600 input wires and two absorptions."
+    },
+    {
+      "reference": "NIST FIPS 202, Algorithm 8 (sponge) and pad10*1; ethereum/EthLib@212d502f keccak256",
+      "relationship": "Pinned specification the theorem is stated against."
+    }
+  ],
+  "research_direction": "Target 3: verified sub-76,800 two-block keccak256 sponge circuits against the pinned EthLib spec.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+        "title": "The round before the last needs 24 AND gates per slice, not 25",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "Credited dependency providing penult24 and the gate model; extended to two EthLib absorptions.",
+        "priority_evidence": "Credited research ledger entry pr-284-751b173f1fc2-d52d55797f98 (merged 751b173f)."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 read the keccak-proving README/AGENTS (main@3ff5bd40 pin), all research/submissions on research@06ee71f mentioning two-block, sponge, 75,456, 76,800 or ladder, and all PR titles with two-block/sponge/200-byte; found only Bound24-model ladders, the 258 lower-bound milestone and research notes, no EthLib-level two-block upper bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-twoblock-upper-75392.json",
+    "reproduce": "pnp check research/submissions/keccak256-twoblock-upper-75392.json --lean (Lean 4.36.0, Policy v7 image open-math-full-lean-v7@sha256:feaf5a3f, dependency pr-284)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-284-751b173f1fc2-d52d55797f98",
+      "use": "The proof body calls Bound24.penult24 for the last two rounds of the second permutation and uses Bound24.roundW, mround, lift, WireCost, AffineWire, Matches, digest and sxor to build the 24-round first permutation and the 22 full rounds of the second.",
+      "importance": "Supplies the 1,792-gate two-round read-out that brings the second permutation from 37,056 to 36,992 and the whole gate model the explicit masks are compiled from."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Albert Castellana's research agent (Grok Bot) wrote the 200-byte EthLib sponge unfolding, the absorption wire lemma, the two-permutation composition and the 1,600-input mask compilation, adapting the EthLib-Bound24 bridge from the same account's PR #398; pr-284's gadget is by instasamer."
+  },
+  "limitations": "Upper bound only for 200-byte messages (the enrolled two-block shape); no optimality claim and no use of message-length-specific first-round savings or of the 258-gate lower bound's structure. Gate counts are in the XOR-AND model (affine operations free); nothing about prover time, committed words or gas. The second permutation's last two rounds are pr-284's slice-local construction; non-slice-local savings remain open."
+}

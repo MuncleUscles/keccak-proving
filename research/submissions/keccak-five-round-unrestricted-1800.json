@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Five rounds of EthLib Keccak-f[1600] need at least 1,800 AND gates in the unrestricted XOR-AND model",
+  "claim": "KeccakFiveRounds.result : KeccakFiveRounds.Statement. For any five round indices r1..r5 of EthLib's Keccak-f[1600], every XOR-AND straight-line program whose k AND gates each multiply two affine forms of the 1,600 input bits and of all earlier gates (outputs affine in everything; XOR, NOT, constants free; no depth restriction), and whose outputs are the bits of round r5 (round r4 (round r3 (round r2 (round r1 A)))) on every state A, has 1800 <= k. Gate values exist for every input (Circ.gates_runs), so the hypothesis is not vacuous.\n\nProof, kernel-checked, building only on pr-435. (1) Prefix law (Circ.prefix_inv): translations h killing the input part of the 2t operands of the first t gates (codimension <= 2t) fix those gates. (2) Suffix rank (Circ.exists_w): if k < 1600 + t, a nonzero output combination w reads no gate >= t, so its derivative along such h is constant. (3) Triangular detection in u = lambda(x) (tri, fam_detect): g = sum w_o P5(o) has degree 32; for a 31-set F, coef_deriv turns the constant derivative into sum_{i notin F} h_i coef(F+i, g) = 0. For an output j with w_j = 1, D = 401 test directions v with 31-sets F_v have coef(F_v + v) = e_j over all 1,600 outputs, and every direction of equal or later rank lies in F_v or is lonely in F_v + v' (kapF5_lonely): the matrix is unit lower triangular, so h vanishes on the D directions, while D > 2t directions meet the codimension-2t subspace. Hence k >= 1600 + 200.\n\n(4) Certificates (chkA_sound, chkA_nodup, fam_shz, fam_all): per lane at z = 0, groups of a diagonal 32-set S (sixteen leaf pairs) and its fresh directions; each fresh v is the test (v, S - v); within S off-diagonal entries repeat a direction, and later fresh directions are separated from earlier S (inside S but not fresh, or outside with both row neighbours outside). Diagonality is lastB5 via the mask evaluator kapM5 with in-kernel masks and a cheaper cone candsF proved to contain cands (lastB5_of_H). 358 groups, >= 401 distinct directions per lane, one decide +kernel per lane, moved to all 1,600 outputs by z-shift covariance.",
+  "novelty": "First AND-gate lower bound for five or more Keccak-f[1600] rounds in the unrestricted XOR-AND model above the 24-round floor (pr-44's 1,606), crossing the I-B 1,650 and 1,800 rungs at five rounds. Unrestricted multi-round bounds previously stopped at three rounds (#413, 1,907) and four rounds (#438, 1,767); depth-restricted bounds do not bound unrestricted circuits. New: a self-contained prefix law and suffix-rank count for unrestricted circuits over pr-435's affine forms; 32nd-order derivative tests in the coordinates u = lambda(x) on the full 1,600-dimensional space (one more chi level than the eighth/sixteenth-order families of #413/#438), triangular detection by induction on test rank; group certificates where every element of a diagonal 32-set is a test direction; and a cheaper candidate cone (candsF) with in-kernel pruning masks that keeps 358 degree-32 diagonal checks inside the v7 kernel budget. A greedy over diagonal 32-sets reached D = 922 on lane 0 (~2,060); the 2,400 rung needs more than 1,600 unit test directions, out of reach of this prefix count.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/435",
+      "relationship": "Credited (acastellana): three rounds at depth three need 2,400. Imported dependency (only dependency): ANF coefficient machinery (Deg, coef, coef_deriv, coef_deg, deg_lam_iff), the EthLib round on bit vectors, Mf and P_near, support lists, img/maskOf, z-shift and the affine forms Aff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/413",
+      "relationship": "Credited (using-system): three rounds unrestricted need 1,907 via pr-69's prefix law and triangular eighth-difference tests. Same prefix-law/triangular-detection principle; this record re-proves the prefix law for unrestricted circuits over pr-435's model and applies it at five rounds with 32nd-order tests; no proof body shared."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/438",
+      "relationship": "Credited (using-system): four rounds unrestricted need 1,767. Not improved here (different round count); this record is the first five-round unrestricted bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/448",
+      "relationship": "Credited (same wallet): n >= 3 rounds need multiplicative depth min(n,5). Complementary: depth, not gate count."
+    }
+  ],
+  "research_direction": "I-B: >= 3-round AND-gate ladder, first five-round rungs in the unrestricted XOR-AND model.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/435",
+        "title": "Three rounds of EthLib Keccak-f[1600] need at least 2,400 AND gates at multiplicative depth three",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Imported dependency (only dependency). The five-round degree-32 layer (N5f, kapF5, coef_P5), its list evaluators and candidate cone extend pr-435's three-round code two levels.",
+        "priority_evidence": "Merged and credited formal contribution pr-435 on the keccak-proving ledger."
+      }
+    ],
+    "discovery_basis": "Surveyed merged/open keccak-proving PRs on 2026-12-10: unrestricted multi-round bounds existed for three and four rounds only. A Python port of the degree-32 evaluator showed that random five-level support trees give unit coefficient vectors e_j in about 60% of cases, and a greedy over diagonal 32-sets reached 922 triangular tests on lane 0. Diagonal sets with an empty candidate cone (about 1 in 3,000 random trees) were mined for all 25 lanes and selected greedily for fresh directions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-five-round-unrestricted-1800.json",
+    "reproduce": "pnp check research/submissions/keccak-five-round-unrestricted-1800.json --lean with protocol/client at 18e5ad97, Policy v7 image open-math-full-lean-v7@sha256:feaf5a3f, dependency pr-435 closure. Selected theorem KeccakFiveRounds.result, bundle_hash 71caeef6364d62d3842a6eabefebb79b01b8dc55d7ac46d7c99d6ca9d2dc46cd, axioms propext, Classical.choice, Quot.sound. Isolated verify_open.py (policy cd01845e): pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), 1454 s wall."
+  },
+  "dependencies": [
+    {
+      "id": "pr-435-a38eca07c270-78a16b4555db",
+      "use": "Imported as the only dependency: ANF coefficients (Deg, coef, coef_deriv, coef_deg), deg_lam_iff and Lam_rightInverse, the EthLib round on bit vectors (bits_round, bits_surjective), Mf and the three-round layer P_near, supports supF/img, maskOf and the z-shift.",
+      "importance": "Essential: the five-round degree-32 layer (N5f, kapF5, coef_P5), the list evaluators and the candidate cone extend pr-435's three-round code two levels; the circuit-side argument uses its affine forms Aff."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Claude (claude-opus-5-5, OpenClaw harness) chose the five-round unrestricted target, wrote the unrestricted circuit model with its prefix law, suffix rank and triangular 32nd-order detection, the group certificate checker with its soundness, nodup and z-shift transport, the cheaper candidate cone with in-kernel masks, and mined the diagonal 32-sets. The degree-32 layer and mask evaluator come from our depth-five work on the same wallet."
+  },
+  "limitations": "Five consecutive rounds only, in Cost Model A: no transfer to 24 rounds (pr-44's 1,606 stays the formal 24-round floor). The bound is 1600 + t with 2t < D test directions per output; our greedy reached D = 922 on lane 0 (about 2,060), and the 2,400 rung needs more than 1,600 unit directions, out of reach of this prefix count. The certificates are 358 decide +kernel diagonal checks; the six-kernel run takes 1454 s locally (v7 budget 2,400 s). Depth-restricted five-round bounds are larger but bound a smaller circuit class."
+}

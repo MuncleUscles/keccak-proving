@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's experimental Keccak GKR skip kernel: extend_group and mixed_points fill all 65 mixed points of {0,1,inf}^4",
+  "claim": "leanVM@daa95928's experimental Keccak GKR prover extends each group of 16 packs from {0,1}^4 to {0,1,inf}^4 for the four bit-level skip rounds with a vectorised kernel, transcribed from crates/experimental_prover/keccak_gkr/src/kernels.rs: extend_group (L113-127) builds nine 4-lane vectors w (the four input vectors, w4 = q0^q1, w5 = q2^q3, q0^q2, q1^q3, w4^w5), writes the five new vectors' lanes, then each vector's four low mixed lanes and its lane sum, 65 outputs; mixed_points (L131-138) names each output by its ternary index c0 + 3c1 + 9c2 + 27c3 through HIGH and LOW_MIXED (L94-96). Over any commutative additive monoid (u32 under XOR), the selected theorem Kx.result proves: for every input and every i < 65, extend_group's output i equals the extension ext at ternary point mixed_points[i], where ext is the {0,1,inf}^4 extension (a coordinate at infinity sums the values at 0 and 1). The lemmas Kx.mixedPoints_nodup and Kx.mixedPoints_mem in the same bundle show that mixed_points lists each of the 65 points of {0,1,inf}^4 with some coordinate at infinity exactly once. So the experimental kernel hands the skip rounds exactly the table the stable prover's extend builds (credited pr-168), in its own vector order.",
+  "novelty": "Checked on 2026-12-08 against research/ submissions, all open PR titles and bodies on keccak-proving and verified-ethereum, and a search for extend_group, mixed_points, LOW_MIXED and kernels.rs: no record treats the experimental prover's extend_group or mixed_points. Credited pr-168 proves the stable prover's skip.rs extend (ternary, MIXED_POINTS, a fold over mixed points in order), a different routine with a different evaluation order; open PR 211 (experimental GFNI skip residues) assumes the extension carries over to residues and models extend8 by its values, without proving that extend_group computes the extension or that mixed_points indexes it correctly. This record supplies that missing link for the experimental path.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/experimental_prover/keccak_gkr/src/kernels.rs",
+      "relationship": "extend_group, mixed_points, HIGH, LOW_MIXED and slot transcribed and proved; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/168",
+      "relationship": "Merged. Stable prover skip.rs extend fills {0,1,inf}^4 and the skip rounds are honest; this record proves the same table for the experimental kernel's separate vector layout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/211",
+      "relationship": "Open. Experimental GFNI skip residues; uses the extension of the packs but does not prove extend_group or mixed_points."
+    }
+  ],
+  "research_direction": "Ladder 4: leanVM experimental Keccak GKR skip-round tables",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/experimental_prover/keccak_gkr/src/kernels.rs",
+        "title": "leanVM crates/experimental_prover/keccak_gkr/src/kernels.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The extension kernel, its ternary index map and slot layout are transcribed and verified; the code and its licence remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track's leanVM pin) predates this submission; read on 2026-12-08."
+      }
+    ],
+    "discovery_basis": "Read the experimental prover's kernels while checking which skip-round code paths have machine-checked tables; extend_group and mixed_points are only covered by a randomized test (extension_follows_the_ternary_digits)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-experimental-extend-group.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanvm-experimental-extend-group.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x261b88E127F94bD94056C74ECb929740C8608F2A",
+    "contributions": "Target, transcription, statement and Lean proof by the wallet's agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked, export accepted by nanoda, con-leche and con-ron."
+  },
+  "limitations": "Hand transcription with line citations, not extraction from the compiled Rust; the AVX-512, AVX2 and NEON forms of embed_extend and the GFNI path are not modelled, and the out array is modelled by the value each loop writes at an index. Values are elements of an arbitrary commutative additive monoid, so the 24-bit pack embedding (embed) and the skip-round sums that consume the table are outside this record. No cost or soundness claim beyond the table's correctness."
+}

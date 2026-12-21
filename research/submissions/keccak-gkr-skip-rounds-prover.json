@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, the skip: extend fills {0,1,inf}^4 with the packs' values, and the four skip rounds send honest polynomials",
+  "claim": "The prover side of the first four (skip) rounds of a leanVM Keccak GKR layer's pack-and-segment sumcheck, transcribed from crates/stable_prover/keccak_gkr/src/skip.rs at the track's pinned leanVM daa95928 (identical at d3228718): ternary (L42-44), MIXED_POINTS (L48-64), extend (L134-148) and prove_rounds (L151-172), with layer.rs Sumcheck::round (L129-151, here always given h(1)), multilinear.rs eq_table and poly_eval. A point of {0,1,infinity}^4 is a number below 81 by its ternary digits, infinity as 2; MIXED_POINTS lists the points with a digit at infinity in increasing order, each with the points at 0 and 1 along its lowest such digit. Over any field of characteristic two, the selected theorem Ks.skip_rounds proves: (1) extend, which writes pack q at ternary(q) and then folds MIXED_POINTS in order, each mixed point as the sum of its two others, fills every one of the 81 points with the value of the multilinear packs there, a coordinate at infinity reading the sum of the values at 0 and 1 (tv); proved through extend's coefficient vectors over the 16 packs, whose table is checked in the kernel on all 81 x 16 entries; (2) on any table v of the summand at the points of {0,1,infinity}^n, each round sends [h(0), h(0) + h(1) + h(inf), h(inf)] from prove_rounds' at(0), at(1), at(2), and that is the honest round polynomial h(t) = sum_b eq(later, b) sum_d L_d(t) v(d + 3 ternary(b)) at every t, L_0 = 1 + t, L_1 = t, L_inf = t^2 + t being the polynomials of degree at most two read at 0, 1 and as their t^2 coefficient; (3) the claim at r :: rs, sum_x eq(r :: rs, x) v(ternary(x)), is (1 + r) h(0) + r h(1), and prove_rounds' fold v0 + c (v0 + v1) + (c^2 + c) v_inf over each run of three turns h(c) into the claim on the folded table at the later coordinates; (4) with no coordinate left the claim is the table at 0. By induction (Ks.run_end, in the same source) the four rounds, from a true claim, leave the value of the table folded at the four challenges, the point table.rs fill continues from.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum and reading the records of pr-138, pr-142, pr-146, pr-155 and pr-164. The credited records on the Keccak GKR layer model the annex and the verifier with plain degree-3 rounds (pr-146 limitations: the normalized pack rounds are not modelled); none models the stable prover's skip: the {0,1,infinity}^4 evaluation, extend's MIXED_POINTS order, or prove_rounds' fold with the coefficient at infinity. The open PR 166 (this contributor's) covers the rounds after the skip in table.rs, a different routine and argument; this record does not depend on it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/skip.rs",
+      "relationship": "ternary, MIXED_POINTS, extend and prove_rounds transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "Sumcheck::round transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/146",
+      "relationship": "Credited. Round-by-round soundness of the layer's sumcheck with plain degree-3 rounds; its limitations name the normalized pack rounds as not modelled."
+    }
+  ],
+  "research_direction": "Ladder 4: the pinned stable prover's univariate skip over {0,1,infinity}^4 in a Keccak GKR layer, refined against the summand",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/skip.rs",
+        "title": "leanVM stable_prover keccak_gkr skip.rs and layer.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read the stable prover's skip pass after pr-146's limitation named the normalized pack rounds as unmodelled; proved its point table and its four rounds against the summand."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-skip-rounds-prover.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-skip-rounds-prover.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Hand transcription with line citations. E is any field of characteristic two; GF(2^128) arithmetic and the 64-bit lanes extend packs two groups into (both halves at once, by 32-bit shifts) are modelled as field values per pack. The summand's values at the mixed points (block_sums: clmul8_low of the extended packs, AtS's polynomials in s and its Gauss-Jordan basis) and at the binary points (the product pass's per-pack parts) are taken as the table v; that they are the summand there is not proved here. Completeness only: soundness is pr-146's."
+}

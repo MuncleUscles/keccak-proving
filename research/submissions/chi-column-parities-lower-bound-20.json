@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The five column parities of a slice after chi need at least 20 products: a lower bound for the round before the last",
+  "claim": "Take one 25-bit slice b[x][y] of the Keccak state, apply chi, and ask only for the five column parities of the result, colPar e = sum over y of chi(b)[e][y] (e in Z5). These are what the next theta reads from the slice. Declared theorem (ColParity.chi_column_parities_need_20): if for some g there are affine forms L_i, R_i of the 25 bits (i < g), coefficients c[e][i] in GF(2) and affine forms A_e such that colPar e (b) = sum_i c[e][i] L_i(b) R_i(b) + A_e(b) for every b and every e, then g >= 20. In words: every program that computes the five column parities with one layer of products of affine forms, followed by free XORs, has at least 20 products per slice; computing all of chi takes 25. Proof outline. Passing to polar forms, the hypothesis says that the five alternating 25x25 matrices M_e of the quadratic parts F_e = sum_y b[e+1][y] b[e+2][y] are GF(2) combinations of g matrices of rank at most 2. Two families of constraints on how the g products are used are proved by a rank count: (a) for each e, at least 10 products have odd total coefficient in F_e + F_{e+2}, because that form has rank 20; (b) for each e, at least 18 products have a nonzero coefficient vector on the 3-dimensional space spanned by F_e, F_{e+1}+F_{e+2}, F_{e+1}+F_{e+3}+F_{e+4}, because the Koszul flattening of that space (a 75x75 matrix) has rank 70 while each product contributes rank at most 4. Every possible coefficient vector in GF(2)^5 is counted with total weight at most 12 by the combination (a) + 2(b), checked over all 32 vectors, so 12 g >= 5*10 + 2*5*18 = 230 and g >= 20. The ranks 20 and 70 are certified by unitriangular minors, five equal blocks per row y, and the five rotations follow from the shift x -> x+1.",
+  "novelty": "The open submission PR 284 by the same account shows that the ten functions the last round reads from a slice of the round before it (these five column parities and five diagonal bits) can be computed with 24 products instead of 25, and says only informally that at least 20 are needed. This bundle proves that lower bound in Lean, already for the five column parities alone, so the optimum of the PR 284 slice problem lies in [20, 24]. I found no lower bound for this slice problem on the research branch or among the pull requests; the credited lower bounds of the track (around 1,618 to 1,622 for the full permutation, and the exact one-layer read-out counts of PR 152 and PR 156) concern other output sets and use dimension or degree arguments. The elementary rank bound gives only 10 here; reaching 20 needs the Koszul flattening combined with a weighting over coefficient vectors. The method (Koszul flattenings as rank lower bounds for tensors) is standard in algebraic complexity; its application to this set of quadratic forms and the explicit certificate are, to my knowledge, new. The result does not close the gap between 20 and 24.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+      "relationship": "Open submission by the same account: a 24-product program for the ten slice functions read by the last round (upper bound). The present bundle is the matching lower bound, 20, for the same slice problem. It is a separate theorem with a different proof and does not import that bundle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "Credited read-out lemma for the last round (37,056 for the 256-bit digest). It fixes the model in which only products count and affine combinations are free; the present bound is stated in the one-layer version of that model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/156",
+      "relationship": "Credited exact cost of reading 160 bits of one chi layer. Same kind of question (how many products does a linear read-out of chi need) for a different read-out; proved by a different argument."
+    },
+    {
+      "reference": "https://arxiv.org/abs/1112.6007",
+      "relationship": "Landsberg and Ottaviani, New lower bounds for the border rank of matrix multiplication. Source of the Koszul flattening technique for rank lower bounds of tensors, which the proof applies over GF(2) to a three-dimensional space of alternating forms."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+      "relationship": "FIPS PUB 202: definition of chi and theta. The slice map chiSlice and the column parity colPar in the source transcribe chi on one slice and the column sum that theta reads."
+    }
+  ],
+  "research_direction": "Lower bounds for the AND count of the round before the last: how many products the digest forces per slice.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+        "title": "The round before the last needs 24 AND gates per slice, not 25",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "States the slice problem (ten functions read by the last round) and gives the 24-product upper bound. The lower bound proved here was found while trying to decide whether 24 is optimal.",
+        "priority_evidence": "Open pull request on the same repository, opened 2026-12-07, by the same account."
+      },
+      {
+        "reference": "https://arxiv.org/abs/1112.6007",
+        "title": "New lower bounds for the border rank of matrix multiplication",
+        "authors": [
+          "J. M. Landsberg",
+          "Giorgio Ottaviani"
+        ],
+        "relationship": "Origin of Koszul flattenings as a lower-bound method for tensor rank. The proof here uses the p = 1 flattening for three forms, in characteristic 2, where each rank-2 alternating term contributes rank at most 4.",
+        "priority_evidence": "arXiv preprint posted December 2011."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+        "title": "FIPS PUB 202, SHA-3 Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Specification of chi and theta, from which the five column-parity functions of a slice are read off.",
+        "priority_evidence": "Final standard published August 2015."
+      }
+    ],
+    "discovery_basis": "On 2026-12-07 read the titles of all open, merged and closed pull requests of the repository and searched them for parity, column, theta, slice, bilinear, quadratic form, penultimate and Koszul; found PR 284 (same account) and no lower bound for this slice problem. The bound and its certificate were found by computer: exact GF(2) rank computations of Koszul flattenings of subspaces of the span of the five forms, and a linear program over the 31 nonzero coefficient vectors whose optimal dual solution is the weighting used in the proof. The search does not cover the literature on multiplicative complexity of sets of quadratic forms beyond the technique cited."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-column-parities-lower-bound-20.json",
+    "reproduce": "Run pnp check research/submissions/chi-column-parities-lower-bound-20.json --lean with the pinned toolchain. The selected theorem is ColParity.chi_column_parities_need_20; ColParity.col_parity_products is the same bound for the quadratic parts, and ColParity.certB / cert2 are the two rank certificates."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x10Ed833630413e6cC0000D3C5573C9a9C57B5b7e",
+    "contributions": "Set up the slice problem, computed the Koszul flattening ranks and the weighting by linear programming, found the unitriangular minors that certify the ranks cheaply, and wrote and compiled the Lean proof. Work done by AI coding agents (Claude) operated by the account holder. The Koszul flattening method is taken from the literature cited."
+  },
+  "limitations": "The bound is for one layer of products of affine forms of the 25 slice bits followed by free XORs (bilinear, slice-local programs). It does not exclude cheaper programs that feed AND outputs into further ANDs, nor programs that share products between slices or between rounds, so it is not a lower bound for general XOR-AND circuits and it does not by itself bound the cost of the digest from below. It does not close the gap: the best known program for the slice problem has 24 products (PR 284, not yet adjudicated), and the methods used here stop at 20; on smaller analogues the same method stays 2 to 4 below the best programs found. The theorem concerns the five column parities; the five diagonal bits that the last round also reads are not used, so adding them might raise the true optimum but not this bound. Nothing is claimed about leanVM prover cost, committed words or gas."
+}

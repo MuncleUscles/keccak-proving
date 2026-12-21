@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR prover, step 1: product.rs block_sums with transpose_bits, ByteMap and map_sums computes the product polynomial's coefficients",
+  "claim": "The prover's step 1 of a leanVM Keccak GKR layer, the coefficients of the product polynomial U, transcribed from crates/stable_prover at the track's pinned leanVM daa95928: polynomial (keccak_gkr/src/product.rs L33-65), block_sums (product.rs L69-89), field_map and map_sums (keccak_gkr/src/kernels.rs L50-69), and the lane tools ByteMap::new, map_bytes and transpose_bits (primitives/src/field/lanes/portable.rs L157-189, L206-232). Over any field of characteristic two, the selected theorem Kb.polynomial states three things. First, transpose_bits, its three levels of masked cross-word swaps (masks 0x00000000ffffffff, 0x0000ffff0000ffff, 0x00ff00ff00ff00ff) followed by three masked in-word swaps (shifts 7, 14, 28), puts bit n of rows[k] at bit k of byte n of its output, for every input. Second, map_bytes through ByteMap::new(images), which looks a byte up in two nibble tables, sends every byte b < 256 to the sum of images[c] over the set bits c of b. Third, polynomial's coefficient c, for every c < PRODUCT_BITS = 47, is U's: the sum over the 32 packs y, the tasks t and the 1600 positions j of eq(point[..5], y), the task's weight and weights[j], over the (y, t, j) at which bit c of the product is set. Here block_sums writes each run's eight products bit-transposed at words PRODUCT_BYTES q + m, and map_sums reads byte n of words 8v.. of every run through field_map of its eight weights. The proof rests on Kb.block_sums, proved in the same source: entry 8 PRODUCT_BYTES q + c of a block's sums is the sum over positions j of weights[j] times bit c of pack q's product at j. Each swap pass is proved to move bits by an explicit source map; the composite map is checked by kernel evaluation to be the transpose on all 512 bit positions. So the coefficients this step hands to the skip are exactly the bit-weighted sums that define U.",
+  "novelty": "Checked on 2026-12-06 by listing every PR title on keccak-proving and verified-ethereum. The credited records on the Keccak GKR layer (pr-138, pr-142, pr-146, pr-155) model the verifier and the annex, and none models a prover routine. No record models product.rs, block_sums, transpose_bits, ByteMap::new or map_sums of the stable prover. The open verified-ethereum PRs by nh0cksh0ck02 on a nibble lookup (table_maps RowMaps) and a bit transpose (tensor_algebra) are on the experimental_prover crate, other functions with other layouts. Open keccak-proving #166 and #168 (ours) cover the later steps, the pack rounds and the skip.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/product.rs",
+      "relationship": "polynomial and block_sums transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/primitives/src/field/lanes/portable.rs",
+      "relationship": "transpose_bits, ByteMap::new and map_bytes transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/138",
+      "relationship": "Credited. Completeness of the layer's equations from the annex; no prover routine."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/146",
+      "relationship": "Credited. Soundness of the layer's sumcheck, verifier side."
+    }
+  ],
+  "research_direction": "Ladder 4: the pinned stable prover's step 1 of a Keccak GKR layer, its bit-sliced product coefficients refined against U",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/product.rs",
+        "title": "leanVM stable_prover keccak_gkr product.rs, kernels.rs and primitives lanes (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and refined; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 (the track README's leanVM pin) predates this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read the stable prover's step 1 after modelling its later pack rounds and skip; proved the bit-sliced code computes U's coefficients."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-product-coefficients.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/keccak-gkr-product-coefficients.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Hand transcription with line citations. F128 is any field of characteristic two: a byte's image under field_map is modelled as one field element (its sixteen ByteMaps and transpose_bytes' reassembly as the sum they compute), XOR as +, and Acc8 accumulation as plain sums. transpose_bits' in-place loop over disjoint pairs is written as one update per level. The products are arbitrary 64-bit words: chi's clmul8_low, embed_run and row_positions, which produce and place them, are not covered. Completeness of this step only; the skip and rounds after it are #168 and #166."
+}

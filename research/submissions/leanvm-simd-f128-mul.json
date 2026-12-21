@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's vector F128 multiplies: NEON's schoolbook and x86's Karatsuba with its G_SPILL table return the scalar product for every input",
+  "claim": "Every E = GF(2^128) product in leanVM's Keccak GKR prover that runs on a vector target goes through one of two hand-written multiplies at the track's pinned leanVM d3228718 (stable_prover/primitives/src/field; lanes files identical at daa95928): NEON mul (lanes/neon.rs L44-55, L219-282): a schoolbook product from vmull_p64 and vmull_high_p64 of the qwords and of the swapped operand, times_x as a per-qword shift with the carry moved across by vextq, then reduce_lane(d) = d ^ t ^ hi(t, R64) with t = hi(d, R64) on each coefficient and vzip1q of the two; x86 mul (lanes/x86.rs L62-78): Karatsuba with sum(x) = x ^ shuffle_epi32::<0x4E>(x), three clmulepi64 products, times_x from slli_epi64 and slli_si128, and a reduction that replaces the spill computation by a pshufb lookup of the 16-entry G_SPILL table at hi >> 60. The scalar definition is mul(a, b) = a.mul_unreduced(b).reduce() (portable.rs L23, gf2_64x2.rs L74-80, L205-207, gf2_64.rs L136-141). With mul_wide as the carry-less product (vmull_p64, clmulepi64 and the portable loop agree by definition) and every other intrinsic as the Arm and Intel manuals define it, the selected theorem Lg.mul_exact states: for every a and b, NEON mul(a, b) and x86 mul(a, b) both equal the scalar mul(a, b).",
+  "novelty": "Checked on 2026-12-07 by listing every PR title on keccak-proving and verified-ethereum. pr-137 proves leanVM's scalar GF(2^64) multiplication and pr-225 the E arithmetic of field.rs, both scalar; no PR models the vector F128 multiplies of the stable prover: not NEON's y-folded schoolbook with its two-step reduce_lane, nor x86's Karatsuba with the G_SPILL lookup that stands in for the spill fold. leanVM's tests compare them with the scalar product on random inputs only.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/neon.rs",
+      "relationship": "NEON mul, schoolbook, times_x, reduce_lane and reduce_pair, transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/x86.rs",
+      "relationship": "x86 mul (Karatsuba) and G_SPILL, transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/gf2_64x2.rs",
+      "relationship": "The scalar mul_unreduced and reduce that define the product (with gf2_64.rs reduce and portable.rs mul_wide); MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html",
+      "relationship": "Intel SDM: PCLMULQDQ, PSHUFD, PSLLQ, PSRLQ, PSLLDQ, PUNPCKL/HQDQ, PSHUFB; Arm's PMULL, EXT, SHL, USHR, ZIP1 and EOR3 are read the same way."
+    }
+  ],
+  "research_direction": "Pinned stable prover primitives under the Keccak GKR passes: the hand-written vector F128 multiplies, proved equal to the scalar product for every input",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/neon.rs",
+        "title": "leanVM stable_prover primitives field lanes neon.rs, x86.rs, gf2_64x2.rs and gf2_64.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and proved; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit d3228718029c792de015f75f469624ba2ac8f080 (the track README's leanVM pin; the lanes files are identical at daa95928) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Read the NEON and x86 bodies that replace the scalar F128 multiply on vector targets, and proved them equal to it for every input instead of sampling."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-simd-f128-mul.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanvm-simd-f128-mul.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Each intrinsic is taken as the Arm and Intel manuals define it, not from silicon; mul_wide's three backends are taken to be the same carry-less product, modelled once as the portable loop. Qwords are natural numbers and the transmutes are the little-endian lane orders they are (F128 is repr(C) c0, c1). The cfg selection between backends, and the F128x8 batched multiplies, are not modelled."
+}

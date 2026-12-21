@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact memory-time optimality and binomial checkpointing frontier for reverse-pass 24-round Keccak-f[1600] GKR witness generation",
+  "claim": "PROVED IN THIS SUBMISSION: Formalizes and settles the exact memory-time (checkpointing) frontier for reverse-pass GKR witness generation over the pinned 24-round FIPS 202 Keccak-f[1600] permutation (pr-10, bundle_hash 4977dc73308c7cfc0d8f4bc71ae59ba0841c5a0ac64d364b365c83858a3ade35, where each circuitRound costs at most 1,600 AND gates and the full 24-round permutation costs at most 38,400 AND gates). In a GKR prover, the 24 Keccak rounds are evaluated forward (s_0 -> s_1 -> ... -> s_24 = permutation s_0) and consumed in reverse order (s_24, s_23, ..., s_0) by the backward sumcheck layers. When memory holds at most s live 1,600-bit checkpoint states plus one working state, KeccakCheckpointing.result proves six machine-checked theorems: (1) direct reuse of pr-10's 1,600-AND/round and 38,400-AND/permutation bounds; (2) exact 24-round trajectory equivalence keccakAt s_0 24 = permutation s_0 and executable reverse-pass soundness (every valid schedule emits the exact reverse state trace [s_{a+n-1}, ..., s_a], never exceeds peakSlots S <= s live checkpoints, and performs exactly cost S forward step evaluations); (3) universal Griewank-Walther lower bound: for every s, n, valid schedule S, and repetition level t, t * n <= cost S + Nat.choose (s + t) (s + 1); (4) constructive sharpness (Revolve attainment): for every s, t, n in the t-th binomial band Nat.choose (s + t - 1) s <= n <= Nat.choose (s + t) s, there exists a valid schedule with peakSlots <= s, repetition depth <= t, and exact cost t * n - Nat.choose (s + t) (s + 1); (5) exact capacity dichotomy: a length-n chain admits a valid reverse-pass schedule with s checkpoints and depth <= t if and only if n <= Nat.choose (s + t) s; and (6) exact optimal round-count table (both upper and lower bounds) for full 24-round Keccak-f[1600] (n = 25 states): s = 24 -> 24 rounds (38,400 ANDs), s = 12 -> 36 rounds (1.5x compute for 2x memory cut), s = 6 -> 42 rounds (1.75x compute for 4x memory cut), s = 4 -> 54 rounds, s = 3 -> 65 rounds, s = 2 -> 94 rounds, and s = 1 -> 300 rounds.",
+  "novelty": "Checked on 2026-12-07 against all merged submissions on MuncleUscles/keccak-proving:research and all 49 open PRs. No formal or informal record proves the Griewank-Walther binomial checkpointing lower bound, constructive Revolve attainment, exact binomial capacity dichotomy, or executable reverse-pass witness generation soundness for 24-round Keccak-f[1600]. Prior research note pr-296 (keccak-checkpoint-replay) studied forward replay on prefix tries of multi-block messages without a formal proof; this submission gives a complete Lean 4.36 formalization of reverse-pass memory-time optimality pinned directly to pr-10's 24-round Keccak-f[1600] circuit.",
+  "prior_art": [
+    {
+      "reference": "pr-10-aa398be78c2d-f6c115ff234a (keccak-f1600-and-circuit, bundle_hash 4977dc73308c7cfc0d8f4bc71ae59ba0841c5a0ac64d364b365c83858a3ade35)",
+      "relationship": "Supplies the pinned 24-round FIPS 202 Keccak-f[1600] specification (Bound24.constants, circuitRound, permutation) and its 1,600-AND/round and 38,400-AND/permutation bounds directly extended here."
+    },
+    {
+      "reference": "A. Griewank and A. Walther, Algorithm 799: Revolve: An Implementation of Checkpointing for the Reverse or Adjoint Mode of Computational Differentiation, ACM TOMS 26(1), 2000",
+      "relationship": "Classical paper establishing the binomial checkpointing bound t*n - C(s+t, s+1) and Revolve schedule for reverse-mode differentiation; formalized here in Lean 4.36 with executable reverse-pass soundness pinned to 24-round Keccak-f[1600]."
+    },
+    {
+      "reference": "pr-296 (keccak-checkpoint-replay, research/submissions/keccak-checkpoint-replay.json)",
+      "relationship": "Non-formal research note analyzing forward checkpoint replay on prefix tries of Keccak-256 messages; distinct from our formal reverse-pass GKR binomial checkpointing optimality theorem."
+    }
+  ],
+  "research_direction": "Exact memory-time checkpointing bounds for reverse-pass 24-round Keccak-f[1600] GKR witness generation",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+        "title": "Construct a 38,400-AND straight-line circuit for the full Keccak-f[1600] permutation",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Provides the pinned 24-round Keccak-f[1600] round function, 24 round constants, and 1,600-AND/round upper bound imported directly in KeccakCheckpointing.result.",
+        "priority_evidence": "Credited PR #10 on MuncleUscles/keccak-proving:research (bundle_hash 4977dc73)."
+      },
+      {
+        "reference": "https://doi.org/10.1145/347837.347846",
+        "title": "Algorithm 799: Revolve: An Implementation of Checkpointing for the Reverse or Adjoint Mode of Computational Differentiation",
+        "authors": [
+          "Andreas Griewank",
+          "Andrea Walther"
+        ],
+        "relationship": "Origin of the binomial checkpointing lower bound and Revolve schedule formalized here for reverse-pass 24-round Keccak-f[1600] witness generation.",
+        "priority_evidence": "Published in ACM Transactions on Mathematical Software, March 2000."
+      }
+    ],
+    "discovery_basis": "Checked all merged submissions on MuncleUscles/keccak-proving:research and all 49 open PRs on 2026-12-07. No existing submission formalizes reverse-pass binomial checkpointing (memory-time optimality, constructive attainment, capacity dichotomy, and executable reverse trace soundness) for 24-round Keccak-f[1600] GKR witness generation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-binomial-checkpointing.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-binomial-checkpointing.json --lean or hosted pnp preflight PR_NUMBER --wait."
+  },
+  "dependencies": [
+    {
+      "id": "pr-10-aa398be78c2d-f6c115ff234a",
+      "use": "Imports Bound24.State, Bound24.Lane, Bound24.constants, Bound24.circuitRound, Bound24.permutation, Bound24.Bound, and includes Bound24.result as the first conjunct of KeccakCheckpointing.result.",
+      "importance": "Pins the forward step function keccakStep directly to the verified 24-round FIPS 202 Keccak-f[1600] permutation and translates optimal round counts directly into Cost Model A AND-gate budgets."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xc4fe284a18fe66c17864f9ee9b879278a61b7fc2",
+    "contributions": "Formulated and proved the Lean 4.36 formalization of executable reverse-pass checkpointing schedules over pr-10's 24-round Keccak-f[1600] permutation, including exact peak-slot memory bounds, universal binomial lower bound, constructive Revolve attainment, exact capacity dichotomy, and concrete optimal cost table for 24-round Keccak-f[1600]."
+  },
+  "limitations": "Certifies exact forward-step counts and peak live 1,600-bit checkpoint slot bounds in the nested stack-based checkpointing schedule model (Schedule) over pr-10's 24-round Keccak-f[1600] round function. Does not model SIMD/cache hierarchy, non-nested arbitrary DAG pebbling, partial-round sub-state checkpointing, or wall-clock GKR prover runtime, and does not reduce the single-round 1,600-AND upper bound."
+}

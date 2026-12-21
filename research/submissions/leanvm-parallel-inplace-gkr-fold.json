@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One-table parallel sumcheck folding for the stable Keccak prover",
+  "claim": "Lean proves that storing 1600-field rows in bit-reversed order preserves every post-skip Keccak GKR score, adaptive response, final transcript state and final row. Every permutation of the parallel workers gives the same in-place fold. The prior half-sized destination buffer can be eliminated, saving one third of the field-table payload at every supported shape.",
+  "novelty": "Four disjoint physical quarters give one worker both interpolation pairs needed for neighboring logical outputs. The worker can score those outputs before other tasks finish. The proof covers logical equality weights, the exceptional high-row message and the exact word reversal/rotation index. A safe Rust patch applies this representation directly in fill and every round without a full-table transpose.",
+  "limitations": "Lean compares explicit algebraic table algorithms for arbitrary rows and response functions. The Rust implementation, allocation constructors and end-to-end proof serialization were checked separately. Counts cover the two working field vectors in table.rs. The commitment, witness, padding cache, final copied row and other buffers have separate costs. Performance measurements are local.",
+  "research_direction": "Reduce transient memory in the pinned leanVM prover while preserving all 24 Keccak rounds and its proof format.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+      "relationship": "Reference allocation, fill, SIMD summand, exceptional coordinate and verifier-compatible round order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/344",
+      "relationship": "Proves sequential overwrite safety for the separate generic multilinear::fold primitive. We apply a different physical layout to the parallel GKR table, interpolating and scoring neighboring outputs in a single dispatch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "Identifies the mathematical reference computed by the stable table summand and its challenge updates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/312",
+      "relationship": "Identifies which logical row-index bit is bound. Our result preserves that order through physical bit reversal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/207",
+      "relationship": "Describes the shared padding block and zero rows in the reference fill. Both receive the same logical weights after the layout change."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/506",
+      "relationship": "Earlier memory result for committed witness slots. Our result changes the working field table after the skip."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+        "title": "Stable post-skip Keccak sumcheck table",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Reference allocation, fill, SIMD summand, exceptional coordinate and verifier-compatible round order.",
+        "priority_evidence": "The linked public implementation or research record predates this contribution."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/344",
+        "title": "Alias-safe sequential compaction for the multilinear fold",
+        "authors": [
+          "xiaoyu7799"
+        ],
+        "relationship": "Proves sequential overwrite safety for the separate generic multilinear::fold primitive. We apply a different physical layout to the parallel GKR table, interpolating and scoring neighboring outputs in a single dispatch.",
+        "priority_evidence": "The linked public implementation or research record predates this contribution."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+        "title": "Honest normalized GKR round polynomials",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Identifies the mathematical reference computed by the stable table summand and its challenge updates.",
+        "priority_evidence": "The linked public implementation or research record predates this contribution."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/312",
+        "title": "Low-variable interpretation of multilinear fold",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Identifies which logical row-index bit is bound. Our result preserves that order through physical bit reversal.",
+        "priority_evidence": "The linked public implementation or research record predates this contribution."
+      }
+    ],
+    "discovery_basis": "Traced the stable prover’s fused zero/infinity evaluation, derived the four-quarter placement and its equality-weight permutation, proved the all-round simulation and arbitrary worker order in Lean, and compared independently built provers."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-parallel-inplace-gkr-fold.json",
+    "reproduce": "Replay ParallelFold.keccak_parallel_fold. The companion includes the pinned Rust patch, field-level reference checks, eight verified proof comparisons totaling 1,632,148 identical bytes, and five paired timing runs per shape. https://github.com/sofakingdom82/keccak-proving/tree/25bbca3bc61916862f5f5765a2cecdbad6cec6a8/reproduction/leanvm-parallel-inplace-gkr-fold"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed this work with OpenAI Codex. Codex designed and proved the parallel table layout, implemented the stable prover patch, and ran the differential checks. The reference prover and earlier interpolation results are cited.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Isolated Lean, six kernels and independently built Rust provers"
+    }
+  }
+}

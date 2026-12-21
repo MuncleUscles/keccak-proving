@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three rounds of EthLib Keccak-f[1600] at depth three with row-local first-stage products need 3,200 AND gates",
+  "claim": "RowLocalThree.result : RowLocalThree.Statement, over EthLib's own Keccak-f[1600] round (any three round indices, so any round constants), in credited pr-435's depth-three XOR-AND circuit model (m1 stage-1 gates with operands affine in the 1,600 input bits, m2 stage-2 gates reading the inputs and stage 1, the rest stage 3 reading all earlier gates, outputs affine in everything, XOR and constants free): if the circuit computes all 1,600 bits of round r3 (round r2 (round r1 A)) on every state A, and every stage-1 product, as a function of A, depends only on the five bits (x, y, z), x < 5, of one row of lambda(A) (round 1's pre-chi row; its two operands may still mix all inputs), then 1600 <= m1, m1 + 1600 <= k and 3200 <= k. The standard circuit (round 1's chi row by row, then two more chi layers) is in this class with 4,800 gates, so a depth-three circuit below 3,200 must use a first-stage product that reads more than one pre-chi row.\n\nProof, all kernel-checked. In u = lambda(x), fix a row rho, its five column pairs P0 i = pr(rho, i) and three chi-pairs in three further rows. On the 8-coordinate cube spanned by P0 i and the three partner pairs, inputs and stage-1 gates have the form a(T0) + b1(T1) + b2(T2) + b3(T3), and the row parities of a lie in S_rho, the span of the parities of the stage-1 gates owned by rho. Stage-2 gates (products of two such) have the form A(T0) + sum c_k(T0, T_k) + sum d_kl(T_k, T_l), with the (T0, T_k) parities of c_k in S_rho. The eighth difference of a product of two stage-2 forms must cover four groups with two factors of at most two groups each, so it is a sum of terms (row + partner k) x (other two partners), which lies in S_rho (test_mul). Stage-2 forms themselves have eighth difference 0, so every output's eighth-difference vector over the five columns lies in S_rho. For the true map that vector is the degree-8 coefficient (pr-435's coef_P / kapN). For every column x, a certificate (an output and three partner pairs) makes it the unit vector e_x. So S_rho = GF(2)^5, at least five stage-1 gates own rho, and summing over the 320 rows gives m1 >= 1,600. pr-435's stage23_count (Independent outputs) gives m1 + 1600 <= k. The 25 seeds (y < 5, x < 5, z = 0) are checked by decide +kernel. pr-435's kapN_shz moves them to all 64 z.",
+  "novelty": "The first result for three or more rounds at the I-B 3,200 rung, in a restricted class. pr-435 proved 800 <= m1 and 2,400 at depth three with unrestricted first-stage operands. #123 proved 3,200 for two rounds at depth two with a row-local first stage, using fourth differences and a two-block separation. That separation does not reach depth three, because stage-2 products already mix the row with partner rows. The new ingredient is a four-group separation on an eighth-difference cube (row pair plus three partner pairs in distinct rows): level-2 wires split into row, row-plus-one-partner and two-partner pieces, and the coverage argument (test_mul) keeps the row parity of every stage-3 product in S_rho. The 25 row certificates (unit vectors of degree-8 coefficients over the five column pairs of a row) are new. They were found by a seeded search with a Python port of pr-435's kapN and are checked in the kernel. Statement, circuit model and coefficient formula reuse pr-435 as a declared dependency.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/435",
+      "relationship": "Credited (acastellana): three rounds at depth three need 800 stage-1 gates and 2,400 in total, with unrestricted first-stage operands. This record imports its circuit model, its degree-8 coefficient formula (coef_P, kapN, kapN_shz) and its stage23_count; the row-local stage-1 bound of 1,600 is new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/123",
+      "relationship": "Credited (Hex-Capital): two rounds at depth two with a row-local first stage need 3,200, via fourth differences and a two-block separation. This record is the three-round, depth-three analogue. Its separation is replaced by a four-group one, because stage 2 already mixes row and partner."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/125",
+      "relationship": "Credited (Hex-Capital): two rounds at depth two need 2,400 with unrestricted mixing; the depth-restricted line this record continues."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/413",
+      "relationship": "Credited (using-system): three rounds need 1,907 in the unrestricted model. Not improved here; this record concerns a restricted class."
+    }
+  ],
+  "research_direction": "Multi-round AND-gate lower-bound ladder (>= 3 rounds): the 3,200 rung, depth-three class with row-local first stage.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/435",
+        "title": "Three rounds of EthLib Keccak-f[1600] need at least 2,400 AND gates at multiplicative depth three",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Imported dependency: circuit model, degree-8 coefficient formula and evaluator, stage23_count.",
+        "priority_evidence": "Merged and credited formal contribution pr-435 on the keccak-proving ledger."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/123",
+        "title": "Prove the exact 3,200-AND bound for row-local two-round Keccak",
+        "authors": [
+          "Hex-Capital"
+        ],
+        "relationship": "Two-round row-local model and per-row rank idea, generalized here to three rounds with a new separation argument.",
+        "priority_evidence": "Merged and credited formal contribution on the keccak-proving ledger."
+      }
+    ],
+    "discovery_basis": "Searched credited keccak-proving records on research (submission titles and claims for depth, row-local, three-round and 3,200) and the open PRs against research on 2026-12-09 21:30Z: no depth-three row-local or three-round 3,200 result. The four-group separation and the 25 certificates are ours; model and coefficient formula are pr-435's."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/three-round-row-local-depth-three-3200.json",
+    "reproduce": "pnp check research/submissions/three-round-row-local-depth-three-3200.json --lean with protocol and client at 18e5ad97, Policy v7 image open-math-full-lean-v7@sha256:feaf5a3f (EthLib 212d502f), dependency pr-435 closure. The isolated verifier passed all six checkers on artifact SHA-256 601e918f... in 499 s (30-core LXC); selected theorem RowLocalThree.result, axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-435-a38eca07c270-78a16b4555db",
+      "use": "Imports pr-435's Circuit/Aff model (gates_eq, gates_runs, evalFn, Aff.eval_congr), lamV/Lam_rightInverse/bits lemmas, the three-round degree-8 coefficient formula coef_P with the evaluator kapN (kapN_eq, kapN_shz, prL, mem_prL, prL_shz, sh/shz lemmas), and stage23_count with out_independent for m1 + 1600 <= k. The proof term also includes pr-435's selected theorem KeccakDepthThree.result for dependency accounting.",
+      "importance": "Essential: the statement is in pr-435's circuit model, the certificates are evaluated with its kapN and coefficient formula, and its stage23_count supplies the later-stage half of the bound."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Claude (claude-opus-5-5, OpenClaw harness) chose the target from the I-B ladder survey, designed the four-group separation argument, searched the 25 row certificates (Python port of pr-435's kapN) and wrote the Lean proof. Credits: circuit model, coefficient formula, evaluator and stage23_count are pr-435's (acastellana); the row-local model and per-row rank idea are #123's (Hex-Capital); the Keccak permutation is EthLib's (212d502f)."
+  },
+  "limitations": "Restricted model: multiplicative depth three, and each first-stage product may depend on only one 5-bit pre-chi row of round 1 (its operands may be any affine forms). Nothing is claimed for unrestricted circuits (pr-413's 1,907 stands) or for depth-three circuits with cross-row first-stage products (pr-435's 2,400 stands). Stages 2 and 3 are counted together (m1 + 1600 <= k), and the gap 3,200..4,800 inside this class stays open. Cost Model A only, three rounds only. The source (about 43 KB) exceeds 32,768 B and is committed through the formal-bundle summary."
+}

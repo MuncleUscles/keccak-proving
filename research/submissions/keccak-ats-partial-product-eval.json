@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Verify the Keccak GKR AtS partial-product splice at every serialized bit",
+  "claim": "The three u64 words serialized by leanVM AtS::eval are the coefficient bits of low XOR (high shifted left by 64), at every one of the 192 positions. Under the BitFold subset-XOR semantics, feeding those bytes to the powers table equals separately evaluating the low and shifted high partials and XORing the results. If the high partial has no coefficients from bit 110 upward, the highest 18 serialized coefficients are zero.",
+  "novelty": "The theorem covers the exact shifts, truncations, overlap XOR and little-endian byte addressing at the boundary from block_sums to the powers table. Credited #307 establishes the input polynomial basis and explicitly excludes eval. The skip-round proof treats the resulting mixed-point summands as inputs. The opening proof uses BitFold elsewhere.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/307",
+      "relationship": "Credited Gauss-Jordan basis and polynomial recovery, with AtS::eval outside its scope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/174",
+      "relationship": "Credited separate opening use of BitFold with subset-XOR semantics."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-gkr-skip-rounds-prover.json",
+      "relationship": "Verified skip interpolation uses a supplied table of mixed-point summands. The splice feeds those summands."
+    }
+  ],
+  "research_direction": "Implementation soundness of the stable Keccak GKR prover skip-stage polynomial evaluation.",
+  "provenance": {
+    "discovery_basis": "Compared credited AtS basis, skip-round and slot-opening records, and searched the current research PRs for AtS::eval, partial products and BitFold.",
+    "sources": [
+      {
+        "relationship": "Exact three-word splice and serialization before the powers table fold.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Pinned leanVM revision d3228718029c792de015f75f469624ba2ac8f080.",
+        "title": "AtS::eval at the pinned leanVM revision",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/skip.rs#L215-L218"
+      },
+      {
+        "relationship": "Specification of subset-XOR weights at little-endian byte coordinates.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Pinned leanVM revision d3228718029c792de015f75f469624ba2ac8f080.",
+        "title": "BitFold row semantics",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/bit_fold.rs#L1-L56"
+      }
+    ],
+    "mode": "extension"
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-ats-partial-product-eval.json",
+    "kind": "formal",
+    "reproduce": "Compile with Lean 4.36.0 --trust=0 and audit KeccakAtSEval.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "Codex formalized the pinned splice and weighted fold comparison for halihalibt.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E"
+  },
+  "limitations": "Lean transcription over two arbitrary 128-bit partials. The table is modeled by the documented subset-XOR semantics with arbitrary weights; the lookup table builder, carry-less multiplication implementation, field polynomial and full block_sums loop are outside the theorem. The zero tail is conditional on the stated input bound."
+}

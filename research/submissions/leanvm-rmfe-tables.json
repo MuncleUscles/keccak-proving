@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's pinned RMFE_EMBED and RMFE_PROJECT: a 16-in-24 packing for every input, and the sixteen masks are forced",
+  "claim": "The two constant tables the leanVM Keccak GKR verifier packs sixteen permutations with are transcribed from leanVM@d3228718 crates/verifier/src/keccak.rs (RMFE_EMBED L30-33, RMFE_PROJECT L34-51) and two facts are proved about them, stated on bit vectors exactly as the upstream test states them. Here embed(a) is the XOR of RMFE_EMBED[i] over the set bits i of the 16-bit word a, carryless is the unreduced binary polynomial product of two 24-coefficient words, and a table M of sixteen 47-bit masks decodes when, for every a, b and every j < 16, the parity of carryless(embed(a), embed(b)) & M[j] is bit j of a & b. (1) Correctness for every input, not the test's thousand samples: RMFE_PROJECT decodes, that is project(carryless(embed(a), embed(b))) = a & b for all 2^32 pairs. The statement also records that every RMFE_EMBED entry is below 2^24 (EMBED_BITS) and every RMFE_PROJECT entry below 2^47 (PRODUCT_BITS). (2) The masks are forced by the embedding: any table of sixteen 47-bit masks that decodes equals RMFE_PROJECT. Changing a single bit of a single mask breaks recovery on some pair of inputs. The reason is that the products of two embeddings span all 47 product coefficients: the artifact lists 47 products of basis images and, for each n < 47, a subset of them whose XOR is the single bit n. Lean checks the 256 basis products, the 47 listed products and the 47 sums by kernel reduction on bit vectors, and extends to all inputs through the polynomial ring over GF(2). The source also proves, outside the selected statement, that the same tables give the track's Cost Model B predicate at 16 channels and width 24 (theorem LeanVmRmfe.packing).",
+  "novelty": "The pinned constants were not modelled on this track. pr-20 checks a 16-in-24 table that differs from the pinned RMFE_EMBED in two of its sixteen entries (0x393a06 and 0x4e4b44 against the pinned 0x4b4e0a and 0x5357da) and uses its own decoder columns, so it says nothing about the deployed masks. pr-215 and pr-191 model the prover's products and packs and list RMFE_PROJECT as not modelled. PR 222 attempted the product law on the pinned constants over the naturals and was closed after the con-leche kernel rejected it. Upstream's own Lean file proves the product law in leanVM's framework, outside this track. Fact (2), that the decoder masks are uniquely determined by the embedding table, is to my knowledge not stated upstream (neither in the Annex C embedding lemma nor in Rmfe.lean) nor on this track; I found it by computing that the 136 symmetric products of the sixteen basis images have rank 47.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L30-L51",
+      "relationship": "Source of the two tables. The test the_embedding_projects_products_to_and (L311-329) checks the product law on a thousand pseudo-random pairs."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Rmfe.lean",
+      "relationship": "Upstream Lean proof of the product law on the same literals (rmfeOk_lit) inside leanVM's own library stack. It does not use the track's PolyRMFE model and does not address uniqueness of the masks."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex",
+      "relationship": "Annex C, Lemma (Embedding) and its proof: the CRT construction over X, X+1, two cubics, three quintics and the top coefficient that the tables implement. Existence only; no uniqueness statement for the projection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/20",
+      "relationship": "Checks 256 basis products for an earlier 16-in-24 table that differs from the pinned RMFE_EMBED in entries 2 and 4, with its own decoder columns. The bit-vector replay skeleton used here descends from it and from pr-7."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/24",
+      "relationship": "Proves no 16-channel packing exists at width 23 for any linear maps. Together with fact (1) here, the pinned EMBED_BITS = 24 cannot be lowered by retuning the tables. Not imported as a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/222",
+      "relationship": "Closed attempt at the product law for the pinned constants over the naturals; rejected twice by the con-leche kernel. This artifact proves it by a different route (bit vectors) and adds the uniqueness of the masks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/215",
+      "relationship": "Models the prover's carry-less products of embedded packs and states that RMFE_PROJECT is not modelled; this result supplies that missing piece on the verifier side."
+    }
+  ],
+  "research_direction": "Challenge I-D: transcribe and bind the pinned leanVM Keccak GKR verifier constants, with exact file and line citations.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L30-L51",
+        "title": "leanVM verifier, Keccak GKR: RMFE_EMBED and RMFE_PROJECT",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The constants are copied from this file. The product law is the property its unit test samples; here it is proved for all inputs.",
+        "priority_evidence": "Public upstream repository at the commit pinned by this track."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/lean_vm/LeanVM/Protocol/Keccak/Rmfe.lean",
+        "title": "LeanVM.Protocol.Keccak.Rmfe",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Upstream already proves the product law on these literals in its own framework. Fact (1) restates that known result on this track for every input; fact (2) is the addition.",
+        "priority_evidence": "Public upstream file at the pinned commit, earlier than this contribution."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/20",
+        "title": "Bound the width of 16-channel polynomial packing",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Earlier credited check of a neighbouring 16-in-24 table and origin of the replay skeleton (synth, mulSteps, projectSteps) adapted here to the pinned tables and masks.",
+        "priority_evidence": "Earlier public research pull request on the same ledger."
+      }
+    ],
+    "discovery_basis": "Searched the research branch (artifacts and submissions) for 40c50b, 4244747, RMFE_EMBED and RMFE_PROJECT, and listed every open, merged and closed pull request of the track mentioning leanVM, GKR or RMFE on 2026-12-07. Read the upstream Rmfe.lean and Annex C at the pin for any uniqueness statement about the projection and found none. The search does not cover later upstream commits, other repositories or the wider RMFE literature, where uniqueness of the decoder on the span of products is an elementary observation; what is specific here is the rank-47 computation for the deployed table."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-rmfe-tables.json",
+    "reproduce": "Run pnp check research/submissions/leanvm-rmfe-tables.json --lean with the pinned toolchain. The selected theorem is LeanVmRmfe.result. Compare embedTable and projectTable in the source with crates/verifier/src/keccak.rs L30-51 at leanVM d3228718."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x10Ed833630413e6cC0000D3C5573C9a9C57B5b7e",
+    "contributions": "Transcribed the two pinned tables, checked the product law and computed the rank of the products of basis images with a short script, derived the 47-product spanning certificate by Gaussian elimination, and wrote and compiled the Lean proof. Work done by an AI coding agent (Claude) operated by the account holder. The proof skeleton for replaying carry-less products on bit vectors is adapted from credited artifacts of this track (pr-7, pr-20)."
+  },
+  "limitations": "A hand transcription of two constant tables with line citations; it is not a refinement of the Rust verifier. The verifier applies the masks to a polynomial with coefficients in the extension field E (verify_layer, L130-138); only the GF(2) statement is proved here, and the lift to E, proved upstream, is not restated. Uniqueness is among tables of sixteen masks over the 47 product coefficients, which is the same as GF(2)-linear decoders on products of two embeddings; nonlinear decoders are not considered. The embedding itself is not unique: other 16-in-24 tables exist, such as the one in pr-20. The Cost Model B reading (PolyRMFE 16 24 for these tables) is proved in the source as LeanVmRmfe.packing but is not part of the selected theorem, because the rendered statement with bundled linear maps exceeds the checker's size limit. Optimality of width 24 is pr-24's result and is cited, not reproved. No soundness, gas or prover-cost claim follows from this lemma alone."
+}

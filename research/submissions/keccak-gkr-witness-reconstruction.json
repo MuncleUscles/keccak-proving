@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's Keccak GKR witness rebuilt from the commitment: from_committed runs exactly the padded inputs, with the shared padding block and the block count exact",
+  "claim": "PROVED IN THIS SUBMISSION (Lean 4.36.0, core Lean, no imports; axioms propext, Classical.choice, Quot.sound): the witness-rebuild path of leanVM@daa95928's stable Keccak GKR prover, transcribed from `crates/stable_prover/keccak_gkr/src/witness.rs` L213-L255 (`Witness::generate`, `Witness::from_committed`, `Witness::layer`). `from_committed` never sees the inputs: block g < written is rebuilt from the committed input lanes `committed[lane*n + i]` for the 512 instances 512g..512g+511, every block g >= written is `run_block []`, and `layer` reads block `g.min written`. Let n_log = ceil(log2 max(512,n)), N = 2^n_log, n_blocks = N/512, written = ceil(instances/512) and held = written + 1 if written < n_blocks else written, the number of blocks the vector holds. Writing run_block as an arbitrary function of its 512-input list, the theorem proves in one statement: (1) if the committed lanes are the zero-padded input states (cl lane i = input i for i < instances and 0 for instances <= i < N), then the vector from_committed builds equals the direct run's vector over the padded inputs, block for block, so the prover's whole witness is a function of the commitment and the instance count; (2) the rebuild reads only the 25 input lanes: commitments agreeing on lanes < 25 rebuild the same vector, so none of the later committed slots (slots 25m+l, m >= 1) is read; (3) the vector holds held blocks, held <= n_blocks, and the single shared padding block exists exactly when written < n_blocks; (4) written = n_blocks exactly when N <= instances + 511, the exact threshold at which the batch is full to its last block and no padding block is needed; (5) written <= n_blocks and a full block of indices stays inside the batch (g*512 + i < N for g < written, i < 512); (6) for every block g < n_blocks the index `g.min written` that `layer` uses is inside the vector, and every g >= written clamps to `written`, i.e. to the padding block. This covers the reconstruction path that the open witness-trace record (PR 197) explicitly excludes, without restating that trace or the Shape sizes (open PR 238).",
+  "novelty": "Checked on 2026-12-07 by listing every merged and open PR title on keccak-proving: no title names `from_committed`, the witness rebuild, `held`, or the padding block's count. Open PR 197 (the witness state trace) proves `run_block`/`commit_states` compute the FIPS 202 trace and states that `Witness::from_committed` is not covered; the present record is that missing piece. Open PR 238 (this wallet) formalizes `Shape`'s sizes and the committed stack; it shares only the derived n_blocks arithmetic and proves no reconstruction, block count or clamp. Open PR 82 proves the transpose involution and a held-block heap bound on a different `held`; the two objects differ. This record is code-anchored: the exact block count, the exact condition for the shared padding block, the read-set of the rebuild and the in-bounds clamp of `layer`, as one kernel-checked statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "L213-L255 transcribed: `generate`, `from_committed` (written, held, the 512-instance slices and `run_block []`) and `layer`'s `g.min written`. Code and Apache-2.0/MIT license remain upstream's."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/197",
+      "relationship": "Open formal record on `run_block` and the state trace. Its limitations list `Witness::from_committed` as not covered; the present record fills that gap (dependencies empty, no proof reuse)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/238",
+      "relationship": "Open formal record (this wallet) on `Shape`'s sizes. It proves the slot table and per-permutation bounds; the present record proves the reconstruction and block count, and only shares the derived n_blocks arithmetic."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/82",
+      "relationship": "Open research note proving the transpose involution and a heap bound on the number of held blocks. Its `held` is a different quantity from `from_committed`'s `written + usize::from(written < n_blocks)`."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/README.md",
+      "relationship": "The track asks for the stable prover's committed memory and witness structure; this record answers the rebuild half: what the commitment determines and how many blocks are held."
+    }
+  ],
+  "research_direction": "The pinned stable prover's witness rebuild: from_committed is a function of the commitment's 25 input lanes and the instance count.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "leanVM stable_prover keccak_gkr witness.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "`Witness::generate` L215-L219, `Witness::from_committed` L225-L243, `Witness::layer` L252-L255; transcribed, not copied as a proof.",
+        "priority_evidence": "Pinned commit daa959283d51d0c63bb85b475db02f271df5ba84 is the track README's leanVM pin; read on 2026-12-07."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/197",
+        "title": "Keccak GKR witness state trace (open formal record)",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "States in its limitations that `Witness::from_committed` is not covered.",
+        "priority_evidence": "Read on 2026-12-07 as the scoping evidence for this target."
+      }
+    ],
+    "discovery_basis": "Read the pinned `from_committed` and `layer`, then PR 197's stated limitations, which exclude `from_committed`. Formalized `written`, `held`, the rebuilt and direct block vectors, the read-set and `layer`'s clamp over Nat, proving the reconstruction, the exact block count and the padding threshold."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-witness-reconstruction.json",
+    "reproduce": "Load the artifact with the track-pinned tools: `pnp check research/submissions/keccak-gkr-witness-reconstruction.json --lean` (Lean 4.36.0, no imports). Locally `#print axioms WitnessLedger.result` reports only propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "Transcribed `Witness::from_committed`, `generate` and `layer` from the pinned Rust, chose the statements, and wrote the Lean definitions and proofs in this session. No upstream proof is reused; the Lean development is original. The Rust implementation is leanEthereum's under Apache-2.0/MIT."
+  },
+  "limitations": "Hand transcription into Nat. `run_block` is modelled as an arbitrary function of its 512-input list, so the theorem covers the block selection, the reconstruction, the block count, the read-set of the commitment and `layer`'s clamp, not the Keccak computation inside a block (the open PR 197 trace covers that). The Rust assertions `instances <= n` and `committed.len() >= 25*n` are preconditions of the code and are not themselves proved; the arithmetic identities here hold for every instance count. No claim about runtime, memory use in bytes, `Vec` allocation, or gas. No dependency is declared."
+}

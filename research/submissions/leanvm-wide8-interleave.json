@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's eight-lane carry-less products: AVX2, AVX-512 and NEON Wide8::mul(..).to_array() are mul_wide in memory order",
+  "claim": "Wide8::mul(a, b) holds the eight 128-bit carry-less products a[i] * b[i] that the Keccak GKR prover accumulates, at the track's pinned leanVM d3228718 (stable_prover/primitives/src/field/lanes; identical at daa95928); the portable body (portable.rs L131-147) is mul_wide(a[i], b[i]) in memory order. x86 (x86.rs L48-51, L186-208, L605-618) computes per register pair [clmul::<0x00>(a, b), clmul::<0x11>(a, b)], the even elements' products in one register and the odd ones' in another, a 128-bit lane each, and to_array restores memory order with v::interleave(even, odd): _mm256_permute2x128_si256 with 0x20 and 0x31 on AVX2, _mm512_permutex2var_epi64 with (0, 1, 8, 9, 2, 3, 10, 11) and (4, 5, 12, 13, 6, 7, 14, 15) on AVX-512, then the transmute to [u128; 8]. NEON (neon.rs L37-41, L168-187) keeps lo or hi of register i / 2. The selected theorem Lv.wide_exact states, for every input with qword b and every element i < 8: AVX2, AVX-512 and NEON Wide8::mul(a, b).to_array()[i] equal mul_wide(a[i], b[i]).",
+  "novelty": "Checked on 2026-12-07 by listing every PR title on keccak-proving and verified-ethereum. Our open PRs on the F128 and K products do not touch Wide8; no PR models the even / odd split of the x86 wide products or the AVX2 and AVX-512 interleave permutations that restore memory order.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/x86.rs",
+      "relationship": "Wide8::mul, Wide8::to_array and v::interleave, transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/neon.rs",
+      "relationship": "Wide8::mul and to_array, transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/portable.rs",
+      "relationship": "The portable Wide8::mul and mul_wide that define the result; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html",
+      "relationship": "Intel SDM: VPCLMULQDQ, VPERM2I128 and VPERMT2Q, read as specified; Arm's PMULL likewise."
+    }
+  ],
+  "research_direction": "Pinned stable prover primitives under the Keccak GKR passes: the eight-lane wide carry-less products and their lane order, proved equal to the portable result",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/x86.rs",
+        "title": "leanVM stable_prover primitives field lanes x86.rs, neon.rs and portable.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and proved; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit d3228718029c792de015f75f469624ba2ac8f080 (the track README's leanVM pin; the lanes files are identical at daa95928) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Followed where x86 leaves the even and odd wide products and how interleave puts them back, and proved every element lands where the portable body puts it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-wide8-interleave.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanvm-wide8-interleave.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Intrinsics are taken as the Intel and Arm manuals define them, mul_wide's backends as one carry-less product (the portable loop). Registers are modelled by their qwords; regs and the final transmute are the little-endian orders they are. b[i] is taken as a qword (it is a u64). The cfg selection between backends is not modelled."
+}

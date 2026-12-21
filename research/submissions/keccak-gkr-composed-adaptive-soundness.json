@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "research-note",
+  "title": "Composing pr-155 Adaptive Keccak GKR Soundness Across D | 24 Layers with pr-96 Normalized Pack Rounds and Branch-Exclusive Openings",
+  "claim": "Resolving the open composition and normalization gaps of pr-155 (Whole.layer_sound) for leanVM verify_keccak (d3228718, D | 24 segments S = 24/D, s = ceil(log2(S)), L = ceil(log2(25*S)), m = [S > 1], k = log_steps >= 4): (1) modeling keccak.rs normalized pack/segment rounds (pr-96) inside Whole.layer_sound tightens single-layer adaptive accepting tuples from (3k + 3s + 69)|E|^(k+s+8) to (2k + 2s + 73)|E|^(k+s+8); (2) sum_p eq(point, p) = 1 holds in any commutative ring and iota cancels in G_cheat - G_hon, enabling D-layer adaptive composition; (3) because committed is sent after (segment, lanes), the outputs opening (2L) and D-layer + inputs opening are branch-exclusive (max, not +), tightening pr-96's D=12 interactive bound from 25k + 938 (1,338 at k=16) to 25k + 926 (1,326 at k=16), and yielding exact adaptive bounds and RBR grinding schedules across all 8 divisors D in {1,2,3,4,6,8,12,24} paired with pr-144 transcript counts.",
+  "novelty": "Closes pr-155's three explicit single-layer limitations (normalized cofactor rounds, sum_p eq = 1 invariant preservation, and multi-layer adaptive composition), extends pr-96 from D=12 to all 8 D|24 segmentations of verify_keccak alongside pr-144's (calls, reads) and transcript.rs grinding_bits, and proves branch-exclusive opening tightening (25k+926 vs 25k+938 at D=12).",
+  "prior_art": [
+    {
+      "reference": "keccak-proving pr-155",
+      "relationship": "Proved single-layer adaptive soundness (2D + 3(m+n) + 2)|E|^(m+n+1) without normalized pack rounds or layer composition; we extend its adaptive model to normalized rounds and D-layer composition."
+    },
+    {
+      "reference": "keccak-proving pr-96",
+      "relationship": "Derived the 2-root normalized cofactor bound and summed 25k + 938 interactively at D=12; we integrate it into pr-155's adaptive model, cover all 8 D|24 depths, and tighten 25k + 938 to 25k + 926 via branch exclusivity."
+    },
+    {
+      "reference": "keccak-proving pr-142 and pr-146",
+      "relationship": "Proved tau (2D) / beta (2) and round-by-round sumcheck bounds for one layer; composed across D layers via sum_p eq = 1 and iota cancellation."
+    },
+    {
+      "reference": "keccak-proving pr-138",
+      "relationship": "Proved single-layer completeness (Gkr.gkr_layer) with linear_transpose weight transport; our invariant sum_p eq = 1 matches its outgoing pack weights."
+    },
+    {
+      "reference": "keccak-proving pr-144",
+      "relationship": "Counted exact duplex permutations (calls) and scalars (reads) of verify_keccak across all 8 D|24 depths; we pair those counts with exact composed soundness and grinding schedules."
+    }
+  ],
+  "research_direction": "Soundness-backed GKR and sumcheck composition bounds for 24-round Keccak-f[1600] in pinned leanVM",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs",
+        "title": "leanVM verifier keccak.rs",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Implements verify_keccak, verify_layer, open, and linear_transpose across all D | 24.",
+        "priority_evidence": "Pinned commit d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/transcript.rs",
+        "title": "leanVM verifier transcript.rs",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines SECURITY_BITS = 125, grinding_bits, and sumcheck_round_poly normalization.",
+        "priority_evidence": "Pinned commit d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex",
+        "title": "leanVM Annex C (c-keccak-gkr.tex)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Specifies the 37k + 902 annex soundness bound and 12 paired layers.",
+        "priority_evidence": "Pinned commit d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Read credited PRs #96, #126, #138, #142, #144, #146, and #155 plus pinned leanVM@d3228718 source; verified no existing note or open PR covers D-layer adaptive composition of pr-155 with pr-96 normalized rounds and branch-exclusive openings."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/keccak-gkr-composed-adaptive-soundness.md",
+    "reproduce": "Extract verify_composed_soundness.py from Section 4 of research/notes/keccak-gkr-composed-adaptive-soundness.md and run python3 verify_composed_soundness.py."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "contributions": "Derived normalized multi-layer adaptive soundness composition and branch-exclusive opening bounds across all 8 D|24 depths of leanVM verify_keccak, implemented GF(2^4) exhaustive verification, and authored the research note."
+  },
+  "limitations": "This is a research note rather than a kernel-checked Lean 4 formalization; Fiat-Shamir grinding analysis relies on interactive RBR error per round under SECURITY_BITS = 125 rather than an idealized random-permutation proof."
+}

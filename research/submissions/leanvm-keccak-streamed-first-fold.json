@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Halve the stable Keccak post-skip field table by caching low rows across the first challenge",
+  "claim": "The first stable Keccak post-skip sumcheck round can retain one 1,600-field-element row per actual block and segment. The streamed zero, infinity and optional one scores equal the dense Keccak sums, and every bound row agrees for every challenge. This cuts the previous 600 MiB field-table payload to 300 MiB at 262,144 inputs and commitment depth one. For arbitrary field rows of width w, p pairs with neither row available for replay and r pairs with the high row available require at least |F|^((2p+r)w) distinct saved states; caching both rows or the low row respectively attains this bound.",
+  "novelty": "Cache the low row while scoring, then regenerate just the high half-block and bind directly into the saved row after the transcript challenge. The proof factors the per-task equality weights, certifies the three concrete Keccak scores and every bound row, and proves the sharp space–replay frontier by testing challenges zero and one on a fixed set of replayable highs.",
+  "limitations": "Persistent field-table payload excludes witness storage, commitments, row scratch and padding representatives. The lower bound is for arbitrary field rows under the stated replay permissions. In our four-thread benchmark the first round was about 53 percent slower. Complete proof bytes and independent-verifier acceptance matched the pinned prover in eight fixtures.",
+  "research_direction": "Reduce whole-batch field storage in the pinned stable Keccak prover while preserving the transcript. Quantify the cost of rereading the witness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/543",
+      "relationship": "The Rust patch builds directly on the previous 600 MiB physical layout. The supplementary full transcript proof invokes its accepted theorem. The selected standalone theorem covers the first score and first-bound row interface."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/193",
+      "relationship": "Identified exactly what PackFold rows represent and connected the first score to the stable prover. The new algorithm saves the low row through the first challenge and regenerates the upper group."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/207",
+      "relationship": "Proved the earlier repeated-padding optimization. We retain it on both sides of the first challenge and account for the exceptional score."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/529",
+      "relationship": "The subsequent rounds reuse the accepted parallel fold order. Originally both halves were resident at the first challenge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "Defines the honest weighted round polynomial and in-place binding semantics."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/540",
+      "relationship": "A separate two-pass proposal targets input opening after the layers. This construction optimizes the first field-table round inside each layer."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/table.rs",
+      "relationship": "Pins the two half rows, equality weights, streaming score and adaptive field challenge."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "Defines transcript order and the zero-claim-coordinate fallback, both exercised by the tests."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/543",
+        "title": "Compact stable Keccak post-skip segment table",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "The Rust patch builds directly on the previous 600 MiB physical layout. The supplementary full transcript proof invokes its accepted theorem. The selected standalone theorem covers the first score and first-bound row interface.",
+        "priority_evidence": "The linked public ETHPQ PR predates the present cache and replay frontier."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/193",
+        "title": "PackFold rows and the first post-skip values",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Identified exactly what PackFold rows represent and connected the first score to the stable prover. The new algorithm saves the low row through the first challenge and regenerates the upper group.",
+        "priority_evidence": "The linked public ETHPQ PR predates the present cache and replay frontier."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/207",
+        "title": "Repeated padding and omitted Keccak segments in fill",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Proved the earlier repeated-padding optimization. We retain it on both sides of the first challenge and account for the exceptional score.",
+        "priority_evidence": "The linked public ETHPQ PR predates the present cache and replay frontier."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/529",
+        "title": "Bit-reversed, parallel in-place Keccak fold",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "The subsequent rounds reuse the accepted parallel fold order. Originally both halves were resident at the first challenge.",
+        "priority_evidence": "The linked public ETHPQ PR predates the present cache and replay frontier."
+      }
+    ],
+    "discovery_basis": "Inspected the pinned fill, adaptive round and fold. Split the first pass at the actual transcript boundary, retained the low rows in their final indices, and tested the additional high-row reads against dense scores and serialized proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-keccak-streamed-first-fold.json",
+    "reproduce": "Replay FirstFold.cached_keccak. The companion supplies the Rust patch, dense-reference tests, eight complete proof hashes, a paired benchmark and a supplemental adaptive transcript composition. https://github.com/sofakingdom82/keccak-proving/tree/9b7a355b75e18c6b28ae9eecd7e638700a3f86cf/reproduction/leanvm-keccak-streamed-first-fold"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed the work using OpenAI Codex. Codex developed the cached-low implementation, proved the weighted transition and the space–replay theorem, tested complete proofs and measured the time tradeoff. The linked prior work supplies the reference table and tail.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Offline Lean and six kernels, Rust differential and transcript checks"
+    }
+  }
+}

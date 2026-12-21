@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "leanVM's eight-lane GF(2^64) products on NEON: F64x8::product and clmul8_low equal the portable results",
+  "claim": "The Keccak GKR prover multiplies eight K = GF(2^64) elements at a time through two primitives with hand-written NEON bodies at the track's pinned leanVM d3228718 (stable_prover/primitives/src/field; lanes files identical at daa95928). The portable bodies (lanes/portable.rs L60-70, L134-157) define them per element: F64x8::product is K multiplication reduce(mul_wide(a[i], b[i])) (gf2_64.rs L93-99, L136-141), clmul8_low is mul_wide(a[i], b[i]) as u64. NEON (neon.rs L37-41, L79-86, L168-199) pairs elements 2q, 2q+1 in register q: product is reduce_pair([lo, hi]) with the two-step reduce_lane (PMULL2 by R64 twice), clmul8_low is vzip1q(lo, hi). The selected theorem Ln.neon_eight states, for every input and every element i: NEON product gives reduce(mul_wide(a[i], b[i])), and NEON clmul8_low gives mul_wide(a[i], b[i]) mod 2^64.",
+  "novelty": "Checked on 2026-12-07 by listing every PR title on keccak-proving and verified-ethereum. pr-294 (ours, open) proves the x86 bodies of the same two primitives; pr-285 and pr-290 (ours, open) treat the F128 multiplies; pr-137 proves scalar GF(2^64) multiplication. No PR models NEON's eight-lane K primitives: the paired-register layout and reduce_lane's two folds by R64.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/neon.rs",
+      "relationship": "F64x8::product, clmul8_low, regs and reduce_lane, transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/portable.rs",
+      "relationship": "The per-element reference bodies the theorem compares against; MIT OR Apache-2.0, leanEthereum contributors."
+    },
+    {
+      "reference": "https://developer.arm.com/architectures/instruction-sets/intrinsics/",
+      "relationship": "Arm intrinsics: PMULL / PMULL2, ZIP1 and EOR, read as specified."
+    }
+  ],
+  "research_direction": "Pinned stable prover lanes under the Keccak GKR passes: NEON eight-lane K products, proved equal to the portable results",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/primitives/src/field/lanes/neon.rs",
+        "title": "leanVM stable_prover primitives field lanes neon.rs, portable.rs and gf2_64.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and proved; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit d3228718029c792de015f75f469624ba2ac8f080 (the track README's leanVM pin; the lanes files are identical at daa95928) predates this submission; read on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Read the NEON bodies of the eight-lane K products and the register order they assume, and proved each element against the portable body."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-neon-eight-lane-k.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanvm-neon-eight-lane-k.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Target, transcription, statement and Lean by JspIIV with an AI agent; compiled locally with Lean 4.36.0 and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "NEON only; the x86 bodies are covered by pr-294. Intrinsics are taken as Arm specifies them, mul_wide's backends as one carry-less product (the portable loop). Registers are modelled by their qwords; regs is the little-endian transmute it is. The cfg selection between backends is not modelled."
+}

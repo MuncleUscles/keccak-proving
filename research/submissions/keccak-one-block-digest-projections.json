@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One-block Ethereum Keccak circuits for Solidity selectors and log-bloom indices",
+  "claim": "For each fixed byte length n below 136, the pinned 24-round EthLib keccak256 has chronological XOR/AND circuits for the low digest bit, first byte, four-byte selector, and three log-bloom indices. With B(n) first-round gates their upper bounds are B(n)+32,806, B(n)+33,789, B(n)+34,564 and B(n)+34,592. B(n) is a verified table for n<24 and 1,600 for larger lengths. The result gives 35,872 ANDs for all three receipt-bloom indices of a 20-byte address and 36,192 for a 32-byte topic. All eight input bits of every byte vary independently.",
+  "novelty": "Starting at the requested bits, compute their chi operands and exact lambda parents backwards. Verify packed 1,600-bit certificates for the last two or three rounds and build a chronological circuit in forward order. At round zero bypass a product whenever either input is constant. Verified thresholds supply a cost bound for every input length. Prove that EthLib absorbs and pads exactly the chosen message, that the input parameterization covers every byte vector, and that the output indices select the claimed digest bits.",
+  "limitations": "Single padded block, fixed message length and free affine XOR wiring. Each projection has its own circuit, and the bloom circuit returns the three indices together. The bounds measure binary AND gates; they do not establish minimality, construct a 2,048-bit bloom accumulator, or measure prover runtime.",
+  "research_direction": "Reduce nonlinear work in Ethereum Keccak computations when a consumer reads only selected digest bits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/89",
+      "relationship": "Earlier research note computed a length-sensitive quadratic rank profile for all 0–135 bytes and the 1,280 figure at 20 bytes. Our active-product count only upper-bounds that rank; both give 1,280 on addresses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/165",
+      "relationship": "Proved the last chi costs exactly m ANDs on a free chi-input state for each digest prefix length m, including a 32-bit selector. Our result prunes two or three rounds and proves an upper bound on the whole byte-level hash."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/408",
+      "relationship": "Formalized first-round constant propagation on 20-byte addresses and computed the full digest in 36,672 gates. We use this as the full-digest baseline for addresses; the bloom result requests 33 bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/526",
+      "relationship": "The laneAt bit extraction proof in our padding bridge reuses bsg and lane_bit from this contribution. The byte-level proof here covers every one-block length and all four requested readouts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/435",
+      "relationship": "The lambda support and scalar bit-level round identities connect the scheduled chi gates to EthLib."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/533",
+      "relationship": "Introduced the chronological XOR/AND wire representation reused in this single-message output scheduling proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/156",
+      "relationship": "Earlier single-layer analysis for the different digest slice used to form an Ethereum address."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/284",
+      "relationship": "Earlier optimized two-round tail for four complete digest lanes. Our circuits trace the requested output bits backwards; the dependency masks differ."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/89",
+        "title": "First-round cost profile for account-trie paths",
+        "authors": [
+          "leekt"
+        ],
+        "relationship": "Earlier research note computed a length-sensitive quadratic rank profile for all 0–135 bytes and the 1,280 figure at 20 bytes. Our active-product count only upper-bounds that rank; both give 1,280 on addresses.",
+        "priority_evidence": "Earlier public contribution and provenance are recorded at the linked PR."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/165",
+        "title": "Exact final chi readout cost for digest prefixes",
+        "authors": [
+          "reza9133"
+        ],
+        "relationship": "Proved the last chi costs exactly m ANDs on a free chi-input state for each digest prefix length m, including a 32-bit selector. Our result prunes two or three rounds and proves an upper bound on the whole byte-level hash.",
+        "priority_evidence": "Earlier public contribution and provenance are recorded at the linked PR."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/408",
+        "title": "20-byte Ethereum Keccak-256 in 36,672 ANDs",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Formalized first-round constant propagation on 20-byte addresses and computed the full digest in 36,672 gates. We use this as the full-digest baseline for addresses; the bloom result requests 33 bits.",
+        "priority_evidence": "Earlier public contribution and provenance are recorded at the linked PR."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/526",
+        "title": "64-byte Merkle-node EthLib Keccak multiplicative-depth lower bound",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "The laneAt bit extraction proof in our padding bridge reuses bsg and lane_bit from this contribution. The byte-level proof here covers every one-block length and all four requested readouts.",
+        "priority_evidence": "Earlier public contribution and provenance are recorded at the linked PR."
+      }
+    ],
+    "discovery_basis": "Derived the backwards output masks and forward input thresholds from the pinned round. Compared them with independent executable Keccak and integrated them into a direct Lean statement about Ethereum digest bytes. Earlier single-layer readouts and input-length results are cited."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-block-digest-projections.json",
+    "reproduce": "Replay TagBatch.OutputCone.ethereum_projections. The companion checks 2,188 circuits over all 136 lengths against PyCryptodome, including known ABI selectors and three big-endian bloom words. https://github.com/sofakingdom82/keccak-proving/tree/07ca489bf8bca9a6fb774a6ff7f2cb501a442f73/reproduction/keccak-one-block-digest-projections"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbA47Be24732a915072baCadF63C4088AF9bCb5e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "sofakingdom82 directed this research using OpenAI Codex. Codex developed the dependency schedules, the all-length certificate and byte-level Lean theorem, and wrote the differential evaluator. Sources for earlier bounds and proof components are credited above.",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex",
+      "workflow": "Offline Lean, six kernels and PyCryptodome differential tests"
+    }
+  }
+}

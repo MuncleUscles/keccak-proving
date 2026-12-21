@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The 160-bit Ethereum address readout of the pinned Keccak chi costs exactly 160 AND gates",
+  "claim": "In the pinned XOR-AND straight-line model over ZMod 2 (constant 1, input coordinates and affine combinations of earlier gates are free), let R map the 1,600-bit chi-input state of a Keccak-f[1600] round to the 160 chi output bits that form the Ethereum address (digest bytes 12..31, i.e. state bits 96..255). Readout bit o is defined through the pinned chi projection: x[96+o] + (1 + x[n1]) * x[n2], where n1 and n2 are the neighbours under the pinned ln, whose x coordinate wraps modulo five inside the row. For the three address lanes this is n1 = 160+o and n2 = 224+o when o < 96, and n2 = o-96 when o >= 96 (lane 3 wraps to lane 0, not to lane 5). The artifact proves MCAtMost R 160 and (forall j, MCAtMost R j -> 160 <= j): a 160-gate program exists and no program with fewer gates computes R. The lower bound uses the 160 second-difference functionals lambda_o(f) = f(0) + f(e_b) + f(e_c) + f(e_b+e_c) at the quadratic pair {b, c} of each output. Each is linear in f and vanishes on the constant 1 and on every coordinate, so k gates span at most k dimensions of their images, while lambda_o(R_o') is 1 exactly when the pairs agree, and the 160 pairs are distinct. The artifact also proves chi_eq, a checked identity to the pinned chi: for every state s and every o, addrReadout (bitsZ s) o = bitsZ (chi s) (96+o); and an extension lemma adding 160 gates to any k-gate program for the chi-input state. Applied to the credited 36,800-gate 23-round prefix this gives 36,960 for one address-derivation permutation.",
+  "novelty": "pr-57 (credited) proves a 256-bit readout upper bound and explicitly makes no optimality or lower-bound claim; the credited research note pr-152 states the 160-product address readout and the 36,960 composed upper bound without a formal proof; pr-131 (open) treats four projected readouts. This bundle (a) defines the readout from the pinned chi projection with the correct x-coordinate wrap inside each row, (b) machine-checks chi_eq, the equivalence of the readout to bitsZ of the pinned chi for all states, (c) proves the matching lower bound, so the 160-gate count is exact, and (d) proves the composition lemma that extends any k-gate program for the state by exactly 160 gates. The lower-bound mechanism is a dual second-difference argument: the 160 functionals separate the 160 distinct output products, so each gate contributes at most one dimension.",
+  "limitations": "Proves a gate count in the pinned Cost Model A only. The sponge, pad10*1, FIPS 202 byte serialization and the 23-round circuit are not formalized: the 36,960 figure follows by applying the proven extension lemma to a 36,800-gate 23-round prefix, not from a single end-to-end theorem about keccak256. The identification with Keccak is checked at the chi-bit level against the pinned state, ln, chi, bit and bitsZ definitions restated verbatim from the credited pr-10 bundle (chi_eq), not against a formal sponge or byte-serialization specification. No claim is made about implementations, hardware, other cost models, or higher-degree arithmetizations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "Credited formal result: appends chi on the four digest lanes for a 256-bit readout at exactly 256 added gates, explicitly without a lower-bound or optimality claim. This bundle proves the matching lower bound for the 160-bit address readout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/152",
+      "relationship": "Credited research note: states that the 160 address bits are 160 distinct chi products and gives the 36,960 composed upper bound. This bundle is the machine-checked proof, with the pinned x-wrap and a checked chi-bit equivalence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "Credited formal baseline: gateSpan/MCAtMost and the Keccak state, ln and chi definitions are restated verbatim so the bundle is self-contained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/131",
+      "relationship": "Open formal PR proving the exact five-gate cost of four projected chi readouts. Related dual-invariant technique; neither imported nor used here."
+    }
+  ],
+  "research_direction": "Cost Model A: exact AND cost of the address bits of the pinned chi projection",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/152",
+        "title": "Ethereum address derivation: a 160-AND readout, exact first rounds for EOA/CREATE/CREATE2, and a 32-byte CREATE2 salt costing 1,536",
+        "authors": [
+          "cozicoo"
+        ],
+        "relationship": "Supplies the statement formalized here: the address bits are 160 distinct chi products, so the last round read through the address costs 160.",
+        "priority_evidence": "Merged and credited on this track (2026-12-06T07:07:18Z)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+        "title": "Reading only 256 bits of one keccak permutation costs 37,056 AND gates, 1,344 below 38,400",
+        "authors": [
+          "dhozil"
+        ],
+        "relationship": "Supplies the 256-bit readout cost 37,056 that this exact 160-bit result improves to 36,960 when only the address is read.",
+        "priority_evidence": "Merged and credited on this track (2026-12-05T09:06:09Z)."
+      }
+    ],
+    "discovery_basis": "Searched all track PRs and artifacts. The only 160-bit readout statement is the credited research note pr-152; the only formal readout result, pr-57, covers 256 bits and states no lower bound. The readout is written from the pinned ln indices (x wraps mod 5 inside a row), and chi_eq is checked against the pinned chi, bit and bitsZ definitions. The second-difference dual argument and the composition lemma were developed and checked offline with Lean 4.36 and Mathlib fc4f59e5."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/address-readout-exact.json",
+    "reproduce": "Run the pinned pnp check research/submissions/address-readout-exact.json --lean (Lean 4.36.0, Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842). The selected theorem is AddrReadout.exact_cost; AddrReadout.chi_eq is the equivalence to the pinned chi."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Selected the address-readout target, derived the pinned x-wrap readout, developed the second-difference lower-bound argument, the chi-bit equivalence and the composition lemma, and wrote and checked the Lean 4.36 formalization against the pinned Mathlib in this session."
+  }
+}

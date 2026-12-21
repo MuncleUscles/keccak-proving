@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Twelve native Keccak layer grinds bound a fixed-tape padded-digest check",
+  "research_direction": "I-D. Count every positive layer grind in the fixed-tape soundness reduction for the 24-round packed Keccak verifier.",
+  "claim": "For every finite field-challenge tree, including arbitrary challenge-dependent branching and early rejection, a floor of twelve deployed layer-grind widths bounds the charged success expectation by 2^-36 times the undiscounted expectation. The selected theorem combines this with an undiscounted error of at most 1513/2^128 and a native-transcript comparison loss of at most 2^-433 to give a fixed-tape error of at most 2^-153. The worker checks the general inequality and the concrete implication. The pinned leanVM companion supplies the separate native proofs of its hypotheses.",
+  "novelty": "The argument tracks the accumulated charge on each successful path. Each positive nonce gate and its immediately reused field challenge count as one draw. Branches may terminate early and the challenge may change the future control flow. The native proof follows all twelve verifier layers, both 12-round segments, the actual padded replay and both returned openings for one candidate column.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Keccak.lean#L100-L144",
+      "relationship": "The product has 47 coefficients. Its degree-46 projection precedes the three-bit grind. The same layer also performs the pack and local sumchecks."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/LeanVmVerifier.lean#L155-L160",
+      "relationship": "The 125-bit per-round target sets the width schedule used here."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Transcript.lean#L83-L103",
+      "relationship": "The nonce check uses lane two, and the next squeeze consumes the field challenge cached from the same permutation answer."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Layout.lean#L44-L49",
+      "relationship": "The two 12-round segments give the 24 Keccak rounds. Each of the twelve transcript layers pays its grind once."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/196",
+      "relationship": "Established the individual layer challenge counts and the arithmetic grinding contract at an earlier leanVM pin. This work composes the paid probability over an entire challenge-dependent transcript."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/242",
+      "relationship": "Finds a middle-state lane on an actually consumed padded row. The separately checked companion uses the native fixed-column padded-digest error estimate for its undiscounted game."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Keccak.lean#L100-L144",
+        "title": "Pinned packed layer",
+        "relationship": "The product has 47 coefficients. Its degree-46 projection precedes the three-bit grind. The same layer also performs the pack and local sumchecks.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Earlier public definitions or proof at the linked revision."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/formal/Statement/Verifier/Transcript.lean#L83-L103",
+        "title": "Challenge reuse",
+        "relationship": "The nonce check uses lane two, and the next squeeze consumes the field challenge cached from the same permutation answer.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Earlier public definitions or proof at the linked revision."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/196",
+        "title": "Per-round counts",
+        "relationship": "Established the individual layer challenge counts and the arithmetic grinding contract at an earlier leanVM pin. This work composes the paid probability over an entire challenge-dependent transcript.",
+        "authors": [
+          "JspIIV"
+        ],
+        "priority_evidence": "Earlier public definitions or proof at the linked revision."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/242",
+        "title": "Fixed padded candidate",
+        "relationship": "Finds a middle-state lane on an actually consumed padded row. The separately checked companion uses the native fixed-column padded-digest error estimate for its undiscounted game.",
+        "authors": [
+          "Edgars Nemše and Codex"
+        ],
+        "priority_evidence": "Earlier public definitions or proof at the linked revision."
+      }
+    ],
+    "discovery_basis": "Consider a fixed proof tape at a fresh incoming sponge capacity. Separating the coefficient test from the cached follow-up squeeze permits the twelve obligatory three-bit guards to discount the interactive error on each accepting path."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/annex-c-twelve-paid-grinds.json",
+    "reproduce": "Run pnp check research/submissions/annex-c-twelve-paid-grinds.json --lean on the pinned Policy v7 verifier. Native theorem and reproduction: https://github.com/MuncleUscles/leanVM/blob/502444fa321e8efc0a5a26704ee9800abca4637b/formal/lean_vm/keccak_research/README.md ."
+  },
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "contributions": "Edgars Nemše chose the pinned I-D problem. Codex constructed the charged-tree induction, cumulative native grinding floor, transcript comparison and compact proof. Upstream leanVM contributors supplied the verifier, algebraic reduction and grinding constants."
+  },
+  "limitations": "One classical attempt with a proof tape, candidate column and claimed output table fixed before fresh instance challenges. The native incoming capacity must be absent from prior inputs, the log has at most 2^128 entries, and both returned openings must hold for the same column. A prover selecting a tape after permutation queries requires an additional reduction. The pin uses a binary extension field of size 2^128. The KoalaBear^5 transport, production-wide Fiat–Shamir security and leanVM maintainer sign-off remain open."
+}
