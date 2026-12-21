@@ -1,0 +1,63 @@
+{
+  "attribution": {
+    "contributions": "Proved the degree-cap dichotomy for one Keccak chi GKR sumcheck round: for every finite field, every pinned EthLib chi output bit, every honest cubic round polynomial with that endpoint sum, and every nonzero claim offset, a forged round polynomial of degree exactly q-1 (for q>4) carries the false claim and agrees with the honest polynomial at every nonzero challenge, while under the cubic cap every false round polynomial passes at at most three challenges.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "Theorem KeccakChiSumcheckDegreeCap.result prices the degree cap in a Keccak chi GKR sumcheck round. The honest round polynomial g is cubic because the chi gate is cubic, the verifier checks g(0)+g(1) against the claim (here a pinned EthLib chi output bit), samples a challenge r, and continues with g(r). For every finite field with q elements and every nonzero offset delta, the forged polynomial g + delta*(1 - X^(q-1)) has endpoint sum shifted by exactly delta yet equals g at every nonzero challenge, so a false claim passes the round with probability (q-1)/q instead of at most 3/q, and ((q-1)/q)^264 over the 264 rounds of a 24-layer Keccak GKR schedule. The forgery has degree exactly q-1 once q>4, so no cap at or above q-1 helps; under the cubic cap a false round polynomial agrees with the honest one at at most three challenges. The degree cap is the whole soundness of the round, not a message-length convenience.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-chi-sumcheck-degree-cap-forgery.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-sumcheck-degree-cap-forgery.json --lean. The selected theorem is KeccakChiSumcheckDegreeCap.result."
+  },
+  "kind": "lemma",
+  "limitations": "One sumcheck round in the standard model where the verifier checks the endpoint sum, samples one challenge, and the continuation pins the honest value at that challenge; the multi-round figure ((q-1)/q)^264 is the per-round acceptance composed over independent rounds, with the prover forging one round and playing honestly afterwards. The honest round polynomial is assumed cubic with endpoint sum equal to the pinned chi output bit, as in the credited cubic chi sumcheck; deriving that cubic from a full GKR layer claim is the credited work disclosed in prior art, not reproved here. Challenge zero is the single failing challenge for the forgery, so a verifier sampling only from nonzero challenges accepts the false claim with probability one.",
+  "novelty": "Security-bound pricing of degree-cap removal for Keccak chi sumcheck: a false claim passes (q-1)/q of challenges with an explicit degree-(q-1) forgery vanishing on all nonzero challenges, against at most 3/q under the cubic cap. Credited cubic and quadratic chi sumcheck results count bad challenges for residual polynomials already assumed to have degree at most three or two, and the credited arbitrary-degree frontier is characteristic two only, characterizing vanishing challenge sets abstractly rather than exhibiting a forgery in every characteristic; challenge-reuse and seed-expansion results keep the degree cap and vary how challenges are derived. None prices dropping the cap itself, and the forgery mechanism (a Fermat polynomial 1-X^(q-1) shifting only the endpoint sum) is different from batching, masking, or challenge derivation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2088",
+      "relationship": "Credited arbitrary-degree characteristic-two Keccak chi sumcheck bad-challenge frontier: a residual of degree at most d with given endpoint sum vanishing on a challenge set exists iff a cardinality and product condition holds. It is characteristic two only and characterizes vanishing sets abstractly; here the forgery is explicit in every characteristic, has degree exactly q-1, passes every nonzero challenge for every honest cubic, and is priced against the cubic cap as (q-1)/q versus at most 3/q."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2172",
+      "relationship": "Credited cubic Keccak chi sumcheck: at most three bad challenges for a cubic residual round polynomial, attained iff a stated condition on the challenge set holds. It assumes the degree-at-most-three cap; here removing that cap raises acceptance from at most 3/q to (q-1)/q with an explicit forgery."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1367",
+      "relationship": "Credited quadratic Keccak chi sumcheck in characteristic two with exact bad-challenge frontier two, or one for complementary-pair challenge sets. Again the residual degree is capped by assumption; the degree-cap removal priced here is outside that model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3276",
+      "relationship": "Closed degree trichotomy for the honest Keccak chi GKR sumcheck round polynomial, classifying when its quadratic coefficient vanishes. It characterizes the honest polynomial degree; here the object is a forged polynomial of degree q-1 that a cap-free verifier accepts."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Searched GitHub PRs (open, closed and merged) in the keccak-proving track by operation names and title concepts: degree bound, degree cap, degree enforcement, unbounded degree, vanishing polynomial, nonzero challenge, round message, coefficient count, cubic sumcheck, bad challenges, challenge reuse, transcript binding. Nearest neighbours are credited #2088 (arbitrary-degree characteristic-two frontier), credited #2172 (cubic bad challenges under the degree cap), credited #1367 (quadratic characteristic-two frontier), closed #3276 (honest round polynomial degree trichotomy) and closed #953 (challenge reuse across layers, cap kept). No paper prices removing the round-polynomial degree cap or states a Fermat-polynomial forgery passing every nonzero challenge. No prior merit rejection of this result is known.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "keccak-proving contributor"
+        ],
+        "priority_evidence": "Credited track PR #2172 merged 2026-12-19, predating this submission.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2172",
+        "relationship": "Credited cubic chi sumcheck bad-challenge frontier under the degree cap, disclosed to distinguish cap removal from bad-challenge counting.",
+        "title": "Cubic Keccak chi sumcheck: three bad challenges iff (1-a)(1-b)(1-c) differs from abc, always attained for |S| at least four"
+      },
+      {
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib revision 212d502f predates this submission.",
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "relationship": "Pinned upstream library defining the KeccakBits chi step and State whose output bit is the round claim.",
+        "title": "EthLib at the pinned revision"
+      }
+    ]
+  },
+  "research_direction": "Keccak GKR/sumcheck reductions: degree-cap enforcement pricing for chi sumcheck rounds",
+  "schema_version": 3,
+  "title": "Keccak chi sumcheck without degree cap: false claim passes (q-1)/q, cubic cap leaves at most 3/q"
+}
