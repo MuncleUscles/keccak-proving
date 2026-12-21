@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact rho-chi coincidence frontier of EthLib Keccak: rho A = chi A iff every lane rotation defect is masked by the next two row lanes",
+  "claim": "Contribution.keccak_rho_chi_coincidence_frontier proves, for every state A of pinned EthLib Keccak-f[1600], that rho A = chi A if and only if at every lane i < 25 the rotation defect defect A i = lane A i xor rotl (lane A i) (off i), where lane A i is lane i of A and off i is its pinned rho rotation offset, satisfies the three masking equations defect A i &&& lane A (nxt i) = 0, defect A i &&& ~~~lane A (nxt (nxt i)) = 0 and (~~~lane A (nxt i) &&& lane A (nxt (nxt i))) &&& ~~~defect A i = 0, where nxt i is the next lane in the same row. Lane i of rho A is rotl (lane A i) (off i) and lane i of chi A is lane A i xor (~~~lane A (nxt i) &&& lane A (nxt (nxt i))), so coincidence at lane i is exactly defect A i = ~~~lane A (nxt i) &&& lane A (nxt (nxt i)), the chi AND term of that lane; the three masks say the defect is disjoint from the next lane, contained in the lane after it, and covers every bit where the next lane is 0 and the lane after it is 1. The condition is row-local: each row of five lanes is constrained only by its own rotation offsets and AND terms, and nonconstant coincidence rows exist in every row.",
+  "novelty": "First exact coincidence frontier for the rho and chi step mappings of EthLib Keccak, the one step-mapping pair whose coincidence locus was not classified: theta-rho and chi-rho commutation, chi-rho joint fixed points, and chi-theta, chi-pi, chi-iota, theta-pi, pi-rho, lambda-theta and lambda-iota coincidences are all prior, but rho A = chi A itself is not. The obstruction is exact and lane-local: the rotation defect lane xor rotl lane at the pinned RHO offset must equal the chi AND term ~next &&& next-next, equivalently the three masking equations against the next two lanes of the row, with no condition coupling distinct rows.",
+  "prior_art": [
+    {
+      "reference": "keccak #2298/#2536 closed: theta-rho and chi-rho commutation frontier, rho-theta commute iff every D column is Boolean-constant and rho-invariant",
+      "relationship": "Commutation of rho with theta and chi, equality of the two compositions. Here coincidence of rho and chi themselves, rho A = chi A at one state, governed by the lane rotation defect against the chi AND term."
+    },
+    {
+      "reference": "keccak #2476 open: chi-rho offset rigidity, a lane-rotation table commutes with chi for every state iff it is row-constant",
+      "relationship": "Rotation tables commuting with chi for all states. Here the pinned RHO table and a single state: the exact masking condition on that state for rho and chi to coincide."
+    },
+    {
+      "reference": "keccak #2610/#2698 closed/open: chi-rho joint fixed-point frontier, fixed by both iff every row is constant zero or all-ones lanes, exactly 32 states",
+      "relationship": "States fixed by both chi and rho separately. Here states where rho and chi agree with each other but need not fix the state; nonconstant coincidence rows exist in every row."
+    },
+    {
+      "reference": "keccak #2327 closed: chi-theta coincidence exact, chi A = theta A iff every row is lane-constant and the five row lanes XOR to 0 or all-ones",
+      "relationship": "Coincidence of chi with theta, forcing row-constant states. Here coincidence of chi with rho, which is row-local masking of rotation defects and admits nonconstant rows."
+    },
+    {
+      "reference": "keccak #2224 closed: chi-pi coincidence frontier, chi A = pi A iff lane-constant, no moving coincidence",
+      "relationship": "Coincidence of chi with the lane permutation pi. Here coincidence of chi with the lane rotations rho, where the defect at each lane is masked by the next two row lanes."
+    },
+    {
+      "reference": "keccak #2357 closed: chi-iota coincidence, chi A = iotaWith rc A iff rows 1-4 lane-constant and rc = ~~~a1 &&& a2",
+      "relationship": "Coincidence of chi with iota, a lane-0 XOR. Here coincidence of chi with rho at every lane simultaneously, the full RHO offset table entering through the rotation defects."
+    },
+    {
+      "reference": "keccak #2742/#2639 closed: lambda-theta coincidence frontier, pi(rho(theta A)) = theta A iff theta A is a period-8 rotation pattern",
+      "relationship": "Coincidence of the linear layer lambda with theta. Here coincidence of rho alone with the nonlinear chi, with no theta or pi factor and an AND-term masking frontier."
+    },
+    {
+      "reference": "keccak #2976 merged credited: lambda-iota coincidence frontier, pi(rho(theta A)) = iota ir A iff ir in {5,7,9,10,12,15,17,19,22,23}; #3046 open generalized iota exact frontier",
+      "relationship": "Solvability of lambda A = iota ir A by round index. Here rho A = chi A for a given state, classified lane by lane; the two coincidence loci involve different step mappings. Generalized-iota #3046 (successor of closed #2911) classifies pi/rho/theta/chi against iotaWith rc, not rho against chi; disclosed at topping gate3 rerun 2026-12-21."
+    }
+  ],
+  "research_direction": "keccak: exact rho-chi coincidence frontier -- lane rotation defect masked by next two row lanes",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Lane i of rho A is rotl (lane A i) (off i) at the pinned RHO offset and lane i of chi A is lane A i xor (~~~lane A (nxt i) &&& lane A (nxt (nxt i))), so rho A = chi A at lane i iff the rotation defect lane A i xor rotl (lane A i) (off i) equals the chi AND term, which is the three masking equations against the next two row lanes. Three-gate dedup 2026-12-21: credited research tree 537 artifact slugs contain no rho-chi coincidence slug and no coincidence slug at all; live bricks index 537 keccak bricks, queries rho chi coincidence, chi rho coincidence, rotation defect mask chi and the theorem name all matched 0; GitHub searches for the theorem name returned 0, rho chi coincidence defect mask returned only the generalized-iota neighbour #2911, and rho A = chi A returned only commutation and joint-AND neighbours, disclosed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rho-chi-coincidence-frontier.json",
+    "reproduce": "Lean 4.36.0: compile bundle source with imports [EthLib.Cryptography.Hash.Keccak], lean --trust=0 exit 0, #print axioms Contribution.keccak_rho_chi_coincidence_frontier gives [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE7FB1E6E8904941EB1A1F626a2AEFbFb29ad3279",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored rho-chi coincidence frontier proof anchored to pinned EthLib Keccak rho, chi and rotl, lane, offset, next-lane and rotation-defect definitions, three-gate collision check and local Lean verification."
+  },
+  "limitations": "Coincidence of rho and chi only: commutation, joint fixed points and coincidence with theta, pi, iota, lambda and full rounds are prior work and are not restated. The root statement uses the artifact definitions lane, off, nxt and defect, each spelled out from the pinned EthLib lane fields and RHO offset table. Novelty search covered credited slugs, live bricks, and open and merged PR title and theorem searches; not every PR body was read."
+}
