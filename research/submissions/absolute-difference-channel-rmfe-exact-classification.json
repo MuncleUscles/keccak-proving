@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Integer absolute-difference channel RMFE exact classification: width two at k=1, impossible for k>=2, LANES impossible",
+  "claim": "In the truncated-convolution model over GF(2)[x]/(x^d), where affine encoders E1(a)=u0+U(a), E2(b)=v0+V(b) take k-bit inputs a,b and an affine decoder sees only product coefficients below d, Contribution.result proves the exact classification for recovering every bit of the integer absolute difference |A-B| of the k-bit values A,B: such a scheme exists iff k=0 (vacuous) or k=1 and 2<=d. For k>=2 no width d works: fixing B=1, the output bit 1 at A=0,1,2,3 is 0,0,0,1, whose second difference is 1, while affine encoders plus an affine decoder make the output affine in the bits of A once B is fixed, forcing second difference 0. For k=1,d=1 the single visible coefficient is a product of two affine bit forms and cannot equal the XOR of the two input bits, and d=0 sees nothing. Width two is attained at k=1 by E(a)=a0+x on both sides, the decoder reading product coefficient 1, which is a0 xor b0 = |a0-b0|. Anchored at pinned EthLib Keccak LANES=25, no scheme exists at any width d. This is the metric/order operation missing from the affine-encoder polynomial-product channel series: unlike addition, carry, gcd, rotation and multiplication, which pack two bits, absolute difference already collapses at k=2.",
+  "novelty": "Absolute difference is the missing metric operation in the affine-encoder polynomial-product channel series (addition, maximum, carry, gcd, rotation, multiplication, and XOR in judgement). It is essentially different from the XOR channel: XOR is a per-coordinate affine operation packing at width 2k for every k, while |A-B| couples all bits through borrow/magnitude and is impossible at every width once k>=2, with exact width two at k=1. It also separates from addition mod 2^k, which packs k=2 at width three: absolute difference has no modular wrap and already fails at k=2. The obstruction is structural, an affine second-difference identity at B=1 read at bit 1, with no finite search over schemes.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR 3223, XOR-channel RMFE exact width 2k in truncated convolution (open, own pipeline)",
+      "relationship": "Per-coordinate affine operation, exact width 2k for all k in the same truncated carrier. Here the target is the whole-integer magnitude |A-B|, nonlinear through borrow; classification is collapse for k>=2 and width two at k=1, a different operation and frontier shape."
+    },
+    {
+      "reference": "keccak-proving PR 1268, integer-addition channel RMFE exact classification (merged)",
+      "relationship": "Closest arithmetic channel: (A+B) mod 2^k packs k=1 at width two and k=2 at width three, impossible for k>=3. Absolute difference has no modular wrap, packs only k=1, and is already impossible at k=2 at every width; the obstruction point and values differ."
+    },
+    {
+      "reference": "keccak-proving PR 2933, integer-maximum channel RMFE exact classification (merged)",
+      "relationship": "Order-selection operation max(A,B): width one at k=1, impossible for k>=2. Here the output is the distance |A-B|, whose k=1 case is XOR of the bits and needs width two, not one; the second-difference witness is B=1, bit 1, A=0,1,2,3."
+    },
+    {
+      "reference": "keccak-proving PRs 1255 carry, 2097 gcd, 1814 rotation, 2127 integer multiplication (closed)",
+      "relationship": "Other integer-operation channels in the same family, each packing k=2 at width two before collapsing at k>=3. Absolute difference is separated by failing already at k=2, so it is not a parameter variant of those classifications."
+    },
+    {
+      "reference": "keccak-proving PR 1627, sorting-channel RMFE width for Keccak lanes (closed, unmerged)",
+      "relationship": "Coordinatewise sorted pair (a AND b, a OR b) with a bilinear decoder at lane width W+1. Here an affine decoder of the truncated product must recover integer distance bits; different output, decoder class, and an all-k, all-d iff classification."
+    },
+    {
+      "reference": "keccak-proving PR 1340, coordinate AND-packed Boolean operation widths (closed, unmerged)",
+      "relationship": "Per-coordinate Boolean operations under coordinate AND packing. Absolute difference is not a per-coordinate Boolean operation: bit i depends on lower bits of both operands through borrow, which is exactly the obstruction."
+    },
+    {
+      "reference": "keccak-proving PRs 3143 chi distance-two polarizations (open) and 2521 cyclic-code minimum distance three (closed)",
+      "relationship": "The word distance there is input separation in chi polarizations or code minimum distance, not the integer absolute-difference channel operation classified here."
+    }
+  ],
+  "research_direction": "GF(2) RMFE binary-polynomial channel packing: absolute-difference operation exact classification",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup 2026-12-22: credited slugs file (423 entries) grep absolute/distance/median/metric/subtraction/difference hits only annex-c packed-opening/padded-lane distance, asymmetric packing, fourth-differences and symmetric-bilinear slugs, no absolute-difference channel. Bricks index (50 matches returned of 370 indexed) title grep absolute/distance/median/metric/subtraction/difference channel: no hits. GitHub search open+merged via authenticated API: 'absolute' in title 0, 'absolute difference' 0, 'subtraction' in title 0, 'difference channel' in title 0, 'distance RMFE' in title only #3143 chi distance-two polarizations and #2521 cyclic-code minimum distance. Closest channel classifications checked individually: addition #1268 merged, maximum #2933 merged, carry #1255/gcd #2097/rotation #1814/multiplication #2127 closed, sorting #1627 closed unmerged, XOR #3223 open. No open or credited same-object PR found. Online .open-math config fetched 2026-12-22: protocol da044c0f, EthLib pin 212d502f; root import chain EthLib -> EthLib.Cryptography -> EthLib.Cryptography.Hash -> EthLib.Cryptography.Hash.Keccak verified at that pin, LANES=25 in that module."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/absolute-difference-channel-rmfe-exact-classification.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak]. Replica with LANES=25 stub prepended (same definition as pinned EthLib 212d502f): tools/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean --trust=0 exit 0 in about 3s; theorem Contribution.result, axioms propext, Classical.choice, Quot.sound. Source 9315 bytes, no import lines, no sorry/native_decide/bv_decide, no macro/notation/syntax declarations; decide occurs only on numeral testBit values and a Bool absurdity, no large-literal decide and no finite-search declaration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x69d3f440CA63A7fbf33dE925b9eF38C442329F12",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored the proof, exact classification statement, and submission record with AI assistance."
+  },
+  "limitations": "Exactness is for the truncated model only: encoders and decoder are affine and only product coefficients below d are visible; no claim is made for nonlinear encoders or arbitrary decoders. The k=0 case is vacuous and included only to make the iff complete. Sc, val and dst are self-defined in the artifact source (keccak gate warning expected), expanded in the statement-size estimate in the proof note. The LANES clause is the k=25 instance of the general classification, included as the pinned EthLib anchor."
+}
