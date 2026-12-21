@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 sponge: forced inner collision iff capacity collision, cliff at first absorbed block",
+  "claim": "Contribution.result proves that a capacity collision is necessary and sufficient for a forced inner collision in the EthLib Keccak-256 sponge. Absorbing b blocks at RATE_256 with no permutation between them (Internal.absorbBlocks with the identity step), message choice -- the choice of the two block readers -- drives two states A and B to one common state if and only if A and B already agree on every lane absorption cannot touch: all 25 lanes when b = 0, and exactly the 8 capacity lanes 17 to 24 once b >= 1, a cliff at the first absorbed block. One absorbed block (Internal.absorbBlock) reaches precisely the capacity fiber of its starting state: a state X is reachable from A in one block if and only if X and A agree on lanes 17 to 24, because the 17 rate lanes are freely steerable by the block and the capacity lanes are XORed with zero. Hence when the capacity parts agree, suitable next full blocks make the full pre-permutation states equal, so every continuation function -- in particular the Keccak permutation followed by any squeeze or further absorption -- gives the same result on both histories; and when some capacity lane differs, no choice of next blocks and no injective continuation can ever identify the two histories, since the capacity difference survives absorption untouched and an injective map cannot remove it. The single-query price of the required capacity collision is exact at every capacity c: the Bertoni closed form EthLib.Cryptography.Indifferentiability.spongeBound 1088 c 1 and the Lemma-5 exact term spongeExact 1088 c 1 both equal 2^(-c), hence 2^(-512) at Keccak-256 parameters, with the 1088-bit rate not entering a single query. Message choice alone therefore buys an inner collision exactly when the 512-bit capacity has already collided; the freely steerable rate buys nothing.",
+  "novelty": "Tight sponge indifferentiability for EthLib Keccak-256 and the Bertoni bound frontiers are known: the indifferentiability theorem itself, the exact 128-bit query-cost threshold, the saturation and nontriviality endpoints of spongeExact and spongeBound at fixed parameters, and Lemma-5 product sandwiches. Squeeze-side frontiers count digest fibers and show rate-only length extension is impossible; capacity-diameter results bound reachability and prefix resets over up to 2^512 blocks with permutations between them; multi-user results count capacity-collision query pairs; duplex results classify overwrite call sets. None of these states the absorb-side mechanism itself: that message choice over b permutation-free absorbed blocks forces an inner collision if and only if the capacity parts already agree, with the b = 0 versus b >= 1 cliff, the one-block image exactly the capacity fiber, transport to every continuation on the agreement side, impossibility under every injective continuation on the difference side, and the general-capacity cost-one exact price 2^(-c) for both the closed form and the exact term. Searches over open, closed and merged PRs for capacity collision absorbBlock, inner collision sponge capacity, force collision absorb sponge, sponge inner collision necessity and absorbBlocks collision found no such statement; the nearest records are length-extension, expandable-message and duplex-overwrite frontiers, distinguished in the prior art.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #411: Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound: EthLib Keccak256Indifferentiable proved",
+      "relationship": "Proves indifferentiability of EthLib Keccak-256 with the tight Bertoni bound. Here the underlying inner-collision mechanism is isolated as an exact necessity-iff: absorb message choice forces a common state iff the capacity parts already agree, with impossibility under injective continuations otherwise."
+    },
+    {
+      "reference": "keccak-proving PR #2208: Exact saturation frontier of the Bertoni Lemma-5 term for EthLib Keccak-256: spongeExact 1088 512 N = 1 iff N >= 2^512; PR #2209: spongeBound 1088 512 N < 1 iff N <= the exact endpoint",
+      "relationship": "Query-cost frontiers of the bound functions at fixed Keccak-256 parameters. Here no query budget is priced: the parameter is the number b of permutation-free absorbed blocks and capacity agreement itself, plus the general-capacity cost-one identity spongeBound 1088 c 1 = spongeExact 1088 c 1 = 2^(-c)."
+    },
+    {
+      "reference": "keccak-proving PR #945: Keccak-256 sponge length-extension exact frontier: squeezed rate leaves exactly 2^512 states, no rate-only extension",
+      "relationship": "Squeeze-side: the revealed rate part leaves 2^512 candidate states and no rate-only extension function works for every capacity. Here absorb-side: two histories can be driven together by next blocks iff their capacity parts agree; a capacity difference survives every absorb choice and every injective continuation."
+    },
+    {
+      "reference": "keccak-proving PR #1042: Sharp capacity diameter and synchronous prefix resets for Keccak-256 absorption",
+      "relationship": "Reachability and prefix resets using up to 2^512 blocks with permutations between absorbs. Here permutation-free absorption: for every b, collision forcing is possible iff agreement holds on the lanes absorption cannot touch, so without a permutation no number of blocks removes a capacity difference."
+    },
+    {
+      "reference": "keccak-proving PR #906: Exact duplex-overwrite frontier for EthLib Keccak State.overwrite: capacity iff k<=17",
+      "relationship": "Duplex overwrite replaces the first k lanes; capacity lanes are untouched iff k <= 17, with fiber and image censuses. Here ordinary sponge absorption XORs a full rate block: the parameter is block count b, the conclusion is collision-forcing iff capacity equality and image exactly the capacity fiber, with no census."
+    }
+  ],
+  "research_direction": "keccak: sponge indifferentiability inner-collision necessity-iff, capacity lanes 17-24, absorbBlocks cliff at b=1",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "title": "Sponge Functions",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Bertoni et al. sponge indifferentiability: the simulator failure event is an inner (capacity) collision, whose necessity and sufficiency for a forced collision under absorb message choice is proved here for the pinned EthLib Keccak-256 absorb step, with the cost-one exact term and closed form both 2^(-c).",
+        "priority_evidence": "Eurocrypt 2008, sponge indifferentiability paper."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the Keccak sponge absorb step at rate 1088 and capacity 512 whose pinned EthLib form Internal.absorbBlock and Internal.absorbBlocks at RATE_256 are the objects of the theorem.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "One EthLib absorbBlock at RATE_256 XORs read lanes into lanes 0 to 16 and zero into capacity lanes 17 to 24, so capacity lanes are invariant under any number of permutation-free absorbed blocks, while rate lanes are freely steerable: choosing the block lane at position 8i to be A.get i xor X.get i reaches any X in the capacity fiber of A in one block, and further blocks reading zero keep it there. That gives both directions of the b-block collision-forcing iff, with b = 0 forcing full equality. Equal pre-permutation states transport through every continuation; a capacity difference survives absorption and injectivity. At cost one the Lemma-5 product has the single factor 1 - 2^(-c) and the closed form numerator collapses to 2 over 2^(c+1), both exactly 2^(-c) at every capacity c. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-capacity-collision-necessity-iff.json",
+    "reproduce": "pnp check research/submissions/keccak-sponge-capacity-collision-necessity-iff.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, capacity-collision necessity-iff, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is permutation-free absorption of full rate blocks at RATE_256 (block readers arbitrary on rate lanes, as for full message blocks before padding) and the cost-one Bertoni terms; padded final blocks constrain the last block, multi-block indifferentiability with permutations between absorbs is the credited tight-bound theorem, and digest equality after squeezing can still occur for distinct states since squeeze256 reads only four lanes."
+}
