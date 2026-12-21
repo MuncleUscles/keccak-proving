@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact persistent storage for the Keccak GKR input opening with partial replay",
+  "claim": "Fix a pack point, segment and bit weights and a finite characteristic-two field. Give the decoder the sixteen per_instance values and any fixed additive summary of the folded table. This covers no replay, any fixed set of replayable columns, and cross-instance summaries. The encoder sees the committed words before low. It must enable every later four-coordinate low query for every bit of every slot, including spare lanes. Let W be the subset sums of the serial pack weights and H the joint image of the given data on all 16 by ns by 64 tables over W. A finite cache alphabet A works if and only if |A| times |H| is at least |W|^(64 ns 16). The codecs can be arbitrary and need not operate per instance.",
+  "novelty": "The two-pass algorithm of #540 can replay all columns. This gives both directions for every fixed additive side channel and every pack point. Prove that every combination of subset sums is attainable by installing independent bit masks in actual slot-major EthLib lanes. Then use Boolean low queries to separate the entire table. The side data is additive on this attainable space. A single fiber forces the lower bound even for nonlinear codecs. Subtracting a chosen representative of the observed fiber and encoding only the kernel element attains it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+      "relationship": "Snapped the verified opening theorem. Its column equality identifies the replies required here with the actual weighted slices and its definitions specify the sixteen free totals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/540",
+      "relationship": "Recomputes slices from all words after the low point is known. This gives a replay option. Here the exact cache cost depends on which summaries the decoder can recover for free, including partial replay or none."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/174",
+      "relationship": "Through #184, use the table, transpose and chunk theorem to prove the exact attainable set of pack folds, including incomplete chunks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/176",
+      "relationship": "Through #184, specialize serial_spec at every four-bit corner to recover all sixteen instances from the opening interface."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2895",
+      "relationship": "My earlier storage result concerns digit supports during skip rounds. Here the input words are packed into a different image and the free side data can couple all instances."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2710",
+      "relationship": "My previous input-opening fusion counts verifier products. This work counts the distinct retained states required by the stable prover before low is available."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/571",
+      "relationship": "Examines storage of chi line information with endpoints given. Here the free map includes per-instance totals and arbitrary additive information about the joint table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2946",
+      "relationship": "Concerns building the committed witness. This proof takes the committed words as arbitrary input and addresses their later evaluation."
+    }
+  ],
+  "research_direction": "I-D. Determine exactly how much folded data must survive the first product sumcheck when only selected opening columns can be reread.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/184",
+        "title": "leanVM's Keccak GKR prover, open_inputs end to end: the opening at [low, pack] is the input claim with instance weights eq(low, .)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Snapped the verified opening theorem. Its column equality identifies the replies required here with the actual weighted slices and its definitions specify the sixteen free totals.",
+        "priority_evidence": "PR head af237da4b0222aa6950d20463049e4ca4723a72a."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/540",
+        "title": "Stream the leanVM Keccak GKR input opening in two passes",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Recomputes slices from all words after the low point is known. This gives a replay option. Here the exact cache cost depends on which summaries the decoder can recover for free, including partial replay or none.",
+        "priority_evidence": "PR head 9d4ebac33d62a8dcbd292fea52587d3b958c532a."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/open.rs#L47-L156",
+        "title": "leanVM stable Keccak GKR input opening",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The slices table crosses the first product sumcheck. The following at_instance loop consumes even the spare slots. The theorem counts persistent state at this boundary.",
+        "priority_evidence": "Pinned leanVM revision d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean#L32-L44",
+        "title": "EthLib Keccak bit states and coordinates",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Use the bounded x, y and z coordinates to build each 64-bit word and prove that the grouped 25-lane layout realizes independent masks.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Inspected the stable input opening and the accepted slice, equality-table and opening proofs. Compared the two-pass replay and related storage and witness work against the indexed and open Keccak submissions. Derived the exact tradeoff by realizing arbitrary bit masks and counting fibers of the resulting additive observations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slice-cache.json",
+    "reproduce": "Run pnp check research/submissions/slice-cache.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-184-af237da4b022-17f0a7bde3d0",
+      "use": "Apply Kn.open_inputs_complete to convert a low-point evaluation to the committed-column MLE. Use Kn.slotw, Kn.perInstance, Ko.slices_spec and Ke.serial_spec to identify the free data, reachability and separating queries.",
+      "importance": "The cardinal argument alone says nothing about the actual opening. The verified bit transpose, serial equality table and column bridge identify exactly which states are attained and precisely what must be recovered."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex, formulated the information model, proved packed-word reachability, corner separation and the matching cache construction, and connected them to the pinned opening theorem."
+  },
+  "limitations": "Counts worst-case persistent states at a fixed boundary. The field, weights, summary map and pack point are public. The sixteen totals are supplied even if an implementation overwrites them. Correctness is universal over low points and committed words, without restricting to witnesses of a valid trace. This is an information bound with a noncomputable choice of representatives. It excludes temporary space, preprocessing, time, adaptive rereads, transcript distribution and soundness. The result concerns the stable characteristic-two prover."
+}
