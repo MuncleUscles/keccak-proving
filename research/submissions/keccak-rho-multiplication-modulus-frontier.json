@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak rho is multiplication by 2^offset modulo m on every lane iff m divides 2^64-1",
+  "claim": "Contribution.result proves the exact modulus frontier for transporting the pinned EthLib Keccak rho step into arithmetic: for a natural modulus m, every lane of rho A has value congruent to 2^(RHO offset) times the corresponding lane value of A modulo m, for every state A and every lane, if and only if m divides the Mersenne number 2^64-1. Sufficiency is the rotation identity: a lane value split as a + 2^(64-k)*b with a < 2^(64-k) and b < 2^k rotates by k to 2^k*a + b, while 2^k times the value exceeds that by exactly b*(2^64-1). Necessity is lane 1, whose rho offset is 1, at lane value 2^63: it rotates to 1 while doubling gives 2^64, forcing m to divide 2^64-1. The consequence is a sharp dichotomy for arithmetic-circuit verification of Keccak: rho can be checked by one multiplication per lane exactly at moduli dividing 2^64-1, and at every other modulus -- in particular in a prime field whose characteristic does not divide 2^64-1 -- no such multiplication check is sound for all lanes, so the rotation must instead be split into limbs or bits.",
+  "novelty": "Rho offset collisions, rho and pi orders, lane-rotation commutation defects and theta constraint-degree frontiers are known. None asks at which moduli the rho rotation itself is multiplication: here the parameter is the modulus m, the frontier is the exact divisibility condition m | 2^64-1, and both sides are sharp -- the rotation identity gives sufficiency at every divisor, and a single lane of offset one at value 2^63 gives necessity. Searches over open, closed and merged PRs for rho rotation modulus, rotation congruence, Mersenne modulus, arithmetic circuit rho, rho multiplication field, lane rotation arithmetic and modulus frontier Keccak found no modulus characterisation of rho; the nearest results price offset collisions, step orders, commutation defects or theta constraint degree, none of which transports rho into a multiplication check.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #3207: Exact rho-offset collision frontier of EthLib Keccak: two lanes have the same rhoOffset iff they are the same lane, 0 hypotheses",
+      "relationship": "Classifies when two lanes share a rho offset. Here the offsets are fixed and the question is at which moduli rotation by those offsets equals multiplication, answered exactly by divisibility of 2^64-1."
+    },
+    {
+      "reference": "keccak-proving PR #2477: Keccak rho and pi exact orders: rho order 64, pi order 24 on the pinned EthLib KeccakBits state",
+      "relationship": "Prices iteration of rho as a permutation of the state. Here a single rho step is transported into arithmetic, with the modulus frontier m | 2^64-1 deciding when one multiplication per lane checks it."
+    },
+    {
+      "reference": "keccak-proving PR #3063: Exact lane-rotation frontier of pinned EthLib Keccak rounds: iota-free commute, unique defect, 1,512 nonzero, weight spectrum",
+      "relationship": "Studies commutation of lane rotations with whole rounds and its defect. Here rotation is compared with multiplication modulo m lane by lane, and the defect is exactly the multiple b*(2^64-1) that forces the modulus condition."
+    },
+    {
+      "reference": "keccak-proving PR #3004: Keccak theta column-parity GKR constraint degree frontier, all fields: cubic always, quadratic iff char 2, one auxiliary wire drops degree 3 to 2 (formal)",
+      "relationship": "Prices the constraint degree of theta in an arithmetic circuit by field characteristic. Here the priced step is rho, and the field condition is sharper: multiplication checks rotation exactly when the characteristic divides 2^64-1."
+    }
+  ],
+  "research_direction": "keccak: rho rotation as lane multiplication, exact modulus frontier m dividing 2^64-1, arithmetic-circuit transport",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and the rho step whose lane rotations are transported into multiplication modulo m in the frontier proved here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak Reference",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Reference description of the Keccak permutation steps including rho lane rotations by the offset table used in the pinned EthLib state.",
+        "priority_evidence": "Keccak reference version 3.0, published by the Keccak team in January 2011."
+      }
+    ],
+    "discovery_basis": "Rotating a 64-bit lane value n = a + 2^(64-k)*b, with a < 2^(64-k) and b < 2^k, by k positions gives 2^k*a + b, while 2^k*n = 2^k*a + b*2^64 differs by exactly b*(2^64-1); hence rotation is multiplication by 2^k modulo every divisor of 2^64-1, for every rho offset. Conversely lane 1 has rho offset 1, and the lane value 2^63 rotates to 1 while doubling gives 2^64, so any modulus at which rho is lane-wise multiplication on all states must divide 2^64-1. The formal statement is anchored to EthLib.Cryptography.Hash.Keccak.rho, RHO and State.get on every lane. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rho-multiplication-modulus-frontier.json",
+    "reproduce": "pnp check research/submissions/keccak-rho-multiplication-modulus-frontier.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, exact modulus frontier, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is the rho step alone, lane by lane, as a congruence of lane values modulo m; theta, pi, chi and iota transport, and multiplication checks that add limb or bit decompositions at other moduli, are not priced here."
+}
