@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact 11-bit linear syndrome frontier for two-bit errors in the 1600-bit Keccak chi layer",
+  "claim": "For the pinned EthLib Keccak chi layer (EthLib@212d502f, LANES * W = 1600 output bits, State.bit indexing), a linear syndrome map Phi from states to m bits (Phi (A xor B) = Phi A xor Phi B pointwise) that detects every one- or two-bit error anywhere in the chi output -- Phi (chi A xor E) differs from Phi (chi A) for every A and every error state E of Hamming weight 1 or 2 -- exists if and only if m >= 11. Necessity: the syndromes of the 1600 single-bit errors are pairwise distinct (equal syndromes would make the two-bit error between those positions invisible), so 1600 <= 2^m and m >= 11 since 2^10 = 1024. Sufficiency is explicit: the 11-bit signature whose bit t is the parity of the set output bits j with bit t of j + 1 set is linear and detects every weight-1 and weight-2 error, because the syndromes of distinct positions are distinct nonzero 11-bit values. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Triple dedup 2026-12-21: the live research tree (568 keccak-proving submissions) has no checksum, two-bit or 11-bit slug (its only syndrome slug is a quadratic trace-syndrome RMFE piece); the bricks index (3988 bricks, generated 2026-12-20; 531 keccak) has no checksum or two-bit title; GitHub search returns zero pull requests for the theorem name and for 11-bit syndrome. The nearest work is the row-fault checksum family: a two-bit fault inside one chi row needs five syndrome bits (open PR #1746, columns repeat across the 320 rows, faults in different rows explicitly outside its statement) and a single-bit row fault needs three (closed PR #998). Those syndromes only separate the 31 output patterns of one row. An arbitrary one- or two-bit error in the full 1600-bit chi output -- the witness-integrity question for a GKR chi layer, where the error can sit in any of the 320 rows -- must separate all 1600 positions, and this theorem is the exact width: 11 bits necessary and sufficient, with the explicit position-parity signature attaining it. No existing record states the full-layer two-bit syndrome width.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1746",
+      "relationship": "Open PR: two-bit input fault inside one chi row attains all 31 output difference patterns and needs exactly five syndrome bits, columns repeating across rows; faults in different rows are outside its statement. Distinct: here the error is an arbitrary one- or two-bit error anywhere in the 1600-bit chi output, the syndrome must separate all 1600 positions, and the exact width is 11, not 5."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/998",
+      "relationship": "Closed PR: single-bit fault detection for a Keccak chi layer needs exactly three linear checksum bits, for a fault inside one row. Distinct: full-layer arbitrary two-bit output errors, exact width 11 with explicit attaining signature."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1203",
+      "relationship": "Closed PR: single-bit fault detection for the inverse Keccak chi layer needs exactly five linear checksum bits. Distinct direction (inverse layer, single row fault) and distinct error model (arbitrary two-bit output error over all 1600 positions)."
+    }
+  ],
+  "research_direction": "Keccak chi layer witness integrity: exact linear syndrome width for full-layer two-bit errors.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Cryptography/Hash/Keccak.lean and Keccak/State.lean: chi, LANES, W, State.bit at pinned commit 212d502f",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem is stated over the pinned declarations chi, LANES, W and State.bit, imported via the bundle imports array (EthLib.Cryptography.Hash.Keccak.State): the error weight and the syndrome positions are read in the FIPS 202 state-string bit indexing of State.bit.",
+        "priority_evidence": "EthLib pin 212d502f4cdecf59985e427a7c31e5a623be5416 in the track Policy v7 library set."
+      },
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the chi step mapping (section 3.2.4) whose 1600-bit output layer is the object whose one- and two-bit errors the syndrome detects.",
+        "priority_evidence": "FIPS 202 published August 2015; chi is the only nonlinear step of Keccak-f[1600] and its output layer is the witness layer in Keccak GKR arithmetizations."
+      }
+    ],
+    "discovery_basis": "A linear syndrome detects a two-bit error at positions i, j exactly when the single-bit syndromes at i and j differ, so detection of all two-bit errors forces 1600 pairwise distinct syndromes and m >= 11 by counting; the position-parity signature (bit t = parity of set bits j with bit t of j + 1 set) has syndrome j + 1 at position j, attaining 11."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-two-bit-syndrome-frontier.json",
+    "reproduce": "Bundle v2 with imports [EthLib.Cryptography.Hash.Keccak.State, Mathlib.Data.Finset.Card, Mathlib.Algebra.BigOperators.Group.Finset.Basic, Mathlib.Data.ZMod.Basic, Mathlib.Data.Fintype.Pi]; compile source with Lean 4.36.0 against pinned EthLib@212d502f (lean --trust=0, exit 0) and check #print axioms Contribution.keccak_chi_two_bit_syndrome_frontier gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec",
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "default"
+    }
+  },
+  "limitations": "The syndrome is linear and the error weight is at most two: the theorem does not give a nonlinear checksum width, does not correct (only detect) two-bit errors, and does not cover three-bit errors, where the same counting gives a larger width. Detection is for errors added to the chi output; input faults inside a row are the separate five-bit row-fault frontier of PR #1746."
+}
