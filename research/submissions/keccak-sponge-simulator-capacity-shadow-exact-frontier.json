@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Keccak sponge simulator capacity-shadow frontier: newest rooted chain wins, older paths unextendable, nodup unique",
+  "claim": "Exact capacity-shadow frontier of the pinned EthLib Keccak-256 sponge simulator (SpongeState256, digest BitVec 256, rate rest BitVec 832, capacity BitVec 512). For every rooted-chain list, query state x and rooted entry p: (1) chainOf finds p iff the list splits as pre ++ p :: post with p's capacity equal to x's and no earlier entry sharing that capacity; (2) chainOf finds nothing iff no rooted entry shares x's capacity; (3) shadowing: when the two newest rooted entries (s2,beta2), (s1,beta1) both share x's capacity, beta1 differs from beta2, and x is fresh, a forward answer is rooted exactly by extending the newest path beta2 ++ [blockTo s2 x], never the older beta1 ++ [blockTo s1 x]; (4) if rooted capacities are nodup, any rooted entry sharing x's capacity is the unique one chainOf finds. Hence the exact mechanism by which a 512-bit capacity collision makes an older rooted path unextendable in the indifferentiability simulator is pinned with both directions, and capacity-nodup is exactly the regime where rooted extension is unique.",
+  "novelty": "New joint exact classification of the simulator's capacity search. Upstream EthLib states only one-way facts (mem_of_chainOf_eq_some, cap_eq_of_chainOf_eq_some, cap_ne_of_chainOf_eq_none) and the recordFwd step equation; the transcript extractor documentation notes a path sharing its capacity with a later rooted state may be missed, with no theorem characterizing it. Deleting those upstream facts, the first-match splitting iff, the newest-wins shadowing of an older same-capacity path at a fresh forward query, and nodup-capacity uniqueness remain. This is the exact bad-event mechanism charged by the sponge indifferentiability bound: extension is lost exactly at a capacity collision with a newer rooted state.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #2263 Exact append frontier of the EthLib Keccak-256 simulator transcript extractor (transcriptPaths256)",
+      "relationship": "Append behaviour of the extracted hash list. This bundle classifies chainOf/recordFwd itself: first-match splitting, newest-wins shadowing of older same-capacity rooted paths, and nodup uniqueness; no transcript-append or extraction-list claim."
+    },
+    {
+      "reference": "Closed PR #2718 Exact EthLib seeded-duplex capacity frontier: derivation inputs free, shadowing, and the programmed-challenge budget",
+      "relationship": "Seeded-duplex challenge programming shadowing. This bundle is the plain sponge simulator's rooted-chain capacity search at Keccak-256 sizes; no seeded challenge, label or programming claim."
+    },
+    {
+      "reference": "Closed PR #2837 Exact first-lighting frontier for duplex book capacity collisions",
+      "relationship": "Duplex book capacity collisions. This bundle pins the sponge simulator chainOf first-match/shadow/nodup classification; no duplex book claim."
+    },
+    {
+      "reference": "EthLib upstream Proofs.Sponge.Simulator chainOf, SimState.recordFwd/recordRooted, recordFwd_eq and Proofs.Hash.Keccak.Sponge SpongeState256/blockTo",
+      "relationship": "Pinned declarations the theorem is stated over. Upstream gives one-way membership/capacity facts and the step equation; the contribution adds the splitting iff, shadowing, uniqueness and append/prepend classification."
+    },
+    {
+      "reference": "Our credited PR #2618 duplex indifferentiability bound and closed PR #3079 slice-parity step frontier (merit-rejected 2026-12-21)",
+      "relationship": "Disclosed own work. Unrelated objects (bound thresholds; round step parity); this bundle is the simulator rooted-chain capacity-shadow mechanism."
+    }
+  ],
+  "research_direction": "Keccak-256 sponge indifferentiability simulator capacity-collision shadow frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Policy v7 EthLib pin 212d502f predates this contribution.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned declarations chainOf, SimState.recordFwd, SimState.recordRooted, blockTo and SpongeState256 that the theorem is stated over.",
+        "title": "EthLib Proofs.Sponge.Simulator and Proofs.Hash.Keccak.Sponge (pinned Policy v7 stack)"
+      },
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "priority_evidence": "Public specification predates this contribution.",
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "relationship": "Source of the sponge simulator whose rooted-chain capacity search and collision bad event are classified here.",
+        "title": "Sponge functions (indifferentiability simulator, Algorithm 3)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks on 2026-12-21. (1) Credited keccak-proving slugs (423 in state/credited-keccak-slugs.txt): no chainOf, shadow, simulator or recordFwd slug. (2) Bricks index (pnp-tools-da044c0 public/open/bricks.json, 177 keccak-proving bricks): no chainOf/shadow/simulator/transcript/recordFwd/newest entry. (3) GitHub search in MuncleUscles/keccak-proving (open and closed): chainOf only closed #2263 (transcript append frontier), recordFwd/newest-rooted/simulator-shadow zero hits, capacity-shadow only seeded/duplex-book #2718/#2837. No open or merged PR states the chainOf first-match, newest-wins shadow and nodup-uniqueness classification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-simulator-capacity-shadow-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-sponge-simulator-capacity-shadow-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact capacity-shadow frontier for pinned chainOf/recordFwd: first-match splitting iff, miss iff, newest-wins shadowing of older same-capacity rooted paths and nodup-capacity uniqueness; local lean --trust=0 verified in assembled form, axioms propext/Classical.choice/Quot.sound, source zero import lines in artifact."
+  },
+  "limitations": "Classifies the simulator's rooted-chain capacity search and one fresh forward step at Keccak-256 sizes only; it does not bound the probability of a capacity collision, treat inverse queries, or characterize the extracted transcript hash list."
+}
