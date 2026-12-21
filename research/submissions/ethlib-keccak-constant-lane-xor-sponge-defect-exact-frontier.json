@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact constant lane-xor sponge defect frontier for pinned EthLib Keccak: block-parity toggle, digest-lane iff, capacity invisibility",
+  "claim": "EthlibKeccakConstantLaneXorSponge.main, Lean 4.36, imports EthLib.Cryptography.Hash.Keccak and EthLib.Cryptography.Hash.Keccak.State (EthLib@212d502f). For every lane index i, word v, rate, length len, lane reader read and message msg, 0 hypotheses, replacing the sponge permutation by the constant lane-xor map S |-> S.xorLane i v is classified exactly against the identity permutation: (1) state formula: Internal.spongeAbsorb (fun T => pure (T.xorLane i v)) rate len read equals the identity-permutation absorb state xorLane i v when len/rate is even and equals it unchanged when len/rate is odd, because the map is applied len/rate+1 times and consecutive applications cancel in pairs; (2) state defect iff: the two absorb states agree iff 25 <= i or v = 0 or len/rate % 2 = 1; (3) digest formula: keccak256ToLanesWith (fun T => pure (T.xorLane i v)) msg is the identity-permutation digest with lane w_j XORed by v exactly when i = j < 4 and msg.size/136 is even, for j = 0,1,2,3; (4) digest defect iff: the two digests agree iff 4 <= i or v = 0 or msg.size/136 % 2 = 1. So a constant lane-xor permutation substitute is invisible in the Keccak-256 digest exactly outside the four squeeze lanes, and inside them it toggles at every 136-byte rate boundary: lengths in [272k, 272k+136) show the defect, lengths in [272k+136, 272k+272) hide it, with no rate, length or reader side condition.",
+  "novelty": "Local novelty index returns 0 for xorLane, keccak256With, iotaWith and spongeAbsorb. GitHub issue search on MuncleUscles/keccak-proving (2026-12-21): 'iotaWith keccak256With' 0, 'xorLane sponge' 11 with nearest open #3024 (masked-oracle conjugation of keccak256With, a conjugation symmetry, not the constant lane-xor defect classification), 'constant xor sponge' nearest closed #2633 (degenerate identity/constant permutation digest formulas, not a lane-xor family in i and v with parity and squeeze-lane dichotomies), closed #2297 (xorBlockByte algebra), closed #2730 and #603 (State.xorLane composition and identity iff index>=25 or value=0, single-map algebra without the sponge), closed #1144 (iotaWith frontier). Present result is the first exact classification of the whole constant lane-xor permutation family inside the pinned sponge: all i, v, rate, len, reader and message, state formula and defect iff, digest lane formula and defect iff, sharp at i=4, i=25 and every rate boundary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream: defines State.xorLane, Internal.absorbBlock/absorbBlocks/xorBlockByte/spongeAbsorb, keccak256ToLanesWith and squeezeLanes256. Present result classifies the sponge when the permutation argument is a constant lane-xor map."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2633",
+      "relationship": "Closed neighbour: degenerate identity/constant permutation EthLib Keccak-256 digest formulas. Present result is the two-parameter lane-xor family (i,v) at every rate and length, with state and digest defect iff dichotomies and rate-boundary parity toggle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3024",
+      "relationship": "Open neighbour: masked-oracle conjugation frontier of keccak256With/keccak256ToLanesWith. Present result is not a conjugation symmetry; it computes the exact defect of a constant lane-xor permutation substitute against identity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2730",
+      "relationship": "Closed neighbour: State.xorLane sequential composition algebra. Present result lifts xorLane algebra through absorbBlocks/spongeAbsorb parity cancellation to the sponge state and digest classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/603",
+      "relationship": "Closed neighbour: xorLane identity iff index>=25 or value=0. Present result uses that single-map fact only as one component of the sponge-level iff, adding block parity and the i<4 squeeze-lane threshold."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 Algorithm 8 fixes the sponge absorbing phase and Trunc_256 squeeze that spongeAbsorb/keccak256ToLanesWith implement. Present result classifies the pinned implementation under a constant lane-xor permutation substitute."
+    }
+  ],
+  "research_direction": "Keccak sponge security boundary: exact defect of affine constant lane-xor permutation substitutes in the pinned EthLib spongeAbsorb/keccak256With stack",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-21 before resubmission after intake pause ended 11:25 UTC: GitHub all-state constantLaneXor 0; sponge defect nearest open #3133 rate-domain collapse (rate 0 / over-200 invisibility) and closed #2335/#2505 KeccakBits absorb defect forms, distinguished in prior_art; previous PR #3083 was cap-closed during intake pause with claim unregistered, this is a fresh PR and fresh signed claim. Pinned source: https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-constant-lane-xor-sponge-defect-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccak-constant-lane-xor-sponge-defect-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Hash.Keccak.State', 'Mathlib.Tactic.IntervalCases']) compiles with lean --trust=0 and #print axioms EthlibKeccakConstantLaneXorSponge.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS 2026-12-19)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact constant lane-xor sponge frontier: absorbBlocks parity cancellation for the map S |-> S.xorLane i v at every rate/length/reader, spongeAbsorb state formula and agreement iff (25<=i or v=0 or odd block quotient), and the Keccak-256 digest lane formula with agreement iff (4<=i or v=0 or odd msg.size/136), 0 hypotheses; swept the local novelty index and GitHub all-state search for xorLane/keccak256With/iotaWith/spongeAbsorb prior art."
+  },
+  "limitations": "Only the constant lane-xor affine permutation family is classified, against the identity permutation; this does not evaluate keccakF itself, does not classify general affine or masked permutations, and the digest statement is for the 256-bit squeeze lanes of keccak256ToLanesWith, not a Keccak-512 With-variant (none exists in the pinned API)."
+}
