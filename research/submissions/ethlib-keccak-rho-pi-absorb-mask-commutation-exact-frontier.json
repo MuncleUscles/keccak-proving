@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact rho/pi absorb-mask commutation frontier for pinned EthLib Keccak: rotation-invariant lanes, pi lane-0 collapse at rate 136",
+  "claim": "EthlibKeccakRhoPiAbsorbCommute.main, Lean 4.36, imports EthLib.Cryptography.Hash.Keccak, EthLib.Cryptography.Hash.Keccak.State and EthLib.Cryptography.Hash.Keccak.Steps (EthLib@212d502f). For every rate, lane reader and start offset, rho commutes with Internal.absorbBlock for every state iff every absorbed blockLane is invariant under its RHO rotation, and pi commutes with absorbBlock for every state iff every blockLane equals the blockLane at its piSource lane. At the Keccak-256 rate 136, pi-absorb commutation holds iff read lanes 1 to 16 are all zero, with lane 0 free: the pi 24-cycle drags every nonzero rate lane into the capacity lanes 17 to 24, where the mask vanishes, while lane 0 is the unique pi fixed lane. Both rho and pi admit a nonzero commuting mask at rate 136 supported only on lane 0, since RHO lane 0 offset is 0. No hypotheses on rate, reader, start or state for the two general iff classifications.",
+  "novelty": "Local novelty index returns 0 for absorbBlock. GitHub issue search on MuncleUscles/keccak-proving (2026-12-21): 'rho absorb commutation' 3 hits and 'pi absorb commutation' 3 hits, none on rho/pi absorb-mask commutation; nearest are closed theta-absorb commutation #2335 and chi-absorb derivative #2505, which classify the other two step mappings against absorbed masks. Present result completes the step-mapping absorb-commutation picture for rho and pi with exact iff mask conditions at every rate and the sharp rate-136 pi collapse to lane 0, plus nonzero lane-0 witnesses for both maps.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream: defines rho, pi, RHO, Internal.blockLane and Internal.absorbBlock. Present result classifies when rho/pi commute with the absorbBlock mask."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Steps.lean",
+      "relationship": "Pinned upstream: defines piSource/piTarget lane maps. Present result uses piSource in the pi-absorb iff and pi orbits for the rate-136 collapse."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2335",
+      "relationship": "Closed neighbour: theta-absorb commutation frontier, defect is mask column-parity taps. Present result is the rho/pi counterpart with rotation-invariance and piSource mask conditions, not theta."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2505",
+      "relationship": "Closed neighbour: chi-absorb derivative frontier, no nonzero absorbed mask commutes through chi. Present result shows rho/pi do admit nonzero commuting masks, exactly classified, with lane-0 witnesses at rate 136."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/510",
+      "relationship": "Closed neighbour: absorbBlock fiber, exactly min(25, rate/8) lanes read, 17 read / 8 capacity at rate 136. Present result uses that rate/capacity split to prove pi-absorb masks collapse to lane 0."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 sections 3.2.2, 3.2.3 and 4: rho/pi step mappings and sponge absorbing phase that absorbBlock implements."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] differential/mask trail boundary: exact absorbed-mask commutation through the rho and pi step mappings of the pinned EthLib sponge absorb",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-22 before submission: local novelty index absorbBlock/rho/pi commutation 0 plus GitHub all-state issue search absorbBlock, rho pi absorb, piSource absorb, absorb-mask; nearest theta-absorb #2335 and chi-absorb #2505 distinguished in prior_art. proof_gate PASS 2026-12-22 including private-match-decl check (PRIVENV_COUNT 0). Pinned source: https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-rho-pi-absorb-mask-commutation-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccak-rho-pi-absorb-mask-commutation-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Hash.Keccak.State', 'EthLib.Cryptography.Hash.Keccak.Steps', 'Mathlib.Tactic.IntervalCases', 'Mathlib.Tactic.Abel']) compiles with lean --trust=0 and #print axioms EthlibKeccakRhoPiAbsorbCommute.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS 2026-12-19)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized exact rho-absorb and pi-absorb commutation iff classifications for pinned EthLib Internal.absorbBlock at every rate/reader/start, the rate-136 pi collapse (commuting masks are exactly lane-0-supported), and nonzero lane-0 commuting witnesses for both rho and pi. Proof via lane-wise get formulas for absorbBlock/rho/pi, a rotl-xor distribution law, and explicit pi-orbit chains from each rate lane 1..16 into the capacity."
+  },
+  "limitations": "Only rho and pi against a single absorbBlock mask are classified; theta-absorb and chi-absorb commutation are prior closed work and are not reproved. The rate-136 collapse is stated for pi; rho at rate 136 keeps the general rotation-invariance condition per lane. No claim about multi-block absorbBlocks commutation or full-round differential trails."
+}
