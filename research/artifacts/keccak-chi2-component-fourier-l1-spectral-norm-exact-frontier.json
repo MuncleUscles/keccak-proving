@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak.State"
+  ],
+  "source": "namespace Contribution\ndef rotR (x k : Nat) : Nat := Nat.land 31 (Nat.lor (Nat.shiftRight x k) (Nat.shiftLeft x (5 - k)))\ndef chi (x : Nat) : Nat := Nat.xor x (Nat.land (Nat.xor 31 (rotR x 1)) (rotR x 2))\ndef par (y : Nat) : Bool :=\n  y.testBit 0 ^^ y.testBit 1 ^^ y.testBit 2 ^^ y.testBit 3 ^^ y.testBit 4\ndef walshAbs (m a : Nat) : Nat :=\n  let pn := (List.range 32).foldl (fun p x =>\n    if par (Nat.land m (chi (chi x))) ^^ par (Nat.land a x) then\n      (p.1, p.2 + 1)\n    else (p.1 + 1, p.2)) (0, 0)\n  if pn.1 >= pn.2 then pn.1 - pn.2 else pn.2 - pn.1\ndef specL1 (m : Nat) : Nat := (List.range 32).foldl (fun s a => s + walshAbs m a) 0\ndef expL1 (m : Nat) : Nat :=\n  match (if m.testBit 0 then 1 else 0) + (if m.testBit 1 then 1 else 0) +\n      (if m.testBit 2 then 1 else 0) + (if m.testBit 3 then 1 else 0) +\n      (if m.testBit 4 then 1 else 0),\n    ((List.range 5).filter (fun i => m.testBit i && m.testBit ((i + 1) % 5))).length with\n  | 1, _ => 80\n  | 2, 0 => 96\n  | 5, _ => 128\n  | _, _ => 112\nset_option maxRecDepth 16384 in\ntheorem checkAll : (List.range 32).all (fun m => decide (m = 0) || decide (specL1 m = expL1 m)) = true := rfl\ntheorem result (y : Fin 5) (z : Fin EthLib.Cryptography.Hash.Keccak.W)\n    (m : Nat) (hm0 : 0 < m) (hm : m < 32) : specL1 m = expL1 m := by\n  have h := List.all_eq_true.mp checkAll m (List.mem_range.mpr hm)\n  simp only [Bool.or_eq_true, decide_eq_true_eq] at h\n  rcases h with h | h\n  · omega\n  · exact h\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
