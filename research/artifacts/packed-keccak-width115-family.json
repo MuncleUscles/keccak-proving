@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Algebra.Polynomial.Degree.Defs",
+    "Mathlib.Data.ZMod.Basic",
+    "Mathlib.Tactic"
+  ],
+  "source": "namespace Contribution\n\nopen _root_.B_ccea70ba432406d91f78a3f064faf6f1c479575555dfd66129373b257aba7573\nopen _root_.B_35c8175bb945f5be9917a66dfd99c78e549d8b520aaf7747033708107301b457\nopen _root_.B_19f2bda446b7a2ab5130c4ecbfee3453fd1ea3ee3b9fef595ecd8d80b085ec7f\nopen _root_.B_4977dc73308c7cfc0d8f4bc71ae59ba0841c5a0ac64d364b365c83858a3ade35\nopen _root_.B_ded67fd8e5b0723c6e85f0fa4388b416edbe80d1ac0f524d2c9bef6201b4f8bb\nopen _root_.B_0cfb0ec2541b1d08cf4d9a01dca19b89f7eb7e55afd4e9173cacdcb47d19bd50\n\n/-- A packing in the `LinkedRange.Packing` model of the credited width\nfamilies is a packing in the bundled linear-map model of the credited\npacked-Keccak lift: the two models record the same additive encoder and\ndecoder, coefficient bound and coordinatewise product law, and\n`TrackWidth32.model` converts the reshuffled data to bundled linear maps. -/\ntheorem packed_of_packing {k d : ℕ} (h : LinkedRange.Packing k d) :\n    (∀ rc, PackedKeccak.PMCLe k d (Bound24.round rc) 1600) ∧\n      PackedKeccak.PMCLe k d Bound24.keccakF 38400 := by\n  obtain ⟨e, p, ae, ap, coeff, prod⟩ := h\n  have hbundled := (TrackWidth32.model k d).mpr ⟨e, p, ⟨ae, coeff, prod⟩, ap⟩\n  exact PackedKeccak.packed_keccak.2.1 k d hbundled\n\n/-- Packed Keccak at the best credited RMFE widths for every channel count\n`8 ≤ k ≤ 64`: `k` simultaneous Keccak rounds cost 1,600 binary-polynomial\nproducts and `k` full 24-round permutations cost 38,400 such products, of\ncoefficient width `(5k - 6) / 3` for `8 ≤ k ≤ 29`, width `2k - 12` for\n`30 ≤ k ≤ 33`, and width `2k - 13` for `34 ≤ k ≤ 64`. In particular 64\npermutations pack into 38,400 products of width 115, improving the\nwidth-116 packed bound, and 34 permutations into width-55 products. -/\ntheorem result :\n    (∀ k : ℕ, 8 ≤ k → k ≤ 29 →\n      (∀ rc, PackedKeccak.PMCLe k ((5 * k - 6) / 3) (Bound24.round rc) 1600) ∧\n        PackedKeccak.PMCLe k ((5 * k - 6) / 3) Bound24.keccakF 38400) ∧\n    (∀ k : ℕ, 30 ≤ k → k ≤ 33 →\n      (∀ rc, PackedKeccak.PMCLe k (2 * k - 12) (Bound24.round rc) 1600) ∧\n        PackedKeccak.PMCLe k (2 * k - 12) Bound24.keccakF 38400) ∧\n    (∀ k : ℕ, 34 ≤ k → k ≤ 64 →\n      (∀ rc, PackedKeccak.PMCLe k (2 * k - 13) (Bound24.round rc) 1600) ∧\n        PackedKeccak.PMCLe k (2 * k - 13) Bound24.keccakF 38400) ∧\n    PackedKeccak.PMCLe 64 115 Bound24.keccakF 38400 := by\n  have key : ∀ k : ℕ, 8 ≤ k → k ≤ 64 →\n      (∀ rc, PackedKeccak.PMCLe k (ProjectiveUpper.width k)\n        (Bound24.round rc) 1600) ∧\n        PackedKeccak.PMCLe k (ProjectiveUpper.width k) Bound24.keccakF 38400 :=\n    fun k lo hi => packed_of_packing (ProjectiveUpper.family k lo hi)\n  refine ⟨fun k lo hi => ?_, fun k lo hi => ?_, fun k lo hi => ?_, ?_⟩\n  · have hw : ProjectiveUpper.width k = (5 * k - 6) / 3 := by\n      unfold ProjectiveUpper.width CombinedUpper.coveredWidth\n      rw [if_pos (by omega), if_pos (by omega)]\n      congr 1\n      omega\n    have h := key k lo (by omega)\n    rwa [hw] at h\n  · have hw : ProjectiveUpper.width k = 2 * k - 12 := by\n      unfold ProjectiveUpper.width CombinedUpper.coveredWidth\n      rw [if_pos (by omega), if_neg (by omega)]\n    have h := key k (by omega) (by omega)\n    rwa [hw] at h\n  · have hw : ProjectiveUpper.width k = 2 * k - 13 := by\n      unfold ProjectiveUpper.width\n      rw [if_neg (by omega)]\n    have h := key k (by omega) hi\n    rwa [hw] at h\n  · have h64 := (key 64 (by decide) (by decide)).2\n    have hw : ProjectiveUpper.width 64 = 115 := by decide\n    rwa [hw] at h64\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": [
+    {
+      "id": "pr-140-2267d7a17d5c-dc4ace121080",
+      "bundle_hash": "ccea70ba432406d91f78a3f064faf6f1c479575555dfd66129373b257aba7573"
+    },
+    {
+      "id": "pr-126-c5d0dccdb214-efea5c71a242",
+      "bundle_hash": "35c8175bb945f5be9917a66dfd99c78e549d8b520aaf7747033708107301b457"
+    },
+    {
+      "id": "pr-355-c59bf05799fe-507ca8fdd91b",
+      "bundle_hash": "19f2bda446b7a2ab5130c4ecbfee3453fd1ea3ee3b9fef595ecd8d80b085ec7f"
+    }
+  ]
+}
