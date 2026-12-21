@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact mask-readout degree frontier of EthLib Keccak round: affine iff mask zero, Hessian second derivative (formal)",
+  "claim": "KeccakMaskReadout.result proves in Lean 4.36.0, with zero candidate-defined definitions in the root statement (only pinned EthLib KeccakBits State/chi/xy/theta/rho/pi/round/roundConstantBit and Mathlib Finset/ZMod symbols; the Nat-valued readout f, Hessian g and state readout h are bound variables tied by hypothesis to their inline count sums), the exact mask-readout degree frontier of one full EthLib Keccak round iota o chi o pi o rho o theta, modulo two. For every mask w: (1) the second finite derivative of the mask readout of the chi layer in directions u, v equals the explicit chi Hessian g w u v = sum over all 1600 coordinates of w[x,y,z] (u[x+1,y,z] v[x+2,y,z] + u[x+2,y,z] v[x+1,y,z]) modulo two, in wiring coordinates; (2) the third finite derivative vanishes modulo two in all directions; (3) the readout is affine modulo two (some constant plus a linear state readout h l b) if and only if w is identically false, so every nonzero mask readout of a Keccak round has algebraic degree exactly two and no linear readout shortcut exists for any mask, not only a single wire or a row parity; (4) single-bit directions at columns x+1 and x+2 attain Hessian value exactly 1 in Nat at every selected output (x,y,z); (5) the Hessian vanishes modulo two for all direction pairs iff w is zero; and (6) the round readout h w (round ir a) modulo two equals the chi readout f w (pi (rho (theta a))) plus the exact iota correction sum over z of w[0,0,z] roundConstantBit ir z. This prices the constraint degree of arbitrary mask readouts of a Keccak round wire for GKR/sumcheck arithmetization: exactly quadratic for every nonzero mask.",
+  "novelty": "Surveyed 2026-12-22 the keccak-proving PR corpus by title and body (3,290 PRs up to #3299, open and closed): 'mask-readout' 1 hit (#2055 VC-dimension of chi mask readouts), 'affine iff mask', 'readout degree' and 'third derivative vanishes' 0 hits, KeccakMaskReadout 0 hits, slug absent from research. Closest records: #868 (closed, algebraic-degree spectrum of chi and inverse-chi layers: every nonzero mask degree 2 forward / 3 inverse, by ANF coefficients on Fin 320 x Fin 5 coordinates; no Hessian formula, no finite-derivative characterization, no affine-iff, no attaining directions, no theta-rho-pi-iota round anchor), #2030 (closed, Fourier sparsity spectrum of round mask components), #666 (closed, ANF census of one round output bit, 143 monomials), #2851/#2986 (RMFE packing widths for chi Hessian polarizations, a packing question), #2548 (constraint degree of the single chi row-parity wire). None states the exact second-derivative Hessian of an arbitrary mask readout of a full round, the affine-iff-mask-zero characterization, or the iota correction. Not a continuation of credited RMFE #1981, rejected UBCT #2687, rejected padding #2988/#2674, or rejected biased-challenge #3149 (generic weighted-challenge combinatorics): this is bound to the pinned EthLib chi/theta/rho/pi/iota structure throughout.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/868",
+      "relationship": "Closed: algebraic-degree spectrum of the chi and inverse-chi layers (every nonzero mask degree exactly 2 forward, 3 inverse) via ANF coefficients. It does not give the Hessian second-derivative formula, finite-difference characterization, affine-iff-mask-zero, attaining single-bit directions, or the full theta-rho-pi-chi-iota round readout with its iota correction proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2030",
+      "relationship": "Closed: Fourier sparsity spectrum of one round's mask components (plateaued, sparsity 2^(2k)). Fourier-side classification; no finite-derivative/Hessian formula and no affine characterization of mask readouts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/666",
+      "relationship": "Closed: ANF census of a single round output bit (143 monomials, 33-bit support). Single-bit census; the present result is for arbitrary masks over all 1600 outputs with exact Hessian and sharpness at every selected coordinate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2851",
+      "relationship": "Closed: coefficient-form RMFE width six for packing the five chi Hessian polarizations. A packing-width question about the polarizations; it does not classify mask readouts of a round or prove affine-iff / third-derivative vanishing."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Proofs.Models.KeccakBits: State, chi, xy, theta, rho, pi, round, roundConstantBit (pinned upstream)",
+      "relationship": "Upstream defines the KeccakBits state and round steps. This submission adds the exact mask-readout degree frontier over those pinned definitions."
+    }
+  ],
+  "research_direction": "Keccak-specific GKR/sumcheck arithmetization: exact constraint degree of arbitrary mask readouts of a Keccak-f[1600] round wire",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Mask readouts (parity of selected output bits) are the linear combinations a GKR/sumcheck verifier can form from a round witness table. Whether any nonzero mask readout collapses to an affine function -- which would give a degree-1 constraint shortcut -- is decided by the second finite derivative. For the chi layer that derivative is exactly the Hessian sum w[x,y,z](u[x+1]v[x+2]+u[x+2]v[x+1]) in wiring coordinates, attained at value 1 by single-bit directions at every selected coordinate, and the third derivative vanishes; composing with the pinned theta-rho-pi wiring and iota correction gives the same exact-quadratic frontier for a full round. The Nat-count formulation modulo two keeps the canonical statement at 21,036 bytes with zero candidate definitions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-mask-readout-degree-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 -DwarningAsError=true with the listed imports prepended against the pinned EthLib/Mathlib stack; #print axioms KeccakMaskReadout.result gives exactly propext, Classical.choice, Quot.sound. Canonical statement size 21,036/32,768 bytes with 0 appended candidate definitions; triviality probes first|rfl|decide|omega|simp and first|simp_all|aesop|grind do not prove the statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD29C8D9A14baa2139C81fdBc5f458874302858C1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: identification of the round mask-readout degree gap in the keccak-proving corpus, exact Hessian finite-derivative formulation, and the Lean formalisation."
+  },
+  "limitations": "One round only: the frontier is for mask readouts of a single EthLib round (theta-rho-pi-chi-iota), not a multi-round degree spectrum, a full GKR verifier, or a Fiat-Shamir instantiation. Readouts are Nat counts stated modulo two (the parity), with f/g/h tied by hypothesis to their inline sums rather than defined in the statement. The Hessian is in wiring (pre-chi) coordinates; directions are state xors, and the affine characterization is over ZMod 2 parity, not over odd-characteristic fields."
+}
