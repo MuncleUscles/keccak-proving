@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak sponge: merging two query budgets pays 2ab/2^512 over split games",
+  "claim": "Contribution.result proves that merging two Keccak-256 sponge query budgets pays an explicit cross term over splitting them across two games. One simulator, asking the random oracle at most once per call (AsksOnce), serves every game: for any two games g1, g2 of costs a and b under EthLib keccak256Cost, the sum of their real winning chances over a uniform permutation plus 2ab/2^512 is at most the sum of their random-oracle chances under that simulator plus the merged-budget bound spongeIndiffBound (2^1600) (2^512) (a+b), and symmetrically with the two worlds exchanged. The mechanism is that the proved sponge bound is superadditive with a priced gap: spongeIndiffBound at a+b exceeds the sum of the split bounds at a and at b by at least 2ab/2^512, because the capacity charge (N^2+N)/2^512 contributes exactly the cross term 2ab/2^512 and the pair-count charge only grows. The dichotomy is sharp in sign: if either budget is zero the cross term vanishes, while if both budgets are at least one then even the constant 2/2^512 is paid, which the root statement also records. An adversary therefore cannot merge two query budgets into one adaptive game for free; the merged advantage bound is strictly worse than the split total by a quantity proportional to the product of the budgets.",
+  "novelty": "Prior sponge-bound work prices one bound at one cost: the exact 128-bit query threshold of spongeIndiffBound, the nontriviality frontier of the Bertoni closed form, the factor-two gap between the generic bound and the Lemma-5 exact term or closed form with equality only at cost at most one, and the capacity needed for a 128-bit bound at a given query count (merit-rejected). None compares the bound at a merged budget a+b against the sum of bounds at split budgets a and b, and none states a two-game consequence with a single simulator. Here the comparison is between budgets, not between bounds or against a fixed security level: the merged bound exceeds the split sum by at least 2ab/2^512, the cross term itself appears in the root theorem next to the two games' real and random-oracle winning chances in both directions, and the positive-budget case pays at least the constant 2/2^512. Searches over open, closed and merged PRs for spongeIndiffBound, sponge bound superadditive, query budget splitting, budget splitting indifferentiability, sponge bound cross term, merging query budgets, sponge advantage two games, doubling queries and sponge composition found no merged-versus-split budget pricing; the nearest results are single-cost thresholds and bound-versus-bound gaps.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1656: Exact 128-bit threshold for EthLib spongeIndiffBound: bound at most 2^-128 iff query cost N < 2^192 (merged)",
+      "relationship": "Prices one bound at one cost against a fixed 128-bit security level, with a sharp query threshold. Here two budgets are compared with each other: the merged bound at a+b against the split sum at a and b, with the cross term 2ab/2^512 carried into a two-game winning-chance statement."
+    },
+    {
+      "reference": "keccak-proving PR #2209: Exact nontriviality frontier of the Bertoni closed-form bound for EthLib Keccak-256: spongeBound 1088 512 N < 1 iff N <= the exact endpoint (merged)",
+      "relationship": "Finds the largest single cost at which the closed-form bound still says anything. Here no threshold against 1 is computed; the quantity is the gap between merged and split budgets for the proved generic bound, stated for every pair of costs and both game directions."
+    },
+    {
+      "reference": "keccak-proving PR #3237: EthLib generic sponge bound equals twice the Lemma-5 exact term iff cost at most one (open)",
+      "relationship": "Compares two different bounds at the same cost and finds equality only at cost at most one. Here one bound is compared across costs, merged a+b versus split a and b, and the gap is a priced cross term in a two-game consequence rather than an equality frontier."
+    },
+    {
+      "reference": "keccak-proving PR #2037: Exact sponge capacity frontier: EthLib spongeIndiffBound at 2^n queries is at most 2^-128 iff capacity at least 2n+129 bits (closed, merit-rejected)",
+      "relationship": "Varied the capacity exponent to meet a fixed security level at a fixed query count and was rejected on merit. Here the capacity is the deployed 512 bits throughout; what varies is how a query budget is split or merged, and the conclusion bounds two games' winning chances, not a capacity requirement."
+    },
+    {
+      "reference": "keccak-proving PR #411: Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound: EthLib Keccak256Indifferentiable proved (merged)",
+      "relationship": "Proves indifferentiability itself with the tight bound for a single game. Here indifferentiability is the pinned upstream input (keccak256_indifferentiable with spongeIndiffBound); the new content is the merged-versus-split budget pricing and its two-game form with one simulator."
+    }
+  ],
+  "research_direction": "keccak: sponge indifferentiability merged query budget cross term, split games versus one adaptive budget",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "title": "Sponge Functions",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Defines sponge indifferentiability from a random oracle and the query-cost advantage bound whose merged-versus-split behaviour is priced here.",
+        "priority_evidence": "Published at EUROCRYPT 2008; the sponge indifferentiability bound is its Theorem 2 in section 4.3."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-256 as KECCAK[512] with rate 1088 and capacity 512, the deployed parameters of the sponge bound used here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "The proved EthLib sponge bound spongeIndiffBound (2^1600) (2^512) N = C(N,2)/2^1600 + (N^2+N)/2^512 is quadratic in the cost N, so at a merged budget a+b its capacity charge exceeds the split charges by exactly 2ab/2^512 while its pair-count charge C(a+b,2) is at least C(a,2)+C(b,2). Feeding the two split bounds into EthLib keccak256_indifferentiable for two games under its single AsksOnce simulator gives the root statement: real chances plus 2ab/2^512 are at most random-oracle chances plus the merged bound, in both directions, and positive budgets pay at least 2/2^512. The formal statement is anchored to EthLib keccak256_indifferentiable, spongeIndiffBound, realProb, romProb, romGame, WithinCost and keccak256Cost. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-merged-query-budget-cross-term.json",
+    "reproduce": "pnp check research/submissions/keccak-sponge-merged-query-budget-cross-term.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, merged-budget cross-term pricing, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is two games and the proved generic sponge bound at Keccak-256 parameters; it does not reprove indifferentiability, does not price merging more than two budgets or the tight Lemma-5 exact term, and the cross term is a lower bound on the merged-versus-split gap, not its exact value (the pair-count charge adds a further ab/2^1600)."
+}
