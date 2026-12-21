@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact laneOfArray frontier of pinned EthLib Keccak: kernel/fiber iff, byte-offset fiber, append/push regimes (formal)",
+  "claim": "For the pinned EthLib declaration Internal.laneOfArray (the reader that feeds a message held as lanes into the sponge: keccak256Lanes reads byte offset p through laneOfArray lanes p, with lanes past the end reading as the zero padding), Contribution.result proves the exact readout frontier: (1) kernel iff: laneOfArray lanes p = 0 iff 8*lanes.size <= p or the stored lane lanes[p/8]? is some 0; (2) value fiber iff: laneOfArray lanes p = v iff lanes[p/8]? = some v, or v = 0 with lanes[p/8]? = none, so the only collision is a stored zero lane against past-the-end; (3) byte-offset fiber iff: laneOfArray agrees at offsets p and q for every lane array iff p/8 = q/8, so exactly the offsets inside one 8-byte lane are indistinguishable and distinct lanes are separable; (4) append regimes: below 8*lanes.size appending extra lanes never changes the readout, and at or above it the readout is exactly laneOfArray extra (p - 8*lanes.size); (5) push regimes: pushing one lane v leaves readouts below 8*lanes.size unchanged, gives exactly v on [8*lanes.size, 8*lanes.size+8), and gives 0 at or above 8*lanes.size+8.",
+  "novelty": "No prior entry classifies the pinned Internal.laneOfArray readout itself in EthLib.Cryptography.Hash.Keccak: on 2026-12-22 all 338 open PR titles, all 633 research-branch submission slugs (tree 1276 entries, untruncated) and GitHub code search in MuncleUscles/keccak-proving were scanned; laneOfArray, Internal.laneOfArray and keccak256Lanes have zero title, slug and code-search hits, and both bundle paths return 404 on the research branch. Nearest neighbours are the in-judgement blockLane rate/capacity readout (a rate-threshold read from a message function, not a lane array), the in-judgement Lanes4.bytes byte packing, the state serialization conformance entry (25-lane packing), the VCVio absorb rate frontier and the below-one-lane-rate sponge collapse (whole-state absorb), none of which states the kernel/value fiber iff, byte-offset fiber iff, or append/push regimes of pinned laneOfArray.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving open PR #3294 (Exact blockLane frontier of pinned EthLib Keccak)",
+      "relationship": "Rate/capacity readout blockLane rate read start i from a message read function at the threshold 8*i+8 <= rate. Here the lane-array readout laneOfArray lanes p at byte offset p: kernel/value fibers against the stored lane, byte-offset fiber p/8 = q/8, and append/push regimes; no rate, start or read-function statement."
+    },
+    {
+      "reference": "keccak-proving open PR #3285 (Exact Lanes4.bytes frontier of pinned EthLib Keccak)",
+      "relationship": "Byte packing of four digest lanes: byte formula, fiber iff, unique preimage, kernel iff, XOR homomorphism. Here reading one lane out of an arbitrary lane array by byte offset, with past-the-end zero; no byte packing or digest statement."
+    },
+    {
+      "reference": "keccak-proving open PR #697 (Keccak-f[1600] state serialization conformance)",
+      "relationship": "25-lane/200-byte packing with 17-lane rate and 8-lane capacity split, absorb XOR and 32-byte squeeze. Here a single-lane array readout for arbitrary array size and byte offset; no state packing, absorb or squeeze statement."
+    },
+    {
+      "reference": "keccak-proving open PR #2669 (VCVio Keccak absorb rate frontier)",
+      "relationship": "Whole-state absorb behaviour at rate 0 and above rate 200 in VCVio. Here the pinned EthLib per-offset lane-array readout that supplies message lanes to keccak256Lanes; no absorb or permutation statement."
+    },
+    {
+      "reference": "keccak-proving open PR #2451 (EthLib Keccak sponge below one-lane rate absorbs nothing)",
+      "relationship": "Exact collapse of the sponge absorb below a one-lane rate. Here exactly which byte offsets and stored lanes a lane-array readout sees, including the stored-zero versus past-the-end collision; no sponge collapse claim."
+    }
+  ],
+  "research_direction": "Exact laneOfArray frontier of pinned EthLib Keccak: kernel/fiber iff, byte-offset fiber, append/push.",
+  "provenance": {
+    "discovery_basis": "Open PR titles (338), research-branch submission slugs (633, tree 1276 entries untruncated) and GitHub code search in MuncleUscles/keccak-proving were scanned on 2026-12-22 for laneOfArray, Internal.laneOfArray, keccak256Lanes and lane/array/absorb/sponge neighbours; laneOfArray has zero hits and both bundle paths return 404 on research. The EthLib pin, wallet-intake clientCommit and the Internal.laneOfArray signature were re-fetched live from the keccak-proving .open-math files and the pinned commit the same day and diffed against the local build tree.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "keccak-proving .open-math/open-policy.json on main lists EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416 (policy v7, unchanged) and wallet-intake clientCommit da044c0f7b80e61da5d03305fd5391083ab82a94; Keccak.lean at that commit (sha256 416f0d37dda7586e6e46c282760b0d3f9bf4e5fa15bf1c1f0ad8b34d2d3eb249) defines Internal.laneOfArray (lanes : Array UInt64) (p : Nat) : UInt64 := lanes.getD (p / 8) 0, used by keccak256LanesWith to read message lanes; the local olean tree differs from the pin only in spongeAbsorb/stateBeforeLastPermutation suffix arguments and comments (48 diff lines), which this bundle never references, and laneOfArray is byte-identical to the pinned source.",
+        "reference": "https://github.com/ethereum/EthLib/commit/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "relationship": "Pinned EthLib 212d502f4cdecf59985e427a7c31e5a623be5416 per keccak-proving policy v7 libraries; Internal.laneOfArray signature verified against this commit on 2026-12-22.",
+        "title": "EthLib pinned commit (EthLib.Cryptography.Hash.Keccak, Internal.laneOfArray)"
+      }
+    ]
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-keccak-laneofarray-byte-offset-exact-frontier.json",
+    "kind": "formal",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Cryptography.Hash.Keccak] (pinned EthLib): compile the bundle source assembled after the import with lean --trust=0; Contribution.result checks with axioms within propext, Classical.choice and Quot.sound. Locally verified 2026-12-22 against an EthLib build whose Keccak.lean differs from the pin only in spongeAbsorb/stateBeforeLastPermutation suffix arguments, which this bundle never references; Internal.laneOfArray is byte-identical to the pinned source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "Selected the unclassified pinned Internal.laneOfArray lane-array readout after scanning open PR titles, research slugs and code search and distinguishing the blockLane, Lanes4.bytes, serialization, absorb-rate and sponge-collapse neighbours; verified the live EthLib pin and laneOfArray signature against the pinned commit (avoiding the spongeAbsorb suffix drift); proved the kernel iff, value fiber iff, byte-offset fiber iff and append/push regime classifications via stored-lane case splits, an explicit separating lane array and Array getD append/push lemmas; assembled-form compiled under lean --trust=0 and ran the proof gate.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x064155D1fAAb3c353B975bAFB5CC8a6012F2ce23"
+  },
+  "limitations": "Readout only: no statement about absorbBlock/absorbBlocks sequencing, the permutation, squeeze, padding or keccak256 digests. The classification is for the pinned laneOfArray at arbitrary lane-array size and byte offset, including offsets that are not multiples of 8, which read the containing lane exactly as pinned."
+}
