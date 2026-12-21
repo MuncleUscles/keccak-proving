@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact pad10*1 final-block frontier of the EthLib Keccak-256 sponge: byte-exact padding, weight, capacity flip (formal)",
+  "claim": "For the pinned EthLib KeccakBits keccak256 sponge (rate 1088, capacity 512), KeccakPadSponge.result proves the exact pad10*1 frontier at every message length n = msg.size, with zero candidate-defined definitions in the root statement (only upstream EthLib padding/padded/paddedBlock/messageBits/absorb/absorbAll/keccak256/squeezeBytes/index/State plus Mathlib/stdlib): the padding length is exactly 8 * (136 - n % 136) bits, the padded stream fills exactly n / 136 + 1 rate blocks (the absorbAll permutation-call census), the padding contains exactly two true bits, the final block has a true bit at position 8 * (n % 136) and at position 1087 with zeros strictly between, the final slice Hamming weight is the message tail weight plus two, absorbing the final block flips state bit (1,3,63) (linear index 1087) and leaves every capacity bit (index at least 1088) unchanged, and keccak256 msg = squeezeBytes 32 (absorbAll msg). Sharpness is wrapped in an existential: a 135-byte residue attains the shortest 8-bit padding and a 0-byte residue attains a full extra 1088-bit block of weight exactly two. This is the injective, nonzero-last-block padding frontier that the sponge indifferentiability argument consumes, specialised fully to keccak256.",
+  "novelty": "Novelty checked 2026-12-21 by GitHub PR search on MuncleUscles/keccak-proving (title and body) for sponge, indifferentiability, pad10, padding, pad10*1, unpad, padded, absorbAll, capacity collision, spongeIndiffBound, spongeTightBound, capPot, capProd, spongeExact, keccak256Cost, blockCount, KeccakBits padding/sponge/keccak256, paddedBlock, squeezeBytes, messageBits, padded injective, final block pad, 1088, Hamming weight padded, popcount pad and nonzero last block, plus a fresh recheck for KeccakPadSponge and pad10star1-final-block (0 hits); the slug is free. Nearest work: #2276 (closed) general KeccakBits pad10*1 frontier without the keccak256 byte-exact length formula, final-block positions/weight, (1,3,63) capacity flip, block census or 135/0 sharpness; #1152 (closed) single-length 64-byte Merkle encoding, Mathlib-only; #1806/#951/#1038 (closed) byte-model blockCount and #2430 (open) byte-model keccak256Cost budget; #2563/#2451/#2810/#2824 (open) lane sensitivity, small-rate collapse, combined game and unpad. The indifferentiability bound itself is already covered (#411, #2208/#2209/#2260 merged); this submission does not repeat the bound, it pins the exact padding frontier underneath it. This replaces PR #2687 (single-row chi UBCT, merit-rejected as off-scope) with an explicitly on-ladder pad10*1 keccak256 sponge theme.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2276",
+      "relationship": "Closed: general KeccakBits pad10*1 frontier (byte-bit codec, shortest padding true at both ends, absorb capacity). It does not pin the keccak256 byte-exact formula 8*(136-n%136), final-block true positions and Hamming weight, the (1,3,63) flip with capacity invariance, the finRange block census, or the 135/0 sharpness extremes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1152",
+      "relationship": "Closed: encoding of one 64-byte Merkle block, Mathlib-only at a single length. This submission is all lengths in the pinned EthLib KeccakBits model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2430",
+      "relationship": "Open: keccak256Cost budget in a byte model. This submission is the bit-level KeccakBits final-block/absorb frontier, not a cost budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+      "relationship": "Merged: sponge indifferentiability bound. This submission proves the exact injective padding frontier the bound consumes, not the bound itself."
+    },
+    {
+      "reference": "https://keccak.team/sponge_duplex.html",
+      "relationship": "Bertoni et al. define pad10*1 and the sponge indifferentiability argument needing injective padding with a nonzero last block; this submission formalizes its exact keccak256 frontier for pinned EthLib KeccakBits."
+    }
+  ],
+  "research_direction": "pad10*1 keccak256 sponge indifferentiability: exact final-block padding frontier in EthLib KeccakBits.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak pad10*1 padding and the keccak256 sponge parameters (rate 1088, capacity 512) implemented by pinned EthLib KeccakBits.",
+        "priority_evidence": "FIPS 202 published August 2015; pad10*1 is established prior art referenced for the setting."
+      }
+    ],
+    "discovery_basis": "Replacement hunt after PR #2687 (single-row chi UBCT) was merit-rejected as off-scope for the keccak-proving objective. The track objective explicitly includes pad10*1 keccak256 including tight sponge indifferentiability, so this candidate switches to that on-ladder lane and pins the exact final-block frontier: byte-exact padding length, exactly two true bits, final-block positions/weight, capacity-bit invariance under absorb, block census and both length extremes. Root statement anchors only upstream EthLib symbols plus Mathlib/stdlib (canonical 25898/32768 bytes, 0 candidate-defined definitions; triviality probe first|rfl|decide|omega|simp|simp_all|grind leaves the goal unsolved)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-pad10star1-final-block-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, pinned Mathlib and EthLib KeccakBits: check the artifact source with the bundle imports using lean --trust=0 -DwarningAsError=true; it exits 0 and #print axioms KeccakPadSponge.result reports only propext, Classical.choice, Quot.sound. Root statement references only upstream EthLib symbols plus Mathlib/stdlib (canonical 25898/32768 bytes, 0 candidate-defined definitions; triviality probe first|rfl|decide|omega|simp|simp_all|grind does not close it). Static check: pnp check research/submissions/keccak256-pad10star1-final-block-exact-frontier.json with OPEN_MATH_PROBLEM_DIR set to a keccak-proving main checkout."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD29C8D9A14baa2139C81fdBc5f458874302858C1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Novelty corpus check, theorem statement, Lean proof, canonical/triviality probe replication and submission record drafted by Muse Spark (Meta AI) for Rahadian1702. No third-party code or text reused beyond the cited upstream EthLib KeccakBits definitions."
+  },
+  "limitations": "Padding frontier only: this does not prove a sponge indifferentiability bound, a capacity-collision probability, or any permutation-round property; it pins the exact injective pad10*1 structure (length, weight, final-block positions, capacity invariance) at rate 1088 for keccak256 in the pinned EthLib KeccakBits model."
+}
