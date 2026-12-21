@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact squeeze512 frontier for EthLib Keccak: byte and bit formulas, 32-byte prefix law, and surjectivity of Trunc_512",
+  "claim": "For every EthLib Keccak state S (EthLib.Cryptography.Hash.Keccak, pinned Policy v7 stack), squeeze512_frontier proves the exact output specification of Internal.squeeze512, the Trunc_512 squeeze of Keccak-512 (d = 512 <= r = 576, so the squeeze is a single truncation with no further permutation): (1) byte formula: byte j of squeeze512 S, for j in Fin 64, equals ((S.get (j/8)) >>> (8*(j%8))).toUInt8, i.e. byte j%8 of lane j/8, least significant byte first; (2) bit formula: bit j of the squeezed output read bytewise, for j in Fin 512, equals S.bit j, bit j of the FIPS 202 state string (bit j%64 of lane j/64), so the 512 output bits are exactly the first 512 state-string bits in order; (3) prefix law, quantified bytewise: for every j in Fin 32, byte j of squeeze512 S equals byte j of squeeze256 S, so the Keccak-256 squeeze of a state is the 32-byte prefix of its Keccak-512 squeeze at every position; (4) surjectivity: every 64-byte string v is squeeze512 T for some state T, built lane by lane from v with Internal.laneAt, so the range of the squeeze is all 2^512 outputs and the squeeze loses exactly the 17 lanes past lane 7 and nothing else. Together (1)-(4) pin the squeeze map completely at byte and bit level: its values, its bit ordering against State.bit, its relation to the 256-bit squeeze, and its exact range. This is the output-side specification a Keccak-512 circuit/GKR witness layout and any digest-readout argument over the pinned sponge must match. Proof: the byte formula by 64-case reduction of the pinned vector literal against State.getD; the bit formula by byte-to-bit extraction (bit t of byte q of a lane is lane bit 8q+t); the bytewise prefix law by the Lanes4 byte formula for squeeze256 matched against the 512 byte formula at every Fin 32 position; surjectivity by laneAt reconstruction with byte recovery from lanes.",
+  "novelty": "First byte-and-bit exact specification of the pinned Internal.squeeze512 with its range: byte formula for all 64 positions, bit formula against State.bit for all 512 positions, the bytewise 32-byte prefix equality with squeeze256 (byte j equal at every j in Fin 32), and surjectivity onto every 64-byte string. Nearest neighbours state different facts: open PR #2289 classifies squeeze512 fibers (equality iff lanes 0-7 agree), its XOR homomorphism and squeeze256 refinement as an implication with a separating lane; it states no byte formula, no bit formula against State.bit, no prefix equality, and no surjectivity. Closed PR #931 states the squeeze fiber dichotomy (digest determines exactly the first 4/8 lanes) without byte/bit values, prefix law, or range. Open PR #2285 proves Keccak-512 sponge indifferentiability bounds, a security bound over the sponge, not the squeeze output spec. Closed PR #1012 censuses rate-72 absorb blocks and the 9-lane absorb / 16-lane capacity split on the input side. The bit formula is the new step: it identifies the squeezed bits with the FIPS 202 state-string bits S.bit j in order, which neither fiber statement expresses. Three-gate dedup 2026-12-19: novelty index (keccak-proving 810 rows) squeeze512/squeeze256/squeeze512_frontier all 0 hits; bricks index query squeeze512 matched 0 of 462; GitHub search squeeze512 total 4 (#2289, #931, #2285, #1012, distinguished above), theorem name squeeze512_frontier 0 hits. Slug and theorem name are unused.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2289",
+      "relationship": "Open PR, closest neighbour: exact squeeze512 fiber dichotomy (equality iff lanes 0-7 agree, seventeen lanes free), XOR homomorphism, strict squeeze256 refinement (equal 512-squeezes force equal 256-squeezes, not conversely, lane a4 separates), injectivity on the eight-lane-supported sector. It states no byte-value formula, no bit formula against State.bit, no 32-byte prefix equality, and no surjectivity. The present theorem gives the values themselves: byte j = byte j%8 of lane j/8, bit j = S.bit j for all 512 bits, byte j of squeeze512 S = byte j of squeeze256 S for every j in Fin 32, and every 64-byte string attained. Fiber facts follow from byte values but are not restated here; the bit-level FIPS ordering and exact range are the new content."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/931",
+      "relationship": "Closed uncredited PR: exact EthLib Keccak squeeze frontier in fiber form (the digest determines exactly the first 4 lanes at 256 bits and first 8 lanes at 512 bits). A fiber/determination statement only: no byte formula, no bit formula, no prefix law between the two squeezes, no surjectivity. The present result is the value-level specification from which determination facts read off, plus the bit ordering and range that the fiber form does not express."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2285",
+      "relationship": "Open PR: Keccak-512 sponge indifferentiability for EthLib (rate 576, capacity 1024, spongeIndiffBound). A sponge security bound over oracle transcripts; it does not state the squeeze output values, bit ordering, prefix law, or range proved here. Different object: security of the construction versus exact specification of its output map."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1012",
+      "relationship": "Closed PR: Keccak-512 sponge exact frontier on the input side (rate-72 pad10*1 block census, 9-lane absorb / 16-lane capacity split). Absorb-side lane accounting; the present theorem is the output side: the 64 squeezed bytes and 512 squeezed bits as functions of the final state, their prefix relation to squeeze256, and surjectivity."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "Defines the sponge squeeze (Algorithm 8 steps 7-9, Trunc_d) and the state-string bit ordering (Section 3.1.2/3.1.3) that State.bit formalizes. It gives no EthLib-level byte/bit formula, prefix law, or range statement for Internal.squeeze512; those exact pinned-function facts are the new content."
+    }
+  ],
+  "research_direction": "Keccak sponge squeeze exact-spec: squeeze512 byte/bit formulas, squeeze256 prefix law and surjectivity over EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2289",
+        "title": "Exact squeeze512 fiber dichotomy for EthLib Keccak: first eight lanes iff, XOR homomorphism, strict squeeze256 refinement",
+        "relationship": "Fiber/XOR/refinement classification of squeeze512 without byte or bit values; the present result supplies the byte formula, the State.bit bit formula, the prefix equality, and surjectivity.",
+        "priority_evidence": "PR #2289 open at dedup time 2026-12-19; its statement was read in full and distinguished clause by clause.",
+        "authors": [
+          "MuncleUscles contributors"
+        ]
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "relationship": "Defines the sponge squeeze Trunc_d and the state-string bit ordering behind State.bit.",
+        "priority_evidence": "FIPS 202, published 2015.",
+        "authors": [
+          "NIST"
+        ]
+      }
+    ],
+    "discovery_basis": "Target selected 2026-12-19 after the reserve4 scan candidate (Internal.squeezeBytes) was found absent at the policy pin EthLib@212d502f (Shake module added later), so the target was rebuilt on pinned declarations Internal.squeeze512/squeeze256/State.bit, verified signature-identical between 212d502f and local EthLib HEAD. Three-gate dedup 2026-12-19: novelty_index.db keccak-proving 810 rows, squeeze512/squeeze256/squeeze512_frontier 0 hits (DB-wide squeeze hits are other-track WHIR/sponge records); pnp bricks --track keccak-proving --query squeeze512 matched 0 of 462; GitHub search repo:MuncleUscles/keccak-proving squeeze512 total 4 (#2289 open fiber dichotomy, #931 closed fiber, #2285 open indifferentiability, #1012 closed absorb census), theorem-name search squeeze512_frontier 0. Numerics: Python model of the pinned definitions, 500 random states verify byte formula, bit formula, prefix law, and laneAt surjectivity construction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-squeeze512-frontier.json",
+    "reproduce": "Lean 4.36.0 (Policy v7 keccak-proving stack, EthLib pinned at 212d502f; the declarations used are signature-identical at the local EthLib checkout). Artifact source with imports [EthLib.Cryptography.Proofs.Hash.Keccak.State, Mathlib.Tactic.FinCases, Mathlib.Tactic.IntervalCases, Mathlib.Data.Fintype.Card] compiles with lake env lean --trust=0 exit 0 (state/wave4-squeeze512-008.log); #print axioms KeccakSqueeze512.squeeze512_frontier = [propext, Classical.choice, Quot.sound] via proof_gate assembled compile; no sorry/admit/native_decide/bv_decide. Numerics cross-checked in Python from the pinned definitions: 500 random states verify the byte formula, the 512-bit formula against State.bit, the 32-byte prefix law, and the laneAt surjectivity construction."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x183D76A7882334550E80f3A09E54b27306e800F6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Selected the target after rejecting the squeezeBytes scan candidate as absent at the EthLib policy pin, then ran the three dedup gates (novelty index, bricks, GitHub by title and theorem name) and read competitor PR #2289 in full to delimit the new clauses. Formalized in Lean 4.36 over pinned Internal.squeeze512/squeeze256/State.get/State.bit: byte formula by 64-case reduction of the pinned vector literal, bit formula by byte-to-bit extraction against State.bit, prefix law via the Lanes4 byte formula for squeeze256, surjectivity by Internal.laneAt reconstruction with byte recovery. Cross-checked all four clauses in Python on 500 random states."
+  },
+  "limitations": "Scope is the single-block squeeze output map of Keccak-512 (d = 512 <= r = 576): the theorem specifies Internal.squeeze512 completely (byte values, bit ordering, prefix relation to squeeze256, exact range) but does not price AND gates or permutation calls, does not prove absorb/padding correctness of keccak512, and does not classify longer squeezes, which would need further permutations past 64 bytes. Fiber/determination consequences (which lanes the digest determines) are deliberately not restated: they are the subject of PRs #931/#2289, and the present clauses are the value-level facts (bytes, bits, prefix, range) those statements do not express. Surjectivity is over the full 25-lane EthLib State; the witness state zeroes lanes 8-24."
+}
