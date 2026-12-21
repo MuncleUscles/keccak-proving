@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "ENS namehash: 2 permutations per label, 4 for second-level .eth names, 254-permutation DNS-wire ceiling",
+  "claim": "Contribution.result prices the ENS namehash recursion of EIP-137 at the pinned EthLib keccak256 parameters (RATE_256 = 136, blockCount, keccakF, chi): the root node is the 32-byte zero word, and each label contributes its labelhash keccak256(label) plus one node step keccak256(parentNode || labelhash) over an exactly 64-byte preimage. The node preimage is one pad10*1 block with 72 padding bytes, and under the deployed DNS label limit of 63 bytes every labelhash is also a single block, so a name of depth d costs exactly 2*d permutations (ensPerms). In the XOR-AND straight-line model (affine/XOR free, fanout free) a permutation whose input state bits cost k gates, read through m bits, costs at most k + 36800 + m AND gates (23 full rounds plus the final readout, lambda affine, iota constant), so one permutation read through the 256-bit digest costs at most 37,056 AND gates and the 256-bit final chi readout is exact at 256 AND gates, no cancellation, by the second-difference rank argument at the 256 neighbour pairs. A second-level .eth name (two labels, TLD label length 3, second-level label at most 63 bytes) costs exactly 4 permutations: per-permutation budgets summing to 148,224 AND gates. Under the DNS wire limit of 255 octets with labels of 1 to 63 bytes, the depth is at most 127, so no deployed ENS name costs more than 254 permutations or a 9,412,224-AND per-permutation budget.",
+  "novelty": "No prior piece prices ENS namehash: title and claim searches across the credited corpus (542 pieces) and open-PR searches for namehash, labelhash, ENS and EIP-137 return no hits. Prior work prices one permutation read through 256 bits and the generic n-block ladder; none composes the recursive label/node double hash, none proves the exact 2-permutations-per-label schedule under the 63-byte DNS label limit, and none derives the 127-depth / 254-permutation ceiling from the 255-octet DNS wire limit. The object is the deployed EIP-137 recursion at its real parameters, including the 64-byte node preimage and the second-level .eth case.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "One permutation read through the full 256-bit digest costs 37,056 AND gates with an exact 256-gate last layer. Here that per-permutation price is composed over the ENS namehash recursion: 2 permutations per label, 4 for a second-level .eth name, at most 254 under the DNS wire limit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/75",
+      "relationship": "Generic n-block pad10*1 ladder. Here the block counts are fixed by the deployed ENS parameters: 64-byte node preimages and at most 63-byte labels are always single-block, giving an exact depth-linear schedule instead of a generic ladder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/156",
+      "relationship": "Exact 160-AND readout of one chi layer for an Ethereum address. Here the readout is the full 256-bit node/labelhash digest width, exact by the same second-difference method, composed into the recursive namehash budget."
+    }
+  ],
+  "research_direction": "keccak: ENS namehash recursive label/node schedule, depth and DNS-wire permutation ceiling.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-137",
+        "title": "EIP-137: Ethereum Domain Name Service - Specification",
+        "authors": [
+          "Nick Johnson"
+        ],
+        "priority_evidence": "EIP-137 defines namehash recursively: namehash('') is 32 zero bytes and namehash(label.rest) = keccak256(namehash(rest) || keccak256(label)).",
+        "relationship": "Defines the deployed recursive label/node double-hash priced here."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc1035",
+        "title": "RFC 1035: Domain Names - Implementation and Specification",
+        "authors": [
+          "P. Mockapetris"
+        ],
+        "priority_evidence": "RFC 1035 limits labels to 63 octets and a full domain name to 255 octets in wire format.",
+        "relationship": "Supplies the deployed label-length and wire-length limits behind the 2-per-label schedule and the 127-depth ceiling."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015.",
+        "relationship": "Defines Keccak-f[1600], the sponge construction and pad10*1 padding; the Lean statement anchors to the pinned EthLib keccak256, RATE_256, blockCount, keccakF and chi."
+      }
+    ],
+    "discovery_basis": "Read the EIP-137 namehash recursion: each label needs a labelhash of the label bytes and a node hash of the 64-byte parent-node||labelhash preimage. At rate 136 the 64-byte node preimage is one block with 72 padding bytes, and the 63-byte DNS label limit makes every labelhash one block too, so the schedule is exactly 2 permutations per label; the 255-octet wire limit caps depth at 127 and permutations at 254. Collision checked against credited corpus and open PRs (namehash, labelhash, ENS, EIP-137: no hits)."
+  },
+  "attribution": {
+    "contributions": "Formalized the ENS namehash permutation schedule, 63-byte label and 255-octet wire frontiers, exact 256-AND digest readout, 148,224-AND second-level .eth budget and 254-permutation ceiling in Lean 4.36.0 against pinned EthLib.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The schedule prices label byte-lengths under the DNS limits (labels 1-63 bytes, wire at most 255 octets); ENS name normalization (UTS-46/ENSIP-15) and resolver/registry contract logic are not modeled. Budgets are composed per permutation in the XOR-AND model and are not the unrestricted multiplicative complexity of namehash. Collision resistance of the node assignment itself is not claimed.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-ens-namehash-recursive-budget.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
