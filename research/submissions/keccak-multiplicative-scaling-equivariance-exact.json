@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact multiplicative-scaling equivariance frontier of EthLib Keccak: pi always, chi iff m = 0 or a power of two, theta/rho/lambda iff m = 0 or 1 (formal)",
+  "claim": "One theorem, Contribution.keccakMultiplicativeScaling_equivariance_exact, classifies exactly which uniform multiplicative lane scalings are symmetries of the pinned EthLib Keccak step mappings. For a constant m : UInt64, scale m A is the state obtained by multiplying every one of the 25 lanes of A by m modulo 2^64, anchored in EthLib.Cryptography.Hash.Keccak.theta/rho/pi/chi/lambda themselves. Then scale m commutes with pi for every m, since pi only permutes lanes; it commutes with chi if and only if m = 0 or m is a power of two, UInt64.ofNat (2^k) for some k < 64; and it commutes with theta, with rho, and with the linear layer lambda = pi after rho after theta if and only if m = 0 or m = 1. So chi, the only nonlinear step, admits exactly the shift scalings as multiplicative symmetries, because multiplication by 2^k is a left shift and shifts distribute over the bitwise xor/and/not of chi, while every other nonzero multiplier has two set bits and is exposed by a one-row witness; but theta, rho, and lambda admit no nontrivial multiplicative symmetry at all, since their rotation by 1 does not commute with any shift. Necessity for chi: if m is nonzero and not a power of two it has set bits i < j, and the state with lane 1 equal to 2^(j-i), lane 2 equal to 1, and lane 0 equal to 0 forces m = (~~~(m * 2^(j-i))) &&& m, whose bit j is false while bit j of m is true. Necessity for theta, rho, and lambda all reduce to the one-lane equation rotl (m * x) 1 = m * rotl x 1 for every x, whose x = 2^63 case gives m = m &&& 1.",
+  "novelty": "GitHub issue/PR title search in MuncleUscles/keccak-proving: 'multiplicative scaling in:title', 'scaling equivariance in:title', and 'multiplying lanes in:title' return nothing, and 'lane multiplication in:title' returns only rho as multiplication by 2^offset modulo m (PR #3246, a modulus classification, not a lane scaling) and a lane-transpose Hadamard packing. Additive-translation equivariance (PR #3477, open) adds a constant to every lane and finds no nonzero symmetry of chi/theta/rho/lambda; here multiplication modulo 2^64 has the opposite chi outcome, since the shift multipliers 2^k do commute with chi. Lane-mask equivariance (PR #3338, open) xors a constant mask into lanes, AND-mask equivariance (PR #3383, open) projects lanes by bitwise AND, and slice-permutation equivariance (PR #3372, open) permutes bit positions within lanes; none multiplies lane values. No prior result classifies, for an arbitrary multiplier m, exactly when multiplying every lane by m commutes with theta, rho, pi, chi, and lambda; the carry interaction that kills every multiplier with two set bits at chi, while pure shifts survive chi but die at the rotation by 1 in theta/rho/lambda, is the new mechanism.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3477",
+      "relationship": "Additive-translation equivariance frontier (open): adding a constant c to every lane commutes with pi always and with chi/theta/rho/lambda iff c = 0. Addition modulo 2^64; here multiplication modulo 2^64, where chi instead admits every shift multiplier 2^k and only theta/rho/lambda collapse to m = 0 or 1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3338",
+      "relationship": "Lane-mask equivariance frontier (open): xoring a constant mask into lanes commutes with chi/pi always and with theta/rho iff the mask is constant. An xor translation with no carries; here arithmetic multiplication, whose carries exclude every multiplier with two set bits from commuting with chi."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3383",
+      "relationship": "AND-mask equivariance frontier (open): projecting lanes by bitwise AND against the step mappings. A bitwise projection; here multiplication by a constant, classified exactly for each step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3372",
+      "relationship": "Slice-permutation equivariance (open): a uniform permutation of the 64 slice indices commutes with chi/pi always and with theta/rho/lambda iff it is a rotation. A bit-position permutation; here an arithmetic scaling of lane values, where the surviving chi symmetries are the shifts, not the rotations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3246",
+      "relationship": "Keccak rho is multiplication by 2^offset modulo m on every lane iff m divides 2^64-1: a classification of moduli under which rotation becomes multiplication. Here the modulus is fixed at 2^64 and the multiplier itself is classified against theta, rho, pi, chi, and lambda."
+    }
+  ],
+  "research_direction": "Exact multiplicative-scaling equivariance of EthLib Keccak: pi always, chi iff m = 0 or a power of two, theta/rho/lambda iff m = 0 or 1.",
+  "provenance": {
+    "discovery_basis": "GitHub PR-title searches: 'multiplicative scaling', 'scaling equivariance', and 'multiplying lanes' in title return nothing and 'lane multiplication' returns only a modulus classification and a Hadamard packing, so the classification of uniform modulo-2^64 multiplicative lane scalings against the step mappings is unoccupied; nearest neighbours are additive-translation, lane-mask, AND-mask, and slice-permutation equivariance, none of which multiplies lane values. Mechanism: pi permutes lanes so any m commutes; multiplication by 2^k is a left shift, which distributes over the bitwise operations of chi, and any other nonzero m has two set bits i < j exposed by the witness lane 1 = 2^(j-i), lane 2 = 1 at chi lane 0; theta, rho, and lambda each reduce on a one-lane state to rotl (m * x) 1 = m * rotl x 1 for all x, whose x = 2^63 case forces m = m &&& 1, since rotation by 1 does not commute with any nontrivial shift or carry pattern.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "NIST"
+        ],
+        "priority_evidence": "FIPS 202 section 3.2 defines the five step mappings theta, rho, pi, chi, iota on the 5x5x64 state whose multiplicative-scaling symmetries are classified here.",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Definitions of the Keccak step mappings and lane coordinates; no multiplicative-scaling equivariance classification there.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-multiplicative-scaling-equivariance-exact.json",
+    "reproduce": "Lean 4.36.0; compile bundle with listed imports (EthLib.Cryptography.Proofs.Hash.Keccak.Steps, EthLib.Cryptography.Proofs.Hash.Keccak.Permutation) in ethlib-root, lake env lean --trust=0 exit 0, no warnings, #print axioms exactly propext/Classical.choice/Quot.sound; source 13597 bytes; pnp check syntax-pass, estimatedStatementBytes 2945."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0d6979c704E3DAC45dd459dF5Dc56ab6c18c1Ed2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Searched PR titles for multiplicative scaling, lane multiplication, scaling equivariance, multiplication, scaling, scalar, equivariance, centralizer, and power of two (no lane-multiplication scaling classification; nearest are additive-translation equivariance, lane-mask equivariance, AND-mask equivariance, slice-permutation equivariance, and rho as multiplication modulo m), selected the exact classification of uniform modulo-2^64 multiplicative lane scalings commuting with each EthLib Keccak step mapping, proved pi commutation lane by lane, chi sufficiency for powers of two bit by bit since multiplication by 2^k is a left shift, chi necessity by the two-set-bits witness with lane 1 = 2^(j-i) and lane 2 = 1, theta/rho/lambda necessity by reducing each to rotl (m * x) 1 = m * rotl x 1 via a one-lane state and reading the x = 2^63 case as m = m &&& 1, and verified locally."
+  },
+  "limitations": "One uniform multiplier applied to every lane only: per-lane multipliers are not classified. The iota step is not classified here: commutation of scale m with iotaWith rc depends on the pair (m, rc), including the exceptional odd multipliers at rc = 2^63, a separate analysis. Commutation with a full round or with keccakF is not classified; the steps theta, rho, pi, chi, and the linear layer lambda are."
+}
