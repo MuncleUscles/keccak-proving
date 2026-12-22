@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact AND frontier for Keccak chi cross-layer triple orbit sums: two mixed-layer triple orbits cost three gates",
+  "claim": "Contribution.result proves the exact total multiplicative (AND-gate, affine/XOR free, counted from the raw row input x) complexity of two cyclic cross-layer triple orbit sums of Keccak chi on one row over GF(2), anchored to the pinned EthLib Keccak chi step by its a0 equation (chi A).a0 = A.a0 xor ((not A.a1) and A.a2). Writing y for the first chi output row and z for the second-iterate output row, the orbit sum over i of y_i*y_{i+1}*z_{i+1} and the orbit sum over i of y_i*y_{i+2}*z_{i+4}, each of weight 6, each cost exactly three AND gates: each has an explicit three-gate circuit, and neither is computable with two gates, since each has ANF coefficient 1 on x0*x1*x2*x3 while two-gate circuits have vanishing quartic coefficients. Mixing first- and second-iterate bits in one triple conjunction orbit does not raise the price above the three-gate frontier of one-layer triple orbits, even though the priced parities are quartic and are not affine copies of any one-layer or second-iterate orbit sum.",
+  "novelty": "Prior chi AND work prices orbit sums within one layer: adjacent and gap triple conjunction orbits of one chi layer (credited PR #2737), adjacent-difference orbits (credited PR #3199), distance-two pair and gap triple orbits of the second iterate (open PR #3317), single output pair products (credited PR #2074), input-weighted pair orbits (rejected PR #2856) and single input-output cross products (rejected PR #2702). Two-layer work prices masked second-iterate readouts (open PR #1227) and whole parallel second-iterate rows jointly (open PR #909), never scalar orbit sums mixing bits from both layers in one conjunction. Searches find no cross-layer triple orbit pricing: 'cross-layer triple orbit' and 'crossTrip' have no hits. The priced functions have weight 6 with quartic ANF terms and are not affine-equivalent to the one-layer triple, difference, or second-iterate orbits priced before, checked by ANF comparison over all 32 row inputs.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited PR #2737: exact AND frontier for Keccak chi triple-orbit sums",
+      "relationship": "Prices adjacent and gap triple conjunction orbits within one chi layer at three gates. Here each conjunction mixes two first-iterate bits with one second-iterate bit, summed over all five rotations."
+    },
+    {
+      "reference": "keccak-proving credited PR #3199: exact AND frontier for Keccak chi adjacent-difference orbit sums",
+      "relationship": "Prices orbit sums of products of adjacent differences of one-layer output bits. Here cross-layer triple conjunctions are priced; no difference function is repriced."
+    },
+    {
+      "reference": "keccak-proving open PR #3317: exact AND frontier for Keccak chi second-iterate orbit sums (same author)",
+      "relationship": "Prices pair and triple orbits formed entirely from second-iterate bits. Here the conjunctions mix first- and second-iterate bits; no pure second-iterate orbit is repriced."
+    },
+    {
+      "reference": "keccak-proving credited PR #2074: exact AND frontier for Keccak chi pair-product readouts",
+      "relationship": "Prices single conjunctions of two one-layer output bits. Here triple conjunctions across two layers are summed over all rotations."
+    },
+    {
+      "reference": "keccak-proving open PR #1227: exact AND frontier for masked second-iterate and inverse Keccak chi readouts",
+      "relationship": "Prices masked single readouts of chi^2 and inverse-chi components. Here scalar cyclic orbit sums mixing both layers are priced exactly; no masked readout is claimed."
+    },
+    {
+      "reference": "keccak-proving open PR #909: exact two-layer AND complexity of all parallel second Keccak chi iterate rows with cross-row sharing",
+      "relationship": "Prices whole parallel chi^2 rows jointly with sharing across rows. Here two scalar cross-layer orbit parities of one row are priced individually from the raw input, with no sharing or joint row claim."
+    },
+    {
+      "reference": "keccak-proving PR #2856: exact AND frontier for Keccak chi input-weighted pair-orbit sums (rejected)",
+      "relationship": "Priced pair orbits of one-layer bits weighted by raw input bits. Here the third factor is a second-iterate output bit, not a raw input bit, and the pair factors are first-iterate bits."
+    },
+    {
+      "reference": "keccak-proving PR #2702: exact AND frontier for Keccak chi input-output cross-product readouts (rejected)",
+      "relationship": "Priced single-rotation products of an input bit with an output bit. Here triple conjunctions of output bits from two layers are summed over all five rotations."
+    }
+  ],
+  "research_direction": "keccak: exact AND-gate frontier of cyclic orbit-sum readouts mixing first- and second-iterate chi bits, by factor pattern and offset.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its chi step (Algorithm 4), whose first- and second-iterate bits are mixed in the orbit sums priced here; the Lean statement anchors to the pinned EthLib chi declaration.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "ANF computation over the 32 row inputs classified cyclic orbit sums of triple conjunctions mixing first-iterate (y) and second-iterate (z) bits: the adjacent-pair pattern y_i*y_{i+1}*z_{i+1} and the distance-two pattern y_i*y_{i+2}*z_{i+4} are quartic of weight 6 with unit x0*x1*x2*x3 coefficient and are not affine-equivalent to any one-layer triple, difference, or second-iterate orbit sum, while most sibling mixed patterns collapse to degree at most three or to affine copies and were discarded. Each priced orbit admits an explicit three-gate circuit found by SAT solving over the circuit parameters and verified on all 32 inputs. Lower bounds are ANF-coefficient obstructions proved by Mobius inversion over subcubes: two-gate circuits have no quartic coefficients. Formalized in Lean over ZMod 2 with the pinned EthLib Keccak chi anchor; finite checks are only over the 32 row inputs and 5 positions. Duplication checked against research-branch submissions (slug 404 for both files), PR search ('cross-layer triple orbit'/'crossTrip' no hits) and own open PRs (#3317 pure second-iterate orbits); distinct from credited one-layer triple/difference orbits, masked chi^2 readouts, joint two-layer row complexity, input-weighted pair orbits and single cross products."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-cross-layer-triple-orbit-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed imports (Mathlib + EthLib.Cryptography.Hash.Keccak), lean --trust=0; audit Contribution.result axioms: propext, Classical.choice, Quot.sound only; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x117287C246f2Db1dE3c521F6675f8c6268cE1aA6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of research submissions and PR titles; ANF computation and SAT circuit search; exact cross-layer orbit classification; Lean formalization with ANF-coefficient lower bounds; submission record drafting."
+  },
+  "limitations": "Two cyclic cross-layer triple orbit sums of one chi row (adjacent first-iterate pair times second-iterate bit, and distance-two first-iterate pair times second-iterate bit) priced exactly at three gates in total gates from the raw input with affine/XOR free. Other mixed patterns (most collapse to degree at most three or affine copies of one-layer orbits), higher iterates, and joint orbit sums across rows are not priced here."
+}
