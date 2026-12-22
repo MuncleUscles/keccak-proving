@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak"
+  ],
+  "source": "namespace PiBoundary\nopen EthLib.Cryptography.Hash\ndef l(A:Keccak.State)(i:Nat):UInt64:=[A.a0,A.a1,A.a2,A.a3,A.a4,A.a5,A.a6,A.a7,A.a8,A.a9,A.a10,A.a11,A.a12,A.a13,A.a14,A.a15,A.a16,A.a17,A.a18,A.a19,A.a20,A.a21,A.a22,A.a23,A.a24].getD i 0\ndef N(i:Nat):Nat:=i%25\ndef s(i:Nat):Nat:=[0,6,12,18,24,3,9,10,16,22,1,7,13,19,20,4,5,11,17,23,2,8,14,15,21].getD i 0\ntheorem src : ∀ A, ∀ i<25, l (Keccak.pi A) i=l A (s i) := by\n  intro A i hi\n  have h:i=0∨i=1∨i=2∨i=3∨i=4∨i=5∨i=6∨i=7∨i=8∨i=9∨i=10∨i=11∨i=12∨i=13∨i=14∨i=15∨i=16∨i=17∨i=18∨i=19∨i=20∨i=21∨i=22∨i=23∨i=24:=by omega\n  rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> rfl\ntheorem rate : ∀ i<17, 17≤s i↔i=3∨i=4∨i=9∨i=13∨i=14 := by decide\ntheorem cap : ∀ i<25, 17≤i→(s i<17↔i=17∨i=20∨i=21∨i=22∨i=23) := by decide\ntheorem stay : ∀ i<25, (i<17↔s i<17)↔i≠3∧i≠4∧i≠9∧i≠13∧i≠14∧i≠17∧i≠20∧i≠21∧i≠22∧i≠23 := by decide\ntheorem inj : ∀ i<25, ∀ j<25, s i=s j→i=j := by decide\ntheorem result:(∀ A i,l (Keccak.pi A) (N i)=l A (s (N i)))∧(∀ i,N i<17→(17≤s (N i)↔N i=3∨N i=4∨N i=9∨N i=13∨N i=14))∧(∀ i,17≤N i→(s (N i)<17↔N i=17∨N i=20∨N i=21∨N i=22∨N i=23))∧(∀ i,(N i<17↔s (N i)<17)↔N i≠3∧N i≠4∧N i≠9∧N i≠13∧N i≠14∧N i≠17∧N i≠20∧N i≠21∧N i≠22∧N i≠23)∧(∀ i j,s (N i)=s (N j)→N i=N j):=by\n  have h25:∀ n,N n<25:=fun n=>Nat.mod_lt n (Nat.zero_lt_succ 24)\n  exact ⟨fun A i=>src A (N i) (h25 i),fun i hi=>rate (N i) hi,fun i hi=>cap (N i) (h25 i) hi,fun i=>stay (N i) (h25 i),fun i j h=>inj (N i) (h25 i) (N j) (h25 j) h⟩\nend PiBoundary\n",
+  "theorem": "PiBoundary.result",
+  "dependencies": []
+}
