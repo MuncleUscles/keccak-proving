@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak.State"
+  ],
+  "source": "namespace Contribution\nopen EthLib.Cryptography.Hash.Keccak\ndef step (A : State) (ir : Nat) : State :=\n  if h : ir < ROUNDS then round ⟨ir, h⟩ A else A\ndef kf (A : State) : State := (List.range ROUNDS).foldl step A\ndef wtAux : Nat -> Nat -> Nat\n  | 0, _ => 0\n  | _ + 1, 0 => 0\n  | n + 1, m => 1 + wtAux n (Nat.land m (m - 1))\ndef profile (lane : Nat) : List Nat :=\n  let B := kf (State.xorLane State.zero lane 1)\n  let C := kf State.zero\n  let ws := (List.range LANES).map\n    fun i => wtAux 64 (B.getD i ^^^ C.getD i).toNat\n  [ws.sum, ws.foldl min 64, ws.foldl max 0]\ndef expected : List (List Nat) :=\n  [\n   [779,25,41],[799,24,39],[798,23,40],[794,24,39],[831,26,39],\n   [822,27,40],[814,24,40],[777,24,38],[804,24,40],[783,22,43],\n   [824,25,43],[802,25,40],[798,22,39],[788,25,38],[761,24,39],\n   [818,25,44],[827,26,41],[843,23,42],[803,24,42],[760,22,36],\n   [768,21,43],[790,24,43],[817,27,41],[793,26,40],[817,27,37]]\nset_option maxRecDepth 100000 in\ntheorem checkAll : (List.range LANES).all\n    (fun lane => decide (profile lane = expected.getD lane [])) = true := rfl\ntheorem result (lane : Fin LANES) :\n    profile lane.val = expected.getD lane.val [] := by\n  have h := List.all_eq_true.mp checkAll lane.val\n    (List.mem_range.mpr lane.isLt)\n  exact of_decide_eq_true h\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
