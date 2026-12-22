@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib xorByteArray frontier: byte formula, involution, identity/commutation iff, xorBytes pack bridge (formal)",
+  "claim": "XorByteFrontier.result proves, anchored to the pinned EthLib Base.Bytes byte-XOR primitives xorByteArray/xorBytes/packBytes/byteAtOrZero (import EthLib.Base.Bytes) -- byteAtOrZero is the zero-extended byte reader the Keccak sponge lane reader is built on -- the exact frontier of untyped byte-string XOR for arbitrary ByteArrays a and b, with zero candidate-defined declarations in the root statement. The result keeps the first length, (xorByteArray a b).size = a.size, and its byte at every index j is exactly byteAtOrZero a j ^ byteAtOrZero b j when j < a.size and 0 otherwise, so bytes of b at or past a.size are invisible and no byte past a.size is ever produced. XORing the same b a second time is an involution recovering a exactly, for every pair of lengths. It is the identity on a if and only if every byte of b below a.size is zero (bytes of b past a.size do not matter). It commutes, xorByteArray a b = xorByteArray b a, if and only if a.size = b.size: unequal lengths can never commute because each side keeps its first length. Finally the typed and untyped operations agree exactly: for vectors v w of any length n, packBytes (xorBytes v w) = xorByteArray (packBytes v) (packBytes w).",
+  "novelty": "First exact frontier for EthLib xorByteArray/xorBytes in this track: fresh searches 2026-12-23 found xorByteArray and xorBytes absent from the 688 credited research slugs, from all 338 open PR titles, from PR search (0 hits each) and from the live bricks index (649 keccak bricks, 0 symbol matches each). The sharp content is the length asymmetry frontier: the second operand is read zero-extended through byteAtOrZero but truncated to the first length, which makes involution hold for all lengths while commutation holds exactly at equal lengths and identity depends only on the bytes of b below a.size. This is distinct from the exactBytes?/packBytes/readBytes size-gate frontier, from lane-level xorLane/xorBlockByte absorb frontiers (25-lane state, rate lanes), and from serialization conformance results that use absorb XOR only as one component. Root statement anchored at pinned EthLib xorByteArray/xorBytes/packBytes/byteAtOrZero with zero candidate-defined declarations.",
+  "prior_art": [
+    {
+      "reference": "open PR #3530 (exact EthLib exactBytes?/packBytes/readBytes frontier)",
+      "relationship": "Size-gated conversion between ByteArray and Vector UInt8 n. Here the XOR operations xorByteArray/xorBytes themselves: byte formula, involution, identity/commutation iff and the packBytes bridge between typed and untyped XOR."
+    },
+    {
+      "reference": "closed PR #929 (exact EthLib Keccak xorBlockByte absorb frontier)",
+      "relationship": "One byte XORed into a 25-lane Keccak state at a rate position, dropped iff its lane is outside the rate. Here whole byte strings of arbitrary length: truncation is to the first operand's length, with commutation iff lengths are equal."
+    },
+    {
+      "reference": "closed PR #2730 (EthLib Keccak State.xorLane sequential composition frontier)",
+      "relationship": "Same-lane merge and distinct-lane commutation for lane XOR inside the state. Here byte-string XOR outside the state, where commutation fails exactly when lengths differ."
+    },
+    {
+      "reference": "closed PR #697 (Keccak-f[1600] state serialization conformance)",
+      "relationship": "25-lane/200-byte packing with absorb XOR and squeeze as components. Here no state or packing layout: the exact algebra of the underlying byte-XOR primitive for all lengths."
+    }
+  ],
+  "research_direction": "EthLib byte-XOR primitive: exact xorByteArray/xorBytes length-asymmetry frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-23 via GitHub API and pnp bricks: research tree 688 credited submissions and 338 open PR titles, xorByteArray/xorBytes zero hits; PR search xorByteArray (0) and xorBytes (0); bricks live index 649 keccak bricks, 0 symbol matches each; nearest #3530/#929/#2730/#697 distinguished. Protocol pin da044c0f7b80e61da5d03305fd5391083ab82a94, policy sha256 cd01845e6b488e69eead4c5a70610d00a97b0235ec6b57873ded7290c9ee285c per main .open-math/open.json checked 2026-12-23, pin unchanged; changelog latest 2026-12-21 verified-wasm, no new keccak rule."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-ethlib-xor-byte-array-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-ethlib-xor-byte-array-exact-frontier.json; artifact is a version-2 bundle with imports [EthLib.Base.Bytes], source with no import lines, theorem XorByteFrontier.result. Locally verified with Lean 4.36.0 --trust=0 exit 0 in hosted assembly form (import lines + source), axioms only propext/Quot.sound, no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xeD8989de283357ccf9E84eeAd43F0952ddb6Ab92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "The contributor (AI-assisted, model muse-spark) identified the exact length-asymmetry frontier of EthLib xorByteArray -- byte formula with truncation to the first length, involution at all lengths, identity iff b vanishes below a.size, commutation iff lengths are equal, and the packBytes/xorBytes bridge -- and proved it in Lean anchored at pinned EthLib Base.Bytes with zero candidate-defined declarations in the root statement."
+  },
+  "limitations": "Only the byte-XOR primitives xorByteArray/xorBytes and their packBytes bridge are classified, for arbitrary ByteArray lengths. Lane-level absorb XOR (xorLane/xorBlockByte/absorbBlock), sponge padding and any Keccak-f[1600] circuit or security bound are not classified. It is not a milestone claim."
+}
