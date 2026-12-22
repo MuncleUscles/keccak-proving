@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND split-decoder exchange frontier: two subword holders exchanging s and t bits both recover iff a+b, a+t and b+s cover k",
+  "claim": "For packed Keccak chi AND channels split between two decoders -- two arbitrary encoder pairs producing packed subwords chiAnd (phiA u) (gammaA v) of width a and chiAnd (phiB u) (gammaB v) of width b, held by two decoders who simultaneously exchange one message each, alpha sending s bits computed from the first subword and beta sending t bits computed from the second, after which both decoders recover chiAnd u v, the first from its subword and beta's message and the second from its subword and alpha's message, where chiAnd is defined lane-wise from EthLib Keccak chi (lane 0 of chi with lane 1 the complement of u i and lane 2 equal to v i, so chiAnd u v is the coordinatewise AND) -- such a split-decoder packing exists if and only if k <= a + b, k <= a + t and k <= b + s. Probing with v = 1 makes the pair of subwords, the first subword together with the t-bit message, and the second subword together with the s-bit message each determine u, so counting gives the three inequalities: total packed width and each decoder's view-plus-message must each cover all k channels, and simultaneous exchange cannot beat either count. The bounds are sharp: the first subword carries the first a channels of chiAnd u v and the second carries the last b channels, together covering all channels exactly when a + b >= k, while the t-bit message forwards the channels the first decoder misses and the s-bit message forwards the channels the second decoder misses, with no linearity, affinity or weight assumption on the encoders.",
+  "novelty": "First split-decoder exchange packing frontier for diagonal Keccak chi AND channels on this track: global five-track PR and code searches for the theorem name, ChiPackSplit, 'split decoder exchange', 'simultaneous exchange decoder' and 'distributed decoder' hit nothing on this track, and the global bricks ledger has no split-decoder entry. The nearest neighbours price a one-sided s-bit side label added to a single width-d product at k <= d + s (#3146, closed), exchange two opened bits each way between XOR-share holders under privacy for one chi bit (#3334, closed), certify through one coordinate with sound-or-fail decoding (#3360, merged, credited 475 points, same author), share one encoder pair and decoder across the AND and OR combiners at width 2k (#3379, open, same author), survive arbitrary replacement of one of three packed replicas at replica width k (#3417, open, same author), recover exactly from a single uncorrupted packed word at width k with permutation rigidity (#3204, merged, credited 475 points, same author), repair one erased packed coordinate at width k+1 (#2998, merged, credited 1200 points, same author), or tolerate an unknown global mask flip at width k+1 (#2140, closed); here the packed product is split into two subwords held by two decoders, each message is computed only from the sender's subword, both decoders must recover after one simultaneous exchange, and the exact frontier is the three covering inequalities k <= a + b, k <= a + t and k <= b + s, with chiAnd anchored in EthLib chi inside the core ChiPackSplit definition.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3146, list-decodable RMFE side-label threshold (closed)",
+      "relationship": "A single width-d encoded product plus an s-bit side label recovers the product iff k <= d + s, the label being an arbitrary function of the operands. Here there are two packed subwords held by two decoders, each message is computed only from the sender's own subword, both decoders must recover, and the frontier is three covering inequalities in the two widths and two message sizes."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3334, secret-sharing frontier of one chi AND channel (closed)",
+      "relationship": "Two XOR-share holders simultaneously exchange messages over an alphabet of size four under support privacy to output shares of one chi bit. Here there is no privacy requirement and no shares: two decoders hold packed AND subwords of k channels, exchange s and t bits computed from their own subwords, and both must recover the full chiAnd vector."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3360, chi AND sound-or-fail single-coordinate frontier (merged, credited 475 points, same author)",
+      "relationship": "One AND-combined packed coordinate with a decoder that may declare failure but never errs certifies at most 2^(k+1)-1 operand pairs. Here recovery is exact for all pairs by both of two decoders after a simultaneous bounded exchange, and the measured resources are the two subword widths and two message sizes."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3379, chi AND dual-combiner packing frontier (open, same author)",
+      "relationship": "One arbitrary encoder pair and one decoder recover chiAnd under both the AND and OR combiners at exact width 2k. Here there are two encoder pairs producing two subwords for two decoders, the combiner is AND alone, and the decoders exchange bounded messages computed from their own subwords."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3417, chi AND Byzantine triple-replica packing frontier (open, same author)",
+      "relationship": "Three packed replicas survive arbitrary replacement of any one replica at exact replica width k. Here nothing is corrupted: two subwords are split between two decoders who exchange bounded messages, and both must recover, giving the three covering inequalities."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3204, chi AND nonlinear encoder frontier (merged, credited 475 points, same author)",
+      "relationship": "Arbitrary-function encoders under the AND combiner alone pack at width k and are forced to a common coordinate permutation there. Here the packed product is split across two decoders with a simultaneous message exchange, and the exact tradeoff between the two widths and the two message sizes is classified without any rigidity claim."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2998, chi AND repair locality frontier (merged, credited 1200 points, same author)",
+      "relationship": "One erased coordinate of a single packed word is repairable from the others at width k+1 with global repair sets. Here no coordinate is erased; the two subwords are held by different decoders and the only communication is one simultaneous bounded message each way."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2140, mask-ambiguity binary RMFE width dichotomy (closed)",
+      "relationship": "A single decoder recovers the AND word despite an unknown global mask flip at width k+1 for every nonzero mask. Here there is no ambiguity or flip; two decoders hold separate subwords and exchange messages computed from their own subwords, and both must recover."
+    }
+  ],
+  "research_direction": "Keccak chi AND split-decoder exchange frontier: a+b, a+t, b+s must each cover k.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi and recovery of chiAnd u v by both decoders from their subwords and exchanged messages is the core ChiPackSplit definition.",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-22 before submission (checklist 31, global): research slug submission/artifact 404 on all five Lean tracks; PR search theorem name chiAnd_split_decoder_exchange_frontier and ChiPackSplit 0 on all five tracks, 'decoder exchange' 0 on keccak (only unrelated word-split hits on other tracks), 'split-decoder'/'split decoder' only unrelated word-split hits (split-etale, decoder even-support, monotone decoder, x64 decoder and similar); five-track code search 0 for the theorem name, ChiPackSplit and 'split-decoder'; global bricks ledger 4,535 entries theorem/ChiPackSplit/'split-decoder'/'split decoder'/'decoder exchange' 0. Same-author #3360 verified merged (credited 475 points), #3379 and #3417 verified still open, #3146/#3334/#2140 verified closed unmerged, author open keccak PRs exactly [3417, 3379].",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2998",
+        "relationship": "Nearest credited neighbour: repair of one erased coordinate inside a single packed word at width k+1; this submission instead splits the packed product between two decoders exchanging bounded messages and shows the three covering inequalities are exact.",
+        "title": "Chi AND repair locality frontier (merged, credited 1200 points)",
+        "priority_evidence": "Nearest neighbours side-label threshold #3146 (closed), secret-sharing exchange #3334 (closed), sound-or-fail #3360 (merged, credited 475, same author), dual-combiner #3379 (open, same author), Byzantine replica #3417 (open, same author), nonlinear #3204 (merged, credited 475, same author), repair locality #2998 (merged, credited 1200, same author) and mask-ambiguity #2140 (closed), all disclosed in prior_art; none splits the packed AND product into two subwords held by two decoders who simultaneously exchange bounded messages computed from their own subwords and must both recover.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Keccak-proving RMFE packing frontier: keeps the AND-combined diagonal product but splits it into two subwords held by two decoders who simultaneously exchange bounded messages and must both recover, and determines the exact width/message tradeoff a+b, a+t, b+s >= k for arbitrary encoders, complementing the repair-locality, sound-or-fail, dual-combiner and Byzantine-replica results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-and-split-decoder-exchange-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/chi-and-split-decoder-exchange-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment with zero warnings, axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (6,338 declarations checked, no _private/congr_simp/splitter), and the canonical theorem-plus-definitions rendering (bundle-wrapped, verifier semantics) measures 6,512 bytes, below the 32,768-byte pilot limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact split-decoder exchange frontier for Keccak chi AND channels with chiAnd anchored in EthLib Keccak chi inside the core ChiPackSplit definition: two packed subwords of widths a and b held by two decoders who simultaneously exchange s and t bits and must both recover chiAnd u v exist iff k <= a + b, k <= a + t and k <= b + s, via all-ones probing and three counting bounds and the first-a/last-b channel construction with messages forwarding the missed channels; ran the global three-gate duplicate check (five-track PR and code searches, bricks ledger), verified lean --trust=0, axioms, canonical size and nanoda locally, and assembled the candidate with AI agent assistance."
+  },
+  "limitations": "Exactly two decoders, one simultaneous message in each direction computed only from the sender's own subword, both decoders must recover exactly for all operand pairs. Interactive multi-round exchange, three or more decoders, messages depending on the other decoder's subword or on the operands directly, privacy of either subword or message, and equality-case rigidity of the encoders are not classified."
+}
