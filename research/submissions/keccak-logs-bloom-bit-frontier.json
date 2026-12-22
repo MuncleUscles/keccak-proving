@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Ethereum logs bloom: one bit per item, at most five per log, false positives forced",
+  "claim": "For the Ethereum logs bloom filter over the pinned EthLib keccak256, each log item, an address or a topic, sets exactly one of the 2048 bloom bits: the low eleven bits of the first two bytes of its keccak256 hash, read big-endian. That bit depends on the hash only through the low three bits of its first byte and its second byte, and every one of the 2048 bits is attained by some hash. A bloom over n items sets at most min(n, 2048) bits, and it sets exactly n bits if and only if the item bits are pairwise distinct; it is empty if and only if there are no items, and saturated, every bit set, if and only if every bit is the bit of some item. Blooms compose by union over appended item lists, which is the block bloom as the OR of log blooms, and no present item is ever filtered out: an item in the list always passes its own bloom. One log sets at most five bits, its address plus at most four topics, attaining five exactly when the five item bits are distinct; address and topic hashes are one-block keccak256 inputs, 20 and 32 bytes against the 136-byte rate, with 116 and 104 padding bytes. False positives are unavoidable in principle: two distinct items share a bloom bit, so passing the filter never proves presence.",
+  "novelty": "The object priced here is the deployed logs bloom readout of keccak256: which bit an item sets, how many bits a list of items and a single log can set, when the count is attained, and why false positives are forced. Padding and squeeze results price the sponge itself; they do not price the eleven-bit truncation that turns a digest into a bloom position, the five-bit per-log budget from the address-plus-four-topics shape, or the union composition of block blooms. The exactness is two-sided throughout: bit count equals item count iff item bits are distinct, empty iff no items, saturated iff every bit is hit, five bits iff the log item bits are distinct. The false-positive witness is proved by counting, 256^20 twenty-byte items into 2048 bits, so it is a theorem about the pinned hash readout rather than an exhibited collision. The one-block anchoring ties the deployed item sizes to the pad10*1 rate, so each bloom bit costs exactly one permutation call of absorb.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2312",
+      "relationship": "Approximate membership for Keccak chi channels: Bloom counting lower bound, one-hash filter. A Bloom filter over chi channels inside a proof system, not the deployed Ethereum logs bloom over addresses and topics."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3541",
+      "relationship": "Open: EIP-55 checksum address, one protection bit per hex letter. A different deployed keccak256 readout, mixed-case checksum bits, not bloom positions or per-log bit budgets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3439",
+      "relationship": "EIP-191 personal-sign frontier, one rate block iff at most 106 bytes. A signing framing over arbitrary messages; no bloom bit, count or saturation law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/152",
+      "relationship": "Credited: Ethereum address derivation and first-round costs for EOA, CREATE and CREATE2. Derives addresses; it does not price the bloom bit an address or topic sets in a log."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+      "relationship": "Credited: exact pad10*1 frontier of the pinned padding, fiber, support and block count. The padding law used here for one-block items, but no bloom readout or count frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/996",
+      "relationship": "SHAKE XOF squeeze frontier, prefix law and extra permutations per rate block. Squeezing beyond one block, not the eleven-bit bloom truncation of a 32-byte digest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2877",
+      "relationship": "Squeeze readout semantics: digest byte iff lane byte, squeeze256 is the squeeze512 prefix. Byte-level readout identity, not bloom positions, counts or false positives."
+    }
+  ],
+  "research_direction": "keccak: Ethereum logs bloom bit frontier over pad10*1 keccak256, exact counts and forced false positives.",
+  "provenance": {
+    "discovery_basis": "Each item sets the bit given by the low eleven bits of the first two digest bytes; counting distinct bits over an item list, the address-plus-four-topics log shape, and pigeonhole over twenty-byte items into 2048 bits give the frontier.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 defines Keccak-f[1600], its theta, rho, pi, chi and iota step mappings, the 24 rounds, and the pad10*1 sponge with rate 1088 bits and capacity 512 bits for Keccak-256.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the permutation, step mappings and padding priced here.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      },
+      {
+        "authors": [
+          "Gavin Wood"
+        ],
+        "priority_evidence": "The Ethereum Yellow Paper defines the logs bloom filter as a 2048-bit filter in which each log address and topic sets the bit given by the low eleven bits of the first two bytes of its Keccak-256 hash, and the block bloom as the OR over logs.",
+        "reference": "https://ethereum.github.io/yellowpaper/paper.pdf",
+        "relationship": "Defines the deployed logs bloom construction priced here.",
+        "title": "Ethereum: A Secure Decentralised Generalised Transaction Ledger"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Exact logs-bloom frontier over pinned EthLib keccak256: one bit per item from the first two digest bytes, count and saturation laws, five-bit per-log budget, union composition, no false negatives, and forced false positives by counting.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the bloom bit accounting: positions, counts, composition and the existence of false positives. It does not give a false-positive probability, which depends on the distribution of addresses and topics in a block, and it does not exhibit a concrete colliding pair of items. The bit is defined from the pinned keccak256 digest; no claim is made about preimages of a given bit or about grinding items to saturate a bloom. Per-log bounds use the address plus at most four topics shape; anonymous logs and logs with fewer topics set correspondingly fewer bits by the same count law. Gas costs of log emission and bloom checking are not priced.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-logs-bloom-bit-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
