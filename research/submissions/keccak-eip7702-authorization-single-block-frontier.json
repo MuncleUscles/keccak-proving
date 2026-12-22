@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EIP-7702 authorization preimage is one pad10*1 Keccak-256 block: length 25 to 66, sharp iff ends",
+  "claim": "Contribution.result proves the exact single-block frontier for the deployed EIP-7702 authorization signing digest keccak256(0x05 || rlp([chain_id, address, nonce])) at the pinned EthLib stack. For every chain_id below 2^256 and nonce below 2^64, the preimage length authLen (magic byte, RLP list header expanding from one to two bytes at a 56-byte payload, 21-byte encoded address, and minimal big-endian integer encodings) lies between 25 and 66 bytes, so EthLib blockCount at RATE_256 is exactly 1: every valid authorization digest costs exactly one Keccak-f[1600] permutation, never two, and the pad10*1 padding fills exactly 136 minus the length bytes. Both ends are sharp and attained: length 66 holds if and only if 2^248 <= chain_id and 2^56 <= nonce (maximal 33- and 9-byte encodings), and length 25 holds if and only if chain_id < 128 and nonce < 128 (both fields encode in one byte, as on mainnet with a small nonce).",
+  "novelty": "No credited or open piece prices the EIP-7702 authorization preimage: corpus and title searches for 7702 authorization, set-code and authorization list return no piece on this object. Prior deployment pieces price other fixed preimages (64-byte Merkle node, ENS namehash, ERC-4337 userOpHash, ERC-7201 slot, EIP-712 domain separator, Ethash light verifier) and prior pad10*1 pieces price generic length/blockCount frontiers. Here the object is the variable-length RLP authorization preimage with its list-header expansion at 56 payload bytes, and the frontier is exact at both ends over the full deployed field ranges.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2430",
+      "relationship": "Open: generic keccak256 permutation-call budget, cost <= N iff len < 136*N for arbitrary messages. Here the message is the specific EIP-7702 authorization preimage; its RLP length range 25..66 and sharp ends are proved, giving blockCount = 1 for every valid field value."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+      "relationship": "Open: generic pad10*1 padding frontier over rate and length. Here padding size is specialized to the authorization preimage length with exact 25/66 iff characterizations in terms of chain_id and nonce."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/404",
+      "relationship": "Credited: 64-byte Merkle-node keccak256 AND upper bound 36,992. Different deployed preimage (fixed 64 bytes) and different quantity (AND gates, not permutation count over a variable RLP length range)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/152",
+      "relationship": "Credited: address derivation first-round AND costs for EOA/CREATE/CREATE2. Different preimages and quantity; no EIP-7702 authorization object."
+    }
+  ],
+  "research_direction": "keccak: EIP-7702 authorization digest single-block frontier, sharp RLP length ends.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7702",
+        "title": "EIP-7702: Set EOA account code for one transaction",
+        "authors": [
+          "Vitalik Buterin",
+          "Sam Wilson",
+          "Ansgar Dietrichs",
+          "Matt Garnett"
+        ],
+        "priority_evidence": "Final EIP, activated in Pectra; authorization digest is keccak256(0x05 || rlp([chain_id, address, nonce])) with chain_id a uint256 and nonce a uint64.",
+        "relationship": "Defines the deployed authorization preimage priced here."
+      },
+      {
+        "reference": "https://ethereum.org/en/developers/docs/data-structures-and-encoding/rlp/",
+        "title": "Recursive Length Prefix (RLP) serialization",
+        "authors": [
+          "Ethereum Foundation"
+        ],
+        "priority_evidence": "RLP encoding rules: single byte below 0x80, length-prefixed strings, list header one byte below 56 payload bytes and two bytes from 56 on.",
+        "relationship": "Defines the integer, address and list encodings whose lengths are bounded exactly."
+      }
+    ],
+    "discovery_basis": "RLP length arithmetic over deployed field ranges: address encodes in 21 bytes, chain_id in at most 33, nonce in at most 9, payload at most 63 so the list header is at most two bytes and the preimage at most 66 bytes, below the 136-byte Keccak-256 rate; minima and maxima are attained exactly at the stated field thresholds. Collision checked against credited corpus (542) and open PRs (327) plus gh title search for 7702 authorization."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact EIP-7702 authorization preimage length frontier and single-permutation consequence at pinned EthLib RATE_256/blockCount/padding, in Lean 4.36.0.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This prices permutation count and padding size for the authorization preimage length; it does not formalize RLP byte content, signature recovery, or an AND-gate circuit bound, and the length function encodes the EIP-7702/RLP specification rather than an EthLib RLP definition (none is pinned for this object).",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-eip7702-authorization-single-block-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
