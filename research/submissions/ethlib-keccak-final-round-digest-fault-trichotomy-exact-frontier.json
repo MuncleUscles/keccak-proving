@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact final-round digest fault trichotomy for pinned EthLib Keccak: lanes 0-3 always detected, lane 4 iff mask hits, lanes 5+ invisible",
+  "claim": "EthlibKeccakFinalRoundFaultDigest.main, Lean 4.36, import EthLib.Cryptography.Hash.Keccak (EthLib@212d502f). For every round index ir, every pre-chi state B, every lane index i and every fault value v, with no hypotheses, the Keccak-256 digest lanes Internal.squeezeLanes256 (iota ir (chi (B.xorLane i v))) obey an exact trichotomy against the unfaulted digest. (1) Lanes 0 to 3: the digest changes iff v is nonzero, because the faulted lane is the a-input of its own digest lane and moves it by exactly v, so every nonzero single-lane fault there is detected in the digest at every state. (2) Lane 4: the digest is exactly the unfaulted digest with lane 2 XORed by (~~~B.a3 &&& v) and lane 3 XORed by (B.a0 &&& v), lanes 0 and 1 unchanged; hence the digest changes iff (~~~B.a3 &&& v) is nonzero or (B.a0 &&& v) is nonzero, so a lane-4 fault is invisible exactly when v is supported inside B.a3 and disjoint from B.a0. (3) Lanes 5 and beyond, including out-of-range indices where xorLane is the identity: the digest never changes. This is the exact last-round differential-fault detectability boundary for the 32-byte digest: four lanes guaranteed detected, one lane conditionally detected with the exact mask condition, twenty lanes invisible.",
+  "novelty": "Local novelty index returns 0 for fault, DFA and detectable in keccak-proving. GitHub issue search on MuncleUscles/keccak-proving (2026-12-22): 'DFA keccak' 0 hits, 'differential fault analysis keccak' 0, 'fault detectable digest' 0. Nearest neighbours are the closed chi fault-mask propagation frontier #1815, which propagates arbitrary lane masks through chi itself, and the closed three-round single-bit fault differential trail bound #2866, a trail probability statement. Present result is neither: it is the digest-level classification after iota and squeezeLanes256, where the four digest lanes see only chi row 0, giving the guaranteed/conditional/invisible trichotomy by fault lane with the exact lane-4 mask condition (~~~B.a3 &&& v) or (B.a0 &&& v) nonzero. The squeeze readout semantics #2877 and the open non-digest rate readout AND frontier #2971 concern which lanes are read and their gate cost, not fault detectability.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream: defines State.xorLane, chi, iota, RC and Internal.squeezeLanes256. Present result classifies which single-lane faults in the pre-chi state change the squeezed digest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1815",
+      "relationship": "Closed neighbour: exact chi fault-mask propagation for arbitrary lane masks through chi. Present result composes chi with iota and squeezeLanes256 and classifies digest-level detectability by fault lane, including the conditional lane-4 mask condition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2866",
+      "relationship": "Closed neighbour: three-round single-bit fault differential trail probability bound. Present result is an exact per-state detectability trichotomy for the final round digest, not a trail probability."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2877",
+      "relationship": "Closed neighbour: squeeze readout semantics, digest byte iff lane byte and squeeze256 as squeeze512 prefix. Present result uses the digest lanes to classify fault visibility, not readout semantics."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2971",
+      "relationship": "Open neighbour: AND frontier of the Keccak-512 non-digest rate readout. Present result is fault detectability in the Keccak-256 digest, not gate cost of unread lanes."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 sections 3.2.4, 3.2.5 and 4: chi, iota and the sponge squeezing phase whose Trunc_256 output is squeezeLanes256."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] differential fault analysis: exact single-lane fault detectability in the final-round Keccak-256 digest",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-23 before resubmission after intake pause expiry (2026-12-22 22:00 UTC): GitHub search final-round digest fault trichotomy / squeezeLanes256 fault / digest fault lane invisible hit only own cap-closed #3483; local novelty index fault/DFA 0, nearest neighbours #1815/#2866/#2877/#2971 distinguished in prior_art. proof_gate rerun PASS stmt 884B axioms propext/Classical.choice/Quot.sound. Pinned source: https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-final-round-digest-fault-trichotomy-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccak-final-round-digest-fault-trichotomy-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Keccak', 'Mathlib.Data.UInt', 'Mathlib.Tactic.IntervalCases']) compiles with lean --trust=0 and #print axioms EthlibKeccakFinalRoundFaultDigest.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS 2026-12-19)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact trichotomy for single-lane XOR faults in the pre-chi state of the final Keccak round as seen in the 32-byte digest: lanes 0-3 detected iff the fault value is nonzero at every state and round index, lane 4 detected iff (~~~B.a3 &&& v) or (B.a0 &&& v) is nonzero with the exact digest difference formula, and lanes 5+ (including out-of-range xorLane indices) never detected. No hypotheses on state, round, lane or fault value."
+  },
+  "limitations": "Only single-lane XOR faults injected in the pre-chi state of one final round and observed in the four digest lanes are classified; faults before lambda, multi-lane faults, faults in earlier rounds observed after further permutations, and fault probabilities over random states are not claimed. Detectability is exact per state, not a probability bound."
+}
