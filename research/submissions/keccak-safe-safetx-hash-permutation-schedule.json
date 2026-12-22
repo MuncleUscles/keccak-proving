@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Safe multisig transaction hash costs 6 + dataLen/136 Keccak permutations: six iff payload under 136 bytes",
+  "claim": "Contribution.result proves the exact Keccak-f[1600] permutation schedule of the deployed Safe multisig transaction hash getTransactionHash at the pinned EthLib stack. The nested EIP-712 evaluation hashes four preimages: the domain separator abi.encode(DOMAIN_SEPARATOR_TYPEHASH, chainId, verifyingContract) of 96 bytes, the payload digest keccak256(data), the struct hash abi.encode(SAFE_TX_TYPEHASH, to, value, keccak256(data), operation, safeTxGas, baseGas, gasPrice, gasToken, refundReceiver, nonce) of eleven words (352 bytes, crossing the 136-byte rate twice, so three permutations), and the outer digest over 0x19 0x01 || domainSeparator || structHash of 66 bytes. EthLib blockCount at RATE_256 prices the fixed preimages at one, three, and one permutations, so the total is exactly 6 + dataLen/136: six permutations if and only if the payload fits one pad10*1 block (dataLen < 136, including the empty payload of a plain transfer), and at most 6 + k if and only if dataLen < 136*(k+1). Padding sizes are 40, 56, and 70 bytes for the fixed preimages and 136 - dataLen mod 136 for the payload. The first jump is sharp and attained on both sides: 135 payload bytes still cost six permutations with one padding byte, 136 bytes cost seven with a whole extra padding block.",
+  "novelty": "No credited or open piece prices the Safe multisig transaction hash: corpus (credited 542, open 327) and gh title searches for Safe, multisig, SafeTx, Gnosis and 1271 return no piece on this object. Prior pieces price other deployed preimages (64-byte Merkle node, EIP-712 domain separator alone, EIP-7702 authorization) and generic pad10*1 length frontiers. Here the object is the four-deep nested Safe hash whose struct preimage crosses the rate twice while the variable payload enters only through its digest, giving the exact 6 + dataLen/136 schedule with iff thresholds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2834",
+      "relationship": "Closed: EIP-712 domain separator alone crossing the rate (two permutations for a five-word separator). Here the separator is Safe's three-word form inside the full four-hash Safe transaction schedule; the struct hash, payload digest and outer digest are priced jointly with exact payload-length iff thresholds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+      "relationship": "Credited: generic pad10*1 padding frontier over rate and length. Here padding sizes are specialized to the four Safe preimages and combined with the permutation schedule in the payload length."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2430",
+      "relationship": "Closed: generic keccak256 permutation-call budget, cost <= N iff len < 136*N for arbitrary messages. Here the messages are the specific nested Safe preimages; the fixed 1+3+1 cost and the payload frontier are proved jointly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/404",
+      "relationship": "Credited: 64-byte Merkle-node keccak256 AND upper bound 36,992. Different deployed preimage and different quantity (AND gates, not the nested-hash permutation schedule)."
+    }
+  ],
+  "research_direction": "keccak: Safe multisig transaction hash nested permutation schedule, sharp payload frontier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/safe-global/safe-contracts",
+        "title": "Safe contracts (Safe.sol: getTransactionHash, encodeTransactionData, DOMAIN_SEPARATOR_TYPEHASH, SAFE_TX_TYPEHASH)",
+        "authors": [
+          "Safe"
+        ],
+        "priority_evidence": "Deployed Safe multisig contracts; domain separator is keccak256(abi.encode(DOMAIN_SEPARATOR_TYPEHASH, chainId, verifyingContract)), struct hash is keccak256(abi.encode(SAFE_TX_TYPEHASH, to, value, keccak256(data), operation, safeTxGas, baseGas, gasPrice, gasToken, refundReceiver, nonce)), transaction hash is keccak256(0x19 0x01 || domainSeparator || structHash).",
+        "relationship": "Defines the deployed nested preimages priced here."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-712",
+        "title": "EIP-712: Typed structured data hashing and signing",
+        "authors": [
+          "Remco Bloemen",
+          "Leonid Logvinov",
+          "Jacob Evans"
+        ],
+        "priority_evidence": "Final EIP; signing digest is keccak256(0x19 0x01 || domainSeparator || hashStruct(message)) with 32-byte words in abi.encode.",
+        "relationship": "Defines the outer digest form and word encoding."
+      }
+    ],
+    "discovery_basis": "Word-count arithmetic over the deployed Safe encoding: domain separator three words (96 bytes, one block), struct hash eleven words (352 bytes, three blocks at rate 136), outer preimage 66 bytes (one block), payload digest blockCount(dataLen); total 6 + dataLen/136 with iff thresholds at multiples of 136, attained at 0, 135 and 136 payload bytes. Collision checked against credited corpus (542) and open PRs (327) plus gh title search for Safe, multisig, SafeTx, Gnosis, 1271."
+  },
+  "attribution": {
+    "contributions": "Formalized the exact Safe multisig transaction-hash permutation schedule and sharp payload frontier at pinned EthLib RATE_256/blockCount/padding/DIGEST_LEN_256, in Lean 4.36.0.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This prices permutation count and padding size for the Safe preimage lengths; it does not formalize abi.encode byte content, signature checking (checkSignatures), or an AND-gate circuit bound, and the length functions encode the Safe/EIP-712 specification rather than an EthLib Safe definition (none is pinned for this object). The domain separator is the v1.3.0+ three-word form.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-safe-safetx-hash-permutation-schedule.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
