@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Unified one-block Keccak-256/512 preimage query thresholds: 128-bit iff q+2<=2^128, 256-bit iff q+2<=2^256",
+  "claim": "# Unified one-block Keccak-256/512 preimage query thresholds\n\nA message that fits in one sponge block is hashed by one call to the\npermutation on a zero-capacity state, followed by squeezing the digest\nlanes.  For Keccak-256 (rate 136 bytes, capacity 512 bits) EthLib\nproves the one-block preimage bound\n`(q+1)(2^1344+2^1088)/(2^1600-(q+1))` for an adversary making at most\n`q` forward/inverse permutation calls.  This submission proves the\nKeccak-512 analogue (rate 72 bytes, capacity 1024 bits), whose bound\n`(q+1)(2^1088+2^576)/(2^1600-(q+1))` is not in the pinned upstream,\nfrom the same one-call permutation bound: the zero-capacity sector at\nrate 72 has at most `2^576` states and each Keccak-512 digest is shared\nby at most `2^1088` states.\n\nIt then determines the exact query budget of both bounds at their\nheadline levels and at nontriviality, in both directions with no slack:\nthe Keccak-256 bound is at most `2^-128` iff `q+2 <= 2^128`, the\nKeccak-512 bound is at most `2^-256` iff `q+2 <= 2^256`, and the two\nbounds are below `1` iff `q+2 <= 2^256` and `q+2 <= 2^512`\nrespectively.  The thresholds are exact powers of two because the\nsector terms are powers of two far below the capacity term; in\nparticular the Keccak-256 bound never reaches `2^-256`, since its\nzero-capacity term `2^1088` dominates at that level.  A protocol that\nbudgets permutation-oracle queries can read off, for both deployed\nparameter sets at once, exactly how many queries the one-block\npreimage bound tolerates at the 128-bit and 256-bit levels.  The root\nstatement writes the advantage bounds in the equivalent form\n`not (bound < advantage)` and the sector powers as powers of `2^64`\n(`(2^64)^21 = 2^1344`, `(2^64)^17 = 2^1088`, `(2^64)^9 = 2^576`,\n`(2^64)^25 = 2^1600`).\n",
+  "novelty": "Checked against the credited and open corpus (toolkit collide over\n620 credited + 339 open, multi-variant: preimageAdvantage, keccak512,\none-block, preimage, threshold; plus GitHub search for keccak512\npreimage / Keccak-512 one-block): no credited or open item states a\nKeccak-512 one-block preimage bound or a unified Keccak-256/512\npreimage query-threshold law.  The nearest items are the open\nsecond-preimage frontier for one-block Keccak-256 (a different game\nwith a linear bound), the credited one-block state image\nclassification (encoding image, not a security bound), and the\ncredited sponge/duplex indifferentiability threshold laws (a different\nbound function).  Two closed, unmerged submissions stated the\nKeccak-256 128-bit endpoint alone; they do not cover the Keccak-512\nbound, the nontriviality dichotomy, or the unified two-variant law.\nThe anchor is the EthLib Keccak core: oneBlockState, absorbBlock,\nsqueeze256/squeeze512 and the one-call preimageAdvantage game.\n",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock.keccak256_preimageAdvantage_le (pinned upstream)",
+      "relationship": "Proves the one-block Keccak-256 preimage bound (q+1)(2^1344+2^1088)/(2^1600-(q+1)) over a random permutation.  This submission adds the Keccak-512 analogue, which upstream does not state, and determines the exact query thresholds of both bounds at their headline levels and at nontriviality, in both directions."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.OneCallPermutation.preimageAdvantage_le (pinned upstream)",
+      "relationship": "The generic one-call preimage bound Q(F+K)/(N-Q) in terms of the encoding sector size K and the output fiber size F.  This submission instantiates it at the Keccak-512 rate by counting the zero-capacity sector (at most 2^576 states) and the squeeze512 fiber (at most 2^1088 states), neither of which is counted upstream."
+    },
+    {
+      "reference": "Credited sponge/duplex indifferentiability threshold laws for Keccak-224/256/384/512 (keccak-proving corpus)",
+      "relationship": "Those results determine query thresholds of the indifferentiability bound, a different function of the query budget.  They do not state or imply the one-block preimage bound for either variant or its exact 128-bit/256-bit and nontriviality endpoints, which are governed by the sector and fiber terms counted here."
+    },
+    {
+      "reference": "Open one-block Keccak-256 second-preimage frontier (keccak-proving corpus)",
+      "relationship": "That open item bounds the second-preimage game for Keccak-256 with a linear query bound.  The preimage game, the Keccak-512 variant, and the unified two-variant threshold dichotomy proved here are not covered by it."
+    }
+  ],
+  "research_direction": "Exact query-budget thresholds of one-block Keccak sponge security bounds across the deployed Keccak-256/512 parameter sets.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving",
+        "title": "pinned upstream Lean stack (Policy v7)",
+        "authors": [
+          "upstream contributors"
+        ],
+        "relationship": "Defines the EthLib Keccak sponge, one-block encoding and one-call permutation preimage game at the pinned revision.",
+        "priority_evidence": "Pinned revisions named in the track policy."
+      }
+    ],
+    "discovery_basis": "Exact threshold analysis of the pinned one-block preimage bounds, extended to the Keccak-512 rate, checked against credited and open corpus."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-preimage-thresholds.json",
+    "reproduce": "lake env lean on the artifact source with the pinned stack; #print axioms shows only standard axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and proof authored for this submission.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "One-block messages only (below 136 bytes for Keccak-256, below 72 bytes for Keccak-512) over a uniform random permutation; thresholds are for the stated one-call bound, not for the true advantage."
+}
