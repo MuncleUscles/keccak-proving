@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "In-place Keccak chi without a temporary bit cannot work: every update order corrupts some row",
+  "claim": "Contribution.result proves a temporary-storage lower bound for sequential in-place evaluation of the pinned EthLib Keccak chi step (EthLib.Cryptography.Models.KeccakBits.chi on State, restricted to one row). For every ordering of the five columns, updating each position in place by the chi formula applied to the current row, reading possibly already-overwritten neighbour bits and using no temporary bit, fails to compute the pinned chi row on some input row. The witness depends only on the first updated column x: the single set bit at column x+2. The first update sets column x; column x+4 is then guarded by that set bit, since its first chi neighbour is column x, and stays clear whenever it is updated; so when column x+3 is updated it reads a clear first neighbour and the set column x and is wrongly set, although the true chi row leaves column x+3 clear. Hence at least one temporary bit is necessary for sequential chi evaluation in any update order: zero-temporary in-place chi is impossible, not merely inconvenient for a particular schedule.",
+  "novelty": "In-place chi evaluation with two temporary bits is known as a construction, and masked or replicated chi evaluations price shares and replicas. None states the matching impossibility: here every update order with zero temporary bits is proved to corrupt some row, with an explicit witness determined by the first updated column and a guard invariant showing column x+4 can never be set after column x is set. Searches over open, closed and merged PRs for in-place chi, temporary bit, update order, sequential chi and in place evaluation found only the two-temporary-bit construction; no zero-temporary lower bound or update-order impossibility for the pinned chi row was found.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #421: Formal lemma: in-place 5-bit Keccak chi evaluation using two temporary bits",
+      "relationship": "Gives a construction evaluating a chi row in place with two temporary bits. Here the complementary lower bound is proved: with zero temporary bits every update order fails on some row, so temporary storage is necessary rather than an implementation convenience."
+    },
+    {
+      "reference": "keccak-proving PR #876: Boolean non-complete masked Keccak chi: one AND per output share impossible, four gates per position suffice",
+      "relationship": "Prices masked chi evaluation by AND gates per output share. Here evaluation is unmasked and sequential; the scarce resource is temporary bits for in-place overwriting, and the consequence is impossibility for every update order."
+    },
+    {
+      "reference": "keccak-proving PR #835: Non-complete three-share masked Keccak chi layer costs exactly 15 field multiplications per row: 4,800 for 320 rows",
+      "relationship": "Prices three-share masked chi in field multiplications per row. Here a single unmasked row is updated in place and the exact frontier is storage: zero temporary bits cannot suffice under any schedule."
+    }
+  ],
+  "research_direction": "keccak: in-place chi sequential evaluation, temporary-bit lower bound, update-order impossibility",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and the chi step whose row update formula, neighbour offsets and in-place evaluation are analysed here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Summarises the Keccak permutation steps including chi, the nonlinear row map whose sequential in-place evaluation needs temporary storage.",
+        "priority_evidence": "Published by the Keccak team as the specifications summary for the Keccak sponge construction."
+      }
+    ],
+    "discovery_basis": "Let x be the first updated column and take the row with a single set bit at column x+2. The first update sets column x, because its AND operand is the set bit and its first neighbour is clear. Column x+4 has column x as first chi neighbour, so once column x is set, updating column x+4 computes clear xor ((not set) and anything), which is clear; it also starts clear, hence stays clear at all later times. Column x+3 starts clear and is unchanged until its own update, at which point it reads first neighbour column x+4 clear and AND operand column x set, so it is wrongly set, while the true chi row leaves it clear. The argument is uniform over all update orders after the first column. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-inplace-temporary-bit-lower-bound.json",
+    "reproduce": "pnp check research/submissions/keccak-chi-inplace-temporary-bit-lower-bound.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, guard invariant, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is sequential in-place evaluation of one chi row where each step overwrites one column by the chi formula on the current row and no temporary bit is available; whether one temporary bit always suffices, parallel or bitsliced evaluation, other round steps, and gate counts are not classified here."
+}
