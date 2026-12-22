@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EIP-191 personal-sign frontier of pinned EthLib Keccak-256: one rate block iff at most 106 bytes, two iff 107-242, framing injective (formal)",
+  "claim": "For every message m (a list of bytes), let pre m be the EIP-191 personal-sign preimage 0x19 || \"Ethereum Signed Message:\\n\" || dec |m| || m, where dec is the decimal ASCII length field (dec 0 = \"0\"). Anchored at the pinned EthLib.Cryptography.Hash.Keccak blockCount and RATE_256: blockCount RATE_256 |pre m| = (|m| + 26 + |dec |m||) / 136 + 1; this equals 1 iff |m| <= 106 and equals 2 iff 107 <= |m| <= 242, so the three-digit length field moves the first rate crossing from 110 to 107 bytes; and the framing is injective: pre m = pre n implies m = n, so distinct messages never share a personal-sign preimage.",
+  "novelty": "New EIP-191 family for this track. Collision sweep 2026-12-22 (authenticated GitHub search, keccak-proving open+closed): 'EIP-191 signed message' 0, 'personal_sign' 0, 'eth_sign prefix' 0, 'personal sign prefix' 0, 'Ethereum Signed Message' 4 (all unrelated: degenerate-permutation, cross-library equivalence, lane-input entrypoint, 200-byte sponge); slug contents API on research 404; no local state/queue hit. Nearest application frontiers are Safe multisig hash permutation count (#3391, open), EIP-7702 authorization preimage (#3344, open) and ENS namehash (#3195, closed); none treats the EIP-191 decimal-length framing, its 106/107 rate crossing, or its injectivity.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3391 (open): Safe multisig transaction hash costs 6 + dataLen/136 Keccak permutations",
+      "relationship": "Fixed-overhead application hash with a linear permutation count. EIP-191 overhead is not fixed: the decimal length field grows at 10/100/1000 bytes, which is exactly what shifts the first crossing to 107 and makes injectivity a parsing question."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3344 (open): EIP-7702 authorization preimage is one pad10*1 block, length 25 to 66",
+      "relationship": "One-block window for a different EIP preimage with fixed length range; no decimal framing, no injectivity, no two-block band."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1806 (closed): EthLib pad10*1 exact frontier, blockCount bracket and padding length",
+      "relationship": "Generic padding/blockCount facts for a bare message. Here they are composed with the EIP-191 framing to get the sharp 106/107 and 242/243 message-length bands and framing injectivity, which the generic result does not state."
+    }
+  ],
+  "research_direction": "Ethereum application preimage frontier: EIP-191 personal-sign framing over pinned EthLib Keccak-256",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-191",
+        "title": "EIP-191: Signed Data Standard",
+        "relationship": "Defines the personal-sign format 0x19 || \"Ethereum Signed Message:\\n\" || len(message) || message with the length in decimal ASCII; no rate-block or injectivity result.",
+        "priority_evidence": "Version 0x45 (E) is the personal_sign format: data = \"\\x19Ethereum Signed Message:\\n\" + len(message) + message, length as decimal string.",
+        "authors": [
+          "Ethereum EIP editors"
+        ]
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard",
+        "relationship": "Defines Keccak-256 sponge rate 1088 bits (136 bytes) and pad10*1, giving one permutation per padded rate block.",
+        "priority_evidence": "Keccak-256 is Keccak[512](N,256) with rate r=1088 bits; SPONGE absorbs one rate block per permutation call.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ]
+      }
+    ],
+    "discovery_basis": "Screening 2026-12-22 after chi-Ascon joint merit rejection: retired chi graph/communication/additive/CCZ-EA/Ascon families avoided; theta/rho/pi/iota/chi step interactions found saturated (fixed points, cycles, commutation, equivariance all covered open/closed). EIP-191 searches returned 0 in track; slug 404. Boundary arithmetic: prefix 26 bytes plus 3-digit length field at |m|>=100 gives total 136 exactly at |m|=107."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip191-personal-sign-keccak256-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/eip191-personal-sign-keccak256-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xDb77a532c41D155bD011cFb56ea8Aeee11994D1A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact EIP-191 personal-sign frontier over pinned EthLib Keccak-256: general block-count formula with the decimal length field, sharp one-block iff |m|<=106 and two-block iff 107<=|m|<=242 bands, 0x19 domain byte, and injectivity of the framing for all messages. Lean 4.36.0 --trust=0 exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "limitations": "Messages are byte lists; dec is the standard decimal ASCII length field with dec 0 = \"0\". Block count is the pinned EthLib blockCount at RATE_256, i.e. padded rate blocks / permutation calls of keccak256 on the preimage; no claim about ECDSA signature validity, address recovery, or collision resistance of keccak256 itself (injectivity is of the framing, before hashing)."
+}
