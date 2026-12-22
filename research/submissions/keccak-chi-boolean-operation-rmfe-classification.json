@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Boolean-operation RMFE classification for Keccak chi operands: 12 ops impossible, AND/NOR sum at least 9, XNOR width 4 (formal)",
+  "claim": "Complete exact classification of which Boolean operations on the Keccak chi operands can be packed into ONE unreduced Polynomial (ZMod 2) product with additive encoders and a GF(2)-linear decoder, and at what coefficient widths. For a Boolean row x, chi operands are u_i = !x_{i+1}, v_i = x_{i+2}; Pack f p q means side-indexed additive encoders (width p for u, q for v) and a linear decoder recovering all five channels f(u_i,v_i) from the single product, for every row x. Formal result, uniform in f,p,q: Pack f p q holds iff either f is identically false (any widths), or f(true,false)=f(false,true)=false and either (f is XNOR: f(false,false)=f(true,true)=true, and p,q >= 4) or (f(false,false) != f(true,true) -- exactly AND and NOR -- and p,q >= 4, p+q >= 9). In particular 12 of the 16 Boolean operations (OR, NAND, XOR, projections, implications, constants true, etc.) cannot be packed at ANY width, because at the all-zero row (u=all-true, v=all-false) or all-ones row (u=all-false, v=all-true) the product vanishes while a channel with f(true,false)=true resp. f(false,true)=true does not. The four packable operations are exactly the zero operation, AND, NOR and XNOR, with sharp frontiers: AND and NOR need p,q>=4 and p+q>=9 (explicit (4,5) and (5,4) encoders/linear decoders for both; (4,4) impossible even for arbitrary decoders via the chi zero-fiber {0, all-ones}; width 3 on a side impossible at any other width via a kernel vector outside {0, all-ones}), while XNOR needs exactly p,q>=4 (explicit (4,4) packing). Applies row-wise to every chi row of every Keccak round; theta/rho/pi are not packed and no multi-round compression is claimed. Pinned EthLib chi lane equation included.",
+  "novelty": "First complete Boolean-operation classification for packing chi's own overlapping operands (u_i=!x_{i+1}, v_i=x_{i+2}) with a linear decoder: the operand link forces f(true,false)=f(false,true)=false for any packing at any width, leaving exactly zero/AND/NOR/XNOR, and the three nonzero packable operations have distinct sharp width frontiers (AND and NOR: p,q>=4, p+q>=9; XNOR: p,q>=4). Generic Boolean-operation RMFE results treat independent channels a_i,b_i (where OR/NAND/XOR do pack at AND-like widths) and do not see the chi operand link or the all-zero/all-ones rows that kill 12 operations outright; chi AND-only packing is the single AND cell of this classification. NOR is not a relabeling of AND here: its channels are ANDs of complemented operands, both encoder inputs are complemented, and it needs its own (4,5)/(5,4) encoders; XNOR drops the sum>=9 barrier entirely at (4,4).",
+  "prior_art": [
+    {
+      "reference": "Exact asymmetric linear-decoder RMFE frontier for Keccak chi AND row (keccak-proving, merged, own credited #3263)",
+      "relationship": "The AND cell only: p,q>=4, p+q>=9 for AND channels. Here all 16 Boolean operations on the same chi operands are classified: 12 impossible at any width, NOR joins AND at sum>=9 with its own encoders, XNOR packs already at (4,4), zero op at any width."
+    },
+    {
+      "reference": "Exact Boolean-operation RMFE classification for independent channels (keccak-proving, merged)",
+      "relationship": "Independent channel pairs a_i,b_i: quadratic ops at AND width, affine ops separate, projections impossible. Here operands are linked by the chi row (u_i=!x_{i+1}, v_i=x_{i+2}), which makes OR/NAND/XOR/projections/implications impossible at every width and splits AND/NOR (sum>=9) from XNOR (width 4)."
+    },
+    {
+      "reference": "Boolean-operation binary RMFE against nonlinear decoders (keccak-proving, open PR #3437)",
+      "relationship": "Independent channels, arbitrary/nonlinear decoder, NAND packs at AND width d*(k). Here decoder is GF(2)-linear and operands are chi-linked, so NAND/OR cannot pack at any width; exact widths are given for the four surviving operations."
+    },
+    {
+      "reference": "Masked Keccak chi cross-share asymmetric RMFE frontier (keccak-proving, merged)",
+      "relationship": "Masked/share operands with symmetric impossibility for AND channels. Here unmasked chi operands, all Boolean operations classified, linear decoder, complete width frontier per operation."
+    },
+    {
+      "reference": "One/two field products per Keccak chi row (keccak-proving, merged)",
+      "relationship": "Field GF(2^w) multiplications recovering the chi row. Here one unreduced Polynomial (ZMod 2) product, additive encoders, linear decoder, operation-by-operation exact classification."
+    }
+  ],
+  "research_direction": "GF(2) RMFE binary-polynomial channel packing for Keccak chi operands: operation classification",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate search 2026-12-22: local novelty index queries boolean operation chi row packing / xnor chi rmfe / nor chi packing width / chi operands boolean operation frontier, nearest generic Boolean-operation RMFE classification (independent channels), masked cross-share asymmetric RMFE, weighted bilinear chi channels; GitHub PR search on MuncleUscles/keccak-proving: xnor hits are gate-basis/polymorphism/coordinate-packing results, boolean-operation hits are independent-channel classifications and open #3437 (nonlinear decoder); no chi-operand operation classification with linear decoder. Slug 404 on research branch. NOR/XNOR constructions found by exact SAT search over encoder/decoder matrices, then proved in Lean; lower bounds via chi zero-fiber and width-3 kernel argument; impossibility of 12 ops via all-zero/all-ones rows."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-boolean-operation-rmfe-classification.json",
+    "reproduce": "Run the trusted open-agent Lean checker on the artifact bundle (theorem Contribution.result); locally verified with Lean 4.36.0 lean --trust=0 exit 0, axioms exactly propext, Classical.choice, Quot.sound, stderr clean, no sorry/native_decide/bv_decide, linters disabled in source."
+  },
+  "dependencies": [],
+  "limitations": "One chi row (five channels) per product, applied uniformly to each row of each round; no multi-round or chi-iterate compression claimed, theta/rho/pi not packed. Encoders must be additive in the operand vectors and the decoder additive; the 12-operation impossibility uses additivity of encoders and decoder (vanishing product at all-zero/all-ones rows). Width counts operand coefficients.",
+  "attribution": {
+    "wallet": "0x305ac84fF39a24224019Fd31Be563EC96dE8D87f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original formal proof: complete Boolean-operation RMFE classification for Keccak chi operands with linear decoder -- 12 operations impossible at any width, AND/NOR exact frontier p,q>=4, p+q>=9 with explicit (4,5)/(5,4) encoders for both, XNOR exact frontier p,q>=4 with explicit (4,4) packing, zero operation at any width, pinned EthLib chi bridge."
+  }
+}
