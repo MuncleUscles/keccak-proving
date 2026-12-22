@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Joint forward and mirror Keccak chi row costs exactly five AND gates: mirror direction free",
+  "claim": "For one Keccak chi row (bit 0 of lanes 0 to 4 of a pinned EthLib EthLib@212d502f Keccak state, chiR i = x i xor ((not x (i+1)) and x (i+2))) jointly with its mirror row mirR i = x i xor ((not x (i-1)) and x (i-2)), the reflection conjugate of chi, the exact XOR-AND cost is five AND gates: every circuit whose gates are ANDs of affine combinations of the row bits and earlier gates, with affine/XOR readout, fanout, arbitrary depth and arbitrary sharing free, needs at least five gates to expose both orientations, and five depth-one adjacent-monomial gates x i and x (i+1) compute both orientations by affine readout. The mirror direction is free: it adds no AND gate over the forward row alone, and the same gates also expose both defect rows by affine readout. The forward row is proved equal to bit 0 of lanes 0 to 4 of pinned EthLib chi, and the mirror row is proved to be its reflection conjugate.",
+  "novelty": "Joint orientation frontier, not a readout, channel, promise or parameter variant: the second orientation reads the same row in the opposite direction, and the theorem prices both orientations together in one unrestricted-depth circuit. A priori the mirror outputs have their own five quadratic monomials and might have forced extra nonlinear work; instead their monomials are the same five adjacent products, so one depth-one monomial bank serves both directions and the joint cost equals the one-direction cost exactly. This contrasts with the credited two-axis chi layer, where the second axis doubles the price with no sharing discount.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited keccak-chi-field-multiplicative-complexity-exact-five-per-row (chi layer over any field, five multiplications per row)",
+      "relationship": "Prices the forward chi row/layer alone. Here both the forward row and its mirror row are exposed jointly in one GF(2) XOR-AND circuit; the new content is the joint exact frontier and the depth-one monomial bank serving both orientations, anchored to pinned EthLib chi lane bits."
+    },
+    {
+      "reference": "keccak-proving credited keccak-chi-bidirectional-layer-exact-and-frontier (chi along both axes of 5x5 slices, fifty AND per slice)",
+      "relationship": "That result applies chi along the row and column axes and sharing gains nothing. The mirror row here is the same axis read in reverse (reflection conjugate), and sharing gains everything: the joint cost stays five, not ten. Different second orientation, opposite sharing conclusion."
+    },
+    {
+      "reference": "keccak-proving credited keccak-chi-joint-forward-inverse-exact-ten-per-row and keccak-chi-chi2-joint-fanin3-and-exact (joint forward/inverse and chi/chi^2, ten per row)",
+      "relationship": "Those joint exposures double the per-row price. The mirror joint exposure does not: forward and mirror quadratic parts span the same five adjacent monomials, so the exact joint frontier is five with a depth-one construction."
+    },
+    {
+      "reference": "open PR #3153 chi x-reflection exceptional sector (reflection commutes with chi iff rows constant or rotations of 00011)",
+      "relationship": "That open result classifies when reflection commutes with chi. This result prices computing chi and its reflection conjugate jointly; commutation is not assumed and the mirror row is exposed for every input."
+    },
+    {
+      "reference": "keccak-proving open PR2650 keccak-chi-theta-chi-joint-exact-and-frontier (joint chi and chi-after-theta, 3200 gates, verification resource-stopped, not merit-judged)",
+      "relationship": "That joint exposure composes chi with theta and finds no sharing. Here the second orientation is the mirror row of the same chi row, and sharing is total: joint cost stays five per row. Different second map, opposite sharing conclusion."
+    },
+    {
+      "reference": "keccak-proving PR2743 alternating chi/mirror-chi dynamics and PR3153 chi x-reflection commutation sector (both merit-rejected 2026-12-20/21)",
+      "relationship": "Those price dynamics order and commutation conditions, not circuit cost. This result is an exact XOR-AND gate frontier for jointly exposing both orientations in one unrestricted-depth circuit, a different mechanism and quantity."
+    }
+  ],
+  "research_direction": "XOR-AND circuit complexity of Keccak chi orientations and joint exposure frontiers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib Keccak State module at pinned commit 212d502f",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream source defining State.get and, through its public import of EthLib.Cryptography.Hash.Keccak, the chi step; used via bits to read bit 0 of lanes 0 to 4 and identify the forward row with EthLib chi.",
+        "priority_evidence": "Pinned at commit 212d502f4cdecf59985e427a7c31e5a623be5416 in the keccak-proving Policy v7 library list; declarations read verbatim from the pinned module on 2026-12-21."
+      }
+    ],
+    "discovery_basis": "Three-gate sweep 2026-12-21: research-branch ledger 600 credited slugs, mirror/reflection zero hits (bidirectional credited result is the two-axis layer, distinguished in prior_art); 343 open PR titles, mirror zero hits, reflection hits are the commutation sector #3153 and palindromic RMFE #2063, both distinguished; GitHub PR search mirror chi AND zero hits. Root statement references pinned EthLib chi and State.get via bits at https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak/State.lean (verbatim checked)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-mirror-joint-exact-and-five-per-row.json",
+    "reproduce": "Compile the bundle source with Lean 4.36.0 against pinned EthLib@212d502f (import EthLib.Cryptography.Hash.Keccak.State, --trust=0): exit 0, axioms exactly propext, Classical.choice, Quot.sound, no sorry/native_decide/bv_decide. Or run pnp check on the submission record."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF89E30D5A51254d3074a76079Ebf89E951527696",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the joint forward/mirror chi target after three-gate anti-collision sweeps, identified the shared adjacent-monomial bank serving both orientations, proved the five-gate lower bound by quadratic-part counting and the depth-one construction, anchored the forward row to pinned EthLib chi lane bits, wrote and kernel-checked the Lean proof, and prepared this submission."
+  },
+  "limitations": "One five-bit chi row (bit 0 of lanes 0 to 4) with its mirror row, in the XOR-AND model where affine/XOR readout is free and gates are ANDs of affine combinations of inputs and earlier gates. No claim is made for the full 320-row layer with cross-row sharing, for XOR gate count, or for other gate bases; the lower bound already follows from the forward row, and the new content is that the mirror orientation adds no gate."
+}
