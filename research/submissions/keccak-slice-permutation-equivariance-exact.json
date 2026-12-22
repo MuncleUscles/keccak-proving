@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact slice-permutation equivariance frontier of EthLib Keccak: chi/pi always, theta/rho/lambda iff rotation, iota iff constant invariant (formal)",
+  "claim": "One theorem, Contribution.keccakSlicePermutation_equivariance_exact, classifies exactly which slice permutations are symmetries of the pinned EthLib Keccak step mappings. For a permutation sigma of the 64 slice indices, zperm sigma A is the state whose bit z of every lane is bit sigma(z) of the same lane of A, anchored in EthLib.Cryptography.Hash.Keccak.theta/rho/pi/chi/lambda/iotaWith themselves. Then zperm sigma commutes with chi for every sigma and with pi for every sigma; it commutes with theta if and only if sigma is a rotation, sigma(z) = z + s for some s; the same rotation condition is necessary and sufficient for rho and for the linear layer lambda = pi after rho after theta; and for every constant rc it commutes with iotaWith rc if and only if permLane sigma rc = rc, the slice-permuted constant. So among all 64! slice permutations exactly the 64 rotations are symmetries of theta, rho, or lambda, while chi and pi admit every slice permutation. Necessity is by a one-bit witness: a single set bit in lane 1 at height t reaches lane 0 under theta and under rho-after-theta, and lane 1 under rho, at height t+1, forcing sigma(z-1) = sigma(z)-1 for every z.",
+  "novelty": "GitHub issue/PR title search in MuncleUscles/keccak-proving: 'slice permutation equivariance in:title', 'bit-slicing symmetry in:title', 'slice symmetry in:title', 'permuting slices in:title', and 'z permutation theta in:title' all return no hits. Rotational equivariance of one round (PR #1688) proves only the sufficiency direction for rotations: pre-iota commutes with every lane rotation, with no converse and no arbitrary slice permutation. Bit-reversed lanes (PR #3256, open) studies the single reversal permutation and its defect, not a classification of all sigma. Byte-reversal equivariance of theta (PR #2756) is the byte-reversal map with a state-dependent iff, again one specific permutation. Lane/slice weight-profile rigidity (PR #2036) classifies additive profile-preserving maps, not commutation with the step mappings. Lane-mask equivariance (PR #3338, open) xors a constant mask into lanes, a different transformation. Chi-rho offset rigidity (PR #2476, open) classifies lane-rotation tables commuting with chi, the transpose direction. No prior result classifies, for an arbitrary slice permutation sigma, exactly when it commutes with theta, rho, pi, chi, lambda, and iotaWith.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1688",
+      "relationship": "Rotational equivariance of one Keccak round: pre-iota commutes with all lane rotations and the iota defect is confined to lane (0,0). Sufficiency for rotations only; here the converse for an arbitrary slice permutation sigma: theta, rho, and lambda commute with zperm sigma iff sigma is a rotation, and chi/pi commute for every sigma."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3256",
+      "relationship": "Keccak bit-reversed lanes (open): the single bit-reversal permutation transports a round to negated rotations and never commutes. One specific sigma; here all 64! slice permutations are classified against each step mapping."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2756",
+      "relationship": "Byte-reversal equivariance frontier of theta: byte-reversed lanes commute with theta iff column parities are 16-shift invariant at byte boundaries, a state-dependent condition for one specific lane map. Here a uniform slice permutation commutes with theta for all states iff it is a rotation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2036",
+      "relationship": "Lane/slice weight-profile rigidity: additive profile-preserving maps are per-lane resp. per-slice permutations. Classifies maps by weight profiles, not by commutation with theta/rho/pi/chi/lambda/iotaWith."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3338",
+      "relationship": "Lane-mask equivariance frontier (open): xoring a constant mask into lanes commutes with chi/pi always and with theta/rho iff the mask is constant. A translation transformation; here a slice permutation of the bit index within every lane."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2476",
+      "relationship": "Chi-rho offset rigidity (open): a lane-rotation table commutes with chi iff it is row-constant. Per-lane rotations against chi; here one slice permutation for all lanes against every step, with theta/rho/lambda forcing a rotation."
+    }
+  ],
+  "research_direction": "Exact slice-permutation equivariance of EthLib Keccak: chi/pi always, theta/rho/lambda iff rotation, iotaWith iff constant invariant.",
+  "provenance": {
+    "discovery_basis": "GitHub PR-title searches: 'slice permutation equivariance', 'bit-slicing symmetry', 'slice symmetry', 'permuting slices', and 'z permutation theta' in title have no hits; nearest neighbours are rotational equivariance (sufficiency for rotations), bit-reversed lanes and byte-reversal theta (single specific permutations), lane/slice weight-profile rigidity, lane-mask equivariance, and chi-rho offset rigidity, so the classification of arbitrary uniform slice permutations against the step mappings is unoccupied. Mechanism: chi and pi read a single slice z across lanes, so any sigma commutes; theta reads slice z-1 of the next column and rho rotates lane 1 by 1, so a one-bit witness in lane 1 forces sigma(z-1) = sigma(z)-1, i.e. sigma is a rotation, and rotations act as a common lane rotation commuting with theta, rho, and lambda; iotaWith commutes iff the constant is sigma-invariant.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "NIST"
+        ],
+        "priority_evidence": "FIPS 202 section 3.2 defines the five step mappings theta, rho, pi, chi, iota on the 5x5x64 state whose slice-permutation symmetries are classified here.",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Definitions of the Keccak step mappings and slice coordinates; no slice-permutation equivariance classification there.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-slice-permutation-equivariance-exact.json",
+    "reproduce": "Lean 4.36.0; compile bundle with listed imports (EthLib.Cryptography.Proofs.Hash.Keccak.Steps, EthLib.Cryptography.Proofs.Hash.Keccak.Permutation, Mathlib.Algebra.Group.Fin.Basic) in ethlib-root, lake env lean --trust=0 exit 0, no warnings, #print axioms exactly propext/Classical.choice/Quot.sound; source 11829 bytes, root statement 559 bytes; pnp check syntax-pass, estimatedStatementBytes 5510, no warnings."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0d6979c704E3DAC45dd459dF5Dc56ab6c18c1Ed2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Searched PR titles for slice-permutation equivariance, bit-slicing symmetry, slice symmetry, permuting slices, and z-permutation theta (no hits; nearest are rotational equivariance of one round, bit-reversed lanes, byte-reversal equivariance of theta, lane/slice weight-profile rigidity, lane-mask equivariance, and chi-rho offset rigidity), selected the exact classification of uniform slice permutations commuting with each EthLib Keccak step mapping, proved chi/pi commutation for every sigma lane by lane, rotation sufficiency for theta/rho/lambda by identifying a rotation slice permutation with a common lane rotation, necessity for theta, rho, and lambda by a one-bit lane-1 witness forcing sigma(z-1) = sigma(z)-1, the iotaWith iff by the lane-0 constant, and verified locally."
+  },
+  "limitations": "One uniform slice permutation applied to every lane only: per-lane slice-permutation tables are not classified. Commutation with a full round or with keccakF is not classified; the steps theta, rho, pi, chi, the linear layer lambda, and iotaWith with an arbitrary constant are. The iotaWith condition is stated as invariance of the constant under the slice permutation, permLane sigma rc = rc, without resolving which rotations fix each of the 24 round constants."
+}
