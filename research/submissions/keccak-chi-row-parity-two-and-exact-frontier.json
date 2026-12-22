@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact two-AND frontier of EthLib Keccak chi row parity readout: exactly two constant-derivative directions, one gate impossible (formal)",
+  "claim": "Contribution.result is stated over the pinned EthLib Keccak state. For A : EthLib.Cryptography.Hash.Keccak.State let P(A) be the parity (xor) of the five chi output bits in row y=0 at slice z=0, read through State.bit at bitIndex x 0 0, x=0..4, and let a_x be the input row bits A.bit (bitIndex x 0 0); the linear part of chi cancels in the parity, leaving P(A)=a0 a1+a1 a2+a2 a3+a3 a4+a4 a0 over GF(2). With R(a)=(a0+a2)(a1+a3)+(a3+a4)(a4+a0)+a4 (xor for +, AND for juxtaposition), the theorem proves: (1) for every direction u of Bool row bits, the derivative xor (R (a xor u)) (R a) is constant in a iff u0=u1=u2=u3=u4, so R has exactly two constant-derivative directions, all-false and all-true; (2) P(A)=R(a) for every EthLib state A, and as A ranges over all states the row bits range over all Bool tuples, so this is also the derivative classification of the chi row parity readout in row directions. Cost consequence for Keccak circuit/GKR readout: in the XOR-AND model with affine combinations free, one AND gate computes l0+l1*l2 with l_i affine in the row bits, whose derivative is constant along the common kernel of the linear parts of l1,l2, dimension at least three in the five row directions, at least eight directions; the parity readout has exactly two, so one gate cannot compute it, and R shows two gates suffice. The exact AND cost of one Keccak chi row parity readout is two, and repeating R on the 320 disjoint row-slices computes every row parity of the full chi layer with 640 AND gates.",
+  "novelty": "First exact AND-cost determination of a single Keccak chi row parity readout in this track: the explicit two-product circuit R in the five row bits has exactly two constant-derivative directions (u0=u1=u2=u3=u4, classified for every Bool direction), forcing at least two AND gates in the affine-free XOR-AND model, and P(A)=R(a) over the pinned EthLib chi/State.bit/bitIndex row bits attains two for the actual chi parity readout. Depth-one diagonal parity (five gates), parity-plane joint cost with standard chi, pair-product parity (three gates) and masked-parity interpolation degree price different readouts or restricted models; the unrestricted multiplicative complexity of the row parity itself was not determined. No theorem of another record is used; State, chi, State.bit and bitIndex are pinned EthLib.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3531",
+      "relationship": "Open: depth-one AND frontier of Keccak chi diagonal parity, five gates necessary and sufficient at every slice. That restricts to depth one and a diagonal parity; here the model is unrestricted-depth XOR-AND with affine forms free and the readout is one chi row parity, whose exact cost is two via the constant-derivative classification. No theorem of #3531 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1712",
+      "relationship": "Open: parity-plane Keccak chi exact AND frontier, 1920 jointly with standard chi, no sharing. That prices all parity planes jointly with the full chi layer; here a single row parity readout alone costs exactly two AND gates, with the 640-gate repetition upper bound for all row parities stated separately and no joint lower bound claimed. No theorem of #1712 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3099",
+      "relationship": "Open: Keccak chi pair-product parity costs exactly three AND gates. That is the parity of pairwise products of chi outputs, a quartic readout; here the readout is the parity of the chi outputs themselves, quadratic after linear cancellation, costing exactly two. No theorem of #3099 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3479",
+      "relationship": "Open: error-periodicity AND frontier of the Keccak chi row, derivative-agreement directions below five gates for the full five-bit row output. Here the derivative classification is for the one-bit row parity readout: exactly two constant-derivative directions, which is exactly the obstruction to a one-gate circuit. No theorem of #3479 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3537",
+      "relationship": "Open: masked Keccak chi row parity interpolation degree by mask geometry. That measures univariate interpolation degree of masked parities; here the unmasked row parity multiplicative complexity is determined exactly as two AND gates. No theorem of #3537 is used."
+    }
+  ],
+  "research_direction": "Keccak chi row parity readout multiplicative complexity over pinned EthLib State/chi: constant-derivative classification and exact two-AND cost.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak State and chi step mapping (pinned)",
+        "relationship": "Upstream definitions over which the root theorem is stated: chi is the FIPS 202 section 3.2.4 step mapping on the 25-lane State; the parity derivative classification and two-AND identity are original here.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7; Keccak.lean defines State, chi, round and keccakF.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib Keccak State.bit, bitIndex and state xor (pinned)",
+        "relationship": "State.bit at bitIndex x 0 0 reads the chi row bits and the XorOp instance on State gives derivative directions; both are pinned upstream, the frontier result is original here.",
+        "priority_evidence": "State.lean at 212d502f defines laneIndex, State.get, State.bit, bitIndex and the XorOp State instance.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Fresh collision scan 2026-12-23: all 340 open keccak-proving PR titles listed via the GitHub helper (status 200, 4 pages) and scanned; constant-derivative and two-AND 0 hits, chi row parity only affine-source disperser #3596 and masked interpolation degree #3537, derivative only error-periodicity #3479 and Gowers U3 #1674, diagonal parity depth-one #3531, parity-plane joint #1712, pair-product parity #3099. Research-branch contents for this slug, submissions and artifacts, both 404. Closest records distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-row-parity-two-and-exact-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 importing only EthLib.Cryptography.Hash.Keccak.State (pinned EthLib 212d502f) and audit Contribution.result. Verified locally 2026-12-23 in assembled form (import Init + artifact imports + source + #print axioms Contribution.result) with lean --trust=0 against EthLib Base.Bytes, Cryptography.Hash.Keccak and Cryptography.Hash.Keccak.State modules compiled from the pinned 212d502f source fetched via the GitHub helper: exit 0, axioms exactly [propext, Classical.choice, Quot.sound], no sorry/native_decide/bv_decide/decide and no import/notation/macro/syntax lines in the source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x76951a21c4665Cd1eaF95A4a5fA0Eb031aD887cb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized this exact two-AND frontier of the EthLib Keccak chi row parity readout: parity of the five chi output bits in a row read via State.bit/bitIndex equals the explicit two-product circuit R in the input row bits, and R has exactly two constant-derivative directions, so one AND gate cannot compute the readout and two suffice; no theorem of another record is used."
+  },
+  "limitations": "The root statement fixes row y=0, slice z=0 as the representative row-slice; other row-slices are identical by the lane structure of chi but are not separately stated, and the 640-gate figure is the repetition upper bound for all 320 row parities, with no joint lower bound for the full parity plane claimed. The derivative classification is stated for the Bool circuit R and transferred to the chi parity readout through the proved identity P(A)=R(a) and the fact that row bits range over all Bool tuples as A varies. The AND model is XOR-AND with affine combinations free (multiplicative complexity); the one-gate impossibility is derived in the claim from the proved constant-derivative classification, since the circuit model itself is not formalized in the statement. Depth-restricted, masked and joint-with-chi parity costs are different quantities and are not determined here."
+}
