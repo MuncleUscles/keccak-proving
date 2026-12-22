@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak"
+  ],
+  "source": "namespace RhoAlign\nopen EthLib.Cryptography.Hash\ndef r(i:Nat):Nat:=(Keccak.RHO.toList.getD i 0).toNat\ndef c(d:Nat):Nat:=(((List.range 25).flatMap fun i=>(List.range 25).map fun j=>(i,j))).countP fun p=>p.1!=p.2&&(r p.1+64-r p.2)%64==d\ndef R(i:Nat):Nat:=r (i%25)\ndef M(d:Nat):Nat:=d%64\ndef N(i:Nat):Nat:=i%25\ntheorem diff:∀ d<64,(∃ i<25,∃ j<25,i≠j∧(r i+64-r j)%64=d)↔d≠0∧d≠32:=by decide\ntheorem summ:∀ s<64,∃ i<25,∃ j<25,(r i+r j)%64=s:=by decide\nset_option maxRecDepth 10000 in\ntheorem mult:∀ d<64,d≠0→d≠32→8≤c d∧c d≤12:=by decide\ntheorem dist:∀ i<25,∀ j<25,r i=r j→i=j:=by decide\ntheorem result:(∀ i,R i=(Keccak.RHO.toList.getD (N i) 0).toNat)∧(∀ d,(∃ i j,N i≠N j∧M (R i+64-R j)=M d)↔M d≠0∧M d≠32)∧(∀ s,∃ i j,M (R i+R j)=M s)∧(∀ d,M d≠0→M d≠32→8≤c (M d)∧c (M d)≤12)∧(∀ i j,R i=R j→N i=N j):=by\n  have h25:∀ n,N n<25:=fun n=>Nat.mod_lt n (Nat.zero_lt_succ 24)\n  have h64:∀ n,M n<64:=fun n=>Nat.mod_lt n (Nat.zero_lt_succ 63)\n  refine ⟨fun i=>Eq.refl _,fun d=>?_,fun s=>?_,fun d h1 h2=>mult (M d) (h64 d) h1 h2,fun i j h=>dist (N i) (h25 i) (N j) (h25 j) h⟩\n  · constructor\n    · rintro ⟨i,j,hij,hd⟩\n      exact (diff (M d) (h64 d)).mp ⟨N i,h25 i,N j,h25 j,hij,hd⟩\n    · intro hd\n      obtain ⟨i,hi,j,hj,hij,hd2⟩:=(diff (M d) (h64 d)).mpr hd\n      exact ⟨i,j,by simpa [N,Nat.mod_eq_of_lt hi,Nat.mod_eq_of_lt hj] using hij,by simpa [R,M,N,Nat.mod_eq_of_lt hi,Nat.mod_eq_of_lt hj] using hd2⟩\n  · obtain ⟨i,hi,j,hj,hs⟩:=summ (M s) (h64 s)\n    exact ⟨i,j,by simpa [R,M,N,Nat.mod_eq_of_lt hi,Nat.mod_eq_of_lt hj] using hs⟩\nend RhoAlign\n",
+  "theorem": "RhoAlign.result",
+  "dependencies": []
+}

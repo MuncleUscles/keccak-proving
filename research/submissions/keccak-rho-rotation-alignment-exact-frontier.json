@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact rotation-alignment frontier of EthLib Keccak rho offsets: every relative rotation occurs except the antipodal 32, with sharp multiplicity bounds (formal)",
+  "claim": "Exact rotation-alignment frontier for the pinned EthLib Keccak-f[1600] rho offset table RHO, read as the 25 lane rotation amounts r i in Z/64. The theorem proves a two-sided classification of relative rotations between distinct lanes: a difference d modulo 64 is realized as r i minus r j for two distinct lanes i and j if and only if d is neither 0 nor 32, so the antipodal relative rotation by 32 is the unique nonzero alignment that no pair of rho lanes ever realizes, while every other relative rotation does occur. The alignment is quantitatively sharp: every realizable nonzero difference is realized by at least 8 and at most 12 ordered pairs of distinct lanes, and both bounds are attained. Counter-rotations are unrestricted in the complementary direction: every sum s modulo 64 is r i plus r j for some two lanes, so a rho lane can be aligned against an inverse-rotated lane at every relative angle, with no antipodal exception. The 25 offsets are pairwise distinct, which is exactly why difference 0 needs distinct lanes to be excluded. In circuit and diffusion terms, a single global lane rotation by any amount other than 0 and 32 aligns the rho rotation of at least eight ordered lane pairs, rotation by 32 aligns none, and this dichotomy is exact for the pinned table.",
+  "novelty": "Rho results on this track classify the offset table itself, its distinctness and total, the order and cycle structure of rho and rho-pi, the monomial centralizer of rho, scaled rho tables, and rho-conjugated theta. None of them classifies relative rotations between distinct rho lanes. This result proves the difference set of the pinned RHO table in Z/64 is exactly everything except 0 and the antipodal 32, with sharp ordered-pair multiplicity bounds 8 to 12 for every realizable nonzero difference, and proves the sumset is all of Z/64 with no exception. The antipodal exclusion is a structural property of the triangular-number offset assignment, not a consequence of distinctness alone: distinctness alone would allow difference 32, and the theorem shows it never occurs while every other difference occurs at least eight times. Searches of open and merged PRs for rho offset difference set, rho alignment difference, antipodal rho and rotation difference lanes returned no relative-rotation classification; the nearest neighbours are distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #2206: exact Keccak rho offset frontier, lane rotation by RHO, 25 distinct amounts, unique unrotated lane, total 680",
+      "relationship": "Offset table values, distinctness and total only. Here the object is pairwise relative rotation: difference set exactly Z/64 minus {0,32}, sharp multiplicity bounds, and full sumset."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #1006: Keccak pi 24-cycle and rho offset distinctness",
+      "relationship": "Pi cycle structure and offset distinctness. Distinctness excludes difference 0 for distinct lanes but says nothing about the antipodal difference 32 or multiplicities, which are classified here."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #2477: exact Keccak rho and pi orders, rho order 64 and pi order 24 on the pinned state",
+      "relationship": "Iterate orders of the step mappings. Here no iterate is taken; the frontier is which relative rotations two distinct lanes realize in one rho layer."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2538: exact monomial centralizer of EthLib Keccak rho, no lane permutation commutes, exactly 64^25 per-lane rotations",
+      "relationship": "Commutant of rho. This result does not classify commuting maps; it classifies alignments inside the offset table itself, including the unique forbidden antipodal alignment."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #2813: Keccak scaled rho exact frontier, scaling RHO offsets by a is identity and pi/theta-commuting iff a = 0 mod 64",
+      "relationship": "Rescaled offset tables. Here the pinned table is fixed and its internal difference and sum sets in Z/64 are determined exactly."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #2807: rho-conjugated theta is skew-parity theta with five distinct RHO taps per column and row",
+      "relationship": "Conjugation of theta by rho and tap distinctness. No theta conjugation here; the result is the relative-rotation geometry of the rho offsets alone, with multiplicity bounds."
+    }
+  ],
+  "research_direction": "Keccak rho rotation alignment: antipodal difference forbidden, all others sharp",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative Keccak-f[1600] rho step mapping whose lane rotation offsets are classified here.",
+        "priority_evidence": "FIPS 202, Keccak-f[1600] step mappings rho and pi and the sponge rate/capacity split."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib: Ethereum specification library in Lean (pinned Keccak module)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned EthLib Keccak declarations (RHO table, pi, State) used verbatim in the theorem statement.",
+        "priority_evidence": "Pinned EthLib Keccak module at the cited commit."
+      }
+    ],
+    "discovery_basis": "Selected 2026-12-22 as a keccak reserve after the chi fault-check neighbourhood was saturated by the #3227 merit rejection: sweeping open and merged PRs showed rho work covers the offset table, orders, cycles, centralizer, scaling and conjugation, but searches for rho offset difference set, alignment and antipodal rho returned no relative-rotation classification, and direct computation showed the difference set misses exactly the antipodal 32 with multiplicities between 8 and 12 while the sumset is complete, so it was taken anchored to pinned EthLib RHO."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rho-rotation-alignment-exact-frontier.json",
+    "reproduce": "Run `pnp check research/submissions/keccak-rho-rotation-alignment-exact-frontier.json --lean`; selected theorem is `RhoAlign.result`. Imports [EthLib.Cryptography.Hash.Keccak] from the pinned EthLib; verified locally with Lean 4.36.0, lean --trust=0 -DwarningAsError=true, axioms propext/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the unoccupied frontier, wrote the Lean proof and drafted this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "The pinned EthLib RHO table only: 25 lane rotation amounts read modulo 64, ordered pairs of distinct lanes for differences and multiplicities, arbitrary lane pairs for sums. No claim about rho iterates, rho-pi cycles, theta or chi interaction, or other Keccak widths; alignment means equality of rotation amounts in Z/64, not equality of rotated lane values for a particular state."
+}
