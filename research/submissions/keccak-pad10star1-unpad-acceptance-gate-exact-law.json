@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak pad10*1 unpad acceptance gate: valid iff last block is 0x01/0x81..0x80 pattern, unique fiber, SHA-3 suffix refused (formal)",
+  "claim": "Contribution.result, anchored on EthLib.Cryptography.Hash.Keccak at EthLib@212d502f (paddingByte, padding, pad, trailingPaddingSize, unpad, the pad10*1 padding of Keccak-256/512 with no delimited suffix, unlike SHA-3), proves as 8 quantified conjuncts with no ground census conjunct the exact acceptance semantics of unpadding at every positive rate: a byte string unpads to some message exactly when its size is a positive multiple of the rate and its last t bytes, for some 1 <= t <= rate, are the padding pattern -- a single 0x81 byte when t = 1, or 0x01 then zero bytes then 0x80 when t >= 2; the message fiber is a singleton, namely the prefix obtained by stripping trailingPaddingSize bytes, and that candidate size equals rate - msg.size % rate and lies in 1..rate; a last byte other than 0x80 or 0x81 (in particular the SHA-3 single-byte suffix padding 0x86) is always refused, as is every size that is not a positive rate multiple; a SHA-3-style delimited-suffix block ending 0x06, zeros, 0x80 is refused at every rate and padding length, so Keccak no-suffix padding and SHA-3 01-suffix padding are disjoint acceptance classes; acceptance is stable under prepending whole rate blocks, the message gaining exactly those blocks; the padding fills a whole block exactly when the message length is a rate multiple, so both padding-length edges are sharp; and every string shorter than the rate is refused while a one-block string is accepted, so the size gate is sharp. Reusable wherever a sponge or duplex caller must decide from the bytes alone whether a block string is a valid pad10*1 image and recover its unique message, without unfolding unpad.",
+  "novelty": "Collision scout re-run on posting day 2026-12-22 (gh search prs on MuncleUscles/keccak-proving, merged+open+closed visible; queries pad10star1, unpad, trailingPaddingSize, paddingByte, pad acceptance, plus padding/delimited/suffix): no merged or open unpad acceptance-gate classification; the slug is absent from research. Nearest neighbours are distinct and none is merged: closed #628 (unpad exact characterization) and closed #2824 (plain unpad-pad partial-inverse iff plus injectivity) were merit-rejected and state acceptance only through the image of pad, with no syntactic byte-pattern classification, no refusal gates and no suffix disjointness; closed #1729 is a rate-set taxonomy, closed #1806/#619/#2225 are padding-length/support frontiers, merged #915 is abstract delimited-suffix domain separation, merged #968/#1036 are pad10*1 circuit costs, open #516 is a pad-bit defect. Upstream EthLib Proofs.Hash.Keccak.Unpad proves unpad inverts pad and a single-block bit-level characterization. New here, proved from the pinned definitions at every positive rate and every block count: the multi-block syntactic byte-pattern acceptance iff (0x81 alone, or 0x01, zeros, 0x80 in the last t bytes, 1<=t<=rate, size a positive multiple of rate), the singleton fiber with exact stripped prefix rate - msg.size % rate, last-byte and size refusal gates, disjointness from the SHA-3 0x06/0x86 delimited-suffix class, whole-block prepend stability, and both sharp padding-length edges.",
+  "prior_art": [
+    {
+      "reference": "Pinned EthLib@212d502f EthLib/Cryptography/Hash/Keccak.lean (paddingByte, padding, pad) and EthLib/Cryptography/Hash/Keccak/Unpad.lean (trailingPaddingSize, unpad); FIPS 202 section 5.1 pad10*1",
+      "relationship": "The pinned padding and unpadding definitions are upstream; the acceptance-gate classification, fiber uniqueness, refusal gates and suffix disjointness proved here are new. The artifact imports only the definition module, not the upstream Proofs.Unpad theorems."
+    }
+  ],
+  "research_direction": "Exact pad10*1 acceptance and fiber semantics of EthLib Keccak unpadding",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Extension: the pinned pad/unpad definitions are upstream; the new step is the quantified 8-conjunct acceptance, fiber, refusal and suffix-disjointness classification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-pad10star1-unpad-acceptance-gate-exact-law.json",
+    "reproduce": "pnp format + pnp check research/submissions/keccak-pad10star1-unpad-acceptance-gate-exact-law.json at the current protocol pin, then hosted preflight / hosted Lean in the Policy v7 verifier. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against a stub of the pinned definitions, axioms within the allowed list, triviality 0 by fixed-tactic self-test."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: anchored pad/unpad definitions, exact acceptance/fiber/refusal classification proofs, formalization, and duplicate check."
+  },
+  "limitations": "Characterizes the pinned pad10*1 byte padding and unpad exactly as written at positive rates; it does not bound sponge indifferentiability or circuit cost, and does not judge delimited suffixes other than the Keccak no-suffix pattern versus the SHA-3 0x06/0x86 bytes."
+}
