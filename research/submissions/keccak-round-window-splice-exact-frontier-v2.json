@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact round-window splice frontier of EthLib Keccak rounds and Keccak-p: composition, checkpoint splice, truncation at 24, sharp on zero",
+  "claim": "For the pinned EthLib declarations rounds, keccakP, round, RC, ROUNDS and State.zero (EthLib 212d502f), the exact frontier of Keccak round windows is: (1) universal composition with no side conditions: for all starts s and counts m n and states A, rounds s (m+n) A = rounds (s+m) n (rounds s m A), so a window splits at exactly s+m with no round repeated or skipped even when the window runs past round 23; (2) checkpoint splice of the full 24-round window: for every s <= 24, rounds 0 24 A = rounds s (24-s) (rounds 0 s A), so the state after s rounds is an exact checkpoint for the remaining 24-s rounds; (3) Keccak-p window splice: for every nr : Fin (ROUNDS+1) and t <= nr, keccakP nr A = rounds (ROUNDS-nr+t) (nr-t) (rounds (ROUNDS-nr) t A), so every Keccak-p[1600,nr] window splits inside itself at exactly ROUNDS-nr+t; (4) truncation normal form: rounds s n A = rounds s (min n (24-s)) A for all s n, so rounds past 23 are exactly the identity tail and the effective window length is min n (24-s); (5) sharpness: for every s < 24, rounds s 1 State.zero is not State.zero, because its lane 0 is the round constant RC[s], which is nonzero for all 24 rounds, so no nonempty in-range window is the identity on the zero state. Zero hypotheses on the state; the only hypotheses are the window bounds s <= 24, t <= nr and s < 24 in parts (2), (3) and (5).",
+  "novelty": "Multi-round ladder rungs, checkpoint/replay and GKR layer splits all cut the 24-round Keccak-f window and Keccak-p windows at intermediate rounds; this is the exact splice law for the pinned EthLib rounds and keccakP declarations themselves, including the truncation behaviour past round 23 that a naive split gets wrong, and sharpness showing in-range windows genuinely move the zero state via the round constants. Dedupe 2026-12-22: 629 research submission slugs contain no keccakP and no rounds-composition or window-splice slug; GitHub code search for keccakP and for rounds+keccakP in MuncleUscles/keccak-proving returns 0; PR searches for rounds composition checkpoint and keccakP window composition return 0. Closest entries are the absorbBlocks block split (sponge absorbing loop in a monad, not the round window), compressed-checkpoint splice (summary indistinguishability, not the exact window law) and Hasher256 streaming (byte absorb, not rounds). None states the universal composition, the Keccak-p internal splice, the truncation normal form, or the zero-state sharpness of rounds/keccakP. The five conjuncts are universally quantified window laws; a local triviality probe (intro then simp [rounds, keccakP]) closes none of the five parts, so the fixed-tactic share is 0.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving ethlib-keccak-absorbblocks-split-exact-frontier (credited)",
+      "relationship": "Exact split of the sponge absorbBlocks loop in a lawful monad with read fiber and permutation count. Different declaration and loop: absorbing blocks, not the Keccak round window rounds/keccakP, and no truncation at round 24 or round-constant sharpness."
+    },
+    {
+      "reference": "keccak-proving PR #2721 compressed-checkpoint splice frontier (closed)",
+      "relationship": "m-bit checkpoint summary leaves 2^(1600-m) indistinguishable states. Information-theoretic summary bound, not the exact composition/splice law of the pinned rounds and keccakP windows."
+    },
+    {
+      "reference": "keccak-proving PR #805 Hasher256 streaming exactness (open)",
+      "relationship": "Byte-stream absorb associativity and digest equals one-shot keccak256. Sponge byte level, not round-window composition, Keccak-p splice or truncation normal form."
+    },
+    {
+      "reference": "keccak-proving PR #527 bidirectional checkpoint frontier for the 24-round witness (closed)",
+      "relationship": "Witness checkpoint frontier for proving. Does not state the universal rounds composition law, the Keccak-p internal splice, or the min n (24-s) truncation normal form on pinned declarations."
+    }
+  ],
+  "research_direction": "Exact composition, checkpoint splice and truncation frontier of EthLib Keccak round windows",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-22: credited ledger, open+merged PR search; nearest distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-window-splice-exact-frontier-v2.json",
+    "reproduce": "Bundle imports EthLib Keccak Rounds; theorem Contribution.result, zero hypotheses. Locally verified Lean 4.36.0 lean --trust=0 exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8904c297421c32d38B3035061a5aC55d69a866ca",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact round-window splice frontier of pinned EthLib Keccak rounds and keccakP: universal composition rounds s (m+n) = rounds (s+m) n after rounds s m with no side conditions, checkpoint splice of the full 24-round window at every s <= 24, internal splice of every Keccak-p[1600,nr] window, truncation normal form rounds s n = rounds s (min n (24-s)), and sharpness that every in-range single round moves the zero state since all 24 round constants are nonzero."
+  },
+  "limitations": "Window algebra only: it prices no AND gates and proves no degree or rank bound by itself; it is the exact splice law that multi-round ladder, checkpoint and GKR layer arguments cut along. It does not identify rounds 0 24 with keccakF (whose roundsFrom recursion is a separate declaration) and does not prove round injectivity. Local verification used verbatim mirrors of the pinned EthLib State, State.zero, rotl, RC, theta, rho, pi, chi, iota, round, rounds and keccakP definitions (EthLib 212d502f); the bundle imports the pinned modules instead, and packaging should recheck imports and estimated statement bytes with pnp check. Sharpness uses decide only on literal round-constant values and literal Fin bounds in 24 cases."
+}
