@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Linear",
+    "Mathlib.Tactic"
+  ],
+  "source": "namespace Contribution\n\nopen EthLib.Cryptography.Hash.Keccak\n\n/-- Row classification: a five-bit chi row is expansive (every output bit\nis at least the corresponding input bit) if and only if its ones form a\nfilled cyclic interval of length at most three, or the row is full.  In\nparticular an expansive row has weight at most three or weight five;\nweight four never occurs, and the length-three bound is sharp. -/\ntheorem row_expansive (a : Fin 5 → Bool) :\n    (∀ x, a x ≤ (a x ^^ (!a (x + 1) && a (x + 2)))) ↔\n      (∃ s : Fin 5,\n        (∀ x, a x = true → x = s ∨ x = s + 1 ∨ x = s + 2) ∧\n          (a (s + 1) = true → a s = true) ∧\n          (a (s + 2) = true → a (s + 1) = true)) ∨\n        (∀ x, a x = true) := by\n  revert a\n  decide\n\ntheorem result :\n    ∀ A : State,\n      (∀ x y z, A.bit (bitIndex x y z) ≤ (chi A).bit (bitIndex x y z)) ↔\n        ∀ y z,\n          (∃ s : Fin 5,\n            (∀ x, A.bit (bitIndex x y z) = true →\n              x = s ∨ x = s + 1 ∨ x = s + 2) ∧\n              (A.bit (bitIndex (s + 1) y z) = true →\n                A.bit (bitIndex s y z) = true) ∧\n              (A.bit (bitIndex (s + 2) y z) = true →\n                A.bit (bitIndex (s + 1) y z) = true)) ∨\n            (∀ x, A.bit (bitIndex x y z) = true) := by\n  intro A\n  constructor\n  · intro h y z\n    exact (row_expansive (fun x => A.bit (bitIndex x y z))).mp (fun x => by\n      have hx := h x y z\n      rwa [bit_chi] at hx)\n  · intro h x y z\n    have hrow := (row_expansive (fun x => A.bit (bitIndex x y z))).mpr (h y z) x\n    rwa [bit_chi]\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
