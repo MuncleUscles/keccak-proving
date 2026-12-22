@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND Byzantine triple-replica packing frontier: three packed replicas survive one arbitrary replacement iff replica width at least k",
+  "claim": "For packed Keccak chi AND channels replicated three times -- three arbitrary encoder pairs phi1,gamma1,phi2,gamma2,phi3,gamma3 packing k channels into replica words of width m and one decoder psi, not told which replica was corrupted, recovering chiAnd u v from the three AND-combined replicas chiAnd (phi1 u) (gamma1 v), chiAnd (phi2 u) (gamma2 v), chiAnd (phi3 u) (gamma3 v) even when any single replica is replaced by an arbitrary word, where chiAnd is defined lane-wise from EthLib Keccak chi (lane 0 of chi with lane 1 the complement of u i and lane 2 equal to v i, so chiAnd u v is the coordinatewise AND) -- such a Byzantine triple-replica packing exists if and only if k <= m. A single replica already determines chiAnd u v: if the first replicas of (u,v) and (u',v') agree, the mixed decoder input built from that shared first replica, the second replica of (u',v') and the third replica of (u,v) is simultaneously a one-corruption input for both operand pairs, so chiAnd u v = chiAnd u' v'; probing with v = 1 injects the 2^k operands into the 2^m replica words, hence k <= m. Unlike one-erasure sharing, Byzantine corruption of a whole replica therefore admits no replica narrower than the channel count. The bound is sharp: every replica embeds the operands in its first k coordinates and the decoder takes the coordinatewise majority a*b + b*c + c*a of the three replicas, returning u i * v i whenever at least two replicas are uncorrupted, with no linearity, affinity or weight assumption on the encoders.",
+  "novelty": "First Byzantine triple-replica packing frontier for diagonal Keccak chi AND channels on this track: global five-track PR and code searches for the theorem name, ChiPackByz, 'Byzantine replica', 'corrupted replica' and 'triple replica' packing hit nothing on this track, and the global bricks ledger has no Byzantine entry. The nearest neighbours replicate the EthLib chi layer itself and recover its input iff n > 2t replicas are honest (#2023, closed), repair one erased packed coordinate from the remaining coordinates of a single word at width k+1 (#2998, merged, credited 1200 points, same author), correct one coordinate error inside a single packed word (#2309, closed), survive one overwritten coordinate under monotone encoders at width 3k (#2280, closed), certify through one coordinate with sound-or-fail decoding (#3360, open, same author), recover exactly from a single uncorrupted packed word at width k (#3204, merged, credited 475 points, same author), or share one encoder pair and decoder across the AND and OR combiners at width 2k (#3379, open, same author); here any one of three whole packed replicas may be arbitrarily replaced without the decoder being told which, the mixed-input argument forces every replica alone to determine chiAnd u v, and the exact replica width is k, with chiAnd anchored in EthLib chi inside the core ChiPackByz definition.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2023, Byzantine-replicated EthLib Keccak chi layer (closed)",
+      "relationship": "Replicas of the chi layer output itself recover the chi input iff more than twice as many replicas as Byzantine faults. Here the replicas are packed AND-combined encodings of two operands by arbitrary encoder pairs, one whole replica may be arbitrarily replaced, and the measured resource is replica width, exactly k."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2998, chi AND repair locality frontier (merged, credited 1200 points, same author)",
+      "relationship": "One erased coordinate of a single packed word is repairable from the others at width k+1 with global repair sets. Here a whole replica of width m is arbitrarily corrupted among three replicas and the decoder is not told which; no replica narrower than k works, so erasure-style sharing across replicas is impossible under Byzantine corruption."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2309, single-error-correcting RMFE packing of five chi AND channels (closed)",
+      "relationship": "One coordinate error inside a single packed word is corrected at width nine for five channels. Here the fault replaces an entire replica word arbitrarily, the decoder sees three replicas without knowing which is faulty, and the frontier is replica width k for every k."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #2280, single-overwrite-robust monotone AND packing (closed)",
+      "relationship": "Monotone encoders survive one overwritten coordinate of a single packed word at width exactly 3k. Here encoders are arbitrary, the overwrite replaces a whole replica among three, and the exact replica width is k by the mixed-input argument rather than private triples."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3360, chi AND sound-or-fail single-coordinate frontier (open, same author)",
+      "relationship": "One AND-combined packed coordinate with a decoder that may declare failure but never errs certifies at most 2^(k+1)-1 operand pairs. Here recovery is exact for all pairs despite one arbitrarily corrupted replica, and the measured resource is replica width."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3204, chi AND nonlinear encoder frontier (merged, credited 475 points, same author)",
+      "relationship": "Arbitrary-function encoders under the AND combiner alone pack at width k and are forced to a common coordinate permutation there. Here three such packed replicas must jointly survive arbitrary replacement of any one, which forces each replica alone to determine chiAnd u v and keeps the exact width at k."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3379, chi AND dual-combiner packing frontier (open, same author)",
+      "relationship": "One arbitrary encoder pair and one decoder recover chiAnd under both the AND and OR combiners at exact width 2k. Here there are three encoder pairs and one decoder, the combiner is AND alone, and the adversary replaces one whole replica arbitrarily."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3282, chi AND XOR-combined packing frontier (closed, merit rejected 0 points, same author)",
+      "relationship": "Affine encoders combined by XOR pack k channels at width exactly 2k in a single uncorrupted word. Here encoders are arbitrary, the combiner is AND, three packed replicas are produced, and any one whole replica may be arbitrarily replaced without the decoder being told which; the exact replica width is k."
+    }
+  ],
+  "research_direction": "Keccak chi AND Byzantine triple-replica frontier: one corrupted replica forces width exactly k.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi and recovery of chiAnd u v from the three replicas under one arbitrary replacement is the core ChiPackByz definition.",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-22 before submission (checklist 31, global): research slug submission/artifact 404 on all five Lean tracks; PR search theorem name chiAnd_byzantine_replica_frontier, ChiPackByz and 'corrupted replica' 0 on all five tracks, 'byzantine-replica'/'Byzantine replica' only closed chi-layer replicas #2023/#1694 on keccak, unrelated Byzantine quorum on pqsig and gradient coding #2972 on pq-theory, 0 on verified/blueprints; five-track code search 0 for the theorem name, ChiPackByz and 'byzantine-replica'; global bricks ledger 4,417 entries theorem/ChiPackByz/'byzantine-replica'/'Byzantine replica'/'corrupted replica'/'Byzantine'/'triple replica' 0. Same-author #3360 and #3379 verified still open, #3282 verified closed merit rejected 0 points, #3204 verified merged (credited 475 points), #2998 merged (credited 1200), #2023/#2309/#2280 closed.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2998",
+        "relationship": "Nearest credited neighbour: repair of one erased coordinate inside a single packed word at width k+1; this submission instead corrupts one whole replica among three arbitrarily and shows replica width k is exact.",
+        "title": "Chi AND repair locality frontier (merged, credited 1200 points)",
+        "priority_evidence": "Nearest neighbours repair locality #2998 (merged, credited 1200, same author), nonlinear exact packing #3204 (merged, credited 475, same author), sound-or-fail single-coordinate #3360 (open, same author), dual-combiner #3379 (open, same author), XOR-combined packing #3282 (closed, merit rejected, same author), Byzantine chi-layer replicas #2023 (closed), single-error correction #2309 (closed) and overwrite-monotone #2280 (closed), all disclosed in prior_art; none packs three AND-combined replicas surviving arbitrary replacement of any one whole replica.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Keccak-proving RMFE packing frontier: keeps the AND-combined diagonal product but replicates it three times under Byzantine corruption of one whole replica, and determines the exact replica width k for arbitrary encoders, complementing the repair-locality, sound-or-fail, dual-combiner and nonlinear-encoder results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-and-byzantine-replica-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/chi-and-byzantine-replica-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment with zero warnings, axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (6,283 declarations checked, no _private/congr_simp/splitter), and the canonical theorem-plus-definitions rendering (bundle-wrapped, verifier semantics) measures 5,877 bytes, below the 32,768-byte pilot limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact Byzantine triple-replica packing frontier for Keccak chi AND channels with chiAnd anchored in EthLib Keccak chi inside the core ChiPackByz definition: three arbitrary encoder pairs and one decoder not told which replica was corrupted recover chiAnd u v under arbitrary replacement of any one replica at width m iff k <= m, via the mixed-input argument forcing a single replica to determine chiAnd u v, all-ones probing and counting, and the embedded-replica majority construction; ran the global three-gate duplicate check (five-track PR and code searches, bricks ledger), verified lean --trust=0, axioms, canonical size and nanoda locally, and assembled the candidate with AI agent assistance."
+  },
+  "limitations": "Exactly three replicas of equal width m, at most one replica replaced by an arbitrary word, decoder not told which, exact recovery for all operand pairs only. Two or four or more replicas, two corrupted replicas, unequal replica widths, coordinate-level errors or erasures inside a replica, and equality-case rigidity of the encoders are not classified."
+}
