@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Keccak sponge simulator inverse frontier: inverse answers never root, first answer wins, forward rooting blocked",
+  "claim": "Exact inverse-query frontier of the pinned EthLib Keccak-256 sponge simulator (SimState over digest BitVec 256, rate rest BitVec 832, capacity BitVec 512). For every simulator state and states x, y: (1) recording an inverse answer x at y never changes the rooted chains; it records the pair exactly when no recorded pair ends at y, and is the identity exactly when one does; (2) the extracted rooted-path messages pathsWith dec are invariant under every inverse recording, for every decoder dec; (3) the first inverse answer at y wins: recording a second inverse answer at the same y is the identity on the resulting state; (4) a fresh inverse answer is then the forward answer at x, and a later forward query at x is served from cache, so it cannot root or reprogram x; (5) the swapped-edge lookup finds x at y iff the edge list splits as pre ++ (x,y) :: post with no earlier pair ending at y; (6) at a fresh forward query whose capacity matches a rooted chain (s,beta), forward recording roots y with path beta ++ [blockTo s x], while inverse recording creates that rooted entry iff it was already present. Hence rooted-path extraction and hash programming in the indifferentiability simulator are forward-only: inverse queries can neither create a rooted path nor unblock later forward rooting at the answered input.",
+  "novelty": "New joint exact classification of the simulator's inverse side. Upstream EthLib states only the recordInv step equation (recordInv_eq, recordInv_of_lookup_eq_none) and a one-way lookup fact; no upstream theorem states chains or pathsWith invariance, first-answer-wins idempotence, inverse-first blocking of forward rooting, or the swapped-lookup first-match iff. Deleting those upstream facts, the forward-only rooted-extraction frontier remains: an inverse answer never creates the rooted entry that the same capacity-matched forward query would create, and answering inverse-first permanently caches the input against later forward rooting. This is the extraction asymmetry the sponge indifferentiability argument charges to forward rooted extension alone.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #2463 Exact EthLib visInv update-cost frontier: inverse hits free, fresh answers one edge",
+      "relationship": "Update cost of the visInv visible-inverse step with knownC capacities. This bundle classifies SimState.recordInv itself at Keccak-256 sizes: rooted-chain and pathsWith invariance, first-answer-wins, inverse-first forward-rooting block and swapped-lookup iff classifications; no visInv or knownC claim."
+    },
+    {
+      "reference": "Closed PR #2417 Exact Keccak-256 transcript-store node frontier: at most 1+q nodes, inverse queries free",
+      "relationship": "Node-count bound for the MapGraph transcript store. This bundle is the one-step SimState recordInv/recordFwd extraction asymmetry, not a transcript node count; no MapGraph or 1+q claim."
+    },
+    {
+      "reference": "Closed PR #2263 Exact append frontier of the EthLib Keccak-256 simulator transcript extractor (transcriptPaths256)",
+      "relationship": "Append behaviour of the extracted hash list. This bundle proves inverse recording leaves chains and pathsWith unchanged and blocks forward rooting; no transcript-append claim."
+    },
+    {
+      "reference": "Our closed PR #3243 keccak-sponge-simulator-capacity-shadow-exact-frontier (invalid intake-triviality 2026-12-22) and credited PR #2618 duplex indifferentiability bound",
+      "relationship": "Disclosed own work. #3243 classified forward chainOf capacity search; this bundle is the inverse side (recordInv never roots, first answer wins, inverse-first cache block) with no chainOf first-match or shadow claim. #2618 is a duplex bound, unrelated objects."
+    },
+    {
+      "reference": "EthLib upstream Proofs.Sponge.Simulator SimState.recordInv/recordFwd/pathsWith/chainOf and Proofs.Hash.Keccak.Sponge SpongeState256/blockTo",
+      "relationship": "Pinned declarations the theorem is stated over. Upstream gives the step equations and one-way lookup facts; the contribution adds the invariance, idempotence, blocking and lookup iff classifications."
+    },
+    {
+      "reference": "PR #411 Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound (EthLib Keccak256Indifferentiable)",
+      "relationship": "The indifferentiability bound whose simulator extraction asymmetry is classified here at one-step level; no probability bound is claimed."
+    }
+  ],
+  "research_direction": "Keccak-256 sponge indifferentiability simulator inverse-query rooted-path extraction frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Policy v7 EthLib pin 212d502f predates this contribution.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned declarations SimState.recordInv, SimState.recordFwd, SimState.pathsWith, chainOf, blockTo and SpongeState256 that the theorem is stated over.",
+        "title": "EthLib Proofs.Sponge.Simulator and Proofs.Hash.Keccak.Sponge (pinned Policy v7 stack)"
+      },
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "priority_evidence": "Public specification predates this contribution.",
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "relationship": "Source of the sponge simulator whose forward-only rooted extension and inverse-query behaviour are classified here.",
+        "title": "Sponge functions (indifferentiability simulator, Algorithm 3)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks on 2026-12-22. (1) Credited keccak-proving slugs (423 in state/credited-keccak-slugs.txt): no recordInv, pathsWith, no-rooting or simulator-inverse slug. (2) Bricks index (pnp-tools-da044c0 public/open/bricks.json, 177 keccak-proving bricks): recordInv/pathsWith/no-rooting/recordFwd/chainOf all zero hits. (3) GitHub search in MuncleUscles/keccak-proving (open and closed PRs): recordInv, pathsWith and the slug zero hits; simulator-inverse near neighbours are closed #2417 (transcript-store node count), closed #2463 (visInv update cost), closed #2263 (transcript extractor append) and #411 (tight indifferentiability bound), all disclosed in prior_art. No open or merged PR states the recordInv no-rooting, first-wins and inverse-first forward-blocking classification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-simulator-inverse-no-rooting-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-sponge-simulator-inverse-no-rooting-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact inverse-query no-rooting frontier for pinned SimState.recordInv/recordFwd/pathsWith/chainOf at Keccak-256 sizes: chains and extracted-path invariance, first-answer-wins, inverse-first forward blocking, swapped-lookup first-match classification, and the forward-roots versus inverse-never-roots contrast at a capacity-matched rooted chain; local lean --trust=0 verified in assembled form, axioms propext/Classical.choice/Quot.sound, source zero import lines in artifact."
+  },
+  "limitations": "Classifies one inverse recording step and its immediate forward consequence at Keccak-256 sizes only; it does not bound collision or bad-event probabilities, treat multi-query transcripts beyond the stated first-wins step, or characterize the duplex simulator."
+}
