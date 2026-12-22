@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact single-lane XOR transport through EthLib Keccak pi/rho/theta/lambda: pi transports, rho iff periodic, theta/lambda iff zero (formal)",
+  "claim": "Contribution.ethlib_keccak_xorlane_step_transport_exact_frontier classifies exactly, with zero hypotheses, how XORing one word v into one lane i of an EthLib Keccak-f[1600] state (State.xorLane i v) transports through the four non-chi step mappings. Pi always transports it to the target lane: pi (A.xorLane i v) = (pi A).xorLane (piTarget i) v for every state A, and pi commutes in place if and only if v = 0 or i = 0, since lane 0 is the unique pi-fixed lane. Rho commutes in place if and only if v is invariant under the lane's rho rotation, stated without tables as (rho (State.zero.xorLane i v)).get i = v: exactly the rotation-periodic words survive, which for most lanes is a proper nonzero family. Theta commutes if and only if v = 0, because a single-lane XOR forces the whole next column of theta output to v; and lambda = pi-rho-theta likewise commutes if and only if v = 0, since rho-theta of a single-lane XOR still has a nonzero lane outside any single lane. So among pi/rho/theta/lambda, only pi transports a lane XOR cleanly, only rho tolerates nonzero periodic words in place, and theta/lambda expel every nonzero single-lane XOR.",
+  "novelty": "First exact transport/commutation classification for a general single-lane XOR State.xorLane i v through the EthLib Keccak steps pi, rho, theta and lambda together. Neighbours cover only special cases or different partners: iotaWith commutation (lane 0 only, open PR 2162), overwrite commutation (first k lanes, PR 2325), xorLane identity defect (PR 603), and the lambda monomial centralizer (open PR 2132). None determines, for arbitrary lane i and word v, the pi transport target, the sharp pi in-place dichotomy v = 0 or i = 0, the rho rotation-periodicity condition with its nonzero periodic survivors, or the theta/lambda triviality dichotomy. The new content is the four-way contrast driven by pi being a lane permutation, rho a per-lane rotation, and theta spreading one lane across a full column.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving open PR 2162: exact iota commutation frontier over EthLib Keccak, rho always, theta/chi/lambda iff rc = 0",
+      "relationship": "Lane 0 only (iotaWith), where rho offset 0 makes rho commute for every constant. Here the lane i is arbitrary: pi transports to piTarget i, pi commutes in place iff v = 0 or i = 0, rho commutes iff v is periodic under that lane's rotation (nonzero survivors at most lanes), theta/lambda iff v = 0. The general-lane classification is not implied by the lane-0 case."
+    },
+    {
+      "reference": "keccak-proving PR 2325: Keccak overwrite commutation frontier, theta/chi/lambda iff k = 0, rho/pi iff k <= 1, iota iff k = 0 or rc = 0",
+      "relationship": "Overwriting the first k lanes with arbitrary words, a replacement operation. Here a single lane is XORed with a fixed word v, which is linear and transports exactly under pi and conditionally under rho; the periodicity condition on v has no overwrite analogue."
+    },
+    {
+      "reference": "keccak-proving PR 603: EthLib Keccak xorLane defect, identity iff index >= 25 or value = 0, no mod-25 aliasing",
+      "relationship": "When xorLane itself is the identity. This result instead classifies xorLane against the step mappings pi/rho/theta/lambda for every lane and word, including the exact pi transport target and rho periodic-word family."
+    },
+    {
+      "reference": "keccak-proving open PR 2132: exact monomial centralizer of Keccak lambda, only the 64 global lane rotations commute",
+      "relationship": "Monomial lane maps commuting with lambda. Here the commuting partner is a single-lane XOR translation; lambda tolerates only v = 0, while pi transports it and rho tolerates periodic words. Different partner class, different dichotomy."
+    }
+  ],
+  "research_direction": "EthLib Keccak-f[1600] step mappings pi rho theta lambda: single-lane XOR transport and commutation dichotomies",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/AGENTS.md",
+        "title": "keccak-proving track territory",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Defines keccak-proving territory as Keccak-f[1600] exact step-mapping structure over pinned EthLib.",
+        "priority_evidence": "Track AGENTS.md; local keccak-config policy v7 sha256 cd01845e, read 2026-12-20."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned library (102cfcdc)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned Keccak State.xorLane, pi/rho/theta/lambda, piTarget/piSource and linearity lemmas classified here.",
+        "priority_evidence": "Local checkout work/EthLib-102c at pin 102cfcdc (SESSION 2026-12-20); Linear/Steps modules built locally 2026-12-20."
+      }
+    ],
+    "discovery_basis": "Triple dedup 2026-12-20: local slugs.txt (424) and novelty_index.json contain no xorlane-step-transport slug or theorem; GitHub MuncleUscles/keccak-proving search slug 0, theorem 0, 'xorLane transport piTarget' 0, 'single-lane XOR transport rho theta lambda' 0, open xorLane 0, merged xorLane 0; nearest neighbours iota commutation open PR 2162 (lane 0), overwrite commutation PR 2325, xorLane identity PR 603, lambda centralizer open PR 2132, all distinguished in prior_art. Candidates rejected this round: iotaWith step commutation (open PR 2162 exact), rho order 64 (open PR 2477), shake256 prefix (upstream theorem), State.byte serialization (open PR 697)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-xorlane-step-transport-exact-frontier.json",
+    "reproduce": "Extract artifact source, compile assembled form (import Init + imports field + namespace + source) with Lean 4.36.0 --trust=0 using EthLib.Cryptography.Proofs.Hash.Keccak.Linear at the pinned EthLib commit plus Mathlib.Tactic.IntervalCases; theorem Contribution.ethlib_keccak_xorlane_step_transport_exact_frontier, axioms propext/Classical.choice/Quot.sound only, no sorry/native_decide/bv_decide. Then pnp format both JSON files and pnp check the submission record."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xadF9aa1e77337fD7D255a592cCbFf7450dADAf95",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored: selected the general single-lane XOR transport family after triple dedup against iota/overwrite/xorLane-identity neighbours; proved pi transport and in-place dichotomy via piTarget/piSource, rho periodicity via linearity and single-lane support, theta triviality via the next-column witness, and lambda triviality via pi injectivity plus a next-column lane outside piSource i, formalized in Lean 4.36.0 with root statement referencing only pinned upstream declarations.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Single-lane XOR translations only, against pi/rho/theta/lambda: no claim about chi, iota/rounds, multi-lane XOR masks, overwrite, or general linear/nonlinear commuting partners. The rho condition is stated as invariance of the single-lane state under rho, equivalent to v being fixed by that lane's rotation; no enumeration of periodic words by gcd is claimed."
+}
