@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "contributions": "Proved the keystream nonce-reuse dichotomy for pinned EthLib keccak256: reusing one key/nonce keystream block recovers the second 32-byte plaintext with probability 1 from the two ciphertexts and one known plaintext, ciphertext bit flips flip plaintext bits with probability 1, a fresh nonce under the same key forces a keccak256 collision between distinct messages if the keystream repeats, and moving one byte across an unfixed key/nonce boundary gives distinct key/nonce pairs with distinct nonces and the identical keystream block with probability 1.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "Theorem KeccakKeystreamNonceReuse.result prices using the pinned EthLib keccak256 digest of key ++ nonce as a 32-byte keystream block, ciphertext byte i being plaintext byte i XOR digest byte i. For every key, nonce, second nonce, and pair of 32-byte plaintext blocks: (1) nonce reuse recovers the second plaintext with probability 1, each second plaintext byte being the XOR of the two ciphertext bytes and the known first plaintext byte, because the keystream block cancels; (2) the construction is malleable with probability 1, flipping a ciphertext byte by any difference flips the decrypted plaintext byte by exactly that difference; (3) a fresh nonce under the same key hashes a distinct message, so equal keystream blocks from distinct nonces are a keccak256 collision between distinct messages; (4) if the key/nonce boundary is not fixed, the distinct pairs (key ++ [0], nonce) and (key, [0] ++ nonce) have distinct keys and distinct nonces yet hash the identical message and produce the identical keystream block with probability 1. The 512-bit sponge capacity buys nothing under reuse or a moving boundary, while fresh nonces with a fixed boundary are exactly as strong as keccak256 collision resistance.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-keystream-nonce-reuse.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-keystream-nonce-reuse.json --lean. The selected theorem is KeccakKeystreamNonceReuse.result."
+  },
+  "kind": "lemma",
+  "limitations": "One 32-byte keystream block from pinned EthLib keccak256 (key ++ nonce), XORed bytewise with a 32-byte plaintext block. The recovery and malleability clauses are exact identities for every key, nonce, and plaintext pair; they do not model multi-block keystream generation by counter or squeezing beyond 32 bytes, authenticated encryption, or nonce generation failures beyond reuse and an unfixed key/nonce boundary. The fresh-nonce clause extracts an explicit collision pair of distinct messages; it does not prove collision resistance of keccak256, which remains the assumed security of the fixed-boundary fresh-nonce construction.",
+  "novelty": "Defect-witness pricing dichotomy for keccak256 keystream encryption: nonce reuse recovers the second plaintext with probability 1 and ciphertext flips flip plaintext bits with probability 1, fresh nonces with a fixed key/nonce boundary force a full keccak256 collision if the keystream repeats, and an unfixed boundary admits distinct key/nonce pairs with distinct nonces and the identical keystream with probability 1. Credited sponge work bounds indifferentiability and duplex birthday collisions in ideal-permutation games; none prices the keystream reuse, malleability, and boundary-ambiguity failure modes of the concrete digest-as-keystream construction or separates them from the collision-priced fresh-nonce case.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak256-indifferentiable-tight.json",
+      "relationship": "Credited tight sponge indifferentiability bound for EthLib keccak256 in the ideal-permutation game. That prices distinguishing the sponge from a random oracle; here the concrete digest-as-keystream construction is priced under nonce reuse, malleability, and key/nonce boundary movement, with fresh-nonce reuse reduced to a collision."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/ethlib-duplex-hashcollision-sharp-birthday-frontier.json",
+      "relationship": "Credited sharp birthday frontier for hash collisions beside duplexing calls in the ideal model. That bounds collision probability over hash queries; here keystream reuse under a repeated nonce or a moved key/nonce boundary is certain, probability 1, with no queries at all."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 defines the Keccak sponge, pad10*1 padding, and the 1088-bit rate and 512-bit capacity behind keccak256 that the pinned EthLib model implements."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Searched GitHub PRs (open, closed and merged) in the keccak-proving track by operation names and title concepts: keccak256 keystream, keystream reuse hash, nonce reuse hash encryption, known plaintext keccak, ciphertext malleability keccak, key nonce boundary keccak256, sponge keystream nonce, duplex keystream reuse, all zero relevant hits; booleanity, squeeze-fiber, rotational-symmetry, duplex absorb-delta, and iota-separation alternatives were killed as occupied or merit-rejected families. Nearest neighbours are credited keccak256 indifferentiability-tight and credited duplex hash-collision birthday frontier, both read at statement level, plus closed challenge-reuse sumcheck work on a different object. No paper prices keccak256 keystream nonce reuse, malleability, or key/nonce boundary ambiguity. No prior merit rejection of this result is known.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "keccak-proving contributor"
+        ],
+        "priority_evidence": "Credited track submission keccak256-indifferentiable-tight predates this submission.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak256-indifferentiable-tight.json",
+        "relationship": "Credited tight sponge indifferentiability bound, disclosed to distinguish ideal-permutation game security from concrete keystream reuse failure.",
+        "title": "Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound: EthLib Keccak256Indifferentiable proved"
+      },
+      {
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned EthLib revision 212d502f predates this submission.",
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "relationship": "Pinned upstream library defining KeccakBits keccak256.",
+        "title": "EthLib at the pinned revision"
+      }
+    ]
+  },
+  "research_direction": "Keccak-256 digest-as-keystream security: nonce reuse and boundary ambiguity versus collision-priced fresh nonces",
+  "schema_version": 3,
+  "title": "Keccak-256 keystream nonce reuse recovers plaintext with probability 1; fresh nonce reuse forces a collision"
+}
