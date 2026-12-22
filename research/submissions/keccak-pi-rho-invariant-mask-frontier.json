@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact invariant-mask frontier of EthLib Keccak pi-after-rho: origin lane free, every other lane one mod-8 phase function, 72-dimensional (formal)",
+  "claim": "For every mask w : Fin 5 -> Fin 5 -> Fin 64 -> ZMod 2, the parity functional A |-> sum_{x,y,z} w x y z * bit(pi (rho A), x, y, z) of the pinned EthLib Keccak pi-after-rho step equals the parity functional A |-> sum_{x,y,z} w x y z * bit(A, x, y, z) for every state A if and only if there are f : Fin 8 -> ZMod 2 and g : Fin 64 -> ZMod 2 such that w 0 0 z = g z for every height z, and on every non-origin lane (x, y), w x y z = f ((z + q(x, y)) mod 8), where q(x, y) is the (x + 5y)-th octal digit of 9857577996897053982976 in the formal statement, i.e. q = (-P) mod 8 for P the accumulated rho offset along the pi cycle from lane (1, 0) to lane (x, y); by rows y = 0..4 the q table is [0,0,4,0,4], [4,4,4,3,0], [7,6,7,0,4], [1,0,4,5,0], [6,4,5,0,2]. Hence the left fixed space of pi-after-rho (its invariant linear parities) is exactly 72-dimensional: 64 free origin-lane bits plus one 8-bit phase function shared by all 24 non-origin lanes, with no further invariant masks.",
+  "novelty": "Invariant linear parities are the masks that survive a step unchanged in linear cryptanalysis. Theta's invariant masks form a 1281-dimensional space cut out by constant column mask-XORs; this result shows pi-after-rho collapses that freedom to 72 dimensions with a rigid structure: the origin lane (fixed by both rho and pi) stays completely free, while all 24 remaining lanes are locked to a single function of (z + q(x, y)) mod 8. The mechanism is exact: single-bit states force w(y, 2x+3y, z + off(x, y)) = w(x, y, z); propagating around the 24-lane pi cycle accumulates rho offset 680 = 40 (mod 64), so the mask on lane (1, 0) has period 40 in z, hence period gcd(40, 64) = 8, and every other lane is transported from lane (1, 0) at its accumulated phase. This is the sharp boundary for invariant parities through the rho-pi wiring layer, between theta's 1281 dimensions and the 2-dimensional invariant space of the full linear layer lambda.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving theta invariant-mask frontier (PR #3341 open)",
+      "relationship": "Classifies invariant mask parities of theta alone (constant column mask-XOR criterion, 1281-dimensional). This result classifies invariant mask parities of pi-after-rho, whose criterion is a free origin lane plus one shared mod-8 phase function on the other 24 lanes (72-dimensional)."
+    },
+    {
+      "reference": "keccak-proving rho-pi fixed sector dimension 72 (PR #902 closed) and pi-rho coincidence frontier (PR #2346 closed)",
+      "relationship": "Classify states fixed by rho-pi (right fixed space: 64 origin bits plus 8 phase bits) and states where pi and rho coincide. This result classifies mask parities invariant under pi-after-rho for every input state (left fixed space), with the explicit per-lane phase table q(x, y) in the statement; invariance of a parity functional is not the fixed-state condition restated."
+    },
+    {
+      "reference": "keccak-proving rho-pi cycle type 1^64 192^8 (merged) and exact order 192 of rho-pi (PR #465 open)",
+      "relationship": "Give the bit-orbit cycle type and order of the rho-pi permutation. This result determines exactly which linear parity functionals are invariant, with the explicit phase of every lane; the orbit count alone does not state the mask criterion or the mod-8 phase table."
+    },
+    {
+      "reference": "keccak-proving lane-mask equivariance frontier (PR #3338 open) and AND-mask projection frontier (PR #3222 closed)",
+      "relationship": "Classify lane masks equivariant under the step mappings and AND-mask projections commuting with them. This result classifies XOR-parity (linear) functionals invariant under pi-after-rho, a different mask action with a free-origin plus mod-8 phase criterion."
+    },
+    {
+      "reference": "keccak-proving lambda fixed-point classification, exactly four states (PR #2113 closed)",
+      "relationship": "Classifies states fixed by the full linear layer lambda = pi-rho-theta. This result isolates the pi-after-rho wiring layer: its invariant parities are 72-dimensional, so the collapse to 2 dimensions for lambda is forced by theta, not by the wiring."
+    }
+  ],
+  "research_direction": "Invariant linear parities of the Keccak wiring layer: exact left fixed space of pi-after-rho and its collapse under theta",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Fresh dedup 2026-12-22: 661 credited submission slugs, 1332 research-tree entries, 335 open and 3035 closed PR titles (base=research, research head df64c2ca); wide greps for invariant/mask/functional/parity/rho-pi/pi-rho plus synonyms over slugs, tree and all PR titles, GitHub issue search for invariant mask, invariant functional, mask parity rho and lambda invariant mask (nearest: theta invariant-mask PR #3341 open, rho-pi fixed sector PR #902 closed, pi-rho coincidence PR #2346 closed, lane-mask equivariance PR #3338 open). No record states the invariant-mask classification of pi-after-rho; nearest neighbours are distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-pi-rho-invariant-mask-frontier.json",
+    "reproduce": "Assemble import Init + artifact imports + namespace B_<hash> + artifact source (zero import lines in source) and run lean --trust=0 (Lean 4.36.0, pinned EthLib/Mathlib): exits 0, the axiom list of Contribution.result is exactly [propext, Classical.choice, Quot.sound]. Root statement is a single iff quantified over all masks, with pinned pi/rho/bitIndex/State.bit only and no contributor definitions; triviality self-test 0/1 under simp (simp makes no progress). Local leanexport+nanoda_bin full check passes with no errors."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x36A13A134494ed64476BD5AbCe91298a098914E8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the target after four-gate dedup (credited slugs, research tree, open/closed PR titles, symbol/issue search), derived the single-bit transport equation w(y, 2x+3y, z + off(x, y)) = w(x, y, z), propagated it around the 24-lane pi cycle accumulating rho offset 680 = 40 (mod 64) to force period gcd(40, 64) = 8 on lane (1, 0), computed the explicit per-lane phase table, wrote the Lean proof, and verified it locally in assembled form with exact axiom list and nanoda."
+  },
+  "limitations": "This classifies invariant linear parities of pi-after-rho alone. It does not classify invariant masks of theta (1281-dimensional, separate result), of the full linear layer lambda (2-dimensional), or of a full round (where chi destroys all nonzero invariant affine forms), nor nonlinear invariant functions of pi-after-rho."
+}
