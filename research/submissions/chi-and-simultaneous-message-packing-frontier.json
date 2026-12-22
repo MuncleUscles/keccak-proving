@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND simultaneous-message packing frontier: operand-separated messages cannot pool, each must cover the packed deficit k-m",
+  "claim": "For packed Keccak chi AND channels with simultaneous operand-separated messages -- an arbitrary encoder pair producing one packed word chiAnd (phi u) (gamma v) of width m, while the two operand holders simultaneously send one message each to a referee, alpha sending s bits computed only from u and beta sending t bits computed only from v, after which the referee recovers chiAnd u v from the packed word and the two messages, where chiAnd is defined lane-wise from EthLib Keccak chi (lane 0 of chi with lane 1 the complement of u i and lane 2 equal to v i, so chiAnd u v is the coordinatewise AND) -- such a simultaneous-message packing exists if and only if k <= m + s and k <= m + t. The two messages cannot pool their bits: probing with v = 1 makes the packed word together with the s-bit message determine u while the t-bit message is constant, and probing with u = 1 makes the packed word together with the t-bit message determine v while the s-bit message is constant, so counting gives both inequalities and each message alone must cover the packed-width deficit k - m, however large the other message is. The bounds are sharp: the messages carry the first k - m channels of u and of v respectively, whose coordinatewise product the referee forms directly, and the packed word carries the remaining channels of chiAnd u v, with no linearity, affinity or weight assumption on the encoders or messages.",
+  "novelty": "First simultaneous-message packing frontier for diagonal Keccak chi AND channels with a packed word on this track: global five-track PR and code searches for the theorem name, ChiPackSMP, 'message pooling' and 'operand-separated' hit nothing relevant, and the global bricks ledger has no simultaneous-message entry. The nearest neighbours price simultaneous messages for two-share chi layer parity at a fixed 1281 bits from each share with no packed word and no tradeoff (#1754, closed), add one joint s-bit side label depending on both operands to a width-d product at k <= d + s (#3146, closed), split the product into two subwords whose holders exchange messages computed from their own subwords and must both recover (#3510, open, same author), exchange opened bits between XOR-share holders under privacy for one chi bit (#3334, closed), share one encoder pair and decoder across the AND and OR combiners at width 2k (#3379, closed, merit rejected, same author), survive arbitrary replacement of one of three packed replicas at replica width k (#3417, open, same author), certify through one coordinate with sound-or-fail decoding (#3360, merged, credited 475 points, same author), or recover exactly from a single packed word at width k with permutation rigidity (#3204, merged, credited 475 points, same author); here one referee holds a single packed word plus two simultaneous messages each computed only from one operand, and the exact frontier k <= m + s and k <= m + t shows the messages cannot pool their bits, with chiAnd anchored in EthLib chi inside the core ChiPackSMP definition.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1754, simultaneous-message frontier for two-share Keccak chi layer parity (closed)",
+      "relationship": "Two share holders send simultaneous messages to recover chi layer parity at a fixed 1281 bits from each share, with no packed word and no width/message tradeoff. Here a referee also holds a packed AND word of width m, the target is the full chiAnd vector, and the exact frontier in m, s and t is classified for every k."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3146, list-decodable RMFE side-label threshold (closed)",
+      "relationship": "A single width-d encoded product plus one s-bit side label computed jointly from both operands recovers the product iff k <= d + s. Here there are two simultaneous messages, each computed only from one operand, and the frontier is k <= m + s and k <= m + t: operand-separated messages cannot pool their bits the way one joint label can."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3510, chi AND split-decoder exchange frontier (open, same author)",
+      "relationship": "Two packed subwords are held by two decoders who simultaneously exchange messages computed from their own subwords and must both recover. Here there is one packed word and one referee, and the messages are computed by the operand holders from u and v alone, not by subword holders from packed subwords."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3334, secret-sharing frontier of one chi AND channel (closed)",
+      "relationship": "Two XOR-share holders simultaneously exchange messages over an alphabet of size four under support privacy to output shares of one chi bit. Here there is no privacy requirement and no shares: a referee holds a packed word of k channels plus one message from each operand holder and must recover the full chiAnd vector."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3379, chi AND dual-combiner packing frontier (closed, merit rejected, same author)",
+      "relationship": "One arbitrary encoder pair and one decoder recover chiAnd under both the AND and OR combiners at exact width 2k. Here the combiner is AND alone, the packed width m is arbitrary, and two simultaneous operand-separated messages supplement the packed word."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3417, chi AND Byzantine triple-replica packing frontier (open, same author)",
+      "relationship": "Three packed replicas survive arbitrary replacement of any one replica at exact replica width k. Here nothing is corrupted and there are no replicas: one packed word plus two simultaneous operand-separated messages must let a referee recover, giving the two covering inequalities."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3360, chi AND sound-or-fail single-coordinate frontier (merged, credited 475 points, same author)",
+      "relationship": "One AND-combined packed coordinate with a decoder that may declare failure but never errs certifies at most 2^(k+1)-1 operand pairs. Here recovery is exact for all pairs by a referee holding a packed word and two simultaneous operand-separated messages, and the measured resources are the packed width and the two message sizes."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3204, chi AND nonlinear encoder frontier (merged, credited 475 points, same author)",
+      "relationship": "Arbitrary-function encoders under the AND combiner alone pack at width k and are forced to a common coordinate permutation there. Here the packed width may fall below k when simultaneous operand-separated messages supplement it, and the exact tradeoff is classified without any rigidity claim."
+    }
+  ],
+  "research_direction": "Keccak chi AND simultaneous-message packing frontier: m+s and m+t must each cover k, messages cannot pool.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi and recovery of chiAnd u v by the referee from the packed word and the two simultaneous operand-separated messages is the core ChiPackSMP definition.",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "priority_evidence": "Three-gate duplicate check 2026-12-22 before submission (checklist 31, global): research slug submission/artifact 404 on all five Lean tracks; PR search theorem name chiAnd_simultaneous_message_packing_frontier and ChiPackSMP 0 on all five tracks, 'message pooling' 0 on keccak, 'simultaneous message' on keccak only the two-share parity #1754, secret-sharing #3334 and split-decoder #3510 neighbours plus unrelated word-split hits; five-track code search 0 for the theorem name, ChiPackSMP and 'simultaneous-message'; global bricks ledger 4,584 entries theorem/ChiPackSMP/'simultaneous message'/'message pooling'/'operand-separated'/'referee' 0. Neighbours verified: #3146/#3334 closed unmerged, #3360/#3204 merged credited, #3379 closed merit rejected, #3417/#3510 still open, author open keccak PRs exactly [3510, 3417].",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3146",
+        "relationship": "Nearest closed neighbour: one joint side label depending on both operands prices at k <= d + s; this submission instead separates the help into two simultaneous messages each depending on one operand and shows each must alone cover the packed deficit.",
+        "title": "List-decodable RMFE side-label threshold (closed)",
+        "priority_evidence": "Nearest neighbours two-share parity simultaneous messages #1754 (closed), joint side-label #3146 (closed), split-decoder exchange #3510 (open, same author), secret-sharing exchange #3334 (closed), dual-combiner #3379 (closed, merit rejected, same author), Byzantine replica #3417 (open, same author), sound-or-fail #3360 (merged, credited 475, same author) and nonlinear #3204 (merged, credited 475, same author), all disclosed in prior_art; none gives one referee a packed AND word plus two simultaneous messages each computed only from one operand.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Keccak-proving RMFE packing frontier: keeps the AND-combined diagonal product in one packed word but adds simultaneous operand-separated messages to a referee, and determines the exact message/width tradeoff m+s, m+t >= k for arbitrary encoders and messages, showing the two messages cannot pool their bits, complementing the side-label, split-decoder, dual-combiner and Byzantine-replica results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-and-simultaneous-message-packing-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/chi-and-simultaneous-message-packing-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment with zero warnings, axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (6,327 declarations checked, no _private/congr_simp/splitter in the bundle namespace), and the canonical theorem-plus-definitions rendering (bundle-wrapped, verifier semantics) measures 4,872 bytes, below the 32,768-byte pilot limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact simultaneous-message packing frontier for Keccak chi AND channels with chiAnd anchored in EthLib Keccak chi inside the core ChiPackSMP definition: a packed word of width m plus simultaneous messages of s bits computed only from u and t bits computed only from v, from which a referee recovers chiAnd u v, exist iff k <= m + s and k <= m + t, so the operand-separated messages cannot pool their bits and each alone must cover the packed deficit k - m, via all-ones probing on each side and two counting bounds and the first-(k-m)-channels message construction; ran the global three-gate duplicate check (five-track PR and code searches, bricks ledger), verified lean --trust=0, axioms, canonical size and nanoda locally, and assembled the candidate with AI agent assistance."
+  },
+  "limitations": "Exactly one packed word and one simultaneous message from each operand holder, each message computed only from its own operand, exact recovery by one referee for all operand pairs. Interactive or multi-round messages, messages depending on both operands or on the packed word, shared randomness, privacy of either operand or message, approximate or probabilistic recovery, and equality-case rigidity of the encoders and messages are not classified."
+}
