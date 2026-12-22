@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EIP-165 interface id is selector XOR: duplicates cancel, collisions give empty id",
+  "claim": "For EIP-165 interface detection over the pinned EthLib keccak256, a function selector is the first four bytes of the keccak256 hash of the function signature, read big-endian as a 32-bit word, and an interface identifier is the XOR of the selectors of its functions. The empty interface has identifier zero, a one-function interface has identifier equal to its selector, and identifiers compose by XOR over appended function lists. A duplicated function cancels itself, so listing a function twice is invisible; the order of the first two functions is invisible; and appending the same function list twice changes nothing. A two-function interface has the empty identifier if and only if its two selectors collide, so distinct interfaces share an identifier: the empty interface and a cancelling pair are indistinguishable by identifier alone. Every 32-bit word is the XOR fold of some selector list, a two-selector fold is zero iff the selectors are equal, and the invalid identifier 0xffffffff differs from the empty identifier. A signature hashes in one sponge block exactly when it is shorter than the 136-byte rate; the supportsInterface(bytes4) signature is 25 bytes, one block with 111 padding bytes, and the selector depends on the digest only through its first four bytes.",
+  "novelty": "The object priced here is the EIP-165 identifier algebra over the pinned keccak256: selector extraction from the first four digest bytes and XOR composition of interface identifiers, with the exact cancellation and collision laws. Deployed-framing results price signing, checksum and slot derivations; none prices the selector truncation or the XOR fold that makes interface identifiers compose, cancel and collide. The two-sided statements are the content: a two-function identifier is empty iff the selectors are equal, a signature is one-block iff below the rate, and duplication and reordering are exactly invisible, so identifier equality is strictly weaker than interface equality. Surjectivity of the XOR fold over selector words shows every identifier value, including the invalid one, is attainable as a fold, while the invalid and empty identifiers are distinct values that a supportsInterface answer must separate. The one-block anchoring ties signature hashing to the pad10*1 rate, so ordinary signatures cost one permutation call of absorb.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3541",
+      "relationship": "Open: EIP-55 checksum address, one protection bit per hex letter. A different deployed keccak256 readout; no selector extraction or XOR identifier algebra."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3439",
+      "relationship": "EIP-191 personal-sign frontier, one rate block iff at most 106 bytes, framing injective. Signing framing injectivity, the opposite regime from identifier cancellation and collision."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/152",
+      "relationship": "Credited: Ethereum address derivation and first-round costs. Address readout from a digest, not the four-byte selector truncation or interface XOR fold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3077",
+      "relationship": "ERC-7201 namespaced slot derivation with masked readout. Storage slot derivation from a namespace string, not function selectors or interface identifiers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+      "relationship": "Credited: exact pad10*1 frontier of the pinned padding. The padding law behind the one-block signature threshold, with no selector or identifier content."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/996",
+      "relationship": "SHAKE XOF squeeze frontier, prefix law and extra permutations. Squeeze length laws, not four-byte selector truncation or XOR composition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2319",
+      "relationship": "RFC 9380 expand_message_xof framing frontier, injectivity and abort iff. An injective expansion framing; EIP-165 identifiers are deliberately non-injective by XOR cancellation."
+    }
+  ],
+  "research_direction": "keccak: EIP-165 selector and interface-id XOR frontier over pad10*1 keccak256.",
+  "provenance": {
+    "discovery_basis": "A selector is the first four digest bytes as a big-endian word and an interface identifier is the XOR fold of selectors; XOR algebra gives composition, duplication cancellation, reordering invisibility and the two-function empty-identifier collision criterion.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 defines Keccak-f[1600], its theta, rho, pi, chi and iota step mappings, the 24 rounds, and the pad10*1 sponge with rate 1088 bits and capacity 512 bits for Keccak-256.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the permutation, step mappings and padding priced here.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      },
+      {
+        "authors": [
+          "Christian Reitwiessner",
+          "Nick Johnson",
+          "Fabian Vogelsteller",
+          "Jordi Baylina",
+          "Konrad Feldmeier",
+          "Willi Oswald"
+        ],
+        "priority_evidence": "EIP-165 defines a function selector as the first four bytes of the Keccak-256 hash of the function signature and an interface identifier as the XOR of the selectors of its functions, with 0xffffffff as the invalid identifier.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-165",
+        "relationship": "Defines the deployed selector and interface identifier construction priced here.",
+        "title": "EIP-165: Standard Interface Detection"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Exact EIP-165 frontier over pinned EthLib keccak256: four-byte selector extraction, XOR interface identifiers, duplication cancellation, reordering invisibility, two-function collision criterion, fold surjectivity, and the one-block signature threshold.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the identifier algebra: selector extraction, XOR composition, cancellation and collision laws. It does not compute the selector of any concrete signature, does not price selector collisions between distinct real signatures, and does not model the supportsInterface call itself, its gas, or the ERC-165 detection procedure. Surjectivity is over selector words, not over signature strings: which identifiers arise from real function lists is a separate question. Signatures at or above the 136-byte rate hash in more than one block by the same block-count law; no separate frontier is claimed for them. Interface identifiers for interfaces with inherited functions follow by the append law, but inheritance resolution itself is not modelled.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-eip165-selector-xor-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
