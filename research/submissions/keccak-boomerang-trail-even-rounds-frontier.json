@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Even-round Keccak-f[1600] boomerang trail frontier: five bits per round, 24-round trail at most 2^-120 (formal)",
+  "claim": "For every m, every boomerang quartet trail through 2*m consecutive Keccak-f[1600] rounds in the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.round, arbitrary round indices ir i, hence arbitrary iota constants), with nonzero initial top and side differences d 0, u 0 and distinct top and side differences d i != u i at every round boundary i < 2*m, has trail probability at most 2^(-10*m): the product of the 2*m one-round quartet transition counts qcount (ir i) (d i) (u i) (d (i+1)) (u (i+1)) over i in range (2*m) is at most 2^(3190*m) = 2^(1600*(2*m)-10*m), five bits of charge per round. In particular the six-round rung is 2^-30 and the full 24-round permutation (m=12, corollary result24) is at most 2^-120. The new step is a pair-charge lemma: two consecutive rounds always charge at least ten bits, from the credited branch inequality act v + act (lam v) >= 4 and linearised theta spread act (lam v) + 4*act v >= 9 at the middle boundary on both legs (single-active-row spread to five rows), plus the distinctness extra bit whenever the leg supports coincide with their union; pairing consecutive rounds and inducting gives arbitrary even round counts. This is a >=3-round / full-24-round security lower bound on the configured Keccak-f[1600] ladder, with the credited five-round boomerang bundle #3264 as formal dependency for the one-round quartet charge and support-equality lemmas.",
+  "novelty": "Surveyed 2026-12-22 the keccak-proving PR corpus by title and body (3,436 PRs up to #3446, plus titles to #3453): 'boomerang' 21 hits, 'even-round boomerang', 'six-round boomerang' and '24-round boomerang' 0 hits, slug absent from research (404). Closest credited records: #2703 four-round boomerang trail 2^-20 and #3264 five-round 2^-25 (formal dependency here; its limitations bound neither six-or-more rounds nor the full permutation, and sharpness is not claimed), #1725 one-round boomerang spectrum. No credited or open submission states a general even-round boomerang trail bound or a 24-round boomerang trail bound. The pair-charge lemma is the new ingredient: #3264 charges five rounds globally because branch pairing decays at odd length; pairing consecutive rounds with spread at the middle boundary keeps exactly five bits per round for every even length through 24. Not a one-round/local algebraic property, not the rejected one-round mask-readout #3310, not generic weighted-challenge combinatorics #3149, not padding #2988/#2674, not single-chi-row UBCT #2687, and not an RMFE continuation of #1981: it is a multi-round Keccak-specific security bound in the pinned EthLib round model.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3264",
+      "relationship": "Credited: five-round boomerang quartet trail at most 2^-25, with one-round union-charge, support-equality, branch and single-row theta-spread lemmas. Formal dependency of this bundle. It does not bound six-or-more rounds or the full 24-round permutation; the pair-charge lemma and even-round induction here are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2703",
+      "relationship": "Credited: four-round boomerang quartet trail at most 2^-20 by branch pairing and distinctness extra bit. Superseded in length by #3264 and by the arbitrary even-round bound here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1725",
+      "relationship": "Credited: exact boomerang spectrum of one Keccak-f[1600] round. One-round spectrum; no multi-round trail product bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2949",
+      "relationship": "Credited: three-round differential trail at most 2^-14. Differential (single-leg) trail, a different quantity from the two-leg boomerang quartet trail bounded here."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Models.KeccakBits: State, round (pinned upstream)",
+      "relationship": "Upstream defines the KeccakBits state and round. This submission adds the even-round boomerang trail frontier over those pinned definitions, reusing the credited #3264 quartet-count model."
+    }
+  ],
+  "research_direction": "Multi-round Keccak-f[1600] security: boomerang quartet trail bounds through the full 24-round permutation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The credited boomerang ladder stopped at four rounds (#2703, 2^-20) and five rounds (#3264, 2^-25), where branch pairing alone decays because the alternating one/three active-row pattern charges only three bits on a coincident-support round. Checking the charge arithmetic for two consecutive rounds shows the middle-boundary branch inequality plus linearised theta spread (a single active row spreads to five rows, so act (lam v) + 4*act v >= 9) forces every consecutive pair to charge at least ten bits regardless of the alternating pattern. Pairing rounds therefore gives five bits per round for every even length, in particular 2^-30 at six rounds and 2^-120 for the full 24-round permutation, formalised by induction over m with the credited #3264 one-round charge lemmas as a formal dependency."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-boomerang-trail-even-rounds-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 -DwarningAsError=true with the listed imports prepended against the pinned EthLib/Mathlib stack and the credited #3264 dependency closure; #print axioms KeccakBoomerangEven.result gives exactly propext, Classical.choice, Quot.sound. The new proof (pair-charge lemma plus even-round induction) also compiles locally against the exact credited lemma statements. Triviality probes first|rfl|decide|omega|simp do not prove the statement."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3264-44d36b29824d-5708b9da757b",
+      "use": "Invoke qcount_le_and_act_eq, act_add_act_lam_ge_four, act_lam_ge_five_of_act_eq_one and the union-charge lemmas act_le_actU_left/right, actE_pos_of_eq, actU_le_320, actE_le_actU at every round boundary.",
+      "importance": "Credited five-round boomerang infrastructure: one-round quartet charge and support equality are the analytic input; the new step is the pair-charge lemma and even-round induction to 24 rounds."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xD29C8D9A14baa2139C81fdBc5f458874302858C1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: identification of the even-round boomerang gap after the credited four/five-round frontiers, pair-charge arithmetic with theta spread, and the Lean formalisation by induction over even round counts."
+  },
+  "limitations": "Trail probability only: product of one-round quartet transition probabilities for fixed intermediate differences, in the pinned EthLib bit model with arbitrary round indices. Even round counts only (the odd five-round rung is credited #3264); degenerate trails with d i = u i at some boundary are excluded; the boomerang hull summed over intermediate differences is not bounded; sharpness of five bits per round is not claimed and no attaining trail is exhibited. No AND-gate, RMFE or GKR cost claim is made. Equivalence of the bit model with the lane implementation for round indices below 24 is upstream EthLib, not reproved."
+}
