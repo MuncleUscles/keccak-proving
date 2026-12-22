@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Models.KeccakBits"
+  ],
+  "theorem": "Contribution.result",
+  "dependencies": [],
+  "source": "open EthLib.Cryptography.Models.KeccakBits\n\nnamespace Contribution\n\nprivate theorem single_bit_non_involution (j : Fin 5) :\n    chi (chi (fun i _ _ => i == j)) (xy (j.val + 1)) 0 0 ≠\n      (fun i _ _ => i == j) (xy (j.val + 1)) 0 0 := by\n  revert j\n  decide\n\nprivate theorem single_bit_flip_3 (j : Fin 5) :\n    chi (fun i _ _ => i == j) (xy (j.val + 3)) 0 0 = true ∧\n    chi (fun i _ _ => i == j) j 0 0 = true := by\n  revert j\n  decide\n\ntheorem result :\n    (∀ (a : State) (x y : Fin 5) (z : Fin 64),\n      chi a x y z = a x y z ↔ (a (xy (x.val + 1)) y z = true ∨ a (xy (x.val + 2)) y z = false)) ∧\n    (∀ (j : Fin 5) (y : Fin 5) (z : Fin 64),\n      chi (fun i _ _ => i == j) (xy (j.val + 3)) y z = true ∧\n      chi (fun i _ _ => i == j) j y z = true ∧\n      chi (chi (fun i _ _ => i == j)) (xy (j.val + 1)) y z ≠\n        (fun i _ _ => i == j) (xy (j.val + 1)) y z) := by\n  refine ⟨?_, ?_⟩\n  · intro a x y z\n    change Bool.xor (a x y z) (!a (xy (x.val + 1)) y z && a (xy (x.val + 2)) y z) = a x y z ↔ _\n    cases a x y z <;> cases a (xy (x.val + 1)) y z <;> cases a (xy (x.val + 2)) y z <;> decide\n  · intro j _ _\n    exact ⟨(single_bit_flip_3 j).1, (single_bit_flip_3 j).2, single_bit_non_involution j⟩\n\nend Contribution\n"
+}
