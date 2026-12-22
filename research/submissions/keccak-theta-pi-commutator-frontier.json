@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact theta-pi commutator frontier for EthLib Keccak-f[1600]: parity-only defect, commute iff constant corrections, kernel is complement",
+  "claim": "Exact theta-pi commutator frontier for the pinned EthLib Keccak-f[1600] linear layer (EthLib@212d502f). theta_pi_commutator_frontier proves five clauses. (1) Defect formula: for every state A and lane (x,y), (pi (theta A)).lane x y XOR (theta (pi A)).lane x y equals the column-parity correction of the source column (A.column (x+3y-1) XOR rotl (A.column (x+3y+1)) 1) XOR the parity correction of the pi image ((pi A).column (x-1) XOR rotl ((pi A).column (x+1)) 1, i.e. the row parities of A); the transported lane cancels, so swapping theta and pi costs exactly a defect fed only by the ten column/row parity lanes, never by lane-local data. (2) Commutation criterion: pi (theta A) = theta (pi A) iff there is a single lane V equal to both the column-parity correction at every index and the pi-image parity correction at every index. (3) Rigidity: a parity correction C(u-1) XOR rotl (C(u+1)) 1 determines the five parities up to global complement: equal corrections imply C' = C or C' u = C u XOR all-ones for all u, so the correction map has exactly a one-dimensional kernel. (4) Sharpness, noncommuting: some state (a single nonzero lane) has pi (theta A) != theta (pi A). (5) Sharpness, commuting: some nonzero state with every column parity nonzero (all lanes one) commutes. Consequence for the configured Keccak-256 round: any theta/pi reordering or linear-layer simplification must carry this parity correction in full; it cannot be absorbed lane-locally, and the commuting states are exactly those whose two parity corrections are one constant lane.",
+  "novelty": "First theta-pi commutator characterization for EthLib Keccak. Neighbouring commutator results cover other step pairs (theta-chi PR #1110, chi-iota PR #1246, theta-rho PR #2812) and none states the theta-pi defect, its parity-only form, the constant-correction commutation criterion, or the complement-kernel rigidity of the parity correction. Three-gate dedup 2026-12-22: novelty_index.db 0 hits for commutator on keccak; GitHub search theta+pi+commut total 0 and commutator 8 hits, none theta-pi. Numerics cross-checked in Python: defect map rank 512, kernel 1088; parity-correction map rank 319, kernel 1 (all-ones), matching clause (3).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1110",
+      "relationship": "Theta-chi commutator neighbour: different step pair, no theta-pi defect formula, commutation criterion, or correction rigidity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1246",
+      "relationship": "Chi-iota commutator neighbour: different step pair, does not cover theta/pi reordering."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2812",
+      "relationship": "Theta-rho commutator neighbour: different step pair, does not cover theta/pi reordering."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] linear-layer step commutation: exact defect formulas, commutation criteria and parity-correction rigidity",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "relationship": "Defines Keccak-f[1600] and the theta/pi step mappings whose commutator is measured.",
+        "priority_evidence": "FIPS 202, published 2015.",
+        "authors": [
+          "NIST"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak implementation and proofs",
+        "relationship": "Pinned definitions theta, pi, State.lane, State.column and rotl; the commutator defect, criterion and rigidity are new.",
+        "priority_evidence": "EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416, the keccak-proving Policy v7 pin.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Computed from the pinned EthLib definitions on 2026-12-22: a Python model of theta/pi gave defect-map rank 512 with kernel 1088 and parity-correction-map rank 319 with one-dimensional all-ones kernel. Proof route: lane-wise theta/pi formulas from the pinned equations, column parity of the pi image equals row parity of the input, transported-lane cancellation, rotl-by-five rigidity (5 generates Z/64) chained around the five correction relations, and explicit sharpness witnesses. Three-gate dedup 2026-12-22: novelty_index.db commutator 0 on keccak; GitHub theta+pi+commut total 0, commutator 8 hits none theta-pi (theta-chi #1110, chi-iota #1246, theta-rho #2812 distinguished)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-pi-commutator-frontier.json",
+    "reproduce": "Lean 4.36.0 (Policy v7 keccak-proving stack, EthLib@212d502f). Artifact source with imports [EthLib.Cryptography.Proofs.Hash.Keccak.Linear, Mathlib.Tactic.FinCases] compiles with lake env lean --trust=0 exit 0 in the EthLib@212d502f environment; #print axioms KeccakThetaPiCommutator.theta_pi_commutator_frontier = [propext, Classical.choice, Quot.sound]; no sorry/admit/native_decide/bv_decide. Numerics cross-checked in Python from the pinned theta/pi definitions: defect rank 512 kernel 1088, correction rank 319 kernel 1."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x183D76A7882334550E80f3A09E54b27306e800F6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Identified the theta-pi commutator gap among step-pair commutator results, computed defect/correction ranks and kernels in Python from the pinned definitions, proved the parity-only defect formula, constant-correction commutation criterion, complement-kernel rigidity via rotl-by-five, and both sharpness witnesses; three-gate dedup against the novelty index and GitHub."
+  },
+  "limitations": "Scope is the theta/pi pair of the pinned EthLib Keccak-f[1600] linear layer: the defect, criterion and rigidity are exact for all states, but rho is not included, so this does not by itself reorder the full lambda = pi after rho after theta; clause (3) is about the abstract parity-correction map on five lanes. The commuting-state criterion is stated via the two parity corrections, not as a dimension count of the commuting subspace (numerically kernel 1088 of the defect map)."
+}
