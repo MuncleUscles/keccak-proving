@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND dual-combiner packing frontier: one encoder pair and one decoder recover chiAnd under both AND and OR combiners iff 2k <= m",
+  "claim": "For packed Keccak chi AND channels whose combiner may switch between AND and OR -- one pair of arbitrary encoders phi and gamma packing k channels into m coordinates and one decoder psi, not told which combiner fired, recovering chiAnd u v both from the AND-combined packed word chiAnd (phi u) (gamma v) and from the OR-combined packed word orVec (phi u) (gamma v), where chiAnd is defined lane-wise from EthLib Keccak chi (lane 0 of chi with lane 1 the complement of u i and lane 2 equal to v i, so chiAnd u v is the coordinatewise AND) and orVec is coordinatewise OR written as a + b + a*b over F2 -- such a dual-combiner packing exists if and only if 2k <= m. Probing with the all-ones operand, the AND-combined word chiAnd (phi u) (gamma 1) is supported on the support S of gamma 1 and determines u, so k <= |S|; the OR-combined word orVec (phi u) (gamma 1) is constant 1 on S and determines u from the complementary coordinates, so k <= m - |S|; hence 2k <= m. The bound is sharp: both encoders write the complemented operand into the first k coordinates and the operand itself into the next k, so per channel the AND word carries ((1+u)(1+v), uv) and the OR word carries (1+uv, u+v+uv), and the single decoder (1 + s i) * s (k+i) returns u i * v i in both cases. Combiner-switch robustness therefore costs exactly twice the width k of AND-combined diagonal packing, with no linearity, affinity or weight assumption on the encoders.",
+  "novelty": "First dual-combiner (AND/OR combiner-switch) packing frontier for diagonal Keccak chi AND channels on this track: global five-track PR and code searches for the theorem name, ChiPackDual, 'simultaneous AND OR', 'dual combiner', 'De Morgan packing' and 'OR combiner' hit nothing on this track, and the global bricks ledger has no dual-combiner entry. The nearest neighbours change the single combiner to XOR for affine encoders (#3282, open, same author), recover exactly under the AND combiner alone with nonlinear encoders at width k (#3204, merged, credited 475, same author), replace exact recovery by sound-or-fail certification through one coordinate (#3360, open, same author), read out AND and XOR simultaneously from one AND product (#3141, closed), or let the decoder see only the Hamming weight of the AND product at width 2^k-1 (#1393, closed); here one arbitrary encoder pair and one decoder must survive an AND/OR combiner switch, and the exact width is 2k, with chiAnd anchored in EthLib chi inside the core ChiPackDual definition.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3282, chi AND XOR-combined packing frontier (open, same author)",
+      "relationship": "Affine encoders combined by coordinatewise XOR alone pack k channels iff width at least 2k. Here the encoders are arbitrary, there are two combiners (AND and OR) sharing one encoder pair and one decoder not told which fired, and the exact width is again 2k by support/complement counting rather than additive-share disjointness."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3204, chi AND nonlinear encoder frontier (merged, credited 475 points, same author)",
+      "relationship": "Arbitrary-function encoders under the AND combiner alone pack at width k and are forced to a common coordinate permutation there. Here the same encoders must also work under the OR combiner with the same decoder, which doubles the exact width to 2k."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3360, chi AND sound-or-fail single-coordinate frontier (open, same author)",
+      "relationship": "One AND-combined packed coordinate with a decoder that may declare failure but never errs certifies at most 2^(k+1)-1 operand pairs. Here recovery is exact for all pairs under either of two combiners, and the measured resource is width."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3141, simultaneous AND+XOR readout width (closed)",
+      "relationship": "One AND-combined product of two channels recovering both the AND and the XOR readouts costs width four. Here AND and OR are alternative combiners applied to the same packed operands, not simultaneous readouts of one product, and the frontier is 2k for every k."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1393, weight-readout binary RMFE exact width frontier (closed)",
+      "relationship": "A decoder seeing only the Hamming weight of the AND-combined product needs width at least 2^k-1. Here the decoder sees the full packed word but not which of the AND/OR combiners produced it, and the exact width is the linear 2k."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3166, chi AND asymmetric encoder frontier (closed, merit rejected 0 points, same author)",
+      "relationship": "Two linear encoders under the AND combiner alone neither decrease Hamming weight and at width k are forced to a common coordinate permutation. Here the encoders are arbitrary, the same pair and decoder must also work under the OR combiner, and the exact width is 2k."
+    }
+  ],
+  "research_direction": "Keccak chi AND dual-combiner frontier: AND/OR combiner-switch robustness costs width exactly 2k.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi and recovery of chiAnd u v under both combiners is the core ChiPackDual definition.",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-22 before submission (checklist 31, global): research slug submission/artifact 404 on all five Lean tracks; PR search theorem name chiAnd_dual_combiner_frontier, ChiPackDual, 'dual-combiner' and 'dual combiner' 0 on keccak/pqsig/pq-theory/blueprints (verified #1194 closed is an unrelated WHIR affine-combiner migration); five-track code search 0 for the theorem name, ChiPackDual and 'dual-combiner'; global bricks ledger 4,334 entries theorem/ChiPackDual/'dual-combiner'/'dual combiner'/'simultaneous AND OR'/'OR combiner'/'De Morgan packing'/'combiner switch' 0. Same-author #3282 and #3360 verified still open, #3204 verified merged (credited 475 points), #3166 verified closed merit rejected, #3141 and #1393 verified closed.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3282",
+        "relationship": "Nearest neighbour: XOR as the single combiner for affine encoders at exact width 2k; this submission instead shares one arbitrary encoder pair and one decoder across the AND and OR combiners.",
+        "title": "XOR-combined packing frontier (open)",
+        "priority_evidence": "Nearest neighbours XOR-combined exact packing #3282 (open, same author), nonlinear exact packing #3204 (merged, credited 475, same author), sound-or-fail single-coordinate #3360 (open, same author), asymmetric encoder #3166 (closed, merit rejected, same author), simultaneous AND+XOR readout #3141 (closed) and weight-readout #1393 (closed), all disclosed in prior_art; none shares one arbitrary encoder pair and one decoder across the AND and OR combiners.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Keccak-proving RMFE packing frontier: keeps the AND-combined diagonal product but requires the same encoders and the same decoder to also recover chiAnd when the combiner switches to coordinatewise OR, and determines the exact width 2k for arbitrary encoders, complementing the XOR-combiner, nonlinear-encoder, repair-locality and sound-or-fail results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-and-dual-combiner-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/chi-and-dual-combiner-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment with zero warnings, axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (6,897 declarations checked, no _private.Candidate/congr_simp/splitter), and the canonical theorem-plus-definitions rendering (bundle-wrapped, verifier semantics) measures 5,648 bytes, below the 32,768-byte pilot limit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact dual-combiner packing frontier for Keccak chi AND channels with chiAnd anchored in EthLib Keccak chi inside the core ChiPackDual definition: one arbitrary encoder pair and one decoder not told which combiner fired recover chiAnd u v under both the AND combiner and the OR combiner at width m iff 2k <= m, via all-ones probing, support/complement counting, and the complemented-first-half construction with a single two-coordinate decoder; ran the global three-gate duplicate check (five-track PR and code searches, bricks ledger), verified lean --trust=0, axioms, canonical size and nanoda locally, and assembled the candidate with AI agent assistance."
+  },
+  "limitations": "One encoder pair of equal width m and one decoder that is not told whether the AND combiner or the OR combiner fired, exact recovery for all operand pairs only. Unequal operand widths, combiner pairs other than AND/OR (XOR, implication, majority), approximate or sound-or-fail recovery, and equality-case rigidity of the encoders are not classified."
+}
