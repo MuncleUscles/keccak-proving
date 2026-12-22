@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three-round Keccak-f[1600] zero-correlation frontier: even-weight single-row parity masks have exactly zero hull correlation to three-row output masks (formal)",
+  "claim": "For two and three consecutive Keccak-f[1600] rounds in the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.round, arbitrary round indices, hence arbitrary iota constants), the linear hull correlation is exactly zero for every input mask of the form lambda^T a, where lambda = pi rho theta is the round linear layer, a is supported on exactly one chi row (y,z) and has even row weight 2 or 4, against every output mask v supported on at most three chi rows. Formally, with corr3 ir1 ir2 ir3 u v the sum over all states s of (-1)^(u.s + v.round ir3 (round ir2 (round ir1 s))) for parity inner products, act counting chi rows (y,z) containing a set bit and wt counting set bits: act a = 1 and wt a = 2, resp. wt a = 4, and act v <= 3 imply corr3 ir1 ir2 ir3 (lambda^T a) v = 0, and the same for two rounds corr2. The statement is packaged as the full partition by row weight 2/4 and round count 2/3, plus one-round sharpness (a weight-2 single-row mask and a one-row output mask with nonzero one-round correlation for every round index) and the inverse three-round permutation form with the same mask classes. Proof: hull decomposition over intermediate masks; in any nonzero trail the first intermediate mask is supported on the same single row as a, and its row pattern is not full because even-weight row patterns have zero Walsh correlation against the full pattern (complementing the chi input flips the full-row parity). The second intermediate mask then pulls back through theta^T from a single non-full row: the column-parity sequence around the 64 slices is forced by the recurrence C(z+1) = M C(z) plus a single impulse, where M is the five-bit map c -> c(x+1) xor c(x+2), and (I + M^3) inverts (I + M^64), giving preimage weight at least 841 for every nonzero non-full row pattern. Hence the second intermediate mask has at least 169 active rows, while a nonzero third factor with act v <= 3 forces at most 55*3 = 165 active rows, since act (lambda^T alpha) <= 55 act alpha. Every trail term vanishes, so the hull correlation is exactly zero: zero-correlation linear cryptanalysis over two or three rounds is impossible for this parity-even single-row input-mask class against any output mask on at most three chi rows.",
+  "novelty": "No merged or open result on this track gives exact zero hull correlation over multiple full Keccak rounds for a mask class: the linear trail frontier (#2616 merged, #3494 open) bounds individual trail correlations, which does not imply hull cancellation, and the zero-correlation items are chi-iterate Walsh censuses (#1044 open, #983 closed) or two chi layers without the round linear layer (#2638 closed). The mechanism is new here: parity-evenness excludes the full intermediate row pattern, and theta-transpose inversion of a single non-full row explodes to weight at least 841 through the forced 64-slice column-parity sequence, which is incompatible with a three-row output mask after one more round. The one-round sharpness conjunct shows the round threshold cannot drop to one for this mask class.",
+  "limitations": "Only input masks of the form lambda^T a with a supported on one chi row of even weight 2 or 4, and only output masks supported on at most three chi rows, over two or three rounds (plus the inverse three-round form) in the pinned EthLib bit model, for arbitrary round indices. No claim for odd row weights, multi-row a, output masks on four or more rows, or four or more forward rounds; the act v <= 3 bound is the proof threshold from 169 versus 165 and is not claimed optimal in v, and sharpness is only in the round count. Equivalence of the bit model with the lane implementation is upstream EthLib, not reproved.",
+  "research_direction": "Multi-round Keccak-f[1600] linear cryptanalysis / zero-correlation hulls",
+  "prior_art": [
+    {
+      "reference": "Merged PR #2616: Four-round Keccak-f[1600] linear trail frontier: trail correlation at most 2^-8 for every nonzero final mask (formal)",
+      "relationship": "Bounds each individual linear trail correlation over four rounds by active-row charging. A trail bound does not imply exact hull cancellation; here the hull sum over all intermediate masks is exactly zero over two and three rounds for the parity-even single-row input class against three-row output masks, by a theta-transpose weight explosion, not by charging."
+    },
+    {
+      "reference": "Open PR #3494: Five- and six-round Keccak-f[1600] linear trail frontier: trail correlations at most 2^-10 and 2^-12 for every nonzero final mask (formal)",
+      "relationship": "Extends the trail bound to five and six rounds. Different quantity (trail product versus hull sum) and different mask quantification (arbitrary masks with nonzero final mask versus the restricted parity-even single-row input class with exact zero)."
+    },
+    {
+      "reference": "Open PR #1044: Exact Walsh census of the third Keccak chi iterate: 616 zero correlations, 11 correlation-immune components (formal)",
+      "relationship": "Zero correlations of the chi map iterated alone, with no theta/rho/pi/iota round structure. Here full rounds are composed and the vanishing comes from the interaction of chi row Walsh parity with theta-transpose column-parity forcing."
+    },
+    {
+      "reference": "Closed PR #2638: Exact linear-hull frontier of two pinned EthLib Keccak chi layers: hull cancels or beats best trail, up to 8x, 485 hidden trails",
+      "relationship": "Hull analysis of two chi layers linked without the full round linear layer. Here two and three full rounds (theta, rho, pi, chi, iota) with arbitrary round indices, and exact zero for a named mask class rather than a hull-versus-trail comparison."
+    },
+    {
+      "reference": "Closed PR #2867: Three-round Keccak-f[1600] differential-linear trail frontier: trail correlation at most 2^-8, DLCT round deterministic-or-zero (formal)",
+      "relationship": "Differential-linear trail bound over three rounds, a different cryptanalytic quantity mixing XOR differences with linear masks. Here pure linear hull correlation, exactly zero, for parity-even single-row input masks."
+    },
+    {
+      "reference": "Open PR #3533: Exact column-parity lumpability frontier of pinned EthLib Keccak: theta and iota lump, rho pi chi and every round do not (formal)",
+      "relationship": "Single-step parity-quotient lumpability of the individual round steps. No correlation or hull quantity and no multi-round mask statement; here the exact vanishing of the two/three-round linear hull sum for parity-even single-row input masks, which does not follow from step lumpability."
+    },
+    {
+      "reference": "Open PR #3290: One-plane theta repair forces a dichotomy: parity-even confinement or a full 25-bit preceding-plane flip",
+      "relationship": "Plane-local repair dichotomy for one theta step. Different object (state repair shapes, no masks or correlations); here parity-evenness of a chi-row mask excludes the full intermediate Walsh pattern and theta-transpose forcing kills every hull trail over two and three full rounds."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-three-round-zero-correlation-parity-row-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-three-round-zero-correlation-parity-row-frontier.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Trail enumeration for a weight-2 single-row mask showed no nonzero intermediate trail terms against small output masks; the obstruction was isolated as theta-transpose inversion of a single non-full row, whose column-parity sequence around the 64 slices is forced by a five-bit recurrence with (I + M^3) inverting (I + M^64), giving preimage weight at least 841 (full pattern: 45), against the 55-per-active-row spread bound. Local Lean 4.36 --trust=0 compile, standard axioms only."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}
