@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact additive-translation equivariance frontier of EthLib Keccak: pi always, chi/theta/rho/lambda iff c = 0 (formal)",
+  "claim": "One theorem, Contribution.keccakAdditiveTranslation_equivariance_exact, classifies exactly which uniform additive lane translations are symmetries of the pinned EthLib Keccak step mappings. For a constant c : UInt64, addC c A is the state obtained by adding c modulo 2^64 to every one of the 25 lanes of A, anchored in EthLib.Cryptography.Hash.Keccak.theta/rho/pi/chi/lambda themselves. Then addC c commutes with pi for every c, since pi only permutes lanes; but it commutes with chi if and only if c = 0, with theta if and only if c = 0, with rho if and only if c = 0, and with the linear layer lambda = pi after rho after theta if and only if c = 0. So the only additive lane translation that is a symmetry of any of chi, theta, rho, or lambda is the identity: Keccak admits no nonzero ARX-style additive translation symmetry, in contrast to its xor-mask and rotation symmetries. Necessity for chi is by a one-lane witness with lane 1 set to -c, which addition sends to 0 and exposes c at lane 0; necessity for theta, rho, and lambda all reduce to the one-lane equation rotl x 1 + c = rotl (x + c) 1 for every x, whose x = 0 case forces rotl c 1 = c, so c is 0 or all-ones, and the x = 1 case excludes all-ones.",
+  "novelty": "GitHub issue/PR title search in MuncleUscles/keccak-proving: 'modular addition in:title', 'additive translation in:title', 'complementing in:title', 'uniform mask in:title', and 'all-ones mask in:title' return no additive-translation classification. Lane-mask equivariance (PR #3338, open) xors a constant mask into lanes, an xor translation, not addition modulo 2^64 with carries. Complement conjugation (PR #3220) is the single all-ones xor mask. AND-mask projection (PR #3222) projects lanes by bitwise AND, again no carries. Slice-permutation equivariance (PR #3372, open) permutes bit positions within lanes. Joint rotation-translation centralizer of chi (PR #2568) classifies xor translations against chi only. No prior result classifies, for an arbitrary additive constant c, exactly when adding c to every lane commutes with theta, rho, pi, chi, and lambda; the carry interaction with the rho rotation by 1 and with the theta column parity is what kills every nonzero c.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3338",
+      "relationship": "Lane-mask equivariance frontier (open): xoring a constant mask into lanes commutes with chi/pi always and with theta/rho iff the mask is constant. An xor translation with no carries; here addition modulo 2^64, whose carries break commutation with chi, theta, rho, and lambda for every nonzero constant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3220",
+      "relationship": "Complement conjugation of pinned EthLib Keccak: theta/rho/pi/iota commute with the all-ones xor mask and the chi/round defect is explicit. One specific xor mask; here every additive constant c is classified against each step, and the all-ones additive constant is excluded by the x = 1 rotation witness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3222",
+      "relationship": "AND-mask projection frontier: chi/pi always, theta/rho/lambda iff the mask is 0 or all-ones. A bitwise projection classification of the same shape; here the transformation is arithmetic addition of a constant to every lane, with the opposite outcome that no nonzero constant survives."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3372",
+      "relationship": "Slice-permutation equivariance (open): a uniform permutation of the 64 slice indices commutes with chi/pi always and with theta/rho/lambda iff it is a rotation. A bit-position permutation; here an arithmetic translation of lane values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2568",
+      "relationship": "Joint rotation-translation centralizer of EthLib Keccak chi: row-constant rotations and zero xor mask. Xor translations against chi only; here additive translations against theta, rho, pi, chi, and lambda."
+    }
+  ],
+  "research_direction": "Exact additive-translation equivariance of EthLib Keccak: pi always, chi/theta/rho/lambda iff constant zero.",
+  "provenance": {
+    "discovery_basis": "GitHub PR-title searches: 'modular addition', 'additive translation', 'complementing', 'uniform mask', and 'all-ones mask' in title have no additive-translation classification; nearest neighbours are lane-mask equivariance and complement conjugation (xor translations), AND-mask projection (bitwise projection), and slice-permutation equivariance (bit permutation), so the classification of uniform modulo-2^64 additive lane translations against the step mappings is unoccupied. Mechanism: pi permutes lanes so any c commutes; chi with lane 1 set to -c exposes c at lane 0; theta, rho, and lambda each reduce on a one-lane state to rotl x 1 + c = rotl (x + c) 1 for all x, forcing rotl c 1 = c and then excluding the all-ones constant at x = 1, since rotation does not commute with the carry out of the low bits.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "NIST"
+        ],
+        "priority_evidence": "FIPS 202 section 3.2 defines the five step mappings theta, rho, pi, chi, iota on the 5x5x64 state whose additive-translation symmetries are classified here.",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Definitions of the Keccak step mappings and lane coordinates; no additive-translation equivariance classification there.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-additive-translation-equivariance-exact.json",
+    "reproduce": "Lean 4.36.0; compile bundle with listed imports (EthLib.Cryptography.Proofs.Hash.Keccak.Steps, EthLib.Cryptography.Proofs.Hash.Keccak.Permutation) in ethlib-root, lake env lean --trust=0 exit 0, no warnings, #print axioms exactly propext/Classical.choice/Quot.sound; source 7402 bytes; pnp check syntax-pass, estimatedStatementBytes 2325."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0d6979c704E3DAC45dd459dF5Dc56ab6c18c1Ed2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Searched PR titles for modular addition, additive translation, complementing, uniform mask, xor mask theta, translation equivariance, and all-ones mask (no additive-translation classification; nearest are lane-mask equivariance, complement conjugation, AND-mask projection, and slice-permutation equivariance), selected the exact classification of uniform modulo-2^64 additive lane translations commuting with each EthLib Keccak step mapping, proved pi commutation lane by lane, chi necessity by the lane-1 = -c witness, theta/rho/lambda necessity by reducing each to rotl x 1 + c = rotl (x + c) 1 via a one-lane state and excluding the all-ones constant at x = 1, and verified locally."
+  },
+  "limitations": "One uniform additive constant added to every lane only: per-lane additive constants are not classified. The iota step is not classified here: commutation of addC c with iotaWith rc depends on the pair (c, rc) through the lowest set bit of c, a separate carry analysis. Commutation with a full round or with keccakF is not classified; the steps theta, rho, pi, chi, and the linear layer lambda are."
+}
