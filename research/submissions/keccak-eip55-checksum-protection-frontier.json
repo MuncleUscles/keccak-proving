@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EIP-55 checksum address: exactly one protection bit per hex letter, zero iff all digits, forty iff all letters",
+  "claim": "Contribution.result determines the exact checksum-protection frontier of the deployed EIP-55 mixed-case address encoding at the pinned EthLib stack. The checksum hash is EthLib keccak256 of the forty lowercase hex characters: one pad10*1 block at RATE_256 with 96 padding bytes. The encoding carries exactly one checksum bit per hex letter position and none at digit positions, because digits have no case: the letter count is at most 40, equals 40 if and only if every character is a letter a-f, and equals 0, no checksum protection at all, if and only if every character is a digit. Every letter position is spent exactly once, as an uppercase letter when its hash nibble is at least 8 and as a surviving lowercase letter otherwise, so the uppercase count never exceeds the letter count, with equality if and only if no lowercase letter survives in the encoding. Lowercasing decodes the encoding exactly, so the encoding is injective on lowercase hex addresses and the forty characters always determine the address. Both ends are sharp and attained: the all-letter address realizes 40 checksum bits and the all-digit address realizes 0, so an all-digit address is exactly the defect case where EIP-55 silently provides no typo protection.",
+  "novelty": "No credited or open piece prices the EIP-55 checksum encoding: corpus (credited and open) title and statement searches for EIP-55, checksum address, mixed-case and namehash return no piece on this object, and live title searches for EIP-55 checksum return nothing. Prior address pieces price deriving the 20-byte address from a public key or CREATE2 salt, not the case encoding of its hex form. Prior pad10*1 pieces price generic length frontiers and other deployed preimages (personal-sign framing, authorization and domain-separator preimages); here the object is the forty-character hex address with its letter-versus-digit protection count, the exact zero-protection defect case, and injectivity of the case encoding.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/152",
+      "relationship": "Credited: Ethereum address derivation readout and first-round costs for EOA, CREATE and CREATE2. Derives the 20-byte address itself; it does not price the EIP-55 mixed-case checksum encoding of the hex address or its per-letter protection bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3439",
+      "relationship": "Exact EIP-191 personal-sign frontier: one rate block iff at most 106 bytes, framing injective. A different deployed framing over arbitrary messages; no address checksum, no letter-count protection frontier, no zero-protection defect case."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/404",
+      "relationship": "Credited: one-block 64-byte binary Merkle-node keccak256 AND upper bound. Different object and quantity; the present hash input is the forty hex characters of an address and the quantity is checksum bits carried by letter positions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+      "relationship": "Credited: generic pad10*1 padding frontier over rate and length. Here blockCount and padding are specialized to the forty-character EIP-55 preimage and combined with the exact letter-count protection classification."
+    }
+  ],
+  "research_direction": "keccak: EIP-55 checksum address protection frontier, one bit per hex letter, zero iff all digits.",
+  "provenance": {
+    "discovery_basis": "Counting letter positions in the forty-character lowercase hex address: digits have no case, so each letter position carries exactly the one checksum bit read from the corresponding keccak256 nibble, and the partition of letter positions into uppercased and surviving-lowercase positions is exact for every hash output. The zero and forty ends are attained by the all-digit and all-letter addresses.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "Vitalik Buterin",
+          "Alex Van de Sande"
+        ],
+        "priority_evidence": "EIP-55 defines the mixed-case checksum encoding: hash the lowercase hex address with Keccak-256 and uppercase each hex letter whose corresponding hash nibble is at least 8; digits are unchanged.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-55",
+        "relationship": "Defines the deployed encoding whose protection frontier is determined here.",
+        "title": "EIP-55: Mixed-case checksum address encoding"
+      },
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 defines Keccak-f[1600] and the pad10*1 sponge; Keccak-256 uses rate 1088 bits, so the forty-character preimage is a single block.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the permutation and padding priced by the EthLib blockCount and padding anchors.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Exact checksum-protection classification of the EIP-55 encoding anchored to pinned EthLib keccak256, blockCount and padding: one protection bit per hex letter, zero iff all digits, forty iff all letters, exact uppercased/surviving partition of letter positions, injectivity by lowercasing, and sharp attained ends.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the forty-character lowercase hex address and its EIP-55 case encoding; it does not bound the probability that a typo in a letter position passes the checksum, which depends on keccak256 output distribution, and it does not cover the 0x prefix or non-hex input.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-eip55-checksum-protection-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
