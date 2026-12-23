@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib xorLane/xorBlockByte absorb-gate frontier: identity, cross-lane collision, byte-sensitivity iff (formal)",
+  "claim": "XorLaneGateFrontier.result proves, anchored to the pinned EthLib Keccak lane-update primitive State.xorLane and the sponge byte-injection gate Internal.xorBlockByte (import EthLib.Cryptography.Hash.Keccak) -- the update that absorbs a rate block lane by lane and injects the pad10*1 bits 0x01 and 0x80 into the last block -- the exact frontier of both gates, with zero candidate-defined declarations in the root statement. For every state A, lane indices i and j and words v and w: xorLane A i v = A iff i is at least 25 (no such lane) or v = 0, so a word update is invisible exactly past the last lane or at the zero word; two updates agree, xorLane A i v = xorLane A j w, iff both words are zero, or both indices are past the last lane, or one index is past the last lane and the other word is zero, or i = j and v = w -- in particular distinct live lanes never produce the same update unless both words vanish (at i = j this is the sensitivity law: the word is invisible exactly past the last lane). The byte gate has two independent shut-offs: xorBlockByte rate A p b = A iff the lane of byte p is not wholly in the rate (8*(p/8)+8 > rate), or that lane does not exist (p/8 at least 25), or b = 0; it is insensitive to the byte, xorBlockByte rate A p b = xorBlockByte rate A p c, iff the rate gate is shut, or the lane does not exist, or b = c.",
+  "novelty": "First exact frontier for the EthLib xorLane/xorBlockByte absorb gates in this track: fresh searches 2026-12-23 found xorLane and xorBlockByte absent from the 721 credited research slugs and from all 333 open PR titles, and absent from the live bricks index (683 keccak bricks, 0 symbol matches each); PR body search mentions xorLane only as a perturbation tool inside round-transport and sensitivity results, never classifying the update itself. The sharp content is the double gate: a byte injection is invisible exactly when the rate gate is shut OR the target lane does not exist OR the byte vanishes, and two live-lane updates at distinct lanes collide only at zero words -- the exact condition under which an absorbed block or a padding bit can fail to move the state. This is distinct from single-lane XOR transport through pi/rho/theta (how a perturbation propagates through rounds), from absorbBlocks rate aliasing (when two rates absorb identically), and from the exactArray length gate. Root statement anchored at pinned EthLib State.xorLane/Internal.xorBlockByte with zero candidate-defined declarations; every part is a universally quantified iff that basic tactics (simp/decide/rfl/trivial/omega/aesop) do not close, checked locally on all four parts.",
+  "prior_art": [
+    {
+      "reference": "closed PR #3400 (exact single-lane XOR transport through EthLib Keccak pi/rho/theta/lambda)",
+      "relationship": "How a single-lane XOR perturbation transports through the round step mappings. Here no step mapping: the lane update and byte-injection gates themselves, classified exactly -- when an update is invisible, when two updates collide, and the exact fiber."
+    },
+    {
+      "reference": "open PR #3702 (exact rate-aliasing frontier of EthLib Keccak absorbBlocks)",
+      "relationship": "When two rates agree on every absorb. Here a fixed rate and byte position: the injection is invisible exactly when the rate gate is shut, the lane does not exist, or the byte is zero, with byte-sensitivity and fiber iffs."
+    },
+    {
+      "reference": "open PR #3656 (exact EthLib exactArray/exactBytes error-gate frontier)",
+      "relationship": "Exact-length admission gate for fixed-size byte objects in Base.Bytes. Here the Keccak state absorb gate: lane existence and rate membership as two independent shut-offs for state updates, no length decoding."
+    },
+    {
+      "reference": "closed PR #3586 (exact EthLib xorByteArray frontier)",
+      "relationship": "Byte-string XOR length asymmetry in Base.Bytes. Here no byte strings: word updates of the 25-lane Keccak state and the pad-bit byte injection into a rate block."
+    }
+  ],
+  "research_direction": "EthLib Keccak absorb gate: exact xorLane/xorBlockByte identity, sensitivity, cross-lane collision and fiber frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-23 via GitHub API and pnp bricks: research tree 721 credited submissions and 333 open PR titles, xorLane/xorBlockByte zero hits in both; bricks live index 683 keccak bricks, 0 symbol matches each; PR body search xorLane mentions only as perturbation tool in round results; nearest #3400/#3702/#3656/#3586 distinguished. Protocol pin da044c0f7b80e61da5d03305fd5391083ab82a94, policy sha256 cd01845e6b488e69eead4c5a70610d00a97b0235ec6b57873ded7290c9ee285c per main .open-math/open.json checked 2026-12-23, pin unchanged; FULL-LEAN at that pin re-read (Lean 4.36.0, EthLib 212d502f, imports at most 16, source at most 30000B, artifact at most 32768B); changelog latest 2026-12-21 verified-wasm, no new keccak rule."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-ethlib-xorlane-xorblockbyte-absorb-gate-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-ethlib-xorlane-xorblockbyte-absorb-gate-exact-frontier.json; artifact is a version-2 bundle with imports [EthLib.Cryptography.Hash.Keccak], source with no import lines, theorem XorLaneGateFrontier.result. Locally verified with Lean 4.36.0 --trust=0 exit 0 in hosted assembly form (import lines + source), axioms only propext, Classical.choice, Quot.sound, no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xeD8989de283357ccf9E84eeAd43F0952ddb6Ab92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "The contributor (AI-assisted, model muse-spark) identified the exact double-gate frontier of EthLib State.xorLane and Internal.xorBlockByte -- identity, identity, cross-lane collision and byte sensitivity, with rate membership and lane existence as independent shut-offs -- and proved it in Lean anchored at pinned EthLib Keccak with zero candidate-defined declarations in the root statement."
+  },
+  "limitations": "Only the lane update State.xorLane and the byte injection Internal.xorBlockByte are classified, for arbitrary states, indices, rates, byte positions and words. Propagation of perturbations through theta/rho/pi/chi/iota, whole-block absorbBlocks behaviour, sponge indifferentiability and any Keccak-f[1600] circuit or security bound are not classified. It is not a milestone claim."
+}
