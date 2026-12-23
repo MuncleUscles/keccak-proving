@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Polishchuk-Spielman grid decoding and lane checks for all 25 EthLib Keccak-f[1600] checkpoints",
+  "claim": "Over any field K of type Type, result gives an injective encoding of EthLib State in bidegree at most (24,63). Its evaluations on any 25 distinct lane nodes and 64 distinct bit nodes are the field casts of State.bit at 64*l+z for lane l and bit z. Use one polynomial per checkpoint, including the input. On an a-row, b-column check grid with injective coordinates, let k=25 and d=64. Received row and column polynomials have degrees below k and d respectively. Outside a common set of F failed cells their evaluations agree for every checkpoint. For natural i,j,m require F < (i+1)(j+1), (k-1+i)a+(d-1+j)b < ab and m+w <= a, where w=floor(F/(b+1-min(i,floor(F/(a+1-j-d)))-k)). Any k columns with the fewest failures determine a unique family in the degree box matching those column polynomials. At least a-w rows, hence at least m, match as polynomials simultaneously at every checkpoint.\n\nFor m >= 64, test a state at a checkpoint as follows. For each lane let I be its encoded vertical polynomial. Some Z,Q must give H=I+ZQ of degree below m, with Z zero at every bit node. On at least m+w rows the received horizontal polynomial at that lane node must equal H at the row node. Each such state test identifies the decoded polynomial with the encoding of that state. Test the input S at time zero. At each round r require states A,B whose XOR encoding matches the selected current columns. Test iota r (chi (lambda A xor lambda B)) at the next checkpoint. Then every decoded polynomial equals the encoding of rounds 0 t S at its time t, ending at keccakF S.\n\nThe field lemmas include univariate agreement, removal of ZQ, a counting inequality for large values, the grid arithmetic bound, coefficient and polynomial locators, zero fibre counts, evaluation under swap, resultant nonvanishing and degree bounds, Polishchuk-Spielman division and component reconstruction. For A nonzero in box (i,j) and B in box (i+p,j+q), suppose every vertical and horizontal restriction of B on the grid is A times a quotient of degree at most q and p respectively. If (i+p)a+(j+q)b < ab, then B=A*P for P in box (p,q). In the component theorem A vanishes on the disagreements. With row and column degrees at most p and q, the same bound gives a polynomial matching all restrictions where the corresponding restriction of A is nonzero. The general count also allows component-specific column nodes and prerequisites. It assumes consistent reference restrictions, degree bounds, at most j wrong rows and i unusable or wrong columns per component. Every missing prerequisite must have a usable wrong component in that column. Under the same pass rule on usable cells and numerical bounds for k,d >= 2 it gives usable correct selected columns and at least m common correct rows. The finite instance has |GF(2^7)|=a=b=128, i=j=20, F=128, m=64 and w=1.",
+  "novelty": "Anthropic's Lean formalization in GridCountingCore.lean supplies the locator, counting and resultant proofs. This extension constructs a two-dimensional Reed-Solomon encoding of the pinned UInt64 state and proves bitwise readback. It uses one locator for all 25 checkpoints. The decoder derives the exceptional row and column bounds from failed cells instead of assuming proximity to an honest trace. It proves uniqueness from the selected columns alone. Intersecting the common rows with a separate opening set for each lane leaves at least m evaluations for removing ZQ. The selected column checks link the two XOR shares to that same polynomial. EthLib lambda linearity then recombines the shares before chi, and induction identifies the decoded checkpoints with the 24-round implementation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/single-challenge-proofs",
+      "relationship": "Anthropic's Lean formalization in GridCountingCore.lean proves GridLocatorCount and GridDivision. The artifact adapts those proofs under CC0-1.0 to the pinned polynomial API. The Keccak state encoding, joint decoder and round checks extend that work."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Defines the 25 lanes, 24 rounds, chi, iota, round and keccakF that specify the decoded trace."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak",
+      "relationship": "State.lean gives bit extensionality. Linear.lean proves lambda_xor. Rounds.lean supplies round_eq_lambda, rounds_add, rounds_one and keccakF_eq_rounds."
+    },
+    {
+      "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Lagrange.lean",
+      "relationship": "The encoder uses Lagrange interpolation on the horizontal slices and basis polynomials in the vertical variable."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] trace verification by bivariate Reed-Solomon decoding and polynomial lane openings",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "The source already proves abstract grid counting and bivariate division. The extension supplies the bit layout, a shared error set across checkpoints, uniqueness from selected columns and the link from local tests to the pinned permutation. The comparison covers the cited sources and the local research history.",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/single-challenge-proofs",
+        "title": "GridCountingCore.lean in single-challenge-proofs",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Source of the Lean counting, locator and division suite, including the floor bound and the component interpolation argument. The extension connects those results to EthLib state and round semantics.",
+        "priority_evidence": "GridCountingCore.lean at commit a9d52cd52f439085d5bcb306a8c318cd258878e9 contains the earlier Lean proofs. The repository offers CC0-1.0 or MIT."
+      }
+    ]
+  },
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty with AI assistance adapted the credited CC0-1.0 Lean proofs and proved the state encoding, common grid recovery, lane tests and full EthLib trace identification."
+  },
+  "limitations": "Consistency alone decodes a polynomial family. Identification with a particular execution also requires the input and transition tests. The states used in those tests are not assumed to be honest. The column test compares whole polynomials. The result does not supply a commitment scheme, a sampling probability or a cost comparison. The finite clause verifies the field size and numerical conditions, not an enumeration of received grids. For example, take both check axes to be the field and restrict the encoded honest trace to them. Add the constant one to one horizontal row at time zero. Mark that row across all 128 columns. Every column has one failure. The other 127 rows suffice for each 65-row test with Z=Q=0. Use the current state and zero as shares. The rate sum is 44*128+83*128=16256 < 16384 and 128 < 441. The proof concerns the permutation, not padding or the sponge.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-polishchuk-spielman-grid-trace-recovery.json",
+    "reproduce": "Run pnp check research/submissions/keccak-polishchuk-spielman-grid-trace-recovery.json --lean with the pinned KP image and inspect result."
+  },
+  "dependencies": []
+}
