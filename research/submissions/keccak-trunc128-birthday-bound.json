@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "128-bit truncated Keccak-256 cannot beat birthday: collision and preimage bounds, 17-byte forcing",
+  "claim": "Contribution.result proves security bounds for the 128-bit truncation of one-block EthLib Keccak-256 (the first two squeeze lanes, bits 0 to 127 of the state string, via EthLib.Cryptography.Hash.Keccak.oneBlockState and Internal.squeeze256 lanes) over a uniform permutation of the 1600-bit state. An adversary with at most q permutation queries finds a truncated collision with advantage at most ((q+2 choose 2)*2^1472 + (q+2)*2^1088)/(2^1600-(q+2)) and a truncated preimage with advantage at most (q+1)(2^1472+2^1088)/(2^1600-(q+1)), because at most 2^1472 states share each truncated output (the other 23 lanes are free) while message encodings lie in the 2^1088 zero-capacity set. The birthday shape is necessary: 17-byte messages already force a truncated collision for every permutation of the state, since there are 2^136 such messages and only 2^128 truncated outputs. No 128-bit truncation of the Keccak-256 squeeze can therefore offer more than birthday-order collision security.",
+  "novelty": "EthLib bounds the full 256-bit squeeze (fiber 2^1344), the second-preimage frontier and the 33-byte collision-forcing threshold are stated for the full digest, and truncated-digest work prices verifier refusal or CREATE2 binding. None bounds collision and preimage advantage for the 128-bit two-lane truncation itself, where the fiber term grows to 2^1472 and the forcing length halves to 17 bytes. Searches for truncated Keccak collision advantage, 128-bit truncation, squeeze256 truncation bound, birthday truncated digest and 17-byte collision forcing found no such result.",
+  "prior_art": [
+    {
+      "reference": "EthLib Proofs/Hash/Keccak/OneBlock.lean: keccak256_collisionAdvantage_le and keccak256_preimageAdvantage_le",
+      "relationship": "Bounds collision and preimage advantage for the full 256-bit squeeze256 output with fiber term 2^1344. Here the output is coarsened to its first two lanes, the fiber term becomes 2^1472, and the resulting birthday-order bound and 17-byte forcing threshold are new."
+    },
+    {
+      "reference": "keccak-proving PR #2926: Exact one-block Keccak-256 second-preimage frontier: linear query bound, 2^-128/2^-192 iff endpoints, sharp",
+      "relationship": "Prices second-preimage resistance of the full one-block digest with query thresholds. Here both collision and preimage advantage are bounded for the 128-bit truncation, a strictly coarser output whose collision bound is quadratic in the query count."
+    },
+    {
+      "reference": "keccak-proving PR #3761: Exact collision-forcing frontier of EthLib Keccak-256 over every permutation: fixed-length collisions forced iff at least 33 bytes",
+      "relationship": "Shows 33-byte messages force a full-digest collision for every permutation. Here the same forcing phenomenon is located at 17 bytes for the 128-bit truncation and paired with explicit advantage bounds showing the threshold is the birthday limit."
+    }
+  ],
+  "research_direction": "keccak: sponge security, 128-bit truncated digest, collision and preimage bounds, birthday forcing threshold",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600], the sponge construction and the Keccak-256 squeeze whose 128-bit truncation is bounded here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "title": "Sponge-Based Pseudo-Random Numbers and Indifferentiability",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Sponge security framework behind the one-call permutation bounds transported to the truncated output here.",
+        "priority_evidence": "Published by the Keccak team as the sponge indifferentiability reference."
+      }
+    ],
+    "discovery_basis": "Replace the squeeze256 output in the EthLib one-call collision and preimage bounds by its first two lanes. The fiber count changes from 2^1344 (21 free lanes) to 2^1472 (23 free lanes) by the same lane-counting lemma, while the zero-capacity encoding set keeps size at most 2^1088, giving the stated ENNReal bounds with denominators 2^1600-(q+2) and 2^1600-(q+1). Necessity is pigeonhole: 2^136 messages of 17 bytes map into 2^128 truncated outputs under every state permutation. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-trunc128-birthday-bound.json",
+    "reproduce": "pnp check research/submissions/keccak-trunc128-birthday-bound.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, truncated-fiber derivation, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is one-block messages below 136 bytes over a uniform permutation, truncated to the first two squeeze lanes; multi-block messages, other truncation widths and the fixed Keccak-f[1600] permutation itself are not bounded here."
+}
