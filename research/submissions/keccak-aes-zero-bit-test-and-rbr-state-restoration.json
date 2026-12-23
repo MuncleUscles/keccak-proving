@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "AES-field zero flags and state-restoring round checks for all 24 EthLib Keccak rounds",
+  "claim": "Theorem result checks a fixed state trace T against EthLib keccakF. A prefix stores its length and the last test outcome. Start at length zero with a passing flag. From a passing prefix of length m below 24, compare T(m+1) with iota m (chi (lambda (T m))). At length 24 with a passing flag compare T(24) with the claimed Y. For Y different from keccakF(T(0)), h copies under any schedule have acceptance probability at most i/256 + l/256^h with at most i inner queries and l joint final queries per branch. A single copy gives (i+l)/256. Each query can use any stored prefix that meets its conditions.\n\nFor each comparison apply lambda to the state XOR. Encode the 200 little-endian bytes by any zero-preserving bijection into a field B of size 256. Take a dot product with a fresh uniform field vector and test the sum with inverse 0 and flag 1. Equal states pass every key. Unequal states pass at most 1/256 of keys. For an affine hash with injective key labels and nonzero constant or row, the number of keys giving zero times the alphabet size is at most the total key count.\n\nFor a field embedding B into E and y outside its image, 1 and y are independent over B. With z a bit, (s+z)(t+z+yz)=1+yz holds exactly when t is the total inverse of s and (z=1 iff s=0). Without the bit condition t=s and z=1-s satisfy the equation. A root of Y^2+Y+c with no base root lies outside. In size 256 the inverse is s^254. The AES polynomial X^8+X^4+X^3+X+1 has a root x and c=x^5 has the no-root property for every such x. The theorem supplies a zero-preserving byte bijection and quadratic roots in algebraically closed extensions. The same outside y tests each byte and each of the 1600 bits of chi(lambda A), round m A and keccakF A.\n\nFor finite families the general bound is min(1,i e + l product(d_g)) from pools satisfying all copy invariants. Updating one coordinate preserves the joint invariant iff that coordinate retains its invariant. Legal inner moves leave the invariant on at most a fraction e of coins. Legal final events have fractions at most d_g. The caps are nonnegative and joint final fractions multiply exactly. For nonempty families a selector returns a component witness valid iff any is valid. With a=1/(n+1), q joint guesses attain 1-(1-a^h)^q, including a^h at q=1. The inner retry example realizes (1-(1-a)^q)^h with budgets hq and one. The mask map (u,v) to (r=u+f(v),v+g(r)) is bijective for any maps between additive groups.",
+  "novelty": "Anthropic's Lean formalization in ZeroBitTest.lean proves the abstract inversion gate and local challenge results. Here the gate checks the folded residual of actual EthLib transitions. The proof recovers lanes from Internal.bytesOfLane using bit positions 8k+t. It uses injectivity of theta, rho and pi to show that the linear layer preserves a nonzero residual. This supplies a nonzero row for the affine hash count without a representation hypothesis. The prefix invariant uses rounds_add and rounds_one to advance exactly one round, then keccakF_eq_rounds at the endpoint. The comparison with Y is separate from the last transition. This distinction determines which errors multiply.\n\nThe proof also derives existence of an AES root in any 256-element field by eight squarings in an algebraic closure and descent through X^256-X. It combines product attainment and repeated final guesses into a vector retry law. For two copies and binary coins, two joint guesses give 7/16. Two tries per copy in the inner example give 9/16. These are different games, not equality claims for the Keccak bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/inversion-gates",
+      "relationship": "Anthropic's Lean formalization in ZeroBitTest.lean supplies the zero-bit equation, the AES no-root certificate, the affine hash count, mask bijection, state-restoration argument and retry constructions. Adapted under CC0-1.0. The EthLib trace check is not part of that file."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak",
+      "relationship": "Lanes.lean relates extracted bytes to lane bits. Linear.lean and Permutation.lean give the zero and injectivity facts. State.lean and Rounds.lean supply state extensionality, XOR laws and the link between executable keccakF and the round fold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/96f64902a51c93aa025cb14c37f0fa4ee16a1000/research/submissions/fiat-shamir-keccak256-gkr-rom-soundness.json",
+      "relationship": "This merged result concerns state restoration for noninteractive Keccak-256 GKR in a random oracle model. Here the coins are interactive and the witness is a fixed permutation trace. No proof dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/1c7b8ba097b52158bd1ee70c43cf7ff9c68797a5/research/submissions/kp-ethlib-batch-keccak-packed-bit-rounds-soundness.json",
+      "relationship": "This merged result packs fixed traces in a shared sumcheck. Here comparisons use fresh byte weights per restored prefix and a separate joint output challenge. No proof dependency."
+    }
+  ],
+  "research_direction": "Verify byte-folded Keccak trace constraints under adaptive prefix reuse and independent final challenges.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/inversion-gates",
+        "title": "ZeroBitTest.lean, zero flags and local challenge steps",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Adapts the Lean proofs of indep, y_outside, zero_bit, inv_eq_pow254, aes_no_root and lin_hash. Recasts sr_bound and local_challenge_bound as one induction on realizable run probabilities. Extends the guessing law to repeated joint queries and applies the bounds to EthLib. Uses the CC0-1.0 option of the source license.",
+        "priority_evidence": "ZeroBitTest.lean in lean/short-proofs/inversion-gates at crypto-notes revision a9d52cd52f439085d5bcb306a8c318cd258878e9."
+      }
+    ],
+    "discovery_basis": "The new construction is an interactive checker for a fixed 24-round trace using the same extension gate for local flags and folded comparisons. It separates the aggregate inner query cost from the product of independent final challenge errors."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-aes-zero-bit-test-and-rbr-state-restoration.json",
+    "reproduce": "pnp check research/submissions/keccak-aes-zero-bit-test-and-rbr-state-restoration.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty adapted Anthropic's Lean arguments with AI assistance and formalized the field witnesses, byte residual check, prefix invariant, joint retry law and Keccak application."
+  },
+  "limitations": "Classical public coins with fresh uniform draws and independent final coordinates. Empty coin spaces use Lean's zero average. The run relation is the least relation closed under stop, inner and final queries. It counts acceptance before extraction by restricting legal queries to nonextracting ones. A final event includes the answer plan. The selector is existential and the local fraction caps are hypotheses in the general bound. The Keccak instance proves its caps for a fixed T and Y. It does not construct a commitment or prove extraction from an adaptive trace. The inner term is an additive upper bound, not an attained equality. The exact retry laws concern the two example protocols. The field encoding need not respect XOR. Flags must be bits. No circuit cost, runtime saving, zero knowledge or Fiat-Shamir theorem is asserted."
+}
