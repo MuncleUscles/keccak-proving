@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact VCVio Keccak absorb rate frontier: rate 0 collapses to the zero state, block bytes past 200 are invisible above rate 200 (formal)",
+  "claim": "VcvioAbsorbRateFrontier.result proves, in Lean 4.36.0 over the pinned VCVio declarations VCVio.Algorithms.Keccak.absorb and squeeze (Verified-zkEVM/VCVio@de1c84d6), the exact behaviour of the sponge absorb entrypoint outside the usual rate window, with no hypotheses. First, at rate 0 absorb collapses completely: for every input and pad byte, absorb input 0 padByte is the all-zero 25-lane state, so the input and the pad byte are invisible and no permutation is ever applied; consequently squeeze after a rate-0 absorb reads the zero state at every output length. Second, above rate 200 the absorb is blind to the tail of every block: for rate > 200, two inputs of equal size that agree at every position p with p % rate < 200 have equal absorb states for the same pad byte, because a block byte at position i >= 200 is XORed into lane i / 8 >= 25 of a 25-lane state and the bounded lane write is a no-op. Third, the pad byte itself is invisible in the boundary case: for rate > 200 and input size congruent to rate - 1 modulo rate, the single padding byte sits at block position rate - 1 >= 200, so absorb is independent of the pad byte. The threshold is the 200-byte Keccak-f[1600] state width: 25 lanes of 8 bytes.",
+  "novelty": "Prior VCVio Keccak records normalize the array state (round, f1600 and absorb always return 25 lanes, missing lanes zero-filled, tail lanes dropped), classify the squeeze readout and its zero-tail defect, separate the iota round constant, and prove cross-library equivalence with EthLib at the standard rates. None classifies absorb as a function of the rate parameter itself. This result is about the rate argument of the pinned absorb entrypoint: exact collapse at rate 0 (input and pad byte invisible, zero state, squeeze reads zero), exact block-tail blindness for every rate above the 200-byte state width (agreement on positions p with p % rate < 200 already determines the absorb state), and pad-byte invisibility when the single padding byte lands in the invisible block tail. Searches on 2026-12-20 for VCVio absorb rate, absorb frontier and rate collapse in this track found no absorb rate classification; the EthLib sponge rate-collapse record concerns a different library and rates below one lane.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2581 (VCVio Keccak array-state normalization: round, f1600 and absorb always 25 lanes, tail dropped, missing lanes zero-filled)",
+      "relationship": "Closest VCVio absorb record, but it classifies the state array width, not the rate: it proves absorb returns 25 lanes for every rate without saying what absorb computes at rate 0 or above 200. Here the rate parameter itself is classified: zero-state collapse at rate 0 and block-tail byte invisibility above rate 200."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2528 (VCVio Keccak squeeze frontier: lane split, zero-tail defect, 200-byte fiber)",
+      "relationship": "Classifies the squeeze readout of a given state, including zero bytes past the state width. The present result is the absorb side: which input and pad bytes can influence the state at all as a function of rate, plus the composed rate-0 absorb-then-squeeze collapse."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2451 (EthLib Keccak sponge below one-lane rate absorbs nothing: exact collapse)",
+      "relationship": "An EthLib sponge collapse at rates below one lane in a different pinned library and entrypoint. Here the pinned VCVio absorb is classified at rate 0 and above the full 200-byte state width, where block-tail bytes and a tail padding byte are provably invisible."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #1879 (cross-library equivalence of Keccak-f[1600]: VCVio array round/f1600 equals EthLib state round/keccakF)",
+      "relationship": "Equivalence of the permutation at the standard 25-lane state. It does not address the sponge absorb rate parameter; the present frontier is exactly the off-window rate behaviour that the equivalence does not cover."
+    }
+  ],
+  "research_direction": "Exact behaviour of pinned Keccak sponge entrypoints outside the standard rate window: rate-0 collapse and block-tail blindness above the 200-byte state width.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Algorithms/Keccak.lean",
+        "title": "VCVio Keccak (pinned)",
+        "relationship": "Pinned upstream declarations VCVio.Algorithms.Keccak.absorb and squeeze; the root statement is directly about their behaviour as a function of the rate argument.",
+        "priority_evidence": "keccak-proving policy libraries pin VCVio@de1c84d6a948a3f7f6b379d94dd4358904188b34; absorb and squeeze declarations read 2026-12-20.",
+        "authors": [
+          "Verified-zkEVM/VCVio contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2581",
+        "title": "VCVio Keccak array-state normalization frontier (open PR #2581)",
+        "relationship": "Nearest prior VCVio absorb record distinguished in novelty and prior_art; no statement or proof is reused.",
+        "priority_evidence": "Open PR titles swept 2026-12-20 for VCVio absorb, squeeze and rate terms.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Read the pinned VCVio Keccak absorb definition on 2026-12-20 after the generic group-packing candidate was merit-rejected for a merely formal anchor. The absorb loop XORs block byte i into lane i / 8 of a 25-lane state with a bounded write, so bytes at block positions i >= 200 write to lanes at or past 25 and are no-ops, while at rate 0 the block loop is empty and the initial zero state is returned unchanged. Dedup: GitHub PR search in this track for VCVio absorb rate, VCVio f1600, VCVio squeeze, Hasher256, State.overwrite and unpad rate on 2026-12-20, plus the local novelty index; the closest records classify state width and squeeze readout, not the absorb rate parameter."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-keccak-absorb-rate-frontier-exact.json",
+    "reproduce": "Run the trusted open-agent check on research/submissions/vcvio-keccak-absorb-rate-frontier-exact.json with --lean; the bundle imports VCVio.Algorithms.Keccak (pinned Verified-zkEVM/VCVio@de1c84d6) and the artifact source has no import lines; assembled-form compile against a shape-identical stub of the pinned module with Lean 4.36.0, lean --trust=0 exit 0, and #print axioms VcvioAbsorbRateFrontier.result reports only propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x98a965C9a2390C075C9D130CbFDa4e9688b0a594",
+    "contributions": "Identified the off-window rate behaviour of the pinned VCVio Keccak absorb entrypoint, proved the rate-0 zero-state collapse, block-tail byte invisibility for every rate above 200 via a fold congruence over the absorb loops, pad-byte invisibility when the single padding byte lands in the invisible tail, and the composed rate-0 absorb-then-squeeze collapse, formalized in Lean over the pinned declarations.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the pinned VCVio absorb and squeeze entrypoints as functions of the rate argument. Standard sponge rates (72, 104, 136, 144, 168 bytes) are inside the window and unaffected; the result does not classify absorb output values at in-window rates, does not prove injectivity or collision bounds for keccak256/sha3/shake, and the rate-0 and above-200 regimes are outside the FIPS 202 sponge domain, which is exactly the boundary behaviour being classified."
+}
