@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact one-block sponge oracle-aliasing frontier for EthLib Keccak: pad-pattern reachable set iff (formal)",
+  "claim": "Let preState rate msg be the pinned one-block pre-permutation state: absorbBlock into the zero state, then xorBlockByte 0x01 at the message length and 0x80 at the last rate byte. Let padPattern rate S say some p < rate has all capacity bytes past the rate zero, bytes after p up to the last rate byte zero, byte p equal to 0x01 (or 0x81 when p = rate-1), and the last rate byte 0x80 when p < rate-1. Contribution.result proves six exact statements with no hypotheses. (1) For every pure oracle f and message below 136 bytes, the pinned keccak256With entry point in the identity monad is squeeze256 (f (preState 136 msg)): exactly one oracle query, at the preState. (2) At every positive byte rate at most 200 divisible by 8, a state is a one-block preState of some message below the rate iff it has the padPattern. (3) Oracle aliasing iff: two oracles give the same keccak256With digest on every message below 136 bytes iff squeeze256 after f and after g agree on every padPattern-136 state; oracle values off that reachable set are invisible, and every reachable squeezed difference is visible. (4) Below 72 bytes, pinned keccak512 is squeeze512 (keccakF (preState 72 msg)). (5) No state has both padPattern 136 and padPattern 72: the one-block query sets of Keccak-256 and Keccak-512 are disjoint. (6) Sharpness both ways: distinct oracles differing only at the zero state are indistinguishable on all one-block messages yet differ after squeeze256 at zero, and oracles differing only at the empty-message preState are distinguished by the empty message.",
+  "novelty": "This is the exact reachable query set of the one-block sponge as a byte pattern, and the resulting oracle-aliasing equivalence for the pinned keccak256With entry point. GitHub search in keccak-proving: oracle-aliasing 0, padPattern 0, keccak-sponge-oracle-aliasing 0. Closest prior art differs in variable or equation: #3702 (open) is rate aliasing of absorbBlocks (which rates agree), not which oracle values are queried; #3193 is oracle sequencing of the entry points, #966 oracle dependence read-set/call count, #2775 monad naturality and #3024 masked-oracle conjugation are functoriality equations, none characterizes the reachable pre-permutation states or the iff for two oracles to alias on all one-block digests. #2423 compares the rate-136 and rate-72 pre-permutation states below 72 bytes; here the full padPattern characterization at every 8-divisible rate gives disjointness of the two query sets as one corollary. The singular boundary p = rate-1, where both pad bits share byte 0x81, is included in the pattern and in the reconstruction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3702",
+      "relationship": "Open: exact rate-aliasing frontier of absorbBlocks (rates agree on every absorb iff equal or both sub-lane). Different variable: this submission fixes the rate and classifies which oracle values the one-block sponge queries, with the pad-pattern reachable set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3193",
+      "relationship": "Oracle-sequencing frontier of keccak256With/keccak256ToLanesWith. Sequencing of queries, not the reachable query set or the two-oracle aliasing iff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/966",
+      "relationship": "Oracle dependence at every rate: read set and call count equal to blockCount. Counts and read positions, not the exact set of pre-permutation states or when two oracles are indistinguishable."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2423",
+      "relationship": "Cross-rate pre-permutation states below 72 bytes differ in lanes 8/16 top bits. This submission characterizes both reachable sets completely at every 8-divisible rate and derives their disjointness, plus the oracle-aliasing iff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2775",
+      "relationship": "Monad-naturality of the sponge entry points; #3024 is masked-oracle conjugation. Functoriality equations for one oracle, not aliasing between two oracles on the reachable set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2853",
+      "relationship": "Sponge state counts: zero-capacity sector and squeeze fiber cardinalities. Counting sectors, not the pad-pattern characterization of reachable query states."
+    }
+  ],
+  "research_direction": "One-block sponge oracle aliasing: exact pad-pattern reachable query set and two-oracle indistinguishability frontier for EthLib Keccak-256",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Direct analysis 2026-12-23: for messages below the rate the pinned stateBeforeLastPermutation makes no oracle call before the final permutation, so the single query state is absorbBlock into zero plus the two xorBlockByte pad bits. Byte extraction from laneAt/absorbBlock/xorBlockByte gives the pad pattern, including the shared 0x81 byte at length rate-1; conversely the first p bytes of a pad-pattern state reconstruct a message whose preState is that state, verified in Python on the byte model for rates 136 and 72 at every length and random contents before formalizing. Disjointness of the 136 and 72 query sets is the byte-135 closing pad bit versus capacity zero."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-oracle-aliasing-frontier.json",
+    "reproduce": "Assemble the artifact imports plus artifact source (zero import lines in source, namespace Contribution closed) and compile with Lean 4.36.0 --trust=0 -DwarningAsError=true: exit 0, stderr 0. #print axioms Contribution.result = [propext, Classical.choice, Quot.sound]. No sorry/native_decide/bv_decide, no EthLib.Cryptography.Proofs imports, no equation-lemma references to pinned definitions (xorLane handled by finite cases only; candidate-generated EthLib private declarations 0 by env dump). Root has 6 top-level parts; intake tactic probe 0/6 closed by rfl/simp_all/decide/omega/grind as stated; pp.all root 9154 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa9BD42CA48F06e317d5c84D3AD515C87C86dEa3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the sponge oracle-aliasing axis after dedup showed suffix/duplex/overwrite/squeeze512/LFSR/rho-pi axes occupied and oracle-aliasing at zero; identified the one-block reachable query set as the exact pad pattern including the 0x81 boundary, proved reconstruction from the first p bytes, the two-oracle aliasing iff for pinned keccak256With, disjointness from the Keccak-512 query set, and sharpness witnesses on both sides of the reachable set.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "One-block messages only (below 136 bytes for Keccak-256, below 72 for the keccak512 formula) and pure oracles State to State through the identity monad; the multi-block adaptive reachable query set, where later query states depend on earlier oracle answers, is not classified. Keccak-512 has no pinned With-oracle entry point, so for rate 72 only the one-block formula and query-set disjointness are stated, not an aliasing iff. Observation is through squeeze256, so oracle differences inside the squeeze fiber on reachable states remain invisible by design and are exactly what part (3) quotients by."
+}
