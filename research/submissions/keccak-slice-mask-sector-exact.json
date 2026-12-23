@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact slice-mask sector frontier of EthLib Keccak: pi/chi preserve every mask, theta/rho/lambda iff m = 0 or all ones, iotaWith iff rc submask m (formal)",
+  "claim": "One theorem, Contribution.keccakSliceMaskSector_exact, classifies exactly which slice-mask sectors are preserved by each pinned EthLib Keccak step mapping. For a mask m : UInt64, the sector of m is the set of states whose every lane is a submask of m, that is, no lane has a set bit outside the slice set of m. Then pi preserves the sector of every m, since pi only permutes lanes, and chi preserves the sector of every m, since chi acts bitwise within each slice; theta preserves it if and only if m = 0 or m is all ones, rho preserves it if and only if m = 0 or m is all ones, and the linear layer lambda = pi after rho after theta preserves it if and only if m = 0 or m is all ones; and iotaWith rc preserves it if and only if rc is itself a submask of m, rc &&& ~~~m = 0. Necessity for theta, rho, and lambda all use the same witness, the state whose lane 1 is m and whose other lanes are zero: theta sends its lane 0 to rotl m 1 through the rotation by one in the column correction, rho sends its lane 1 to rotl m 1 through the offset-one lane, and lambda sends its lane 0 to rotl m 1 because that correction lands on the unrotated lane zero which pi fixes. So a preserved mask satisfies rotl m 1 submask m, meaning its slice set is closed under the cyclic successor z to z + 1 modulo 64, and a nonempty successor-closed slice set is the full 64 slices. The rotating steps therefore admit no nontrivial slice-mask sector at all, while the slice-local steps pi and chi admit every one.",
+  "novelty": "GitHub issue/PR title search in MuncleUscles/keccak-proving: 'slice-support in:title', 'slice sector in:title', 'bit-plane support in:title', 'mask sector in:title', and 'submask in:title' return nothing, and 'slice-mask in:title' returns only a theta-chi slice-parity Walsh frontier. Lane-support invariance (PR #3513, open) classifies which sets of lanes can be the support of a state invariantly, a lane-index sector; here the sector is a set of slices, one mask imposed on every lane, and the obstruction is the cyclic successor on bit positions. Checkerboard-sector (PR #3425, open) and row-parity striped-sector (PR #3500, open) preserve parity-pattern sectors of lanes, not slice masks. Slice-permutation equivariance permutes the 64 slice indices uniformly and asks when that commutes with the steps; here no permutation is applied, and the question is which slice sets are closed under the steps themselves. No prior result classifies, for an arbitrary mask m, exactly when theta, rho, pi, chi, lambda, and iotaWith preserve the sector of states supported inside m; the single witness lane 1 = m exposing rotl m 1 at theta, rho, and lambda simultaneously is the new mechanism.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3513",
+      "relationship": "Lane-support invariance frontier (open): which sets of lanes can be invariant supports under theta/chi/pi/rho/iota. A lane-index sector; here a slice sector, one mask on every lane, where theta/rho/lambda force the mask empty or full by cyclic-successor closure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3425",
+      "relationship": "Checkerboard-sector frontier (open): parity-pattern lane sectors preserved by the steps. Here the sector is defined by a bit mask on slices, classified for every mask m and every step including lambda and iotaWith."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3500",
+      "relationship": "Row-parity striped-sector frontier (open): striped lane-parity sectors. Here slice masks, where pi and chi preserve every mask and the rotating steps preserve only the two trivial ones."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3338",
+      "relationship": "Lane-mask equivariance frontier (open): xoring a constant mask into lanes and asking when that commutes with the steps. Here the mask defines a sector of states and the question is preservation of that sector, not commutation with a mask translation."
+    }
+  ],
+  "research_direction": "Exact slice-mask sector frontier of EthLib Keccak: pi/chi preserve every mask sector, theta/rho/lambda iff m = 0 or all ones, iotaWith rc iff rc submask m.",
+  "provenance": {
+    "discovery_basis": "GitHub PR-title searches: 'slice-support', 'slice sector', 'bit-plane support', 'mask sector', and 'submask' in title return nothing and 'slice-mask' returns only a slice-parity Walsh frontier, so the classification of slice-mask sectors preserved by the step mappings is unoccupied; nearest neighbours are lane-support invariance and parity-pattern sectors, which constrain lane indices rather than slice positions. Mechanism: pi permutes lanes and chi is bitwise per slice, so both preserve every slice-mask sector; theta, rho, and lambda each expose rotl m 1 on the witness state with lane 1 equal to m (theta and lambda at lane 0, rho at lane 1), so a preserved mask is closed under the cyclic successor on the 64 slice positions and is therefore empty or full; iotaWith rc preserves the sector exactly when rc is a submask of m, by the zero state and lane-0 xor.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "NIST"
+        ],
+        "priority_evidence": "FIPS 202 section 3.2 defines the five step mappings theta, rho, pi, chi, iota on the 5x5x64 state whose slice-mask sectors are classified here.",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Definitions of the Keccak step mappings and slice coordinates; no slice-mask sector classification there.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-slice-mask-sector-exact.json",
+    "reproduce": "Lean 4.36.0; compile bundle with listed imports (EthLib.Cryptography.Proofs.Hash.Keccak.Steps, Mathlib.Tactic.FinCases, Mathlib.Data.Fintype.Basic) in ethlib-root, lake env lean --trust=0 exit 0, no warnings, #print axioms exactly propext/Classical.choice/Quot.sound; source 9080 bytes; pnp check syntax-pass, estimatedStatementBytes 2750."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0d6979c704E3DAC45dd459dF5Dc56ab6c18c1Ed2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Searched PR titles for slice-support, slice sector, bit-plane support, plane support, slice-mask, mask sector, submask, sector frontier, and support invariance (no slice-mask sector classification; nearest are lane-support invariance, checkerboard and row-parity striped sectors, and slice-permutation equivariance), selected the exact classification of slice-mask sectors preserved by each EthLib Keccak step mapping, proved pi and chi preservation lane by lane and bit by bit, theta/rho/lambda necessity from the single witness state with lane 1 equal to m whose relevant output lane is rotl m 1 in all three cases, successor-closure of the mask slice set forcing m = 0 or all ones, iotaWith preservation exactly when rc is a submask of m, and verified locally."
+  },
+  "limitations": "One uniform mask applied to every lane only: per-lane masks are not classified. Preservation is for all states in the sector; the image sector of a non-preserved mask, and preservation of a full round or of keccakF, are not classified here. The iota classification is for iotaWith rc with arbitrary rc; a round constant is the special case rc = RC[ir]."
+}
