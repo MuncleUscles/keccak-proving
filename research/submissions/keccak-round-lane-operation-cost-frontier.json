@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact lane-operation cost frontier of one EthLib Keccak round: 76 XOR64, 25 AND64, 25 NOT64, 29 rotations, NOT-free chi tradeoff (formal)",
+  "claim": "Theorem Contribution.keccak_round_lane_operation_cost_frontier over the pinned EthLib declarations theta, chi, rho, iota, rotl, RHO, RC, laneIndex, State.get, State.zero and State.xorLane, imports listed in the artifact, no import line in source. Theta is computed through five shared column parities colParity (the XOR of the five lanes of a column, defined in the source) and five shared corrections corr x = colParity (x+4) xor rotl (colParity (x+1)) 1: every theta output lane (x,y) is the input lane xor the single correction word corr x shared by all five lanes of column x, and each column parity feeds exactly the two neighbouring corrections. Theta therefore costs 5*4+5+25=50 XOR64 and five rotations, against 25*(4+4+1+1)=250 XOR64 for per-lane recomputation of the two parities, the correction and the output, a saving of exactly 200 XOR64. Chi in NOT-free form: every chi output lane (x,y) equals a[x,y] xor a[x+2,y] xor (a[x+1,y] and a[x+2,y]), so the 25 NOT64 of the pinned chi definition trade for exactly 25 extra XOR64 (76+25=101 XOR64, no NOT). Rho is rotl by RHO[i] per lane with RHO[i]=0 iff i=0, i.e. exactly 24 nontrivial rotations; with theta's five, one round has 5+24=29 rotations. Iota XORs RC[ir] into lane 0 and leaves every other lane unchanged, one XOR64. Total lane-operation cost of one round: 50+25+1=76 XOR64, 25 AND64, 25 NOT64, 29 rotations (pi is a pure lane permutation with no arithmetic). Every shared intermediate is essential: one lane of column x set in the zero state moves the theta output in both neighbouring columns x+1 and x+4, and every chi AND term fires on the one-lane probe at (x+2,y).",
+  "novelty": "Three-gate dedup 2026-12-23: credited ledger/bricks local grep (credited slugs 354, PR subjects 1112) grep lane-operation/lane_operation/operation cost/NOT-free/76 XOR 0; GitHub org:MuncleUscles open+merged PR and closed PR search: theorem name 0, slug fuzzy 2 unrelated (closed lane-mask equivariance, closed three-round AND lower bound), 'lane operation cost keccak round' no same statement (nearest open full-permutation AND lower bound), 'theta shared correction 50 XOR' and 'chi NOT-free 25 XOR tradeoff' no same statement. Adjacent work differs: closed fan-in-two formula size/depth census of the five steps is bit-level formula cost, not lane-operation sharing counts; open joint AND frontier of chi and chi-after-theta counts AND gates only. None states the shared-correction theta XOR64 count with the 200-XOR saving, the NOT-free chi tradeoff, and the 76/25/25/29 round lane-operation census with essentiality probes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/918",
+      "relationship": "Closed fan-in-two formula size and depth census of the five Keccak steps at bit level; no lane-operation sharing counts, no theta correction reuse saving, no NOT-free chi tradeoff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2650",
+      "relationship": "Open joint AND frontier of chi and chi-after-theta (3200 gates); AND-only cost, no XOR/NOT/rotation lane-operation census."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3630",
+      "relationship": "Own chi row popcount top-bit AND frontier, rejected on merit 2026-12-23 (0 pts, no retry); different cost quantity (popcount threshold gates), no round lane-operation census, no theta sharing saving, no NOT-free tradeoff."
+    }
+  ],
+  "research_direction": "EthLib Keccak one-round lane-operation cost frontier with shared theta correction",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-23 all-repo GitHub PR search (open+closed+merged) as in novelty; local credited/PR-subject grep 0; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Keccak.lean theta/chi/rho/pi/iota and State.lean laneIndex/State.get definitions; counted lane operations with column-parity and correction sharing versus per-lane recomputation, found the NOT-free chi identity a xor (~b and c) = a xor c xor (b and c), and formalized the census with lane formulas and one-lane essentiality probes in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-lane-operation-cost-frontier.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Cryptography.Hash.Keccak','EthLib.Cryptography.Hash.Keccak.State'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext, Classical.choice, Quot.sound (verified 2026-12-23 against exact pinned replica of State/rotl/RC/RHO/theta/rho/pi/chi/iota/round/laneIndex/State.get/State.ofFn/State.zero/State.xorLane, core Lean only, no Mathlib, empty stderr, pp.all root type with proofs hidden 19502B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib Keccak declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Lane-operation counts for the shared-correction construction read off the proved lane formulas; this is not a circuit lower bound and does not claim no cheaper XOR/AND/NOT/rotation circuit exists. Pi contributes no arithmetic as a pure lane permutation. The NOT count is that of the pinned chi definition; the proved NOT-free form is the tradeoff. Claim-day three-gate re-sweep and hosted true EthLib recompile required."
+}
