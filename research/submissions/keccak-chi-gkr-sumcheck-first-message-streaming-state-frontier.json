@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact one-pass streaming state frontier for the first GKR sumcheck message of a Keccak chi AND layer: subset-sum product, maximal iff no collision",
+  "claim": "Stated directly on the pinned EthLib KeccakBits chi (Policy v7 EthLib@212d502f): channel i carries factor bits x i, y i in a Keccak state (bit x=1 is not (x i), bit x=2 is y i, row y=0, lane z=0, all other bits false), so the pinned chi output bit at (0,0,0) is the AND channel bit. For 2m such channels and verifier weights w over ZMod p, p prime, the two halves of the first GKR sumcheck message for the chi AND layer claim are the weighted half-sums of the pinned chi channel bits over channels [0,m) and [m,2m). Exact one-pass streaming frontier: a deterministic prover that reads the 2m channel bits once in order, whose transition at each step may depend on the channel index, and that outputs both message halves for every factor assignment, exists with at most N states if and only if N is at least the product of the numbers of subset sums of the weights on the two halves. The bound is attained by storing the two partial half-sums, and no smaller state space works even index-aware, because every pair of subset sums occurs as a message pair and distinct message pairs force distinct final states. Maximal-memory classification: both halves have the full 2^m subset sums, so the frontier is the full 2^(2m) states, if and only if neither half has a subset-sum collision: equal subset sums of weights within a half force equal subsets. Weight collisions are therefore exactly what buys streaming prover memory for the chi layer sumcheck, and generic weights buy nothing.",
+  "novelty": "First exact one-pass streaming state frontier for a GKR sumcheck message of the Keccak chi AND layer, aimed at track territory (3), Keccak-specific GKR/sumcheck layer reductions. The obstacle is prover space in a single streaming pass, genuinely different from bad-challenge counts (no challenge set or residual), wiring rank, round factorization, single-wire constraint degree, and RMFE packing width: the exact memory is governed by subset-sum collisions of the verifier weights on each half of the first sumcheck message, with a fooling lower bound (every subset-sum pair is a realizable message pair for pinned chi channel bits) matching the partial-sum accumulator construction, plus the maximal-memory iff classification. Triple dedup 2026-12-23: research slug 404, live bricks streaming/subset/sumcheck-prover matches are checkpointing, correlation-count and leanVM prover-step results with no streaming state frontier, and open+closed PR title searches for streaming sumcheck first message return 0; nearest neighbours are distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/989",
+      "relationship": "Closed streaming check of the full Keccak chi layer: input-first order needs 2^1600 states, row-major order exactly 33-ish states, for checking the layer itself. That is state complexity of verifying all 1600 chi outputs from streamed inputs; here the prover streams 2m chi AND channel bits and must output the two weighted halves of the first GKR sumcheck message over ZMod p, and the exact frontier is the subset-sum product of the verifier weights, with a collision classification. Different task, different quantity, different proof (message-pair fooling versus layer-check fooling)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/326",
+      "relationship": "Credited exact memory-time checkpointing frontier for reverse-pass GKR witness generation over 24 rounds. That trades recomputation against stored round states in the backward pass; here there is no recomputation and no round state: a single forward pass over chi channel bits computing the first sumcheck message halves, whose exact state count is the subset-sum product. Forward streaming space for the message, not checkpointing schedule optimality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3089",
+      "relationship": "Closed exact one-pass streaming memory frontier of the 24-round Keccak-f[1600] permutation: 1600 bits in any reading order. That recovers the full permutation state; here only the two weighted sumcheck message halves of one chi AND layer claim are output, so memory collapses exactly when verifier weights have subset-sum collisions, a phenomenon with no analogue for permutation recovery."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1955",
+      "relationship": "Closed streaming Keccak sponge memory classification by fooling-set prefixes. Sponge absorb/squeeze state recovery, not a GKR sumcheck message; no verifier weights, no subset-sum frontier, no collision classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1184",
+      "relationship": "Credited brick: exactly 91 products for all 40 Keccak GKR correlations in a paired streaming model. That counts products for correlation computations in a paired model; here the quantity is the exact number of states of a one-pass deterministic prover for the first sumcheck message halves of a chi AND layer, governed by weight subset sums. No product count and no correlation family here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/926",
+      "relationship": "Open Keccak chi GKR wiring tensor CP rank 1600. Wiring-predicate compression rank is a different GKR quantity from prover streaming space; this result bounds states in one pass over channel bits and says nothing about wiring tensor rank, and vice versa."
+    }
+  ],
+  "research_direction": "Keccak-specific GKR/sumcheck layer reductions: exact one-pass streaming prover state frontier for the first sumcheck message of a chi AND layer claim",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits model (pinned Policy v7)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned chi/State definitions; the streaming sumcheck-message model, subset-sum frontier, collision classification and proof are new.",
+        "priority_evidence": "Policy v7 pin EthLib@212d502f in track open-policy.json; dedup searches 2026-12-23 (research slug 404, live bricks streaming/subset/sumcheck-prover with no state frontier, PR title search streaming sumcheck first message 0) return no one-pass streaming state frontier for a chi layer sumcheck message."
+      }
+    ],
+    "discovery_basis": "Every pair of subset sums of the two weight halves occurs as the two halves of the first sumcheck message: set the first factor of every channel to true and the second factor to the indicator of the chosen subsets, so the pinned chi channel bits are exactly that indicator. Distinct message pairs must end in distinct states, giving the product lower bound for any deterministic one-pass prover, even index-aware. Storing the two partial half-sums attains it, since a partial half-sum is always a subset sum of its half. A half has all 2^m subset sums iff its subset-sum map is injective, by cardinality of the powerset image."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-gkr-sumcheck-first-message-streaming-state-frontier.json",
+    "reproduce": "lean --trust=0 (Lean 4.36.0) on a module wrapper public-importing EthLib.Cryptography.Proofs.Models.KeccakBits (EthLib@212d502f) and the listed Mathlib modules plus the bundle source: exits 0; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x228cB5c79Ec05a39590f0B3Db097EB365a0373ae",
+    "contributions": "AI-assisted theorem design, Lean formalization and proof checking.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Settles deterministic one-pass streaming space for the two halves of the first sumcheck message of a chi AND layer claim with arbitrary verifier weights over ZMod p, p prime, channels read in index order. It does not bound randomized or multi-pass provers, later sumcheck rounds, or the full 1600-bit chi layer with eq weights specialized, where the subset-sum counts of the eq weights would still need evaluation."
+}
