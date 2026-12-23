@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "MMR frontier append binds the peak history; the bagged old root alone does not fix the new root",
+  "claim": "For the pinned EthLib one-block Keccak-256 over a uniform permutation of the 1600-bit state, consider a two-peak Merkle-mountain-range frontier at heights (1,0) with 64-byte node hashes: peaks (p,q) bag to the root H(p||q), and appending a leaf digest x carries through both peaks to the single height-2 root H(p||H(q||x)). For every adversary with at most q permutation queries, with no hypothesis on q: (1) two distinct append histories (p,q,x) reaching the same post-append root have advantage at most ((q+4 choose 2)*2^1344+(q+4)*2^1088)/(2^1600-(q+4)), the reduction evaluating only the two inner carry merges and then exhibiting either the outer or the inner one-block collision; (2) two distinct peak pairs bagging to the same root have advantage at most ((q+2 choose 2)*2^1344+(q+2)*2^1088)/(2^1600-(q+2)) with a zero-query reduction; (3) a preimage of a given post-append root has advantage at most (q+2)(2^1344+2^1088)/(2^1600-(q+2)). The consistency picture is sharp: (4) an explicit permutation and two frontiers with the same bagged old root and the same appended leaf give different post-append roots, so the old root plus the new leaf do not determine the new root and a consistency proof must reveal the frontier peaks; (5) distinct histories can share the post-append root while their bagged old roots differ, so the new root alone does not certify the old frontier either. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Triple dedup 2026-12-23: research ledger 729 keccak-proving slugs has no mmr/bagging/consistency/equivocation/mountain slug (its six merkle slugs are multiproof DAG, circuit upper/depth/AND flats, and the credited root-binding #3454 and path-binding #3614; the only peak slug is chi-limb-peak, the only append slug is sliced-input locality); evidence index 3033 entries has no mmr/peak-bagging/merkle-mountain/append-only/consistency/bagged title; bricks index has no bagging or append-only entry; GitHub search returns 0 PRs for MMR, peak bagging, merkle mountain, append-only consistency, bagged root and keccak256_mmr. The pinned OneBlock module proves one-block bounds but never bags peaks or carries an append through a frontier; Policy v7 names 64-byte Merkle-node keccak256 in scope. Distinct from credited root binding #3454 (static depth-2 root over ordered leaves) and credited path binding #3614 (authentication path position): here the object is the append-only state transition of a peak frontier, and the observable consequences are consistency equivocation bounds plus the sharpness fact that root-only consistency is impossible without revealing the peaks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3614",
+      "relationship": "Own credited PR (325 pts): Merkle authentication path binds leaf position. Distinct object: append-only frontier state transition and peak bagging, with consistency sharpness (old root plus appended leaf do not determine the new root), not a static inclusion path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3454",
+      "relationship": "Own credited PR (150 pts): depth-2 Merkle root collision/preimage/leaf-root bounds over ordered leaf tuples. Distinct axis: two-peak frontier heights (1,0), carry-merge append, bagged-root insufficiency witnesses; no leaf tuple is fixed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3752",
+      "relationship": "Own open PR: commutative sorted-pair node binds the unordered pair and erases child order. Distinct and complementary: ordered peak bagging and append carry, where peak identity and height position are exactly what must be revealed for consistency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/178",
+      "relationship": "Merged brick: DAG-deduplicated Merkle multi-proof verification correctness. Distinct axis: proof verification algorithm versus binding advantages and consistency sharpness of the frontier append transition itself."
+    }
+  ],
+  "research_direction": "Keccak-256 Merkle composition security: MMR frontier append consistency and peak bagging.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Cryptography/Proofs/Hash/Keccak/OneBlock.lean and Cryptography/Proofs/LazyPermutation.lean at pinned commit 212d502f",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array (EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock): oneBlockState, ShortMessage, keccak256_collisionAdvantage_le, keccak256_preimageAdvantage_le, oneBlockState_injective, and the LazyPermutation PermComp/collisionAdvantage/preimageAdvantage model.",
+        "priority_evidence": "EthLib pin 212d502f4cdecf59985e427a7c31e5a623be5416 in the live track library set (open-policy.json re-fetched 2026-12-23, protocol da044c0f, policy cd01845e); OneBlock.lean proves the one-block collision bound ((Q choose 2)*2^1344+Q*2^1088)/(2^1600-Q) and preimage bound Q*(2^1344+2^1088)/(2^1600-Q) that the append reduction composes; Policy v7 objective names 64-byte Merkle-node keccak256 in scope."
+      }
+    ],
+    "discovery_basis": "An append through a (1,0) frontier is a two-level carry merge, so equal post-append roots from distinct histories already contain a one-block collision at either the outer merge or the inner carry merge, and the reduction only evaluates the two inner merges. Bagging collapses the two peaks into one hash, which is exactly the information a consistency verifier needs: explicit permutations show the bagged old root and the appended leaf leave the new root undetermined, and equal new roots need not come from equal old roots."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-mmr-frontier-append-consistency-binding.json",
+    "reproduce": "Bundle v2 with imports [EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock]; compile source with Lean 4.36.0 against pinned EthLib@212d502f (lean --trust=0, exit 0) and check #print axioms Contribution.keccak256_mmr_frontier_append_consistency_binding gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec",
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "default"
+    }
+  },
+  "limitations": "Ideal-permutation model, single append step at frontier heights (1,0) over 32-byte digests only: no claim about taller frontiers, multi-append consistency chains, multi-block leaves, the concrete Keccak-f[1600] permutation, or tightness of the pinned one-block bounds themselves; the bounds inherit the pinned exponents and only the carry-merge composition step is exact."
+}
