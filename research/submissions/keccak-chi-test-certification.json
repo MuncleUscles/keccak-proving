@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Eight test states certify Keccak chi against local faults, seven cannot; full-row needs 32",
+  "claim": "Contribution.result proves exact deterministic test-set thresholds for certifying implementations of the pinned EthLib Keccak chi layer (EthLib.Cryptography.Models.KeccakBits.chi on State) against local faults. Eight explicit slice-constant test states, whose columns carry the linear forms b0, b1, b2, b0+b1, b1+b2 of the index bits, certify chi against every position-dependent implementation whose output bit at each position depends only on its chi guard triple: agreement on the eight tests forces equality with chi everywhere. Seven test states cannot certify chi: for every choice of seven states some guard-triple pattern is missing at the origin, and flipping chi exactly at that pattern and position is a guard-triple-local fault agreeing on all seven tests but different from chi. At full-row locality, thirty-two explicit slice-constant test states certify every implementation whose output bit depends only on the five bits of its row against every other such implementation, and thirty-one test states cannot: a missing row pattern gives a full-row-local fault agreeing on all tests. Hence guard-triple-local chi certification costs exactly eight test states and full-row-local certification exactly thirty-two, with matching impossibility below each threshold.",
+  "novelty": "Spot-check sampling of round transitions, proof labelling of the chi row, single-bit fault-detection checksum budgets for chi and inverse chi, and chi erasure decodability are known. None determines the deterministic test-set size that certifies a local chi implementation: here eight explicit test states simultaneously realise every guard-triple pattern at every position (columns carry b0, b1, b2, b0+b1, b1+b2, so any three consecutive columns are linearly independent over the index bits), thirty-two realise every row pattern, and missing-pattern local faults prove seven and thirty-one tests insufficient. Searches over the repository for test vector, test set, covering array, certify, certification, fault detection, row-local, local fault, exhaustive testing, interaction testing, pairwise testing and test states found no test-set certification or covering-array result.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #2642: Keccak spot-check audit frontier: sampling s of t round transitions accepts with probability exactly (t-s)/t + (s/t)(2/q), attained (formal)",
+      "relationship": "Samples round transitions probabilistically to audit a trace. Here certification is deterministic and exact: eight named test states force equality with chi for every guard-triple-local implementation, and seven provably leave a local fault undetected; no sampling probability is involved."
+    },
+    {
+      "reference": "keccak-proving PR #998: Single-bit fault detection for a Keccak chi layer needs exactly three linear checksum bits",
+      "relationship": "Budgets linear checksum bits that detect a single-bit fault in the chi layer output. Here the resource is input test states that certify the implementation itself against position-dependent local faults, with exact thresholds eight for guard-triple locality and thirty-two for full-row locality."
+    },
+    {
+      "reference": "keccak-proving PR #1203: Single-bit fault detection for the inverse Keccak chi layer needs exactly five linear checksum bits: no compression below row width",
+      "relationship": "Shows inverse-chi fault detection needs the full row width in checksum bits. Here full-row locality is priced in test states instead: thirty-two tests certify any full-row-local implementation (the class containing inverse chi) against any other, and thirty-one cannot, by a missing row pattern."
+    },
+    {
+      "reference": "keccak-proving PR #3200: Exact proof-labeling frontier of EthLib Keccak chi row: one-bit labels at radius one, radius zero impossible (formal)",
+      "relationship": "Labels chi row vertices so a local verifier can check the row. Here no labels or verifier are involved; the eight and thirty-two test states are inputs whose outputs pin down every local implementation, with matching lower bounds from missing patterns."
+    }
+  ],
+  "research_direction": "keccak: exact test-set certification thresholds for local chi implementations, 8 vs 7 and 32 vs 31",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and the chi step whose local implementations are certified by the test states here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Summarises the Keccak permutation steps, including the nonlinear chi layer whose guard triple determines each output bit.",
+        "priority_evidence": "Published by the Keccak team as the specifications summary for the Keccak sponge construction."
+      }
+    ],
+    "discovery_basis": "A guard-triple-local output bit is determined by eight patterns, so eight tests are necessary by a missing-pattern fault at the origin. They are sufficient simultaneously at every position if the five columns carry linear forms b0, b1, b2, b0+b1, b1+b2 of the three index bits: any three consecutive columns, including the wrap-around triples, are linearly independent, so every position sees all eight guard-triple patterns across the eight slice-constant test states. The same argument at row width five gives thirty-two tests with columns carrying the five index bits, and thirty-one tests miss a row pattern. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-test-certification.json",
+    "reproduce": "pnp check research/submissions/keccak-chi-test-certification.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, test-state construction, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is deterministic certification against position-dependent implementations local to the chi guard triple or to the full five-bit row of the pinned chi layer; implementations reading wider cones (theta, full round), randomised testing, and checksum or labelling schemes are not classified here."
+}
