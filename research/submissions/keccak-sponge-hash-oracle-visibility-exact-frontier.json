@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sponge hash-oracle visibility frontier: one-block oracle sees exactly out of pi, fixed IV exactly its capacity slice",
+  "claim": "Selected theorem SpongeOracleVisibility.result, over the pinned EthLib sponge declarations spongeHash, absorb, blockTo, Padding and SpongeState.out (EthLib.Cryptography.Proofs.Sponge.Basic, EthLib@212d502f). Fix a padding P sending every block-message m to the one-block list [m] (such a P exists, the first component), a sponge state split into digest part, remaining rate and capacity, lawful XOR on the rate parts, and nonempty parts. For any state maps pi and rho, not assumed bijective: (1) pi and rho give the same one-block spongeHash oracle at every initial state and block iff out(pi x) = out(rho x) for every state x, so varying the initial state exposes exactly the digest part of the permutation and nothing beyond it; (2) at a fixed initial state iv they agree on every block iff out(pi x) = out(rho x) for every x whose capacity equals iv's capacity, so a fixed-IV oracle sees exactly one capacity slice; (3) if the digest part has two distinct values, a fixed-IV oracle determines out(pi x) at every x, for all pi and rho, iff the capacity type is a subsingleton, so the slice restriction is sharp whenever two capacities exist; (4) the all-IV oracle determines pi itself, for all pi and rho, iff both the remaining-rate and capacity types are subsingletons. At the Keccak-256 split (256 digest bits, 832 remaining rate bits, 512 capacity bits) the oracle therefore sees exactly the 256-bit digest part of the permutation on the reached capacity slice, and neither the remaining rate nor other capacity slices are determined by hash answers alone. Mechanism: absorb with blockTo steers to any prescribed state of the same capacity, and explicit counterexamples differing off the slice or outside the digest part give both sharpness thresholds.",
+  "novelty": "Checked 2026-12-24, three gates. Bricks cache 4594 (generatedAt 2026-12-22T16:20Z), full text: spongeHash 0 hits, SpongeState.out 0, capacity slice 0, oracle visibility 0. novelty_index.py query (keccak-proving) for sponge hash oracle determines permutation digest visibility capacity slice: no same-statement hit; nearest are PR#739/#525 sponge cost/oracle bounds. GitHub fresh search on MuncleUscles/keccak-proving (all 200): spongeHash total 0, permutation visibility total 0, SpongeOracleVisibility total 0; blockTo total 2 (closed #3389 simulator inverse frontier, #2263 transcript extractor, neither states an oracle-visibility iff). Distinct from the absorbed-state merging classification (injectivity/surjectivity of the absorbed-state map in the initial state for a fixed block list): here the variable is the permutation itself and the question is exactly which part of it hash answers determine, with fixed-IV capacity-slice and subsingleton sharpness thresholds. Upstream EthLib proves absorb_blockTo and blockTo_absorb, not what the spongeHash oracle determines about pi.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Proofs.Sponge.Basic absorb_blockTo, blockTo_absorb and spongeHash (pinned EthLib@212d502f)",
+      "relationship": "Upstream defines the sponge hash and proves absorbing blockTo s x into s reaches x when capacities agree. The exact oracle-visibility classification in pi, the fixed-IV capacity slice, and both subsingleton sharpness thresholds are not stated upstream."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3389",
+      "relationship": "Closed. Sponge simulator inverse frontier (inverse answers, first answer wins). A simulator-transcript statement, not an iff for which part of the permutation one-block hash answers determine."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2961",
+      "relationship": "Closed. Rooted-path freshness frontier for the sponge path-value simulator. About simulator paths, not fixed-IV capacity-slice visibility or its sharpness."
+    },
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, On the indifferentiability of the sponge construction, Eurocrypt 2008, Section 3.1",
+      "relationship": "Source of the sponge construction formalized in pinned EthLib. The exact visibility boundary of the one-block hash oracle for the underlying permutation is formalized here."
+    }
+  ],
+  "research_direction": "Sponge construction exact frontier: hash oracle sees exactly out of pi, fixed IV exactly its capacity slice, sharp thresholds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Pinned EthLib spongeHash/absorb/blockTo/SpongeState.out; blockTo steering within a capacity slice plus explicit off-slice and outside-digest counterexamples. Three-gate dedup 2026-12-24 as in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-hash-oracle-visibility-exact-frontier.json",
+    "reproduce": "At EthLib root: flock state/lean.lock lake env lean --trust=0 -DwarningAsError=true on bundle import (EthLib.Cryptography.Proofs.Sponge.Basic) + artifact source; theorem SpongeOracleVisibility.result, no sorry/native_decide/bv_decide, axioms propext/Classical.choice/Quot.sound. Then pnp format both JSON files and pnp check the submission with OPEN_MATH_PROBLEM_DIR=tools/config-keccak-proving."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF7BfAEcfFAF7414236231a2701Df8c192311900A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Target selection after credited-ledger, bricks full-text and open/merged PR deduplication, statement design, Lean proof and submission text by the contributor's agent (Muse Spark, Meta AI)."
+  },
+  "limitations": "This classifies exactly what one-block spongeHash answers determine about an arbitrary state map pi over the generic pinned EthLib sponge, instantiated at the Keccak-256 split; it is an information-boundary statement, not a collision or indifferentiability bound, and multi-block messages with a concrete padding can reach other capacity slices through pi itself, which the fixed-IV one-block slice statement does not forbid."
+}
