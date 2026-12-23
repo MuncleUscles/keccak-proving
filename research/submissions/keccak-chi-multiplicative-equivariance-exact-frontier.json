@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact multiplicative-equivariance frontier of EthLib Keccak chi: lane-wise multiplication commutes iff c = 0 or a power of two (formal)",
+  "claim": "Anchored to the pinned EthLib Keccak nonlinear step chi. For a fixed c : UInt64, the lane-wise multiplication map A |-> State.ofFn (fun i => c * A.get i) is written explicitly in the root statement with zero self-definitions. The classification is a single exact two-sided iff with zero hypotheses: this map commutes with chi for every state iff c = 0 or c is a power of two, c.toNat = 2^k for some k < 64. The mechanism is that multiplication by 2^k is a left shift by k, bitwise with zero fill, so it passes through chi's lane formula a xor (~b & d) bit by bit (bits below k vanish on both sides, bits at or above k read the chi formula at bit j-k), and c = 0 collapses every lane to 0, which chi fixes lane-wise. Conversely the single probe state with lanes 0, all-ones, 1 in row 0 forces ~(-c) & c = 0 in lane 0, equivalently c & (c - 1) = 0, and a natural number with n & (n - 1) = 0 is 0 or a power of two (its top bit survives in both n and n - 1 unless n is exactly that power). So the multiplicative symmetries of chi are exactly the 65 shift-or-zero multipliers; in particular no odd multiplier above 1 and no ARX-style odd-constant multiplication is a symmetry of the nonlinear step.",
+  "novelty": "First exact classification of lane-wise UInt64 multiplication commuting with EthLib Keccak chi: exactly c = 0 and the 64 powers of two. A fresh sweep on 2026-12-22 found the slug absent from the 670 research submission slugs (artifacts and submissions both 404), zero GitHub hits for the theorem name, zero hits for 'power of two chi commute', and zero multiplicative-equivariance or power-of-two hits among the 633 keccak-proving bricks in the live index (4535 bricks, generated 2026-12-22T10:37Z). This is not the additive-translation equivariance frontier (open #3477: adding a constant c to every lane, where chi/theta/rho/lambda commute iff c = 0; here the operation is multiplication and the surviving sector is the shifts, not just zero), not the coordinate-dilation frontier (closed #2764: dilating lane coordinates (x,y) -> (ax, ay) mod 5, a grid symmetry, not lane values), not the lane-mask equivariance frontier (closed #3338: AND/OR masking by a single mask across all five steps), not the slice-permutation equivariance frontier (open #3372: permuting the 64 bit positions uniformly), and not chi-rho offset rigidity (open #2476: which lane-rotation tables commute with chi). The exact boundary is which constant multipliers an implementation may fold through chi: precisely the shifts.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #3477 Exact additive-translation equivariance frontier of EthLib Keccak",
+      "relationship": "Classifies adding a constant c modulo 2^64 to every lane against pi/chi/theta/rho/lambda, with chi commuting iff c = 0; here the lane map is multiplication by c and chi commutes exactly for c = 0 and the powers of two, a strictly larger sector arising from shift bitwise-ness."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #2764 Keccak coordinate dilation exact frontier",
+      "relationship": "Dilates lane coordinates (x,y) -> (ax, ay) mod 5 and classifies step equivariance over a in {1,2,3,4}; no lane value is multiplied there, and the classification here is over all 2^64 multipliers c."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #3338 Exact lane-mask equivariance frontier of EthLib Keccak",
+      "relationship": "AND/OR masking every lane by a single mask m across theta/rho/pi/chi/iota; multiplication by c is an arithmetic lane map, not a mask, and its chi sector is the powers of two rather than all masks."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #2476 Exact chi-rho offset rigidity of EthLib Keccak",
+      "relationship": "Classifies lane-rotation tables commuting with chi for every state (row-constant tables); here a single arithmetic multiplier applied to lane values is classified, with no rotation table involved."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] nonlinear step chi: exact multiplicative (shift) equivariance sector.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept the 670 research submission slugs (slug absent, artifacts/submissions 404), GitHub issue search in the track repository (theorem name and 'power of two chi commute' zero hits; nearest #3477/#2764/#3338/#2476 disclosed), and the live bricks index generated 2026-12-22T10:37Z (633 keccak-proving bricks, multiplicative-equivariance and power-of-two zero hits). The classification was derived from multiplication by 2^k being a zero-fill left shift, hence bitwise through chi's lane formula, and the row-0 probe lanes 0/all-ones/1 forcing c & (c - 1) = 0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-multiplicative-equivariance-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak, EthLib.Cryptography.Hash.Keccak.State] (pinned EthLib): run lean --trust=0 with EthLib on LEAN_PATH on the artifact source with the imports prepended (source has no import head; imports are in the bundle array), and in verifier-assembled wrapped form (import Init + imports + bundle namespace wrapping); both compile exit 0 with zero warnings and axioms propext/Classical.choice/Quot.sound only. The root statement has zero self-definitions: the lane-wise multiplication map is given by State.ofFn in the statement, and the root is a single exact iff."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the multiplicative-equivariance classification of chi after dedup sweeps (research slugs, GitHub search, live bricks index), derived the power-of-two sector from shift bitwise-ness through chi's lane formula and the c & (c - 1) = 0 probe obstruction, and stated and proved the single exact iff in Lean 4.36.0 anchored to pinned EthLib.Cryptography.Hash.Keccak chi."
+  },
+  "limitations": "Exactness is for lane-wise multiplication by a single UInt64 constant c applied to all 25 lanes, classified against chi alone: it does not classify per-lane multipliers, multiplication composed with addition (full ARX affine maps), or equivariance against theta/rho/pi/iota, where the shift sector interacts with lane rotations and round constants."
+}
