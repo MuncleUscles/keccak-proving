@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EIP-712 typed-data digest binds domain and struct, version byte splits EIP-191",
+  "claim": "For EIP-712 typed structured data hashing over the pinned EthLib keccak256, the signing digest is keccak256 of a 66-byte preimage: the prefix bytes 0x19 0x01, the 32-byte domain separator, and the 32-byte hashStruct of the message. That preimage absorbs in exactly one sponge block against the 136-byte rate, with 70 padding bytes whose first byte is 0x01. The framing is injective, so two typed-data digests that agree either come from the same domain separator and the same struct hash or exhibit an explicit keccak256 collision between distinct preimages: a signature made for one domain cannot verify in another, or for another struct, without such a collision. The version byte separates the scheme from every other 0x19 preimage whose second byte differs from 0x01, in particular EIP-191 personal-sign, whose second byte is 0x45; agreement with such a digest likewise yields a collision witness. A struct hash keccak256(typeHash, encodeData) binds its type hash and member words the same way, distinct encodeType strings have distinct type hashes or a collision, and a dynamic string or bytes member enters only through the hash of its contents. A struct of k members has a 32+32k byte struct-hash preimage, one block exactly when k is at most 3; the four-field EIP712Domain separator is the first two-block case, over an 82-byte encodeType string that itself hashes in one block.",
+  "novelty": "The claim priced here is domain binding, not permutation cost. Earlier EIP-712 pricing counted blocks, padding and byte placement for the separator and digest preimages and was rejected on merit; none of it states what the digest binds. This result proves the framing is injective and states the consequence inside the theorem: equal typed-data digests force equal domain separator and equal struct hash, or an explicit keccak256 collision between distinct preimages, so cross-domain and cross-struct replay is exactly as hard as colliding the pinned hash. The version byte gives the same alternative against every other 0x19 scheme, including EIP-191 personal-sign, whose framing result prices a single length-prefixed hash and does not separate the two schemes. Struct hashes bind type hash and member words by the same alternative, distinct encodeType strings bind likewise, and a dynamic member enters only through the hash of its contents. The block accounting is anchoring, kept exact and two-sided: the 66-byte digest preimage and the 82-byte domain type string each absorb in one block, a struct of k members absorbs in one block exactly when k is at most 3, and the four-field domain separator is the first two-block case.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2834",
+      "relationship": "Rejected on merit: EIP-712 domain separator crosses the rate, two permutations, contract word split at byte 8, 66-byte digest one permutation. Cost, padding and byte placement only; it states no injectivity, no domain or struct binding, and no separation from other 0x19 schemes, which are the claims here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3391",
+      "relationship": "Rejected on merit: Safe multisig transaction hash permutation schedule over nested EIP-712 preimages. A deployed cost count for one application; no binding alternative, type-hash binding, or version-byte separation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3567",
+      "relationship": "Open: exact EIP-191 personal-sign frontier, one rate block iff at most 106 bytes, framing injective. A single length-prefixed hash; no domain separator, struct hash, type hash, or version-byte separation from EIP-712."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/915",
+      "relationship": "Credited: exact delimited-suffix domain-separation frontier for Keccak, injective at every rate iff the suffix set is suffix-free. Sponge suffix separation inside the padding, not the EIP-712 0x19 0x01 application-layer framing or domain binding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+      "relationship": "Credited: exact pad10*1 frontier of the pinned padding, fiber, support and block count. The padding law behind the one-block 66-byte preimage and the member frontier, with no typed-data content."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3548",
+      "relationship": "Open: EIP-165 interface id is selector XOR, duplicates cancel, collisions give the empty id. A deployed keccak256 readout with deliberate non-injectivity; EIP-712 framing is injective and binding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/152",
+      "relationship": "Credited: Ethereum address derivation and first-round costs for EOA, CREATE and CREATE2. Address readout from a digest, not typed-data domain separation or struct member accounting."
+    }
+  ],
+  "research_direction": "keccak: EIP-712 typed-data domain separation frontier over pad10*1 keccak256.",
+  "provenance": {
+    "discovery_basis": "The EIP-712 digest frames two 32-byte hashes under a two-byte version prefix, giving a fixed 66-byte one-block preimage; fixed-width concatenation injectivity turns digest equality into component equality or a collision witness, the second prefix byte separates other 0x19 schemes, and struct preimages grow by one 32-byte word per member across the 136-byte rate.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 defines Keccak-f[1600], its theta, rho, pi, chi and iota step mappings, the 24 rounds, and the pad10*1 sponge with rate 1088 bits and capacity 512 bits for Keccak-256.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the permutation, step mappings and padding priced here.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      },
+      {
+        "authors": [
+          "Remco Bloemen",
+          "Leonid Logvinov",
+          "Jacob Evans"
+        ],
+        "priority_evidence": "EIP-712 defines the typed-data signing digest as keccak256 of the 0x19 0x01 prefix, the domain separator and hashStruct of the message, with hashStruct as keccak256 of the type hash and encoded member words, dynamic members replaced by their hash.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-712",
+        "relationship": "Defines the deployed typed-data digest, domain separator and struct hash construction priced here.",
+        "title": "EIP-712: Typed structured data hashing and signing"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Exact EIP-712 frontier over pinned EthLib keccak256: 66-byte one-block digest preimage, injective domain/struct framing with collision-witness binding, version-byte separation from EIP-191, struct member one-block frontier at three members, and the two-block four-field domain separator.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the digest framing and block accounting: prefix, domain separator, struct hash, type hash, member words, and dynamic-member substitution. It does not model encodeType canonicalisation of nested struct dependencies, array member encoding beyond the word count, or the eth_signTypedData RPC and wallet display layer. Collision witnesses are conditional: the result shows where a cross-domain or cross-scheme replay would have to break keccak256, not that such a collision exists. Domain fields are priced through the four-field encodeType length and word count; optional salt and extra domain fields change both numbers by the same formulas. Signature verification itself, ECDSA recovery and contract-signature checks, is not modelled.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-eip712-typed-data-domain-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
