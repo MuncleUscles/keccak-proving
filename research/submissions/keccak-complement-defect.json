@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Complementing a Keccak state breaks exactly at chi: defect is neighbour xor, zero only if row-constant",
+  "claim": "Contribution.result proves that global complement of the pinned EthLib Keccak state (EthLib.Cryptography.Models.KeccakBits theta, rho, pi, chi, iota and round on State) commutes with theta, rho, pi and iota for every state, but chi alone breaks it. For every state B, chi (comp B) = comp (chi B) xor defect B where defect B x y z = B (x+1) y z xor B (x+2) y z, and chi does not commute with complement in general. Hence for every round index ir and state A, round ir (comp A) = comp (round ir A) xor defect (pi (rho (theta A))): the defect is the neighbour xor of the chi input, transported unchanged through iota. Complement symmetry of the round holds if and only if the chi input pi (rho (theta A)) is row-constant in x on every row and height. On any row the defect weight is 0, 2 or 4, so a row where symmetry breaks fails in at least two output bits. Complement-based symmetry or masking of a Keccak round is therefore impossible outside the row-constant chi-input sector.",
+  "novelty": "Bitwise polymorphisms commuting with a Keccak round are known to be exactly the two projections, affine-translation symmetry of a round is known to be trivial, joint chi and complemented chi AND costs are known, and the complement-chi composite period dichotomy (period 2 iff every row constant, else 6) is in an open PR. None of these gives the full-round complement defect law proved here: theta, rho, pi and iota each commute with complement, chi contributes exactly the neighbour-xor defect of its input, the round defect is that defect transported through iota, round complement symmetry holds if and only if the chi input is row-constant, and every affected row carries defect weight 2 or 4. Searches for complement chi, complement round, neighbour xor defect, row-constant chi input and global complement Keccak found only AND-cost and chi-composite period results; no full-round complement defect formula was found.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #3183: Exact binary polymorphism frontier of a pinned EthLib Keccak round: bitwise operations commuting with any round are exactly the two projections (formal)",
+      "relationship": "Classifies bitwise operations commuting with a round, which implies complement does not commute as an operation. Here the failure is quantified exactly: the defect is the neighbour xor of the chi input, symmetry at a given state holds if and only if that chi input is row-constant, and broken rows have defect weight 2 or 4."
+    },
+    {
+      "reference": "keccak-proving PR #823: Exact affine-translation symmetry of a Keccak-f[1600] round is trivial for every round constant",
+      "relationship": "Shows no nonzero xor translation, complement included, is a symmetry of a round for all states. Here complement is pushed through each step separately: theta, rho, pi and iota commute exactly, chi alone leaves the explicit neighbour-xor defect, and the state-level sector where symmetry survives is classified."
+    },
+    {
+      "reference": "keccak-proving PR #3663: Exact period frontier of Keccak chi symmetry composites: rotation-chi periods 1/10/20, complement-chi periods 2/6 (formal)",
+      "relationship": "Classifies periods of the complement-after-chi composite on chi rows alone. Here the object is the full pinned round: the linear layer and iota commute with complement, so the whole round defect equals the chi-input neighbour xor, with the row-constant iff and the 0/2/4 row-weight trichotomy."
+    },
+    {
+      "reference": "keccak-proving PR #1010: Joint chi and globally complemented chi cost exactly nine AND gates per row: 2,880 for the full layer",
+      "relationship": "Prices AND gates for chi jointly with complemented chi. Here no gate count is proved; instead the state-level complement defect of the full round is derived in closed form and the exact symmetry sector is identified."
+    }
+  ],
+  "research_direction": "keccak: complement symmetry dichotomy, chi neighbour-xor defect, row-constant sector, defect weight 0/2/4",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and the theta, rho, pi, chi and iota steps whose complement behaviour is classified here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Summarises the Keccak permutation steps, including the linear theta/rho/pi layer and the nonlinear chi layer where complement symmetry breaks.",
+        "priority_evidence": "Published by the Keccak team as the specifications summary for the Keccak sponge construction."
+      }
+    ],
+    "discovery_basis": "Push global complement through each step. Theta's column parity flips because five is odd, and the two flipped parities cancel in the correction, so theta commutes; rho and pi permute bits and iota xors a constant, so they commute. Chi is quadratic: expanding chi of the complemented input against the complement of chi leaves exactly the xor of the two guard neighbours. That defect vanishes on a row exactly when the row is constant, and its row weight is the number of transitions in a five-cycle, hence 0, 2 or 4. Composing the steps gives the round defect law and the row-constant symmetry sector. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-complement-defect.json",
+    "reproduce": "pnp check research/submissions/keccak-complement-defect.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, complement defect derivation, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is global complement of one pinned KeccakBits round; other bitwise symmetries, multi-round complement dynamics, complement masking in sponge modes and AND-gate costs of complemented implementations are not classified here."
+}
