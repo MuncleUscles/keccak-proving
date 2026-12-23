@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Keccak-f[1600] permutation query bounds for FIPS-202 pad10*1 keccak256 over multi-block and 64-byte Merkle inputs",
+  "claim": "Proves exact Keccak-f[1600] permutation invocation counts for EthLib.Cryptography.Hash.Keccak.keccak256With over pinned EthLib@212d502f: (1) for every ByteArray msg, keccak256With executes exactly msg.size / 136 + 1 permutations while computing the exact keccak256 digest; (2) every 64-byte Merkle-node input executes exactly 1 permutation (24 rounds); (3) every multi-block message of size 136*b + r (r < 136) executes exactly b + 1 permutations; and (4) short inputs (< 136 bytes) execute 0 permutations before the final padded block.",
+  "novelty": "Establishes machine-checked exact permutation-call bounds directly connecting StateT query counting to EthLib.Cryptography.Hash.Keccak.keccak256 across all message lengths and 64-byte Merkle nodes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Defines keccak256With, keccak256, Internal.spongeAbsorb, and Internal.absorbBlocks; this submission proves exact permutation query counts for all input lengths."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 specifies pad10*1 sponge absorption at rate r = 1088 bits (136 bytes) for KECCAK[512](N, 256)."
+    }
+  ],
+  "research_direction": "Exact Keccak-f[1600] permutation and pad10*1 multi-block / 64-byte Merkle-node bounds over EthLib",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Cryptography Hash Keccak (pinned 212d502f)",
+        "relationship": "Defines the FIPS-202 pad10*1 sponge and Keccak-256 over 136-byte rate.",
+        "priority_evidence": "Exact permutation count msg.size / 136 + 1 and 64-byte Merkle-node single-permutation theorem.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "NIST FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "relationship": "Normative specification for pad10*1 sponge construction and Keccak-f[1600].",
+        "priority_evidence": "Multi-block absorption count ceil((len + 1) / r) = floor(len / 136) + 1.",
+        "authors": [
+          "NIST"
+        ]
+      }
+    ],
+    "discovery_basis": "Inspected EthLib@212d502f EthLib/Cryptography/Hash/Keccak.lean and verified against keccak-proving Policy v7 scope."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak256-pad10star1-exact-permutations.json",
+    "reproduce": "Compile with lean --trust=0 -DautoImplicit=false -DwarningAsError=true against pinned EthLib@212d502f EthLib.Cryptography.Hash.Keccak (Lean 4.36.0); exit code 0 and axioms only [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xBdE18f0A42A1e239dDd7D7AfB334D12D9e57BF97",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Antigravity",
+      "harness": "Antigravity"
+    },
+    "contributions": "Formalized and machine-checked exact Keccak-f[1600] permutation query bounds for FIPS-202 pad10*1 keccak256 over EthLib@212d502f."
+  },
+  "limitations": "Proves exact permutation invocation counts for keccak256With/spongeAbsorb; internal AND/XOR gate lower bounds within a single keccakF call are outside this lemma."
+}
