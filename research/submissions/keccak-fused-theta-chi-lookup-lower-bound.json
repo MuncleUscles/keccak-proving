@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Fusing theta into a chi lookup cannot shrink the table: one fused bit needs 31 input bits",
+  "claim": "Contribution.result proves a lookup-cost lower bound for fusing the pinned EthLib Keccak theta step into a chi lookup (EthLib.Cryptography.Models.KeccakBits.chi (EthLib.Cryptography.Models.KeccakBits.theta A) at position (0,0,0) on State). The fused output bit essentially depends on 31 input bits: columns 1, 2, 3 at height 63 (the rotated column parities theta broadcasts), columns 4, 0, 1 at height 0 (the broadcast column parities), and the own bit (2,0,0) of the third theta bit. Flipping any of these 31 positions changes the fused bit for an explicit state: positions toggling only the middle theta bit, or the middle and third together, use the single-bit witness at (2,0,0) whose chi guard fires, and all others use the zero state. Consequently every scheme computing this fused bit from k selected input bits has 31 <= k, so a single lookup table for one fused theta-chi bit has at least 2^31 entries. Theta therefore cannot be absorbed into a chi lookup table: a lookup-based Keccak prover must keep theta as linear constraints or pay an exponential table, a cost cliff in the root statement itself rather than a readout of the dependence set.",
+  "novelty": "Byte-split and sparse-radix lookup schemes count the reads of a given construction, and one-round influence and avalanche spectra measure average-case bit weights. None bounds every read set for a fused theta-chi bit or identifies its exact essential-input set. Here theta linearity and the column-parity broadcast give the exact 31 essential positions, each with an explicit flipping witness, and the scheme-level consequence that any single-table fusion of theta into chi needs at least 2^31 entries. Searches over open, closed and merged PRs for fused theta-chi lookup, essential variables, lookup table size and read lower bounds found only lookup constructions and influence spectra; no fused lookup lower bound was found.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #589: Exact 256-cell byte-split Keccak lookup and 240-word cyclic LogUp multiplicity threshold",
+      "relationship": "Gives a byte-split lookup construction and its multiplicity threshold. Here the result is the complementary impossibility for fusing the linear theta layer into a chi table: one fused bit needs 31 input bits and a 2^31-entry table."
+    },
+    {
+      "reference": "keccak-proving PR #496: Exact 218-read optimum for 24-round fused chi/iota sparse-radix lookup traces over pinned EthLib keccakF",
+      "relationship": "Optimises reads of a fused chi/iota lookup trace. Here theta, not iota, is fused into chi, and the bound is on every read set for a single fused bit, not the read count of a trace scheme."
+    },
+    {
+      "reference": "keccak-proving PR #897: Exact influence spectrum and noise stability of one Keccak-f[1600] round bit",
+      "relationship": "Measures average influence of input bits on a round bit. Here essential dependence is exact and worst-case, with explicit witnesses, and is converted into a lookup table-size lower bound."
+    }
+  ],
+  "research_direction": "keccak: fused theta-chi lookup table size, essential input dependence, read-set lower bound",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and the theta and chi steps whose fusion into a single lookup table is bounded here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Summarises the Keccak permutation steps including theta column-parity broadcast and the chi guard analysed here.",
+        "priority_evidence": "Published by the Keccak team as the specifications summary for the Keccak sponge construction."
+      }
+    ],
+    "discovery_basis": "The fused bit is t0 xor ((not t1) and t2) for the theta bits t_i at row 0 height 0. Each t_i is its own bit xored with the broadcast parity of column i-1 at height 0 and the rotated parity of column i+1 at height 63, so the three theta bits together read columns 1, 2, 3 at height 63, columns 4, 0, 1 at height 0, and the own bit (2,0,0): 31 positions. Flipping a position toggles exactly the theta bits whose column parity or own bit it feeds. Positions toggling only t1, or t1 and t2 together, are witnessed by the single-bit state at (2,0,0), where (t0,t1,t2) = (false,false,true) and the guard fires; every other position is witnessed by the zero state. Hence no read set missing any of the 31 positions can compute the fused bit, so k >= 31 and a single table has at least 2^31 entries. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-fused-theta-chi-lookup-lower-bound.json",
+    "reproduce": "pnp check research/submissions/keccak-fused-theta-chi-lookup-lower-bound.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, essential-dependence witnesses, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is a single fused theta-chi output bit computed from selected input bits by one table or read set; multi-bit tables sharing reads across output bits, arithmetic constraint systems for theta, and lookup schemes with intermediate wires are not bounded here."
+}
