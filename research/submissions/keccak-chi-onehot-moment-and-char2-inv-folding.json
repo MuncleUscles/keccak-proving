@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Cubic one-hot lookups for EthLib Keccak chi, adaptive weighted row folding and a binary-field inverse gate",
+  "claim": "For every EthLib State the bit index bijection partitions the state into 320 rows of five bits. Every five-bit address occurs. A permutation t of the 32 addresses acts row by row as chi, with t^4 = id and t^2 not the identity. The one-hot reads of the 32 by 5 tables for t and t^3 give the output and recover the input. A selector passes the cubic identity, sum-one and input-bit read checks exactly when it singles out that input row. Any state function implementing the forward reads gives EthLib round after lambda and iota, and iterating those rounds with the ordered round indices gives keccakF.\n\nOver any field and finite address type let m_e = sum_i u_i X_i^e. The polynomial P = m_1 m_2 - m_3 has empty support exactly for idempotent, pairwise orthogonal entries. For bits this is weight at most one. With sum one it characterizes one-hot vectors without assuming bits. Its total degree is at most three and equals three for nonzero P. Over a finite field of size q a nonzero P vanishes on at most a 3/q fraction of points.\n\nFor any finite matrix T, c dot (Tv) = (c^T T) dot v, with single selectors returning the indexed entry. Every weight matrix is a sum of as many rank-one terms as columns, allowing zero terms. For 2^n terms the weighted bit sum equals a sum of inner products with partial reads. Left folding commutes with these reads. One halving step can turn a false claim true for at most two challenges. For any pair of message functions of the preceding challenges, a false scalar claim passes the final folded inner product on at most a 2n/q fraction of tapes. For chi the claim uses actual output bits and the final opening uses forward table reads. Both fraction bounds give at most 2^-128 when q is at least 2^128 times the respective numerator. The basis-coordinate transpose identity rewrites the masked transposed read as an offset plus a linear form in whole cells.\n\nIn characteristic two finite fields admit a square-root map. For roots a^2=x and b^2=y in any characteristic-two field, y=x^-1 iff xb=a and xy^2=y. The residual of x(b+r y^2)=a+r y is (xb+a)+r(xy^2+y). This single shared product accepts every correct pair for every r, accepts any incorrect pair for at most one r and is exact for r outside any subfield containing a and b.",
+  "novelty": "Anthropic's Lean formalization in CharTwoInversion.lean and HalvingStep.lean supplies the moment test, inverse gate and halving argument. This extension ties the selector to the actual EthLib input bits, proves that the address space is fully realized and uses one table and its cube in both directions. The weighted claim is defined on EthLib chi bits while the final folded vector is computed from the lookup table. The round substitution theorem propagates the table semantics through the 24-round fold. Homogeneity gives exact nonzero degree, and reindexing extends the point count to arbitrary finite address types. Closed product weights describe both final vectors. The adaptive messages use lists of previous challenges. The transpose proof uses embedded coordinate laws rather than a bundled basis. The inverse gate needs just the two pointwise roots, even in an infinite ambient field.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/inversion-gates",
+      "relationship": "Anthropic's Lean formalization in CharTwoInversion.lean proves T_iff, onehot_iff, T_deg, T_error, the matrix reads and the shared inverse fold. HalvingStep.lean proves halve_round, halve_sound, the bitsum reductions and transpose_linear. Adapted under CC0-1.0."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak",
+      "relationship": "State.lean gives bitIndex_injective and State.ext_bit. Linear.lean gives bit_chi. Rounds.lean relates round to lambda, chi and iota and proves keccakF_eq_rounds."
+    },
+    {
+      "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/MvPolynomial/SchwartzZippel.lean",
+      "relationship": "schwartz_zippel_totalDegree bounds the zero fraction after renaming the address variables to a finite ordinal."
+    }
+  ],
+  "research_direction": "Keccak-specific sumcheck reductions for weighted chi row lookups and binary-field witness checks",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/inversion-gates",
+        "title": "Inversion gates: CharTwoInversion.lean and HalvingStep.lean",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Adapted the Lean proofs of the cubic selector, shared-product gate, adaptive root count, weighted bit reduction and coordinate transposition. The EthLib table application, exact degree argument and product-weight recurrence are developed here.",
+        "priority_evidence": "The two Lean files are present at commit a9d52cd52f439085d5bcb306a8c318cd258878e9. The repository offers CC0-1.0 or MIT."
+      }
+    ],
+    "discovery_basis": "Compared the pinned Lean inversion and halving results with EthLib bit_chi and the executable round fold. The extension identifies the input address by five reads and uses table openings to verify a weighted claim on the executable chi output."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-onehot-moment-and-char2-inv-folding.json",
+    "reproduce": "Run pnp check research/submissions/keccak-chi-onehot-moment-and-char2-inv-folding.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty adapted Anthropic's Lean proofs with AI assistance and formalized the EthLib row certification, lookup opening reduction, exact degree and round substitution."
+  },
+  "limitations": "These are separate algebraic checks, not a composed protocol error bound. The inverse gate is a field operation, not the inverse chi table. The point count assumes a fixed nonzero polynomial. Halving uses a fixed matrix, weights and initial claim, independent uniform challenges and an exact final inner product. Terms index a single scalar sum, not independent acceptance tests. For example n = 3 admits five column terms and three zero terms. Small fields can give trivial probability bounds. Coordinates must reconstruct each cell, send basis elements to unit vectors, preserve sums and commute with scaling by coordinate values. These laws hold for basis coordinates embedded from a subfield. Inversion uses the field convention that zero maps to zero. The round substitution is deterministic and does not multiply the single-claim soundness guarantee across rounds. No commitment scheme, privacy proof, runtime measurement or full permutation proof system is supplied."
+}
