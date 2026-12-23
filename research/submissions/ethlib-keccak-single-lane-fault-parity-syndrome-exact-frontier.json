@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact single-lane fault parity-syndrome frontier of pinned EthLib Keccak: row, column and diagonal checks localize every lane fault",
+  "claim": "EthlibKeccakFaultParitySyndrome.main, Lean 4.36, imports EthLib.Cryptography.Hash.Keccak, EthLib.Cryptography.Hash.Keccak.State and EthLib.Cryptography.Proofs.Hash.Keccak.State (EthLib@212d502f). For every state A, lane coordinates x y in Fin 5, fault word v and slice z in Fin 64, with no hypotheses, consider the faulted state A.xorLane (laneIndex x y).val v and the fifteen GF(2) parity checks of slice z: the five row parities, five column parities and five diagonal parities (diagonal d is the lanes (d+t, t)). Exact syndrome equations: row parity y' changes by the slice bit of v if y' = y and is unchanged otherwise; column parity x' changes by the slice bit of v if x' = x and is unchanged otherwise; diagonal parity d changes by the slice bit of v if d = x - y and is unchanged otherwise. Consequently, when the slice bit of v is 1, exactly one row check, exactly one column check and exactly one diagonal check flip, at y, x and x - y respectively, so the syndrome localizes the faulted lane exactly; when the slice bit is 0 no check at that slice flips. The checks are linear, so the syndrome is independent of the state A and of every round step: it is a fault-detection checksum for a Keccak state register at any point of the permutation.",
+  "novelty": "GitHub issue search on MuncleUscles/keccak-proving (2026-12-23, all states): 'xorLane fault' 0 hits, 'lane fault syndrome' 0 hits, 'parity checksum fault' 0 hits, 'row column diagonal parity' 11 hits with no same-topic title. Nearest neighbours: open chi two-bit fault checksum #1746 (syndrome bits for double faults inside one chi row), closed single-bit fault identification for a chi layer #1008, closed 11-bit linear syndrome for two-bit errors in the chi layer #3040, and the final-round digest fault trichotomy #3613 (which lanes a pre-chi fault reaches in the digest). Present result is different in object and statement: a single-lane word fault anywhere in the 25-lane state register, exact row/column/diagonal parity syndrome equations at every slice for every state, fault word and lane, and exact localization iff the fault slice bit is set. No chi-layer checksum minimality, digest visibility or two-bit error correction is claimed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream: defines State, State.xorLane and the step mappings. Present result gives the exact parity syndrome of xorLane single-lane faults."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+      "relationship": "Pinned upstream: defines laneIndex, State.get, State.bit and bitIndex used to state the row, column and diagonal parity checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1746",
+      "relationship": "Open neighbour: chi two-bit fault checksum frontier inside one chi row. Present result is a single-lane state-register fault with row, column and diagonal syndrome equations at every slice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1008",
+      "relationship": "Closed neighbour: single-bit fault identification for a Keccak chi layer. Present result localizes a whole-lane word fault by parity checks, for every state and slice, with exact flip iff conditions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3613",
+      "relationship": "Neighbour: final-round digest fault trichotomy for a pre-chi lane fault. Present result is the parity-check syndrome of the faulted state itself, before any digest readout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3040",
+      "relationship": "Closed neighbour: 11-bit linear syndrome for two-bit errors in the chi layer. Present result is the exact 15-check row, column and diagonal syndrome of one lane fault, not a minimal two-bit error-correcting syndrome."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 section 3.1: the 5x5 lane array and bit indexing of the Keccak state whose row, column and diagonal parity checks are classified."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] fault detection: exact row, column and diagonal parity syndrome of a single-lane state fault, with sharp localization",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-23 before submission: GitHub full-state search xorLane fault 0, lane fault syndrome 0, parity checksum fault 0; nearest neighbours (chi-layer fault syndrome #3040/#1008, chi fault-mask #1815, digest fault trichotomy #3613) distinguished in prior_art. Pinned source: https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-single-lane-fault-parity-syndrome-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccak-single-lane-fault-parity-syndrome-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Hash.Keccak.State', 'EthLib.Cryptography.Proofs.Hash.Keccak.State', 'Mathlib.Data.ZMod.Basic']) compiles with lean --trust=0 and #print axioms EthlibKeccakFaultParitySyndrome.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS 2026-12-19)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact GF(2) parity syndrome of a single-lane fault in the pinned EthLib Keccak state: at every slice, precisely the row, column and diagonal checks through the faulted lane flip, by exactly the fault slice bit, and no other check moves. Derived exact lane localization when the fault slice bit is set. The syndrome is state-independent and linear, so it applies to a state register at any round boundary."
+  },
+  "limitations": "Only a single-lane XOR fault is classified, slice by slice; multi-lane faults, stuck-at faults inside a step mapping, and checksum minimality or AND-gate cost of computing the checks are not claimed. A fault whose slice bit is 0 is invisible at that slice, by the exact equations."
+}
