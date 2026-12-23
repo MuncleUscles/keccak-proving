@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Boolean chi output cannot certify Boolean input: spurious constant rows exist iff -7 is a square",
+  "claim": "Contribution.result proves a soundness defect of prime-field arithmetization of the pinned EthLib Keccak chi step (EthLib.Cryptography.Models.KeccakBits.chi on State). The field row map chiF, sending a row x to x_i + (1-x_{i+1})x_{i+2} - 2x_i(1-x_{i+1})x_{i+2} in each coordinate, agrees with pinned chi on every Boolean row. But a constant row t maps to the constant cubic t(2t^2-3t+2): it hits the zero row exactly for t=0 or a root of 2t^2-3t+2, a quadratic of discriminant -7, so in characteristic not two a spurious non-Boolean constant row with Boolean output exists if and only if -7 is a square in the field. When it is, the zero state has at least 2^320 spurious preimages under the full field chi layer, independently choosing the spurious constant row or the zero row in each of the 320 rows, given by an explicit injective family. A GKR trace checker that booleanity-checks only chi outputs therefore accepts spurious traces; input booleanity checks cannot be dropped.",
+  "novelty": "Booleanity-check counts for the full Keccak trace under algebraic propagation and exact constraint-degree frontiers for chi parity and weight wires are known. None isolates the constant-row defect of the chi arithmetization itself: the exact cubic on constant rows, the quadratic governing Boolean output and its discriminant -7, the if-and-only-if criterion for a spurious non-Boolean constant row, and the resulting 2^320 spurious preimages of the zero state under the full chi layer. Searches for spurious chi rows, constant-row arithmetization, discriminant -7 and output booleanity found no such result.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #1698: Exactly 1,600 Booleanity checks for the 40,000 Keccak state wires under algebraic propagation",
+      "relationship": "Counts booleanity checks for the whole trace and shows fewer input checks fail under scalar extension. Here the mechanism is isolated inside one chi row: constant rows obey an exact cubic, Boolean output with non-Boolean input occurs exactly when -7 is a square, and the defect multiplies to 2^320 spurious layer preimages of the zero state."
+    },
+    {
+      "reference": "keccak-proving PR #2548: Exact constraint-degree frontier for the pinned Keccak chi row-parity wire: cubic constraint exists, no quadratic constraint in any field with 30 nonzero",
+      "relationship": "Classifies the degree of a single constraint capturing the chi row-parity wire. Here no constraint degree is classified; instead the chi equations themselves are shown to admit spurious constant-row solutions with Boolean output exactly under the discriminant -7 criterion."
+    },
+    {
+      "reference": "keccak-proving PR #2755: Exact constraint-degree frontier for the pinned Keccak chi row-weight wire: cubic optimal iff characteristic not two, quadratic in characteristic two",
+      "relationship": "Classifies the degree of a single constraint capturing the chi row-weight wire, with a characteristic-two threshold. Here the threshold is arithmetic in a different sense: spurious constant rows exist exactly when -7 is a square, in any characteristic other than two."
+    }
+  ],
+  "research_direction": "keccak: chi arithmetization defect, spurious constant rows, discriminant -7, input booleanity necessary",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and the chi step whose prime-field arithmetization defect is classified here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Summarises the Keccak permutation steps, including the nonlinear chi layer arithmetized in GKR trace checkers.",
+        "priority_evidence": "Published by the Keccak team as the specifications summary for the Keccak sponge construction."
+      }
+    ],
+    "discovery_basis": "Write the chi output bit over a field as x + w - 2xw with w = (1-x1)x2, the xor arithmetization. On a constant row t every coordinate gives t + (1-t)t - 2t(1-t)t = t(2t^2-3t+2). Boolean output means this cubic is 0 or 1, giving the quadratics 2t^2-3t+2 and 2t^2-t+1 after removing the Boolean roots t=0 and t=1; both have discriminant -7, and t = (3+s)/4 for s^2 = -7 is the spurious root, while (4t-3)^2 = -7 for any spurious root. Choosing that row or the zero row independently in all 320 rows gives 2^320 spurious preimages of the zero state. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-spurious-constant.json",
+    "reproduce": "pnp check research/submissions/keccak-chi-spurious-constant.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, spurious-row derivation, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is constant rows of the prime-field chi arithmetization in characteristic not two, plus the induced layer multiplicity; non-constant spurious rows, characteristic-two arithmetization and the full round trace are not classified here."
+}
