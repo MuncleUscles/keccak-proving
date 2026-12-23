@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact affine fiber frontier of EthLib Keccak pi-after-rho: every constant shift has zero or 2^72 preimages, iota shifts never (formal)",
+  "claim": "For the pinned EthLib Keccak step mappings pi and rho, consider the affine equation pi(rho A) = A xor C over all states A and constant shifts C. Every fiber has exactly zero or exactly 2^72 states. A shift whose lane 0 is nonzero has no preimage at all; in particular every iota round-constant shift, whose lane 0 is the nonzero round constant, has exactly zero preimages.",
+  "novelty": "Pi fixes lane 0 and cycles the other 24 lanes, while rho rotates each lane by its table offset. Around the 24-cycle the cumulative rotation is 40 modulo 64, and gcd(40, 64) = 8, so a fixed state is determined by its free lane 0 (64 bits) and a byte-periodic lane 1 (8 bits): exactly 2^72 fixed states, with every other cycle lane an explicit rotation of lane 1. Since pi after rho is linear over lane-wise XOR, every nonempty affine fiber is a coset of this kernel and has the same cardinality, giving the exact zero-or-2^72 dichotomy for all constant shifts. Lane 0 is fixed by pi and unrotated by rho, so any shift with nonzero lane 0, including every iota round-constant shift, is obstructed outright.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving affine constant-shift frontier of EthLib Keccak theta (PR #3296 merged)",
+      "relationship": "Classifies theta A = A xor C. This result classifies the pi-after-rho affine equation instead: the mechanism is the 24-cycle of pi with cumulative rho rotation 40 and gcd(40, 64) = 8, giving kernel size 2^72, not the theta column correction."
+    },
+    {
+      "reference": "keccak-proving affine-shifted Keccak pi dynamics (PR #3318 closed)",
+      "relationship": "Concerns pi alone with a constant shift, where fixed points number 2^128 or none. Composing with rho changes the cycle consistency condition to a rotation-by-40 equation on lane 1, cutting the fiber to 2^72 and obstructing every iota shift."
+    },
+    {
+      "reference": "keccak-proving pi-rho coincidence frontier (PR #2346 closed)",
+      "relationship": "Classifies states with pi A = rho A. This result classifies all affine fibers of pi after rho, pi(rho A) = A xor C for arbitrary C, including the exact dichotomy and the lane-0/iota obstruction."
+    },
+    {
+      "reference": "keccak-proving pi orbit frontier (PR #3017 closed) and piTarget/piSource 24-cycle orbit structure (PR #2835 closed)",
+      "relationship": "The pi lane orbit (fixed lane plus 24-cycle) is an ingredient. This result adds the rho rotations around the cycle, whose total is 40, and derives the exact affine fiber cardinality and iota obstruction, which the orbit structure alone does not give."
+    }
+  ],
+  "research_direction": "Affine fibers and constant-shift obstructions of the Keccak pi-rho wiring",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Fresh dedup 2026-12-23: 698 credited submission slugs, 1406 research-tree entries, 329 open and 3220 closed PR titles (base=research, research head b735f735); wide greps for iota, round constant, pi, piTarget, piSource, affine, constant-shift, rho-pi and pi-rho families over slugs, tree and all PR titles; pnp bricks live, 660 indexed, queries 'pi rho affine constant shift' and 'pi after rho fiber' matchedCount=0; GitHub issue search constant-shift pi returned only chi-pi/round-parity neighbours, code search pi_rho_affine total 0. Nearest neighbours are distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-pi-rho-affine-fiber-frontier.json",
+    "reproduce": "Assemble import Init + artifact imports + namespace B_<hash> + artifact source (zero import lines in source) and run lean --trust=0 (Lean 4.36.0, pinned EthLib/Mathlib): exits 0, axiom list of Contribution.result exactly [propext, Classical.choice, Quot.sound]. Root statement is a two-part conjunction over pinned pi/rho/iota/State.get only, no contributor definitions; triviality self-test 0/2 under simp. Local leanexport+nanoda_bin full check passes with no typechecker errors."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x36A13A134494ed64476BD5AbCe91298a098914E8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the target after four-gate dedup (credited slugs, research tree, open/closed PR titles, bricks, issue and code search), identified the cumulative rho rotation 40 around the pi 24-cycle with gcd(40, 64) = 8 forcing a byte-periodic lane 1 and a 2^72 kernel, wrote the Lean proof via explicit cycle lane values, a kernel equivalence with UInt64 x UInt8, and coset fibers, and verified it locally in assembled form with exact axiom list and nanoda."
+  },
+  "limitations": "This classifies fiber cardinalities of the pi-after-rho affine equation and the lane-0 obstruction. It does not give a closed-form solvability criterion for shifts with zero lane 0, and does not classify affine fibers of lambda, chi, or a full round."
+}
