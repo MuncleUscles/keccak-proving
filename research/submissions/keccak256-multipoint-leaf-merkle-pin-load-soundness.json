@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "Packed Keccak-256 Merkle leaves: 49151 versus 262143 build permutations and a store/load bound below 2^-136",
+  "claim": "For 131072 evaluation slots, PackedPages.result gives exact Keccak-f counts for a build and one opening: (262143, 18) at height 17 with one value per leaf and (49151, 16) at height 14 with eight. The instrumented EthLib keccak256With returns keccak256 and counts one permutation per padded 1088-bit block. Each ordered 64-byte parent uses one permutation. Each leaf concatenates s values under an injective 32-byte encoding. At height h the build and path logs have lengths 2^h + (2^h - 1) and h + 1. With f = floor(32s/136) + 1 the counts are 2^h f + (2^h - 1) and f + h. For b <= h the addresses reindex into height h-b with 2^b slots per leaf. Build cost falls strictly for b > 0. Every address has a path to the root. If equal hashes across the opening and build logs imply equal inputs, any root-matching opening recovers both the full leaf and that sibling vector.\n\nL agreement sets of size at least a in an N-element universe with pairwise overlap below k satisfy L C(a,k) <= C(N,k). This uses no Johnson bound. On disjoint leaves of at least s points, agreement on k leaves determines a polynomial of degree below n when n <= ks. Both interleaved Reed-Solomon rows at distinct leaf points and a single polynomial at distinct leaf-slot points have k-leaf uniqueness. Flattening the m by k message in column order gives an injective polynomial map of natural degree at most km-1.\n\nOver Q field elements, distinct polynomials of natural degree at most d agree on at most d^u pin tuples. For valid candidates with the overlap bound and B targets, all of natural degree at most d, a pin tuple is bad if a candidate with at least a agreements matches a distinct target on every pin. The bad count times C(a,k) is at most B C(N,k) d^u. On N > 0 leaves, draw once per stratum across partitions with equal stratum sizes within each partition. For t total draws, sets smaller than a pass with probability at most D = ((a-1)/N)^t using natural subtraction. Outside bad pins this also bounds a valid candidate matching a distinct target.\n\nFix the message and agreement sets. With overlap below k <= a and an injective polynomial map of natural degree at most d, the probability that a copy chosen from the pins before the draws differs from the message and passes both checks is at most C(N,k)/C(a,k) (d/Q)^u + D. At Q = 2^256, k = a = 1024, m = 8, N = 16384, u = 24 and t = 34 the P1 bound is strictly below 2^-136 for every code with k-leaf uniqueness. This covers both encodings, for a fixed partial word and for openings of a fixed height-14 tree under the cross-log condition. A field of that size, byte and point injections and partitions with 34 total draws exist.",
+  "novelty": "The Anthropic Lean formalization supplies the algebraic counting and sampling arguments. This extension counts the actual EthLib permutation callback on the packed tree and proves that an ordered path binds the entire leaf and sibling vector under a local cross-log condition. That recovery makes the opening relation single-valued. The proof uses this fact to transfer the stratified load bound to authenticated openings for any code with k-leaf uniqueness. A binomial term estimate gives the strict P1 inequality.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/stored-polynomial-oracle",
+      "relationship": "The Anthropic Lean formalization covers pin and load counts in PinLoadLemmas.lean, the interleaved game in PageGame.lean, the polynomial layout and stratification in MultiPointLeaves/LinkSoundness.lean and concrete parameters in Instances.lean. Adapted under CC0-1.0."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak",
+      "relationship": "Basic supplies the monadic sponge equations, BitsSponge relates padded bits to blocks and OneBlock supplies the short-input equality. The new tree counts a callback that runs the real permutation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d184fd7c34df0a11e89cc5c17778da597d6a2f8c/research/submissions/keccak-merkle-multiproof-dag.json",
+      "relationship": "The merged multiproof result counts shared ancestors of queried positions. The present comparison changes the number of evaluations per leaf and counts a build and a single opening without sharing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/33d5325d8508b272e4c71b7ad2da55f93c541a32/research/submissions/kp-keccak256-merkle-tree-layered-gkr-soundness.json",
+      "relationship": "The merged layered GKR result checks a committed internal table. Here an ordered path ties a sampled polynomial page to the root, with a different probability space and cost model."
+    }
+  ],
+  "research_direction": "Keccak-256 permutation accounting and authenticated opening soundness for packed polynomial evaluation tables",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/stored-polynomial-oracle",
+        "title": "Stored polynomial oracle",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Adapted the Anthropic Lean proofs for counting, polynomial encodings and stratified queries. Added ordered tree logs, permutation metering, the packing comparison and an authenticated bound for any code with the proved uniqueness property.",
+        "priority_evidence": "The four Lean files at revision a9d52cd52f439085d5bcb306a8c318cd258878e9 are the source for the algebraic game."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak implementation",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses the pinned monadic and executable hash functions, state, permutation and block count directly.",
+        "priority_evidence": "Pinned EthLib revision 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "The stored polynomial oracle and the cited merged tree analyses use different cost and opening models. The extension relates packed polynomial agreement to explicit Keccak-256 openings."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-multipoint-leaf-merkle-pin-load-soundness.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-multipoint-leaf-merkle-pin-load-soundness.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty adapted the credited CC0 proofs and formalized the Keccak tree, permutation counts and authenticated games with AI assistance."
+  },
+  "limitations": "Ideal independent uniform pins and draws for one store and one load. The bound is on the joint event of acceptance and no cross-log collision, not a conditional probability or a bound on Keccak collisions. The cross-log property is for analysis and is not an extra efficient verifier test. The word and tree are fixed before pins. Addresses, height, slot order and an injective 32-byte encoding are fixed. Repacking need not preserve the root. The counts exclude caching, multiproof sharing, field arithmetic, proof generation overhead and time. They do not give a full PCS compiler, a Fiat-Shamir argument or a zero-knowledge simulator."
+}
