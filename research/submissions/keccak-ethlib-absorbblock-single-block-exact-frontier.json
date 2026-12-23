@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib absorbBlock single-block frontier: identity, fiber, rate-collision iff (formal)",
+  "claim": "AbsorbBlockFrontier.result proves, anchored to the pinned EthLib Keccak single-block sponge XOR Internal.absorbBlock (import EthLib.Cryptography.Hash.Keccak) -- step 6 of FIPS 202 Algorithm 8, S xor (P_i || 0^c), where lane i is read only when its 8 bytes lie wholly in the rate -- the exact pointwise frontier of one absorbed block, with zero candidate-defined declarations in the root statement. For every rate, rate', start, states S and T and lane reader read: absorbing one block is invisible, absorbBlock rate S read start = S, iff every rate lane reads zero (for all i < 25 with 8*i+8 <= rate, read (start+8*i) = 0), so capacity lanes past the rate can never move the state and no nonzero rate lane is ever invisible; the fiber is exact, absorbBlock rate S read start = T iff S = absorbBlock rate T read start, so absorbing the same block twice restores every state and every target has a unique preimage; and two rates absorb the same block identically iff at every lane i < 25 either both rates include the lane or both exclude it, or the lane reads zero -- the exact pointwise condition under which a rate change (for instance 136 versus 72) fails to move the state.",
+  "novelty": "First exact pointwise frontier for the EthLib single-block absorb Internal.absorbBlock in this track: fresh searches 2026-12-23 found absorbblock in only 1 of 742 credited research slugs (the multi-block absorbBlocks split frontier) and 1 of 333 open PR titles (absorbBlocks rate aliasing, rates agreeing on every absorb), and the live bricks index (705 keccak bricks) has exactly 1 absorbBlock symbol match, that same credited absorbBlocks split/sensitivity-implication result, and 0 blockLane matches; PR body search absorbBlock mentions it only inside byte-serial decomposition, sponge collision and capacity-confinement results, never classifying when one block is invisible, when two rates collide on a fixed block, or its fiber. The sharp content is the pointwise iff form: invisibility and rate collision are each equivalent to an exact per-lane condition (zero on rate lanes / same inclusion-or-zero at every lane), with capacity lanes provably irrelevant, plus the involution fiber. Root statement anchored at pinned EthLib Internal.absorbBlock with zero candidate-defined declarations; every part is a universally quantified iff that basic tactics (simp/decide/rfl/trivial/omega/aesop) do not close, checked locally on all three parts.",
+  "prior_art": [
+    {
+      "reference": "credited PR #949 / brick pr-2833 (exact EthLib Keccak absorbBlocks split frontier)",
+      "relationship": "Multi-block absorbBlocks: m+n split with no seam permutation, reader-agreement implication, pure-absorb sensitivity via a blockXor aggregate, permutation count. Here one block absorbBlock pointwise: identity and rate-collision each as exact per-lane iffs, and the involution fiber, none of which is a socket of that brick."
+    },
+    {
+      "reference": "open PR #3702 (exact rate-aliasing frontier of EthLib Keccak absorbBlocks)",
+      "relationship": "When two rates agree on every absorb (all readers, states, starts, block counts). Here a fixed block: two rates collide on this reader/start/state iff at each lane inclusion agrees or the lane reads zero, so distinct rates can collide pointwise exactly on zero lanes."
+    },
+    {
+      "reference": "closed PR #2336 (exact byte-serial absorb decomposition for EthLib Keccak)",
+      "relationship": "absorbBlock as the fold of xorBlockByte byte injections, with byte merge and commutation. Here no byte decomposition: the block XOR itself classified by identity, collision and fiber iffs over rates and readers."
+    },
+    {
+      "reference": "open PR #3735 (exact EthLib xorLane/xorBlockByte absorb-gate frontier)",
+      "relationship": "Single lane update and single byte injection gates. Here the whole 25-lane block XOR S xor (P_i || 0^c): when one full block is invisible, which rates are indistinguishable on it, and its involution fiber."
+    }
+  ],
+  "research_direction": "EthLib Keccak sponge step 6: exact absorbBlock identity, fiber and rate-collision frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-23 via GitHub API and pnp bricks: research tree 742 credited submissions (absorbblock 1, the absorbBlocks split slug) and 333 open PR titles (absorbblock 1, #3702 absorbBlocks rate aliasing); bricks live index 705 keccak bricks, absorbBlock 1 match (pr-2833 absorbBlocks split, sockets checked, no single-block identity/fiber/rate-collision iff), blockLane 0 matches; PR body search absorbBlock 8 mentions, nearest #949/#2336/#3702/#3735 distinguished. Protocol pin da044c0f7b80e61da5d03305fd5391083ab82a94, policy sha256 cd01845e6b488e69eead4c5a70610d00a97b0235ec6b57873ded7290c9ee285c per main .open-math/open.json checked 2026-12-23, pin unchanged; FULL-LEAN at that pin re-read (Lean 4.36.0, EthLib 212d502f, imports at most 16, source at most 30000B, artifact at most 32768B); changelog latest 2026-12-21 verified-wasm, no new keccak rule, GEN registration not open."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-ethlib-absorbblock-single-block-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-ethlib-absorbblock-single-block-exact-frontier.json; artifact is a version-2 bundle with imports [EthLib.Cryptography.Hash.Keccak], source with no import lines, theorem AbsorbBlockFrontier.result. Locally verified with Lean 4.36.0 --trust=0 exit 0 in hosted assembly form (import lines + source), axioms only propext and Quot.sound, no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xeD8989de283357ccf9E84eeAd43F0952ddb6Ab92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "The contributor (AI-assisted, model muse-spark) identified the exact pointwise frontier of EthLib Internal.absorbBlock -- invisibility iff all rate lanes read zero, rate collision iff exact per-lane inclusion-or-zero, and the involution fiber -- and proved it in Lean anchored at pinned EthLib Keccak with zero candidate-defined declarations in the root statement."
+  },
+  "limitations": "Only one absorbed block Internal.absorbBlock is classified, for arbitrary rates, starts, states and lane readers. Multi-block absorbBlocks behaviour, the permutation after absorbing, padding construction, sponge indifferentiability and any Keccak-f[1600] circuit or security bound are not classified. It is not a milestone claim."
+}
