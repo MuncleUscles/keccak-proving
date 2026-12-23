@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Reflecting Keccak columns reverses chi and theta: mirror layout cannot reuse the round, iota alone commutes",
+  "claim": "Contribution.result proves that reflecting the columns x -> -x (mod 5) of the pinned EthLib Keccak state (EthLib.Cryptography.Models.KeccakBits.round, theta, rho, pi, chi and iota on State) transports one round to a reversed round: mirror (round ir A) = mirrorRound ir (mirror A) for every round index ir and state A, where mirrorRound is iota after a chi whose guard reads columns x-1 and x-2, a pi reading lane (x+2y, -x), a rho with mirrored offsets rhoOffset (-x) y, and a theta whose two neighbour columns are swapped. Iota alone commutes with reflection; theta, rho, pi and chi each do not, with explicit single-bit witnesses. The mirror-invariant single-bit state at (0,0,0) leaves the mirror sector after one round (output bits at columns 2 and 3 of row 0, height 0 differ), mirrorRound differs from round on that state. Hence a bitsliced or prover witness layout that stores Keccak columns in reflected order cannot reuse the standard round constraints: it must implement the reversed chi guard and swapped theta neighbours, not merely relabel lanes.",
+  "novelty": "Rotation symmetry of iota-free rounds, bit-reversed lane transport, affine-translation symmetry and the chi centralizer are known. None treats column reflection: unlike bit-reversal, where chi and pi are fixed and only rotation signs flip, reflection reverses the chi guard direction itself and swaps theta's neighbour/rotation roles, mirrors the rho offsets and changes pi's lane map, while iota's lane is fixed. Searches over the credited and open corpus for mirror, reflection, reverse chi, equivariance, commute and symmetry found only those rotation, bit-reversal, translation, scaling and row-rotation results; no column-reflection transport, per-step commutation classification, or mirror-sector defect was found.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #3256: Keccak bit-reversed lanes: round transports to negated rotations, chi/pi fixed, never commutes",
+      "relationship": "Transports the round through bit-reversal inside lanes, where chi and pi are fixed and only rotation directions negate. Here the layout map reflects columns instead, which reverses the chi guard and swaps theta's neighbours, a different transported round with a per-step commutation classification."
+    },
+    {
+      "reference": "keccak-proving PR #150: Prove Keccak-f[1600] rounds without constants commute with every lane rotation, and that the round constants break this symmetry",
+      "relationship": "Lane rotations commute with the iota-free round and iota breaks that symmetry. Reflection behaves oppositely: iota alone commutes with it, while theta, rho, pi and chi do not, so the reflected layout needs a reversed round rather than the standard one."
+    },
+    {
+      "reference": "keccak-proving PR #823: Exact affine-translation symmetry of a Keccak-f[1600] round is trivial for every round constant",
+      "relationship": "Classifies affine translations commuting with a round as trivial. Here the map is a column reflection, not a translation; it does not commute either, and the exact transported round plus the mirror-sector defect quantify what a reflected layout must implement instead."
+    },
+    {
+      "reference": "keccak-proving PR #2907: Exact bit-map centralizer of EthLib Keccak chi: arbitrary pullback commutes iff row-slice cyclic shift",
+      "relationship": "Classifies bit pullbacks commuting with chi alone as row-slice cyclic shifts; reflection is outside that centralizer. Here the full round is transported through reflection, giving the reversed chi together with swapped theta, mirrored rho and changed pi, and the invariant-sector consequence."
+    }
+  ],
+  "research_direction": "keccak: column reflection transport, reversed chi guard, theta neighbour swap, layout symmetry",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and the theta, rho, pi, chi and iota steps whose behaviour under column reflection is transported and classified here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/keccak_specs_summary.html",
+        "title": "Keccak specifications summary",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Summarises the Keccak permutation steps, including the chi guard neighbour offsets and theta column-parity broadcast that reflection reverses and swaps.",
+        "priority_evidence": "Published by the Keccak team as the specifications summary for the Keccak sponge construction."
+      }
+    ],
+    "discovery_basis": "Reflect columns by x -> -x mod 5 and conjugate each step. Theta's previous/next neighbour columns exchange roles, rho offsets mirror to rhoOffset (-x) y, pi reads lane (x+2y, -x), chi's guard reads x-1 and x-2, and iota's lane (0,0) is fixed, giving the transport equation by composing the five step transports. Single-bit witnesses show theta, rho, pi and chi do not commute with reflection, and the mirror-invariant single bit at (0,0,0) has differing round outputs at columns 2 and 3, so the mirror sector is not preserved. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-mirror-column-reflection-transport.json",
+    "reproduce": "pnp check research/submissions/keccak-mirror-column-reflection-transport.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, reflection transport derivation, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is column reflection x -> -x of the pinned KeccakBits round and its five steps; other layout maps (rotations, bit-reversal, lane transpose), multi-round transport beyond iterating the one-round formula, and gate or lookup costs of the reversed round are not classified here."
+}
