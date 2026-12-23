@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Newton openings of 24-round EthLib Keccak traces: a 128-bit list bound from one ideal 32-byte answer",
+  "claim": "For input state s, row i is the state after i+1 EthLib rounds. It applies lambda, then chi, then iota i to the i-round prefix. Row 23 is keccakF s. Over any field the polynomial P(s) has coefficient 1600i+j equal to bit j of row i as 0 or 1. Its degree is below 38400. The map is injective and two genuine traces attain difference degree 38399.\n\nA Newton step sends u(a) and continues with (u-u(a))/(X-a). The step and the full t-step form invert in both directions. The form has natural degree at most t plus that of the last quotient. At fixed values, changing the quotient multiplies its difference by the product of X-a over the tuple. Equal value vectors are equivalent to divisibility of the input difference by that product, including repeated points. For distinct inputs with equal vectors the final quotients differ and the difference degree drops by t.\n\nOver a finite field F, at most max(natDegree u, t+natDegree q) points pass the form evaluation check for a wrong vector and any quotient q. Write D(d,t) for the falling factorial. Distinct polynomials with difference degree d agree in chained values on at most D(d,t) ordered tuples. For degrees below k this gives D(k-1,t) and fraction at most ((k-1)/|F|)^t. For a fixed set L of n such polynomials, the number of tuples keeping more than T members at some common vector, times C(T+1,2), is at most C(n,2) D(k-1,t). Both bounds apply to P on distinct inputs and on state sets without loss of cardinality, with k=38400.\n\nEach internal node of a depth o tree answers in a finite alphabet A. A parser returns r points or rejects. A successful block selects the child by its sent vector and continues on its quotient. If every accepted fiber has size at most f, the count of trees giving two distinct polynomials of difference degree d the same complete transcript, times |A|^o, is at most D(d,ro) f^o times the tree count. For the event that some two distinct members of L agree, the union bound replaces D(d,ro) by C(n,2) D(k-1,ro).\n\nFor EthLib digest vectors, |A|=2^256. Split the digest into two consecutive 16-byte chunks and apply the same bijective field coding to each. Such a coding exists for GF(2^128). For every such coding the parser gives a bijection to ordered pairs and f=1. The trace pair and list counts use denominator 2^(256o) and D(d,2o) or C(n,2) D(38399,2o). At one call the latter numerator is at most 2^128 exactly for n at most 679392050545652. For such state sets the uniform ambiguity fraction is at most 2^-128.",
+  "novelty": "Anthropic's Lean formalization in NewtonPin.lean proves the general Newton and parsed tree bounds. This extension binds them to the bit table of the executable EthLib permutation. Reading the final row recovers the entire output, so the permutation proof transfers distinctness and list sizes. Surjectivity supplies traces that differ in the last bit of the last row, proving the degree cap is attained.\n\nThe parser takes bytes j and 16+j at offset j in the respective chunks. It never rejects. The proof shows that a chunk coding exists for Mathlib GaloisField 2 128 and works for every bijection from 16-byte blocks to a finite field. This forces the field size to be 2^128 and gives each ordered pair exactly one digest. For every byte message, parsing keccak256 agrees with parsing the squeeze of row 23 from the state before the last permutation. With B=2^256 the tree counts satisfy N(0)=1 and N(o+1)=B N(o)^B. The two tuples giving equal chained values for X(X-1) and zero over any finite field correspond in the concrete field to exactly two successful one-call trees. The numerical list cutoff is for the proved two-point estimate.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/multiplicity-code-binding",
+      "relationship": "Anthropic's Lean formalization NewtonPin.lean supplies the Newton form, divisibility criterion, evaluation check, falling factorial pair count, parsed tree induction, unordered pair and threshold counts, and the quadratic example. The artifact adapts these proofs and adds the EthLib trace, byte parser, tree size, digest witness and numerical list bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak",
+      "relationship": "Basic.lean connects keccak256 to the squeeze. Rounds.lean identifies the round prefixes and the chi decomposition. State.lean gives bit extensionality and Permutation.lean proves keccakF bijective. The trace polynomial and its Newton opening counts are derived here."
+    }
+  ],
+  "research_direction": "Keccak witness table openings: list binding for Newton value blocks over all 24 EthLib post-round states",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/multiplicity-code-binding",
+        "title": "Multiplicity code binding, NewtonPin.lean",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Adapted the NewtonChainPin Lean proofs under the MIT or CC0-1.0 terms of the source. The artifact retains the MIT notice. The recursive objects use Nat.rec and the exported counts use finite set cardinalities. The generic tree count also handles an empty alphabet by cases.",
+        "priority_evidence": "Checked NewtonPin.lean at a9d52cd52f439085d5bcb306a8c318cd258878e9, including pin_pair, parsed_pair, pin_list_parsed and pin_round_by_round."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak state, permutation and hash implementation",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The polynomial encodes actual post-round states. The parser domain is the return type of keccak256, with a squeeze identity for its concrete output.",
+        "priority_evidence": "Checked the implementation and the imported Keccak proof modules in the pinned verifier image at 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Compared the pinned NewtonPin.lean results with the EthLib state and round interface and searched the track for Newton pinning and parsed list binding. The extension concerns this encoding and parser. The search does not establish global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-newton-chained-pinning-and-parsed-list-binding.json",
+    "reproduce": "Run pnp check research/submissions/keccak-newton-chained-pinning-and-parsed-list-binding.json --lean with the pinned Policy v7 image. The exported theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty adapted Anthropic's NewtonPin.lean with AI assistance and proved the EthLib trace encoding, digest parser, specialized counts, witnesses and list cutoff."
+  },
+  "limitations": "Uniform trees model fresh independent answers and the candidate set is fixed before sampling. Rejection excludes a path. The count inequalities do not require division by a nonempty sample size. The probability interpretation requires a nonempty space. The keccak256 identity gives no distributional assumption about deterministic hash outputs. The result proves existence of a 16-byte field coding by cardinality. It does not specify a field basis or a standard wire encoding. The quadratic example attains the generic pair bound, not necessarily the trace bound. The list cutoff is exact for the union estimate, not a necessary condition for binding. These are opening checks on canonical traces, not a proof that an arbitrary table satisfies the round equations, a full commitment or sumcheck protocol, or an implementation cost measurement."
+}
