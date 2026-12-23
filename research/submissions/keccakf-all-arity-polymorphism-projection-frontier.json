@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-f polymorphisms of every arity are exactly projections: no majority rule",
+  "claim": "KeccakFPolymorphism.result classifies bitwise Boolean operations of every positive arity commuting with the full Keccak-f[1600] permutation. For every n > 0, every f : (Fin n -> Bool) -> Bool and every lane operation F : (Fin n -> UInt64) -> UInt64 that is bitwise given by f at every bit position, commutation with keccakF at the first lane alone, for every tuple S of n EthLib states, holds if and only if f is a projection onto one coordinate. So no majority, threshold, AND, OR, XOR, constant or other combining rule for any number of shares can be pushed through Keccak-f[1600], even reading only lane a0. The proof reads three exact probes through all 24 rounds: with only lane a0 carrying a constant bit x and lane a2 a constant bit y, bit 31 of the first output lane is exactly x AND y; with lanes a0 and a1 it is bit 26 and exactly x OR y; and on constant states bit 3 of the first output lane is always false while bit 2 is always true, excluding the constant operations. AND and OR preservation plus those two constant values force a projection by splitting a minimal true input at one coordinate, uniformly in n.",
+  "novelty": "Credited pr-3183 (325 points) classifies binary operations commuting with one round and states in its limitations that higher-arity polymorphisms and operations commuting with keccakF are not classified. This record closes both gaps at once, at every positive arity for the full 24-round permutation. It is not a routine widening: commutation with keccakF does not imply commutation with any single round, so the parent round-constant argument and its probes do not transfer, and majority and threshold rules survive every idempotence and self-duality test. The new content is that single-lane constant probes survive all 24 rounds as exact AND and OR readouts (lanes a0/a2 at bit 31, lanes a0/a1 at bit 26 of the first output lane), with constant states excluding the constant operations at bits 3 and 2. Live sweep 2026-12-22: slug absent from the 646-submission research tree, 404 in submission and artifact dirs, exact-slug and keccakF-polymorphism issue and code searches 0 hits; the only polymorphism slug in the tree is the parent. Fresh sweep before filing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3183",
+      "relationship": "Credited binary polymorphism classification (325 points): binary bitwise operations commuting with any single round at lane a0 are exactly the two projections, with higher-arity polymorphisms and operations commuting with keccakF stated as not classified. Here every positive arity and the full 24-round keccakF at lane a0; commutation with keccakF does not imply commutation with a round, so the parent proof does not transfer and no dependency is declared. The 24-round AND/OR single-lane probes and the classification are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1733",
+      "relationship": "Closed unmerged: arbitrary-arity operations commuting with the chi row alone are constants or projections. Here commutation is with the composed 24-round permutation at lane a0 only and constants are excluded by constant-state bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2080",
+      "relationship": "Closed unmerged: polymorphism clones of the linear step mappings theta/lambda (affine) and pi/rho (every operation). Here the full permutation including chi and iota, where only projections survive."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2617",
+      "relationship": "Closed unmerged: the chi bit generates the idempotent Boolean clone. That is a generation statement about one chi bit, not a commutation classification for keccakF."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3106",
+      "relationship": "Closed unmerged: binary operations commuting with theta alone are the eight affine operations. Here every arity and the full permutation; chi and iota cut affine and majority rules down to projections."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib",
+      "relationship": "Pinned EthLib keccakF, round and State the statement is anchored on; upstream covers the permutation, not its polymorphism clone."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] algebraic structure: all-arity polymorphism (projection clone) frontier",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3183",
+        "title": "Exact binary polymorphism frontier of a pinned EthLib Keccak round: bitwise operations commuting with any round are exactly the two projections (formal)",
+        "authors": [
+          "MuncleUscles (pr-3183)"
+        ],
+        "relationship": "Credited parent whose stated limitations (higher arity, keccakF) this record closes; no result is imported from it.",
+        "priority_evidence": "Credited formal contribution on the keccak-proving ledger (PR #3183, 325 points), December 2026."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+        "title": "FIPS PUB 202: SHA-3 Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Normative Keccak specification defining the 24-round Keccak-f[1600] permutation and its step mappings.",
+        "priority_evidence": "Final NIST standard published in August 2015."
+      }
+    ],
+    "discovery_basis": "On 2026-12-22 the keccakF and higher-arity gaps stated in credited pr-3183 were attacked directly. Majority-style rules survive idempotence and self-duality, and keccakF commutation gives no single-round commutation, so probes through all 24 rounds were searched over constant-lane states: lanes a0 and a2 carrying constant bits x and y with all other lanes zero make bit 31 of the first output lane exactly x AND y, lanes a0 and a1 make bit 26 exactly x OR y, and constant states have bit 3 false and bit 2 true in the first output lane. Each probe is checked by unfolding keccakF to its 24 rounds from the EthLib equation lemmas and computing the four constant cases. Reading those bits in the commutation equation gives AND and OR preservation and the two constant values for an operation of any arity; splitting a true input of minimal support at one coordinate then forces a projection, uniformly in the arity. Exact-compiled locally in Lean 4.36.0 with the pinned EthLib import; KeccakFPolymorphism.result depends only on propext, Classical.choice and Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakf-all-arity-polymorphism-projection-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccakf-all-arity-polymorphism-projection-frontier.json --lean on branch contribution/keccakf-all-arity-polymorphism-projection-frontier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153E86300c93A138dFF5c2C45A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The 24-round single-lane AND/OR probes, constant-state exclusion, preservation extraction, minimal-support classification, Lean proofs and this record were produced by an AI agent acting for the wallet holder, who directed the submission. No third-party code was copied and no credited result is imported."
+  },
+  "limitations": "Bitwise operations commuting at the first lane of keccakF only, at positive arity: operations commuting with the sponge or duplex constructions, non-bitwise lane operations, and step-mapping clones are not classified, though keccakF at one lane already forces a projection. The three probes are exact computed readouts through the pinned EthLib permutation, checked from its equation lemmas; they are not a circuit bound or a milestone claim. The official verifier check has not yet run on this exact artifact; it was exact-compiled locally in Lean 4.36.0 with the pinned EthLib import, with only the standard axioms propext, Classical.choice and Quot.sound."
+}
