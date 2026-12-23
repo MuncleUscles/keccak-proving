@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Boolean rank 320 of the pinned EthLib Keccak theta-correction dependency matrix: GF(2) cancellation defect buys no biclique compression",
+  "claim": "Stated directly on the pinned EthLib KeccakBits theta correction (Policy v7 EthLib@212d502f): for each of the 320 correction rows r=(x,z), corr(a,r) is the xor of the two pinned column parities column a (x-1) z and column a (x+1) (z-1) that theta broadcasts to every lane in column x at height z. Dependency is semantic: an input bit q is dependent for row r when flipping q in some state changes corr. Exact frontier: the 320 by 1600 correction dependency matrix has a Boolean OR-AND factorization into m rank-one bicliques if and only if 320 <= m. The upper bound is one biclique per correction row. No 319 or fewer bicliques suffice for any choice of row and input factors: the 320 diagonal dependencies, row (x,z) on input (x-1,0,z), form a fooling set, since for distinct rows at most one of the two cross dependencies can hold, so distinct rows need distinct bicliques. In particular the one-dimensional GF(2) rank defect of the theta correction, whose linear image has dimension 319, cannot be exploited by Boolean factorization: biclique compression of the correction wiring table stops exactly at 320.",
+  "novelty": "First exact Boolean rank of the Keccak theta-correction dependency matrix, aimed at track territory (3), Keccak-specific GKR/sumcheck layer reductions: the theta correction table that a GKR prover broadcasts across the five lanes of each column has dependency wiring whose OR-AND biclique cover number is exactly 320, one per correction row. The obstacle is Boolean factorization without cancellation, genuinely different from the GF(2) private-element rank 319 of the same correction map, from the Boolean rank 1600 of the full theta output wiring, and from CP rank of ordered wiring tensors: here the object is the 320-row correction sub-table, dependency is semantic flip dependency of the pinned column parities, and optimality is a 320-point fooling set whose cross terms are excluded by the x and z offsets of the two theta taps. Triple dedup 2026-12-24: research slug 404, bricks keyword search boolean-rank/biclique/theta-correction 0, and open+closed PR title searches for Boolean rank correction and biclique theta correction return no same result; nearest neighbours are distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3486",
+      "relationship": "Closed: exact Boolean-rank frontier of the full EthLib Keccak theta wiring, 1600 rank-one bicliques for the 1600 output dependency rows. Here the matrix is the 320-row theta-correction dependency sub-table, one row per broadcast correction value rather than per output bit, and the exact rank is 320 with a fooling set on the diagonal column inputs; the full-wiring result neither implies nor is implied by the correction-table frontier, whose point is that the correction GF(2) rank defect does not lower the Boolean rank."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3177",
+      "relationship": "Closed: exact private-element frontier of the Keccak theta correction, 319 field elements, reflecting the one-dimensional GF(2) image defect of the correction map. That is linear factorization with cancellation over a field. Here factorization is Boolean OR-AND with no cancellation, and the exact optimum is 320, strictly above the linear rank: the defect that saves one field element saves no biclique."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3546",
+      "relationship": "Closed: Keccak theta wiring is 11-regular and chi 3-regular, tap counts per round. Regularity counts nonzero dependency entries per row; here the exact Boolean rank of the 320-row correction dependency matrix is 320, governed by a fooling set of diagonal dependencies, not by the ten taps in each correction row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/926",
+      "relationship": "Open: Keccak chi GKR wiring tensor has exact CP rank 1600 over output and ordered-input index modes. That is sum-of-products compression of a three-mode chi wiring tensor over a field. Here the object is the two-mode theta-correction dependency matrix and compression is OR-AND biclique factorization with no field arithmetic; the exact rank 320 is a fooling-set bound, not a flattening-rank bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1592",
+      "relationship": "Closed: exact dyadic powers of the Keccak theta correction, kernel and image dimensions under iteration. That studies linear-algebraic iteration of the correction map. Here a single correction table's semantic dependency matrix is factored Booleanly, and the exact biclique number 320 contrasts with the linear image dimension 319 rather than iterating the map."
+    }
+  ],
+  "research_direction": "Keccak-specific GKR/sumcheck layer reductions: exact Boolean rank of the theta-correction dependency wiring table",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits model (pinned Policy v7)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned theta/column/State definitions; the correction dependency matrix, Boolean rank frontier and proof are new.",
+        "priority_evidence": "Policy v7 pin EthLib@212d502f in track open-policy.json, re-fetched 2026-12-24; dedup searches 2026-12-24 (research slug 404, bricks boolean-rank/biclique/theta-correction 0, PR title search Boolean rank correction / biclique theta correction no same result) return no Boolean rank for the theta-correction dependency matrix."
+      }
+    ],
+    "discovery_basis": "Each correction row (x,z) depends exactly on the two pinned columns (x-1,z) and (x+1,z-1), ten input bits, and the two columns never coincide. The diagonal input (x-1,0,z) of each row gives 320 dependencies forming a fooling set: for distinct rows (x,z) and (x',z'), the cross dependencies would force incompatible congruences modulo 5 in the column coordinate or modulo 64 in the height, so at most one cross dependency holds. Hence any Boolean factorization assigns distinct bicliques to distinct rows and needs at least 320 factors, matching the one-biclique-per-row factorization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-correction-dependency-boolean-rank-frontier.json",
+    "reproduce": "lean --trust=0 (Lean 4.36.0) on a module wrapper public-importing EthLib.Cryptography.Proofs.Models.KeccakBits (EthLib@212d502f) and the listed Mathlib modules plus the bundle source: exits 0; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x228cB5c79Ec05a39590f0B3Db097EB365a0373ae",
+    "contributions": "AI-assisted theorem design, Lean formalization and proof checking.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Settles the Boolean OR-AND rank of the 320 by 1600 semantic dependency matrix of the pinned theta correction exactly at 320. It does not bound Boolean rank of the full theta or fused theta-chi dependency matrices, nonnegative rank over the reals, CP rank of wiring tensors, or the GF(2) rank of the correction map itself, which is 319."
+}
