@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "EthLib Keccak rounds identity-cliff defect: rounds start n is identity on every state iff n=0 or start>=24, three rounds at start 24 diffuse nothing",
+  "claim": "Contribution.result over the pinned EthLib@212d502f entry EthLib.Cryptography.Hash.Keccak.rounds (Hash/Keccak/Rounds.lean), the supported run-of-rounds entry point for Keccak-f[1600]: for every start n : Nat, (forall A : State, rounds start n A = A) iff n = 0 or 24 <= start. FIPS 202 sections 3.3-3.4 define the permutation by rounds 0 to 23 only and the sibling entry keccakP bounds its count in the type Fin (ROUNDS+1), but rounds accepts every natural start and count and silently clamps to the remaining window instead of refusing: a caller asking for three rounds at start 24, or any positive count at any start at or past 24 such as a checkpoint-resume start computed past the end of the permutation, receives the input state unchanged, zero rounds and zero diffusion, and 100 rounds from start 21 silently delivers only rounds 21, 22, 23. The classification is sharp: for n >= 1 and start < 24 the zero state is moved for every effective window 1 <= m <= 24-start, so no in-window positive request is identity either. Any GKR/sumcheck or sponge caller that derives its round window arithmetically must therefore bound start itself; the entry gives no signal when the window falls off the end of the 24-round permutation.",
+  "novelty": "First exact identity classification of the pinned EthLib rounds entry: GitHub search in keccak-proving 2026-12-23 gives 'rounds identity iff' neighbours only as round-budget parameter uniqueness (#1773/#1739/#1731, which rounds/keccakP/keccakF parameters are determined by the function) and truncation/semigroup laws (#2826, #3234, #3240, #3603); research-branch submission and artifact paths for this slug both 404; all 333 open PR titles scanned, none states the identity iff for rounds start n. The new step is the sharp two-sided cliff at the entry itself, identity on every state exactly at n=0 or start>=24 with the zero state moved for every in-window effective count, framed as the silent zero-diffusion defect a window-computing caller hits at start 24.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1773",
+      "relationship": "Closed: exact Keccak round budget, rounds/keccakP/keccakF parameters uniquely determined by the function. That is parameter determination across entries; here the single rounds entry is classified for identity on every state, iff n=0 or start>=24, with the start-24 three-round zero-diffusion consequence. No theorem of #1773 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2826",
+      "relationship": "Closed: semigroup/truncation laws for EthLib Keccak rounds/keccakP and RC collision classification. Truncation laws describe clamping; here the exact identity cliff is proved two-sided, including that every in-window positive count moves the zero state, which truncation alone does not state. No theorem of #2826 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3234",
+      "relationship": "Closed: round-domain collapse frontier, rounds past 23 dropped and Nat Keccak-p formula downgrades to min n 24. That centres the Keccak-p formula; here the rounds entry itself is classified for identity on all states with sharpness at every effective window. No theorem of #3234 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3603",
+      "relationship": "Closed: round-window splice frontier, composition, checkpoint splice, truncation at 24. Splice/composition laws, not the identity iff or the zero-diffusion defect at start>=24. No theorem of #3603 is used."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] round-window entry defect: exact identity cliff of EthLib rounds at start>=24 and its zero-diffusion consequence for window-computing callers.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean",
+        "title": "Pinned EthLib Keccak rounds/keccakP entry (rounds start n, keccakP Fin (ROUNDS+1))",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "rounds at the pinned EthLib commit is the entry point the root theorem is stated over; its drop/take window over finRange ROUNDS is the mechanism of the silent clamp, and keccakP's Fin bound is the contrasting guarded entry.",
+        "priority_evidence": "Rounds.lean at 212d502f defines rounds start n A as foldl round over ((List.finRange ROUNDS).drop start).take n, documenting that a round index of 24 or more stops the run at round 23, while keccakP takes nr : Fin (ROUNDS+1)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "Pinned EthLib Keccak-f[1600] state, round and ROUNDS=24",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "State, round, ROUNDS and State.zero at the pinned commit are the baseline declarations in the root statement; FIPS 202 sections 3.3-3.4 rounds 0 to 23 are the normative window.",
+        "priority_evidence": "Keccak.lean at 212d502f defines ROUNDS := 24, round ir for ir : Fin ROUNDS, and keccakF as rounds 0 to 23 in order."
+      }
+    ],
+    "discovery_basis": "GitHub search in keccak-proving 2026-12-23 via authenticated helper (status 200): 'rounds identity iff' and 'rounds start n identity' neighbours are round-budget uniqueness #1773/#1739/#1731 and truncation #2826/#3234/#3240/#3603, distinguished in prior_art; research contents submission+artifact slug 404x2; open-PR title scan 333 open, no rounds-identity entry; credited research slugs (740 listed) contain no rounds-identity/identity-cliff slug. Rejected directions this round: Hasher256 digest overfull (exact #514), State.overwrite capacity (exact #3354/#906), sponge rate-domain collapse (#3133), unpad rate set (#1729), xorLane identity (#603), chi-row/round-adjacent families (jury-rejected, blacklisted)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rounds-identity-cliff-defect.json",
+    "reproduce": "Compile the artifact source assembled as import Init plus the imports field (EthLib.Cryptography.Hash.Keccak.Rounds) plus the bundle namespace plus source, Lean 4.36.0 --trust=0, against pinned EthLib 212d502f4cdecf59985e427a7c31e5a623be5416 (EthLib.Base.Bytes, EthLib.Cryptography.Hash.Keccak and Hash/Keccak/Rounds built locally from the pinned sources fetched via the authenticated helper); audit Contribution.result. Real pinned compile 2026-12-23: exit 0, axioms propext and Quot.sound only (no sorryAx, no Classical.choice); source has no import/notation/macro/syntax line and no sorry/native_decide/bv_decide; root statement over baseline EthLib rounds/State only, no self definition in the statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x76951a21c4665Cd1eaF95A4a5fA0Eb031aD887cb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized the exact identity cliff of the pinned EthLib Keccak rounds entry (identity on every state iff n=0 or start>=24, zero state moved for every in-window effective count) and its silent zero-diffusion consequence for window-computing callers; no theorem of another record is used."
+  },
+  "limitations": "Entry-window defect only: inside the FIPS 202 window (start<24, count within the remaining rounds) rounds computes exactly the requested consecutive rounds, and keccakP's Fin-bounded count cannot overshoot. The defect is that rounds itself accepts start>=24 or an overshooting count and silently clamps instead of refusing, so a caller deriving its window arithmetically (checkpoint resume, GKR layer scheduling, reduced-round experiments) can receive fewer rounds than requested, down to zero rounds and an unchanged state at start>=24, with no signal. No circuit lower bound, RMFE width, or GKR soundness claim is made."
+}
