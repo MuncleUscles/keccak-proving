@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Solidity storage slots bind mapping keys and array indices up to collision",
+  "claim": "For Solidity contract storage over the pinned EthLib keccak256, a mapping entry for a 32-byte padded key at a 32-byte mapping position lives at the slot keccak256 of the 64-byte key-then-position preimage, absorbing in exactly one sponge block against the 136-byte rate with 72 padding bytes whose first byte is 0x01, and a dynamic array base is keccak256 of the 32-byte position alone, one block with 104 padding bytes. The mapping framing is injective in key and position, with preimage equality exactly when both agree, so two mapping entries at the same slot either have the same key and position or exhibit an explicit keccak256 collision between distinct 64-byte preimages: distinct mapping entries never alias unless keccak256 itself collides. The same holds through nesting: entries of a nested mapping at the same slot agree on both keys and the position, or exhibit a collision at one of the two levels. Across schemes, a mapping-entry slot equal to a dynamic-array base slot yields a collision witness between a 64-byte and a 32-byte preimage, since preimages of different lengths are distinct. Array elements over any base alias exactly when their indices agree modulo 2^256, so distinct indices below 2^256 never alias, and the element slot wraps to slot 0 exactly when base and index are both zero or the index is the exact complement 2^256 minus base, with attained nonzero examples of the wrap.",
+  "novelty": "The claim priced here is binding, not circuit cost. Earlier Solidity slot pricing counted first-round and shared AND gates for mapping digests at fixed slots and states nothing about what a storage slot binds. This result proves the key/position framing is injective and states the consequence inside the theorem: equal mapping slots force equal key and position or an explicit keccak256 collision, nested entries bind both keys through the two hashing levels, and a mapping slot meeting a dynamic-array base is a collision across the 64-byte and 32-byte preimage lengths. The array side is exact in both directions: elements alias if and only if indices agree modulo 2^256, and wrap to slot 0 if and only if the index is the exact complement of the base, attained by nonzero base and index. The block accounting is anchoring, kept exact: 64-byte and 32-byte preimages each absorb in one block, with 72 and 104 padding bytes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/112",
+      "relationship": "Credited: first-round AND lower bound for Solidity address mappings, 1,248 ANDs matching the first-round outputs at slot zero. Circuit cost of the mapping digest; it states no framing injectivity, no key/position binding alternative, no nested or cross-scheme claim, and no array aliasing frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/101",
+      "relationship": "Credited: two same-address Solidity mapping digests at slots 0 and 1 in at most 70,931 ANDs, with exact first-round tuple complexity for fixed-slot batches. Shared circuit cost across positions; no binding or aliasing claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/229",
+      "relationship": "Credited: shared round-two gates across affine Solidity slot batches, 32 mapping digests for base slots 0 through 31. Batch circuit cost for the same 64-byte preimage; no slot-binding consequence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3077",
+      "relationship": "Closed unmerged: ERC-7201 namespaced storage slot as two permutations with an exact masked readout and derivation budget. A namespaced-slot derivation cost; it does not bind mapping keys, nesting, or array indices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+      "relationship": "Credited: exact pad10*1 frontier of the pinned padding, fiber, support and block count. The padding law behind the one-block 64-byte and 32-byte preimages, with no storage content."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3659",
+      "relationship": "Open: EIP-712 typed-data digest binds domain separator and struct hash under the 0x19 0x01 prefix. Signature framing over a 66-byte preimage; storage slots bind mapping keys and positions over 64 bytes, separate from the 32-byte array base, with modulo-2^256 element aliasing that signature framing does not have."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3672",
+      "relationship": "Open: CREATE2 address binds deployer, salt and init code up to truncated collision under the 0xff prefix. Deployment addressing through a 20-byte readout; storage binding is a full 32-byte slot with nesting and array wrap, a different deployed object."
+    }
+  ],
+  "research_direction": "keccak: Solidity storage-slot binding frontier over pad10*1 keccak256.",
+  "provenance": {
+    "discovery_basis": "The Solidity mapping preimage frames a 32-byte key and a 32-byte position in 64 bytes, one sponge block; fixed-width concatenation injectivity turns slot equality into key/position equality or a collision witness, iteration gives nested binding, the 32-byte array-base preimage separates by length, and element addition modulo 2^256 gives the exact aliasing and wrap frontier.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 defines Keccak-f[1600], its theta, rho, pi, chi and iota step mappings, the 24 rounds, and the pad10*1 sponge with rate 1088 bits and capacity 512 bits for Keccak-256.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the permutation, step mappings and padding priced here.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      },
+      {
+        "authors": [
+          "Solidity Team"
+        ],
+        "priority_evidence": "The Solidity documentation defines the storage layout: a mapping value for key k at position p is located at keccak256 of the padded key concatenated with the padded position, nested mappings iterate the rule, and dynamic array data starts at keccak256 of the array position with elements at consecutive slots.",
+        "reference": "https://docs.soliditylang.org/en/latest/internals/layout_in_storage.html",
+        "relationship": "Defines the deployed storage-slot derivation priced here.",
+        "title": "Solidity Documentation: Layout of State Variables in Storage"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Exact Solidity storage-slot binding frontier over pinned EthLib keccak256: injective 64-byte mapping key/position framing with collision-witness binding, two-level nested-mapping binding, mapping/array cross-scheme separation across preimage lengths, and the exact modulo-2^256 array aliasing and slot-0 wrap frontier with attained examples.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the slot derivation for value-type mapping keys padded to 32 bytes, nested mappings, and dynamic-array bases and element offsets modulo 2^256. It does not model string/bytes mapping keys, whose preimage is the unpadded key bytes, struct packing inside a slot, transient storage, or the account-level storage trie above the slot. Collision witnesses are conditional: the result shows where a storage aliasing would have to break keccak256, not that such a collision exists. The array wrap statement is over the numeric base and index below 2^256; whether a deployed array can reach the wrapping index is a gas and length question outside the stated frontier.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-solidity-storage-slot-binding.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
