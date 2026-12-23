@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact checkpoint-resume boundary for EthLib Keccak-256 absorption: whole rate blocks iff",
+  "claim": "Exact state-transition boundary for incremental Keccak-256 absorption at the pinned EthLib@212d502f entry point. For every prefix pre, the following are equivalent: (1) for every permutation step f : State -> Id State and every suffix msg, absorbing the padded concatenation pre ++ msg from the zero state, Internal.absorbBlocks f RATE_256 (Internal.laneAt (pad RATE_256 (pre ++ msg))) (blockCount RATE_256 (pre ++ msg).size) 0 State.zero, equals first absorbing the whole blocks of the unpadded prefix, Internal.absorbBlocks f RATE_256 (Internal.laneAt pre) (pre.size / RATE_256) 0 State.zero, and then absorbing the padded suffix alone from that checkpoint state; and (2) RATE_256 divides pre.size. So a checkpoint taken after the whole blocks of a prefix resumes exactly for every suffix and every permutation step if and only if the prefix is a whole number of 136-byte rate blocks; no padding is ever applied to the prefix. Sharpness is witnessed already by the identity step and the empty suffix: a non-multiple prefix is detected at its first padding byte. Zero self-definitions in the statement.",
+  "novelty": "New exact iff for the checkpoint-resume boundary of pinned Keccak-256 absorption: upstream EthLib proves the one-direction pad-append law absorbBlocks_pad_append under a whole-block hypothesis, but never states that the hypothesis is necessary, that resume holds for every permutation step and suffix exactly at whole rate blocks, or that failure is already detected by the identity step with empty suffix at the first padding byte. Dedup 2026-12-23: GitHub PR search in MuncleUscles/keccak-proving for absorbBlocks_pad_append, spongeAbsorb append and concatenation keccak256 absorb all return 0; bricks.json (4652 bricks, generated 2026-12-23T02:11Z) has 0 hits for absorbBlocks_pad_append and absorbBlocks only in the split bundle PR #2833; none of the 711 credited slugs on the research branch mentions incremental, resume or checkpoint-resume (absorb slugs: absorbblocks-split, keccakbits-chi-absorb-derivative). Not a parameter variant, census, readout, fiber, codec or separation result; the boundary is the fixed 136-byte Keccak-256 rate.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@212d502f EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean: absorbBlocks_pad_append, absorbBlocks_add, absorbBlocks_congr_read, laneAt_congr, byteAtOrZero_pad_of_lt, byteAtOrZero_pad_of_le, paddingByte_testBit, Internal.laneAt_testBit",
+      "relationship": "Pinned one-direction pad-append absorption law and padding byte facts, disclosed; this candidate proves the whole-block hypothesis is also necessary for resume over every permutation step and suffix, which upstream never states."
+    },
+    {
+      "reference": "Closed PR #949 / bricks PR #2833 exact EthLib Keccak absorbBlocks split frontier, MuncleUscles/keccak-proving",
+      "relationship": "Splitting a fixed reader's block fold at a seam with no extra permutation; it does not address padded concatenation, checkpoint resume after an unpadded prefix, or necessity of the whole-block boundary."
+    },
+    {
+      "reference": "Closed PR #2987 exact EthLib Keccak-256 cost append frontier and closed PR #2576 Hasher256 empty-absorb normalization, MuncleUscles/keccak-proving",
+      "relationship": "Permutation-call cost of concatenation and streaming-hasher pending-length normalization; neither classifies when absorbing a padded concatenation equals checkpoint-plus-padded-suffix as states for every permutation step."
+    }
+  ],
+  "research_direction": "Tight Keccak-256 sponge indifferentiability: exact checkpoint-resume state transition at the rate-block boundary",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Triple dedup 2026-12-23: 711 credited slugs on research branch (recursive tree, not truncated), incremental/resume 0, checkpoint only keccak-checkpoint-replay and keccak-gkr-binomial-checkpointing; bricks.json 4652 bricks generated 2026-12-23T02:11:26Z, absorbBlocks_pad_append 0 hits, absorbBlocks only PR #2833 split bundle; GitHub PR search via gh.py absorbBlocks_pad_append 0, spongeAbsorb append 0, concatenation keccak256 absorb 0, checkpoint absorb neighbours #949/#2576/#1881 disclosed. Pin evidence: keccak Policy v7 libraries EthLib@212d502f, VCVio@de1c84d6, QuantumFoundations@5ecbeec2, PolyFun@7f64d8b2; main four JSON (open, open-policy, open-deployment, wallet-intake) re-read via gh.py 2026-12-23 and byte-identical to local config, protocol da044c0f. Module EthLib.Cryptography.Proofs.Hash.Keccak.Basic and every declaration signature read at EthLib@212d502f via GitHub API contents. Statement uses only pinned declarations, zero self-definitions, no match in statement. Triviality: one exact iff, 0 of 1 parts closed by rfl/simp/omega/decide alone (tested). Core mirror with exact pinned definitions and eight upstream theorems as stub axioms compiles Lean 4.36.0 exit 0, axioms propext/Quot.sound plus the eight stubs. DRY pnp check estimate recorded in the candidate notes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-checkpoint-resume-boundary-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak256-checkpoint-resume-boundary-frontier.json --lean. Locally verified with Lean 4.36.0: exit 0, axioms within propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf0f6Ec128A1a6d824D5640972f292e99AbA91EDf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI agent working for the contributor chose the target after triple dedup (credited slugs, bricks index, open+merged PR titles/theorem names), stated the exact frontier, wrote the plain-Lean proof, and verified it locally with Lean 4.36.0 including the axiom check. No credited dependency bundles are reused."
+  },
+  "limitations": "State-transition classification only: no claim about digest equality for a fixed permutation step alone, collision resistance or indifferentiability advantage; necessity is quantified over every permutation step f and suffix, witnessed by the identity step and empty suffix. Pinned wrapper not compiled locally (no EthLib/Mathlib checkout); core mirror with exact upstream definitions and theorem signatures as stub axioms verified with Lean 4.36.0. Hosted preflight must confirm wrapper names before signing/submitting; slot claim must refresh dedup and policy first. Merit risk medium: the reverse direction is the pinned pad-append law, so novelty rests on the exact necessity boundary and its first-padding-byte witness, disclosed in prior_art."
+}
