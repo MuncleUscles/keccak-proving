@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two Keccak-256 Merkle membership witnesses for one root must agree on shared subtrees",
+  "claim": "For the pinned EthLib one-block Keccak-256 over a uniform permutation of the 1600-bit state, a batch opening of a depth-2 Merkle set commitment (64-byte node hashes N(x,y)=H(x||y)) cannot present two membership witnesses that fold to the same root while disagreeing on the shared subtrees, except at the pinned one-block collision order. For every adversary with at most q permutation queries, with no hypothesis on q: (1) opposite-subtree witnesses (positions 0 and 2) folding to one root but disagreeing on either inner node have advantage at most ((q+4 choose 2)*2^1344+(q+4)*2^1088)/(2^1600-(q+4)); the reduction evaluates both inner nodes and outputs the two root-input messages, which the disagreement makes distinct. (2) Adjacent witnesses (positions 0 and 1) folding to one root but disagreeing on the sibling pair or the uncle have the same bound; the reduction outputs the root-input messages when they differ and otherwise the inner-input messages, which the sibling disagreement makes distinct. So two verifiers accepting membership witnesses against one root are forced to agree on every shared subtree digest, at exactly the one-block exponents with only the two inner evaluations added. (3)(4) Both disagreement modes are sharp: explicit permutations realize opposite-subtree disagreement on one side only and adjacent sibling disagreement with the uncle agreeing. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Triple dedup 2026-12-23: research ledger 729 keccak-proving slugs has no commitment/equivocation/accumulator/membership/agreement slug (its six merkle slugs are multiproof DAG, circuit upper/depth/AND flats, credited root binding #3454 and credited path position binding #3614); evidence index 3033 entries has no batch-witness, witness-agreement, membership-witness or shared-subtree title; bricks index has no equivocation or witness-agreement entry; GitHub search returns 0 PRs for the theorem name, membership witness merkle, shared subtree merkle and witness consistency merkle, and 1 unrelated closed leanVM opening PR for batch witness agreement. The pinned OneBlock module proves one-block bounds but never compares two witnesses; Policy v7 names 64-byte Merkle-node keccak256 in scope and witness agreement is what batch openings and multiproof verifiers rely on when two membership claims are checked against one root. Distinct from credited neighbours #3454 (two leaf tuples, one root) and #3614 (one path against an honest tree): here neither witness is honest, the observable consequence is agreement between the two witnesses themselves on shared subtrees, in both the opposite-subtree and adjacent geometries, with the reduction choosing root-level or inner-level messages by where the disagreement sits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3614",
+      "relationship": "Own credited PR (325 pts): a single Merkle authentication path binds leaf position against an honest tree. Distinct object: two membership witnesses against each other with no honest tree; the consequence is agreement on shared subtree digests in opposite and adjacent geometries, not position binding of one path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3454",
+      "relationship": "Own credited PR (150 pts): depth-2 Merkle root collision/preimage/leaf-root bounds over two leaf tuples. Distinct: here the adversary outputs two witnesses (leaf, sibling, uncle each) folding to one root, and the bound is on their disagreement about shared inner nodes, with a level-choosing reduction for the adjacent geometry."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/178",
+      "relationship": "Merged brick: DAG-deduplicated Merkle multi-proof verification correctness and permutation bound. Distinct axis: verification algorithm correctness/cost versus ideal-permutation agreement advantage of two witnesses; no advantage bound or disagreement game there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3752",
+      "relationship": "Own open PR: sorted-pair commutative node binds the unordered pair and erases child order. Distinct and complementary: ordered witnesses here must agree on which digest sits in each shared subtree; no sorting or order erasure."
+    }
+  ],
+  "research_direction": "Keccak-256 Merkle composition security: batch membership witness agreement binding.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Cryptography/Proofs/Hash/Keccak/OneBlock.lean and Cryptography/Proofs/LazyPermutation.lean at pinned commit 212d502f",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array (EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock): oneBlockState, ShortMessage, keccak256_collisionAdvantage_le, and the LazyPermutation PermComp/forward/collisionAdvantage model.",
+        "priority_evidence": "EthLib pin 212d502f4cdecf59985e427a7c31e5a623be5416 in the live track library set (open-policy.json re-fetched 2026-12-23, protocol da044c0f, policy cd01845e, prefix EthLib); OneBlock.lean proves the one-block collision bound ((Q choose 2)*2^1344+Q*2^1088)/(2^1600-Q) that this reduction composes; Policy v7 objective names 64-byte Merkle-node keccak256 in scope."
+      }
+    ],
+    "discovery_basis": "If two witnesses fold to one root, disagreement on a shared subtree already makes two one-block messages distinct with equal hashes: the root inputs in the opposite geometry, and in the adjacent geometry either the root inputs or, when those agree, the inner inputs. Evaluating both inner nodes lets the reduction output that pair, so witness agreement inherits the one-block exponents with only two added queries."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-merkle-batch-witness-agreement-binding.json",
+    "reproduce": "Bundle v2 with imports [EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock]; compile source with Lean 4.36.0 against pinned EthLib@212d502f (lean --trust=0, exit 0) and check #print axioms Contribution.keccak256_merkle_batch_witness_agreement_binding gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec",
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "default"
+    }
+  },
+  "limitations": "Ideal-permutation model, depth-2 tree over 32-byte leaf digests and the two witness geometries at positions (0,2) and (0,1) only: no claim about deeper trees, multi-block leaves, the concrete Keccak-f[1600] permutation, or tightness of the pinned one-block bound itself; the bound inherits the pinned exponents and only the agreement composition step is exact."
+}
