@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact shift autocorrelation frontier of EthLib Keccak rc: 255 agreements iff 255 divides the shift, else 127 (formal)",
+  "claim": "For the EthLib Keccak round-constant bit sequence rc : Nat -> Bool of FIPS 202 section 3.2.5, Algorithm 5 (EthLib.Cryptography.Hash.Keccak.Internal.rc, the LFSR output bit behind every iota round constant), Contribution.result proves the exact shift autocorrelation frontier: for every shift s, the number of positions t in one full period of length 255 at which rc (t + s) agrees with rc t is 255 if 255 divides s and exactly 127 otherwise. Equivalently the periodic autocorrelation sum over one period of (-1)^(rc (t+s) + rc t) is 255 at multiples of the period and -1 at every other shift, with no intermediate value and no exceptional nonzero shift: 127 agreements against 128 disagreements. The root statement quantifies directly over the pinned upstream rc declaration at Nat level.",
+  "novelty": "No credited, bricks-indexed, open or merged result on this track states the shift autocorrelation of the Keccak rc sequence: searches on 2026-12-23 over all 684 credited submission slugs (research tree 1858e38c, not truncated), the live bricks index (4,595 bricks, 642 keccak-proving), and 3,552 PR titles (342 open, 766 merged) found no rc autocorrelation, shift-and-add or agreement-count result. The closest hits are the credited LFSR/rc exact result (255-cycle, rc period 255, 128 ones per period; balance and period, not shifted agreement), the closed linear-complexity frontier #2620 (order-eight recurrence and state recovery), the closed roundConstant frontier #3191 (seven-bit support and fiber of the assembled constant), and the closed chi-row autocorrelation frontiers (the nonlinear chi layer, not the iota round-constant sequence). This is the first exact two-valued autocorrelation dichotomy for rc itself.",
+  "prior_art": [
+    {
+      "reference": "Keccak LFSR/rc exact (credited slug keccak-lfsr-rc-exact; merged PR #913)",
+      "relationship": "One 255-cycle plus fixed point 0, rc period exactly 255 with 128 ones per period. That is balance and period of the unshifted sequence; here every shift s is classified by its agreement count over a period, 255 iff 255 divides s and 127 otherwise, which the period/balance statement does not give."
+    },
+    {
+      "reference": "Exact linear complexity of EthLib Keccak round-constant bits (closed PR #2620)",
+      "relationship": "Order-eight recurrence, eight-bit state recovery and seven-bit sharpness for the round-constant bits. No shifted-agreement count is stated there; this submission proves the autocorrelation dichotomy for the pinned Internal.rc sequence directly."
+    },
+    {
+      "reference": "Exact roundConstant/rc frontier of pinned EthLib Keccak (closed PR #3191)",
+      "relationship": "Seven-bit value, support, fiber and kernel of the assembled roundConstant word. Here the object is the underlying bit sequence rc itself under arbitrary shifts, not the assembled 64-bit constant or its fibers."
+    },
+    {
+      "reference": "Exact autocorrelation frontiers of the Keccak chi row (closed PRs #900, #2492, #2575)",
+      "relationship": "Autocorrelation of the nonlinear chi layer over its 32 row inputs. This submission is the linear iota round-constant sequence rc over its 255 period, a different function with a two-valued shift dichotomy; no chi statement is reproved."
+    },
+    {
+      "reference": "ethereum/EthLib pinned Keccak specification (EthLib.Cryptography.Hash.Keccak.Internal.rc and lfsrStep, FIPS 202 section 3.2.5 Algorithm 5)",
+      "relationship": "Upstream specification only: rc is defined by running the eight-bit LFSR t mod 255 steps, but no autocorrelation or shifted-agreement classification is proved upstream. This submission imports that module and quantifies its root statement directly over Internal.rc."
+    }
+  ],
+  "research_direction": "Exact shift autocorrelation frontier of the EthLib Keccak rc round-constant bit sequence.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scanned all 684 credited submission slugs (research branch tree at 1858e38c, not truncated), the live bricks index (4,595 bricks, 642 keccak-proving, via ethpq.org/bricks.json; rc autocorrelation / shift-and-add / agreement queries 0 matches), and 3,552 PR titles (342 open, 766 merged) on keccak-proving via authenticated GitHub API (2026-12-23); closest hits distinguished in prior_art. Proof written from scratch in Lean 4.36: rc depends only on the index mod 255 (unfolding the pinned definition), so every shift reduces to its residue, and the 255 shift residues are checked by kernel decide (127 agreements at every nonzero residue). Verified locally with lean --trust=0 -DwarningAsError=true (exit 0, about 43s, dominated by the finite decide) against a same-name Internal.rc/lfsrStep stub copied verbatim from EthLib commit 212d502f; the artifact imports the real EthLib.Cryptography.Hash.Keccak module. Axioms exactly propext/Quot.sound; no sorry/native_decide/bv_decide/simpa. pp.all rendering of the root theorem plus the reachable rc/lfsrStep definitions measured locally at 3,645B, below the 20,000B safety target under the 32,768B checker limit."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rc-shift-autocorrelation-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-rc-shift-autocorrelation-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc8653EA9Bd274EF2DBd4210E641d7fB1206AFB85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the rc shift autocorrelation target after three-way prior-art search over credited slugs, bricks and open/merged PRs, rejecting the saturated chi-triple, theta-correction and quintic RMFE families; proved the exact 255/127 agreement dichotomy for every Nat shift in Lean 4.36 (periodicity reduction to shift residues plus kernel decide over the 255 residues, anchored directly to the pinned EthLib Internal.rc); verified locally with lean --trust=0, #print axioms and pp.all rendering measurement. AI-assisted formalization."
+  },
+  "limitations": "The dichotomy is for the pinned EthLib Internal.rc sequence over one full 255 period and arbitrary Nat shifts; it does not by itself bound AND gates of Keccak-f[1600] rounds or classify the assembled roundConstant words, and the finite core over shift residues is verified by kernel decide on the 255 residues after the periodicity reduction."
+}
