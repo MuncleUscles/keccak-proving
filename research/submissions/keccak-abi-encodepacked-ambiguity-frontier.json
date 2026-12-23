@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "abi.encodePacked hash binds only concatenation: exact boundary-shift frontier",
+  "claim": "For the Solidity abi.encodePacked hash of two dynamic byte-string fields over the pinned EthLib keccak256, where the fields are concatenated with no length prefix and no separator and the concatenation is hashed, the hash binds the concatenation and nothing more. Distinct field pairs share the packed preimage, and therefore share the hash with no keccak256 collision needed, exactly when a nonempty block can be shifted across the field boundary: one first field extends the other by that block and the other second field begins with it. A packed preimage of length n has exactly n+1 distinct field-pair preimages, one per boundary position, all with the same hash, and no decoder recovers the two fields from the preimage or from the hash. Packed concatenation restricted by a condition on either field length is injective if and only if that condition admits at most one length, with explicit distinct witnesses at any two distinct lengths, so allowing two lengths on either side already breaks binding. Fixing either field length, pairing one dynamic field with a fixed 32-byte word on either side, or hashing each field before concatenation restores binding: equal hashes then force both fields to agree or exhibit an explicit keccak256 collision. Three dynamic fields have two movable boundaries, each shift preserving the hash, and whenever the second field is nonempty a one-byte shift gives a distinct neighbouring pair with the same hash. Block count at the 136-byte Keccak-256 rate depends only on the total field length, one block exactly below the rate and two exactly from the rate to twice the rate, so a boundary shift is invisible to permutation-cost accounting. Consequently a signature over keccak256(abi.encodePacked(a, b)) with two dynamic fields does not bind where a ends and b begins: bytes can be moved between the fields while keeping the signed hash exactly.",
+  "novelty": "The priced quantity is the exact ambiguity frontier of a deployed defective framing, not the cost of computing its hash. The obstacle is that the failure is unconditional: unlike a collision attack, shifting bytes across the boundary keeps the preimage itself, so the signed hash is preserved for free, and the proof must characterise every ambiguous pair, count the full fiber over a preimage, and show no decoder can exist. The injectivity frontier is exact in both directions for a length condition on either field: at most one admitted length is sufficient and, by explicit witnesses at any two distinct lengths, necessary. The repairs are proved inside the same statement, fixed length and fixed 32-byte word pairing at the preimage level and sub-hashing each field at the hash level, each restoring binding up to an explicit collision. Block accounting depending only on total length is included because it shows the tampering cannot be detected from permutation count either.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/915",
+      "relationship": "Credited: bit-oriented delimited-suffix domain separation is injective at every rate iff the suffix set is suffix-free. Encoding disjointness inside the sponge padding; it does not address application-layer packed concatenation of dynamic fields, its boundary-shift ambiguity, fiber count or length-condition frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+      "relationship": "Credited: exact pad10*1 frontier of the pinned EthLib padding, fiber, support and block count for the single suffix byte 0x01. Padding structure only; no packed-field framing, ambiguity characterisation or repair."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3439",
+      "relationship": "Closed unmerged: EIP-191 personal-sign frontier, one rate block iff at most 106 bytes, with injective framing from the fixed prefix and decimal length. That framing records the message length and is injective; abi.encodePacked records no length at all, and the present result proves the resulting ambiguity is exact and unconditional."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3659",
+      "relationship": "Closed unmerged: EIP-712 typed-data digest binding domain separator and struct hash under the 0x1901 version prefix. A length- and type-structured signing framing that binds its components; it does not characterise the defective packed framing where the field boundary is absent."
+    }
+  ],
+  "research_direction": "keccak: Solidity abi.encodePacked two-dynamic-field ambiguity frontier over pad10*1 keccak256.",
+  "provenance": {
+    "discovery_basis": "Packed concatenation forgets the boundary position: two pairs have the same concatenation exactly when one boundary is shifted by a block, giving n+1 pairs over a length-n preimage and defeating any decoder. Restricting either field to a single admitted length makes the split unique, and two admitted lengths give explicit replicate witnesses, so the frontier is sharp; fixed-width words and sub-hashes restore the missing boundary information.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "Solidity Documentation"
+        ],
+        "priority_evidence": "The Solidity ABI specification defines the non-standard packed mode abi.encodePacked, in which dynamic types are encoded without length, and warns that with more than one dynamic type collisions can occur, giving the example of shifting bytes between two string arguments.",
+        "reference": "https://docs.soliditylang.org/en/latest/abi-spec.html",
+        "relationship": "Defines the deployed packed framing whose ambiguity frontier is determined here.",
+        "title": "Solidity Documentation: Contract ABI Specification, Non-standard Packed Mode"
+      },
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 defines Keccak-f[1600], the pad10*1 sponge and Keccak-256 at rate 1088 bits, the hash, padding and 136-byte rate of the packed preimage accounting.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the permutation, padding and rate used here.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Exact abi.encodePacked two-dynamic-field ambiguity frontier over the pinned EthLib keccak256: boundary-shift characterisation of all ambiguous pairs, exact n+1 fiber count, impossibility of field recovery from preimage or hash, injectivity iff a length condition on either field admits at most one length with sharp witnesses, binding repairs by fixed length, 32-byte word pairing and sub-hashing up to explicit collision, two movable boundaries for three dynamic fields, and total-length-only block accounting.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the packed framing of dynamic byte-string fields and its keccak256 hash: it does not model Solidity types whose packed encoding pads or truncates, such as arrays of value types, nor the standard abi.encode length-and-offset framing beyond the sub-hash repair proved here. The result shows the boundary is unbound unconditionally; it does not bound keccak256 collision advantage, which is the separate alternative in the repair statements. Field contents are arbitrary byte strings, so application-level validation that restricts field lengths or alphabets can restore binding exactly as the length frontier describes.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-abi-encodepacked-ambiguity-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
