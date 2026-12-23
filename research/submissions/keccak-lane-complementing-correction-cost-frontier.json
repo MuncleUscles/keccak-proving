@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak lane-complementing correction-cost frontier: affine correction at least 1600, equality iff complement pattern is constant, LANES=25",
+  "claim": "For a lane-complementing pattern c[x][y] (one bit per lane, applied at every bit position z) write cm B c for the state B[x][y][z] xor c[x][y]. With th the Keccak theta step, chi the chi step and pi the pi lane permutation (pi sends lane (u,v) to (v,(2u+3v)%5)), the artifact proves the exact conjugated step formulas for every state B and pattern c: chi in complemented coordinates is B[x][y][z] xor (B[x+1][y][z] and B[x+2][y][z]) xor (c[x+2][y] and B[x+1][y][z]) xor ((not c[x+1][y]) and B[x+2][y][z]) xor ((not c[x+1][y]) and c[x+2][y]), indices mod 5, so the chi AND becomes NOT-free at the price of two affine correction terms and one constant term per output bit; theta in complemented coordinates is th B xor dth c x, where dth c x is the xor of the column parities of c at columns (x+4)%5 and (x+1)%5; and pi in complemented coordinates differs from pi B by exactly c[u][v] xor c[v][(2u+3v)%5] on lane (v,(2u+3v)%5). Define cost c as the total number of affine correction terms over one round: per chi output bit the two linear correction coefficients and the constant correction term are counted, and the theta and pi correction constants are counted per affected bit (64 per lane). Then cost c >= 1600 for every pattern c, and cost c = 1600 if and only if c is constant on all 25 lanes. In particular no nonconstant lane-complementing pattern reduces the total affine correction below the uncomplemented/globally complemented value 1600: the chi linear correction alone contributes exactly 5 terms per row-bit slice (1600 total) for every pattern, any nonconstant row pattern adds a positive constant-term count, and row-constant nonconstant patterns are separated by a positive pi correction. The theorem also records EthLib.Cryptography.Hash.Keccak.LANES = 25.",
+  "novelty": "This is an exact optimization frontier over lane-complementing patterns, not a transport/defect identity: it counts the affine correction terms that conjugation by a per-lane complement pattern forces in the chi, theta and pi steps, proves the universal lower bound 1600, and classifies the attaining patterns exactly as the two constant patterns. The separation is two-stage: chi constant terms vanish only for row-constant patterns, and among those the pi correction vanishes only for globally constant patterns, so every genuinely lane-selective complementing choice is strictly worse than doing nothing or complementing globally.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR 3802 (open), exact state-XOR step-defect frontier of EthLib Keccak",
+      "relationship": "Transport identities for XOR of two arbitrary states through theta/rho/pi/iota/chi, with a quadratic chi cross defect. Here the mask is restricted to a per-lane complement pattern and the result is a correction-term cost lower bound 1600 with exact attaining-pattern classification, which the transport identities do not state."
+    },
+    {
+      "reference": "keccak-proving merged keccak-chi-global-complement-joint-exact-nine-per-row, joint chi and globally complemented chi AND cost",
+      "relationship": "AND-gate cost of computing chi and chi of the globally complemented state jointly. Here a single complemented representation is chosen per lane and the affine correction cost of the conjugated theta/chi/pi steps is minimized over all patterns; no joint two-output circuit is considered."
+    },
+    {
+      "reference": "keccak-proving PR 1140 (closed), exact complement-defect frontier of one Keccak-f[1600] round",
+      "relationship": "Defect between round(complement A) and complement(round A) for the single global complement. Here all 2^25 per-lane patterns are quantified over and the correction cost frontier and its minimizers are classified."
+    },
+    {
+      "reference": "keccak-proving PR 567 (closed), iota does not commute with theta or chi, exact defect formulas",
+      "relationship": "Commutation defects of iota against theta/chi. Here iota is not the object: conjugation by a lane pattern is analyzed for theta/chi/pi and optimized; iota, being an XOR constant, is unchanged by such conjugation and contributes no correction."
+    },
+    {
+      "reference": "keccak-proving PR 935 (closed), exact permutation symmetry group of the Keccak chi row",
+      "relationship": "Permutations of row coordinates commuting with chi. Here the transformations are complement patterns (affine shifts), not coordinate permutations, and the conclusion is a cost frontier rather than a symmetry group."
+    },
+    {
+      "reference": "keccak-proving PR 1378 (closed), exact rotational-equivariance frontier of one Keccak-f[1600] round",
+      "relationship": "Equivariance under rotating all lanes by a common amount. Here equivariance is not claimed; the correction terms induced by lane complementing are counted and minimized."
+    },
+    {
+      "reference": "keccak-proving merged tensor-rmfe-lanes-frontier and xor-channel-rmfe-exact-width (this account)",
+      "relationship": "RMFE width/channel capacity results. The present result is about Keccak step conjugation by complement patterns and affine correction cost, a disjoint structural family."
+    },
+    {
+      "reference": "keccak-proving theta two-bit weight transition exact frontier (local reserve, this account)",
+      "relationship": "Output Hamming weight classification for theta on two-bit inputs. The present result quantifies over complement patterns and correction-term counts for theta/chi/pi, not sparse-input weights."
+    }
+  ],
+  "research_direction": "Keccak lane complementing: exact affine correction-cost frontier over per-lane complement patterns",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup 2026-12-23 live: research-branch tree via authenticated GitHub API scripts/gh.py (749 research/submissions files): slug searches 'lane-complement','complementing','complement-pattern','complement-cost','affine-correction','correction-cost','not-gate','inverter' all 0. Bricks index https://ethpq.org/bricks.json (generatedAt 2026-12-23T13:32:08.343Z, 706 keccak-proving bricks): 'lane complement','complementing','complement pattern','affine correction','inverter count','not gate' title/surface searches all 0. GitHub open+merged PR search via scripts/gh.py: 'keccak lane complementing' 4 (nearest open 3802 state-XOR step-defect, distinguished in prior_art), 'lane complement pattern chi correction' 0, 'keccak complement lanes inverter' 0, 'chi affine correction complement' 1 (closed 1820 switching energy, unrelated). No open/merged PR optimizes lane-complementing correction cost or classifies attaining patterns."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lane-complementing-correction-cost-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak]. Replica with LANES=25 stub prepended (same definition as pinned EthLib): tools/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean --trust=0 exit 0 (about 4s); theorem Contribution.result, axioms propext, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x69d3f440CA63A7fbf33dE925b9eF38C442329F12",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored the proof, exact lane-complementing correction-cost frontier statement, and submission record with AI assistance."
+  },
+  "limitations": "Cost counts affine correction terms in the conjugated step formulas as defined in the artifact: chi linear and constant correction terms per output bit, theta/pi correction constants per affected bit. It is not a gate-count lower bound for arbitrary circuits, and shared-subexpression savings across correction terms are not modeled. Rho contributes no correction because the pattern is constant along each lane and iota contributes none because it is an XOR constant; both are therefore outside the cost sum. The step formulas are defined in the artifact (theta/chi/pi in the standard FIPS 202 form, LANES=25 recorded from EthLib); no bridge theorem to upstream EthLib step definitions is claimed."
+}
