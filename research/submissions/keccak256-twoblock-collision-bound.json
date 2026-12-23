@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two-block EthLib keccak256 collision bound: birthday term plus tight sponge indifferentiability at cost N+4 (formal)",
+  "claim": "Collision resistance of pad10*1 EthLib keccak256 for inputs spanning two rate blocks is the consumer: Ethereum and leanVM hashing of 136 to 271 byte inputs (long Merkle nodes and multi-block preimages) sits outside the upstream one-block collision bound, which only covers messages below 136 bytes. For an adaptive adversary making at most t hash-oracle queries with total keccak256Cost at most N and outputting two messages below 272 bytes, this submission proves the probability over a uniform permutation of the 1600-bit state that the two distinct messages have equal keccak256 digests is at most (t+2)(t+1)/(2*2^256) plus spongeIndiffBound (2^1600) (2^512) (N+4). The first term is the 256-bit random-oracle birthday bound for t+2 queries including verification; the second is the tight Bertoni sponge indifferentiability term at capacity 512, evaluated at total cost N+4 where the extra 4 is exactly the two verification hashes of at most two blocks each. The proof bridges the caching-oracle and lazy-random-oracle semantics by induction, shows a winning run leaves a cache collision, and transports the birthday bound through the upstream keccak256 indifferentiability theorem.",
+  "novelty": "Checked against the credited and open corpus with the P0 prior search (691 credited, 341 open, corpus fetched 2026-12-22T20:58:02Z; comparison unknown, nearest neighbours the one-block sequential-denominator collision frontier and the two-call construction-only distinguishing boundary) and fresh GitHub search on this track for two-block collision, indifferentiability collision, collision resistance keccak256 and birthday keccak256, all without hits. Upstream EthLib proves a collision bound only for one-block messages below 136 bytes in the permutation-query model, and proves keccak256 indifferentiability without stating any collision probability; neither implies a two-block collision bound, and the random-oracle birthday bound alone does not mention keccak256 or its permutation cost.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Hash.Keccak keccak256_collisionAdvantage_le, keccak256_indifferentiable, keccak256Cost and spongeIndiffBound (pinned EthLib in the track policy stack)",
+      "relationship": "One-block collision bound below 136 bytes and tight sponge indifferentiability; neither states a two-block collision probability, which this submission derives by transport."
+    },
+    {
+      "reference": "VCVio OracleComp.QueryTracking.Birthday prEvent_cacheCollision_le_birthday_total_tight (pinned VCVio in the track policy stack)",
+      "relationship": "Random-oracle cache-collision birthday bound for total-query-bounded computations, transported here to keccak256 over a uniform permutation."
+    },
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, Sponge Functions, Eurocrypt 2008, indifferentiability bound at rate 1088 and capacity 512",
+      "relationship": "Normative sponge security bound whose tight term prices the indifferentiability loss at total cost N+4."
+    }
+  ],
+  "research_direction": "Tight sponge indifferentiability and collision security of pad10*1 keccak256 at rate 136, capacity 512.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "EthLib/Cryptography/Proofs/Hash/Keccak/Sponge.lean in the pinned Policy v7 stack",
+        "title": "EthLib keccak256 sponge indifferentiability",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Proves keccak256 indifferentiability with the tight sponge bound in the pinned EthLib stack.",
+        "priority_evidence": "Pinned VCVio revision named in the track policy."
+      }
+    ],
+    "discovery_basis": "Exact characterization of pinned upstream definitions, checked against credited and open corpus."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-twoblock-collision-bound.json",
+    "reproduce": "lake env lean on the artifact source with the pinned stack; #print axioms shows only standard axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and proof authored for this submission.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Stated in the hash-oracle adversary model with explicit total query bound t and total keccak256Cost bound N, for output messages below 272 bytes; permutation-oracle adversaries that query the permutation directly are covered only through the indifferentiability cost accounting, and no bound is claimed for outputs of 272 bytes or more in this submission."
+}
