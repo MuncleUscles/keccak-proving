@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "CREATE2 address binds deployer, salt and init code up to truncated collision",
+  "claim": "For CREATE2 counterfactual deployment over the pinned EthLib keccak256, the contract address is the last 20 bytes of keccak256 of an 85-byte preimage: the byte 0xff, the 20-byte deployer, the 32-byte salt, and the 32-byte hash of the init code. That preimage absorbs in exactly one sponge block against the 136-byte rate, with 51 padding bytes whose first byte is 0x01. The framing is injective in the three components, with equality of preimages exactly when deployer, salt and init-code hash all agree, so two CREATE2 addresses that agree either come from the same triple or exhibit an explicit truncated collision: distinct preimages whose digests agree on the last 20 bytes. At a fixed deployer and salt, equal addresses for two init codes force the codes to agree, a full keccak256 collision between them, or a truncated collision between the address preimages, so front-running a counterfactual deployment with different init code is exactly one of these. The 0xff prefix separates the scheme from CREATE: an RLP CREATE preimage for a nonce below 2^64 starts with a list header of at most 0xde, never 0xff, so a CREATE2 address equal to a CREATE address readout likewise yields a truncated collision witness. The address readout itself drops exactly the first 12 digest bytes: every 12-byte prefix over a 20-byte address gives a digest candidate reading out to that address, distinct prefixes give distinct candidates, and every 32-byte digest reading out to the address is its first 12 bytes over the address, so the address determines the digest only up to the 2^96 choices of dropped prefix, with distinct attained examples.",
+  "novelty": "The claim priced here is binding, not circuit cost. Earlier CREATE2 pricing counted first-round and readout AND gates for the salt window and the address derivation and states nothing about what the address binds. This result proves the 0xff framing is injective and states the consequence inside the theorem: equal counterfactual addresses force equal deployer, salt and init-code hash, or an explicit truncated collision between distinct preimages, and at a fixed deployer and salt different init code forces a full or truncated collision. The 0xff prefix is proved to separate CREATE2 from every RLP CREATE preimage at a nonce below 2^64, whose list header is at most 0xde, so cross-scheme address agreement has the same witness form. The readout fiber is exact in both directions: all 12-byte prefixes over an address occur, distinct prefixes stay distinct, and every digest over the address reconstructs from its dropped prefix, quantifying exactly what the 160-bit readout forgets. The block accounting is anchoring, kept exact: the 85-byte preimage absorbs in one block with 51 padding bytes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/152",
+      "relationship": "Credited: Ethereum address derivation as a 160-AND readout with exact first rounds for EOA, CREATE and CREATE2 and a 32-byte salt costing 1,536 ANDs. Circuit cost of the derivation; it states no framing injectivity, no deployer/salt/init-code binding alternative, no CREATE separation, and no readout fiber."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/425",
+      "relationship": "Closed unmerged: CREATE2 addresses in at most 36,832 AND gates via a rank basis for the salt window. An upper-bound circuit count for the same preimage; no binding, separation or fiber claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3659",
+      "relationship": "Open: EIP-712 typed-data digest binds domain separator and struct hash under the 0x19 0x01 prefix, with version-byte separation from EIP-191. Application-layer signature framing with a full 32-byte digest; CREATE2 binds a deployment triple under 0xff through a truncated 20-byte readout, where the witness is a truncated collision and the fiber is 2^96."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3541",
+      "relationship": "Open: EIP-55 checksum address has exactly one protection bit per hex letter. A display encoding of an already-derived address; it does not derive the address or bind deployer, salt and init code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/915",
+      "relationship": "Credited: exact delimited-suffix domain-separation frontier for Keccak, injective at every rate iff the suffix set is suffix-free. Sponge suffix separation inside the padding, not the EIP-1014 0xff application-layer prefix or its separation from RLP CREATE preimages."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+      "relationship": "Credited: exact pad10*1 frontier of the pinned padding, fiber, support and block count. The padding law behind the one-block 85-byte preimage, with no deployment content."
+    }
+  ],
+  "research_direction": "keccak: CREATE2 counterfactual address binding frontier over pad10*1 keccak256.",
+  "provenance": {
+    "discovery_basis": "The CREATE2 preimage frames three fixed-width components under a 0xff prefix in 85 bytes, one sponge block; fixed-width concatenation injectivity turns address equality into component equality or a truncated-collision witness, the RLP CREATE list header bound separates the two deployment schemes, and dropping the first 12 digest bytes gives an exact 2^96 readout fiber.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 defines Keccak-f[1600], its theta, rho, pi, chi and iota step mappings, the 24 rounds, and the pad10*1 sponge with rate 1088 bits and capacity 512 bits for Keccak-256.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the permutation, step mappings and padding priced here.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      },
+      {
+        "authors": [
+          "Vitalik Buterin"
+        ],
+        "priority_evidence": "EIP-1014 defines the CREATE2 address as the last 20 bytes of keccak256 of 0xff, the deployer address, a 32-byte salt and the hash of the init code, with the 0xff prefix chosen so the preimage cannot collide with the RLP encoding used by CREATE.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-1014",
+        "relationship": "Defines the deployed counterfactual address derivation priced here.",
+        "title": "EIP-1014: Skinny CREATE2"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Exact CREATE2 frontier over pinned EthLib keccak256: 85-byte one-block 0xff preimage, injective deployer/salt/init-code framing with truncated-collision binding, init-code front-running alternative, separation from RLP CREATE, and the exact 12-byte-prefix readout fiber.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the address derivation framing: deployer, salt, init-code hash, the 0xff prefix, the RLP CREATE header bound for nonces below 2^64, and the 20-byte readout. It does not model deployment execution, init-code execution or constructor arguments beyond their hash, account collision checks at deployment time, or salt-grinding economics for vanity addresses. Collision witnesses are conditional: the result shows where a front-running or cross-scheme address agreement would have to break the 160-bit readout, not that such a collision exists. The CREATE separation models the RLP preimage by its list header, sender string header, sender and nonce encoding length; nonce encodings above 2^64 are outside the stated bound. Signature and transaction layers are not modelled.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-create2-address-binding-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
