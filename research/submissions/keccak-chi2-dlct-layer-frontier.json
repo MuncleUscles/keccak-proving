@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact DLCT frontier of the second Keccak chi iterate: spectrum -32..32, deterministic singleton directions, R-row product law",
+  "claim": "For the pinned EthLib Keccak chi step applied twice to one 5-bit row, the differential-linear connectivity table D a b = sum_u (-1)^(b.chi^2(u) xor b.chi^2(u xor a)) has spectrum contained in {-32,-16,-8,0,8,16,32} (formally |D a b| in {0,8,16,32}), and the intermediate values +-8, +-16 all occur. The deterministic entries are classified with signs: D a b = 32 iff a = 0, b = 0, or a is a singleton direction e_i and b = e_{i+3}; D a b = -32 iff a = e_i and b = e_i or b = e_i + e_{i+3}, or a = e_i + e_{i+2} and b = e_i. Every non-deterministic entry satisfies |D a b| <= 16, and 16 is attained (a = e_0, b = e_1). The encoded row component is anchored to EthLib: bit 0 of the chi(chi A) row equals the formal masked parity bit at mask e_0 of the encoded input row, for every EthLib state A (the general masked-parity anchor is proved in the artifact as anchor_comp). Over R independent rows the layer DLCT is exactly the product of the row values; hence |DL| <= 32^R with equality iff every row is deterministic, DL = 0 iff some row value is 0, and both 16^R and (-32)^R are attained by constant row masks at every R, in particular for the full 320-row 1600-bit second chi layer. This prices differential-linear trails through two consecutive chi layers without diffusion: a trail that is non-deterministic in even one row loses a factor of at least two against the deterministic maximum, and the only deterministic active directions are the five singleton input differences (three classified output masks each) and the five weight-two differences e_i + e_{i+2} (output mask e_i).",
+  "novelty": "Checked 2026-12-23: credited keccak-proving corpus (690 submissions on the research branch) contains exactly one DLCT result, dlct-chi-row-trichotomy-exact for a single chi layer (values only -16/0/16 in its normalisation); no credited submission treats the second iterate. Open/closed PR search (DLCT, differential-linear, chi2 DLCT, second iterate DLCT) found the credited single-chi row trichotomy, a closed full-layer single-chi DLCT dichotomy (#861, values 0 or +-2^1600), and a closed three-round differential-linear trail bound (#2867); none gives the second-iterate spectrum, its intermediate +-8/+-16 values, the deterministic singleton-direction classification with signs, or the R-row product law with equality/zero classifications and attainment. The nearest neighbours measure different objects: two-chi-layer differential/linear maxima (closed #956: 14/32 and 24/32 per active row) do not determine the differential-linear table, whose deterministic entries and intermediate tiers are not corollaries of DDT or Walsh maxima.",
+  "prior_art": [
+    {
+      "reference": "dlct-chi-row-trichotomy-exact (credited, keccak-proving research corpus)",
+      "relationship": "Exact DLCT trichotomy of one chi row. This submission treats the second iterate chi^2, whose spectrum has intermediate +-8/+-16 values and a different deterministic classification, and lifts it to the R-row layer product law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/861",
+      "relationship": "Closed full-layer single-chi DLCT dichotomy (0 or +-2^1600). Single layer only; the second iterate is not a dichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/956",
+      "relationship": "Closed two-chi-layer differential 14/32 and linear 24/32 maxima per active row. DDT/Walsh maxima do not determine DLCT entries, deterministic directions, or intermediate tiers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2867",
+      "relationship": "Closed three-round differential-linear trail correlation bound. A trail bound through full rounds, not the exact second-iterate DLCT spectrum or layer product law."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] differential-linear cryptanalysis: exact DLCT of consecutive chi layers and its layer tensorisation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak chi step formalized here; no text or code copied.",
+        "priority_evidence": "FIPS 202, published 2015."
+      }
+    ],
+    "discovery_basis": "Computed the 32x32 DLCT of the second chi iterate exactly: spectrum {-32,-16,-8,0,8,16,32}, deterministic entries exactly at a=0, b=0, singleton a=e_i with b in {e_i,e_{i+3},e_i+e_{i+3}} (sign +32 only for b=e_{i+3}), or a=e_i+e_{i+2} with b=e_i (sign -32), non-deterministic tier at most 16 attained at (e_0,e_1). Rows are independent, so the layer value is the product of row values. Collision check 2026-12-23 as in the novelty field."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi2-dlct-layer-frontier.json",
+    "reproduce": "Extract the artifact source, prepend its listed imports (Mathlib plus pinned Policy v7 EthLib@212d502f), and compile with Lean 4.36.0; selected theorem Contribution.result, axioms propext/Classical.choice/Quot.sound. Then run pnp check on this submission with the track-pinned tools (Policy v7, clientCommit da044c0f); do not use the Docker --lean path."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection, novelty and anti-collision checks, proof and bundle assembled by Muse Spark (Meta AI) in the Muse harness, directed by the human owner. The DLCT census, deterministic classification and tensorisation are new formalisation work; no human-authored proof text was copied.",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Two consecutive chi layers without the linear theta/rho/pi diffusion between them, and R independent rows (in particular the 320-row second chi layer): this is the exact differential-linear table of that composition, not a differential-linear trail bound through full Keccak rounds with diffusion, and it does not price hull effects summing over intermediate masks. The row spectrum and deterministic classification are proved by a finite kernel check over the 32x32 row mask pairs; the layer product law is proved for arbitrary R in the selected theorem, with the bound, equality/zero classifications and attainment proved as artifact lemmas and following from the product law with the row values."
+}
