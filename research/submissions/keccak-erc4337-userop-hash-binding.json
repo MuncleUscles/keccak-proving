@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "ERC-4337 userOpHash binds all fields, EntryPoint and chain up to collision",
+  "claim": "For the ERC-4337 EntryPoint v0.7 signed hash, the inner packed-operation hash is keccak256 of the eight 32-byte ABI words sender, nonce, hash of initCode, hash of callData, accountGasLimits, preVerificationGas, gasFees and hash of paymasterAndData, and the userOpHash the account signs is keccak256 of that inner hash together with the EntryPoint address word and the chain id word, all over the pinned EthLib keccak256. The inner pack preimage is 256 bytes in two sponge blocks with 16 padding bytes and the outer EntryPoint/chain preimage is 96 bytes in one block with 40 padding bytes. Equal inner hashes force agreement on the sender, nonce, initCode, callData, both packed gas words, the pre-verification gas and the paymaster data, while equal signed userOpHashes additionally force agreement on the EntryPoint word and the chain id word, in each case unless the equality exhibits an explicit keccak256 collision at the outer level, the pack level or one of the three variable-length sub-hashes. Consequently changing the chain word, changing the EntryPoint word, or changing any single operation field while keeping the signed hash exhibits a collision: the signature cannot be replayed on another chain or at another EntryPoint and a bundler cannot tamper with any field, unless keccak256 itself collides. The two-dimensional nonce splits exactly into a 192-bit key and a 64-bit sequence number, with the 256-bit word capacity frontier attained exactly at the key bound and distinct key/sequence pairs never sharing a nonce; the packed pairs of 128-bit gas values in accountGasLimits and gasFees split exactly below the half-word bound; an empty variable-length field is certified by its sub-hash up to collision; and each variable-length sub-hash costs one permutation per started 136-byte rate block, one block exactly below 136 bytes and two exactly from 136 to 271 bytes.",
+  "novelty": "The priced quantity is the binding frontier of the deployed ERC-4337 signed hash, not its permutation or gate cost. The obstacle is the three-level nesting: the variable-length fields enter only through sub-hashes inside an eight-word pack, and that pack hash is hashed again with the EntryPoint and chain words, so a tampered field, a different EntryPoint or a different chain can keep the signed hash only through a collision at a specific one of the three levels, and the proof tracks which level. The exact two-dimensional nonce frontier and the packed 128-bit gas-pair splitting are stated inside the theorem, since the nonce word and the gas words are part of what the signature binds and their internal structure is what lets operations under different keys order independently. Consequences in the statement are cross-chain and cross-EntryPoint replay resistance and single-field tamper resistance of the signed hash, each as an explicit collision witness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3076",
+      "relationship": "Closed unmerged: ERC-4337 EntryPoint v0.7 userOpHash permutation schedule and AND-gate budget, three-permutation core against the v0.6 pack, verification stopped on a checker resource limit without a merit judgement. That prices the cost of computing the hash; it does not prove that the signed hash binds the operation fields, EntryPoint or chain, the replay and tamper corollaries, or the two-dimensional nonce frontier proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3659",
+      "relationship": "Closed unmerged: EIP-712 typed-data digest binding domain and struct hash under the 0x1901 version prefix. A different deployed signing hash with a different framing; it does not cover the ERC-4337 eight-word pack, the EntryPoint and chain words hashed around the inner pack hash, or the two-dimensional nonce."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/915",
+      "relationship": "Credited: bit-oriented delimited-suffix domain separation is injective at every rate iff the suffix set is suffix-free. Encoding disjointness at the padding level; it does not bind the fields of a deployed operation hash or separate EntryPoint and chain deployments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2674",
+      "relationship": "Credited: exact pad10*1 frontier of the pinned EthLib padding, fiber, support and block count for the single suffix byte 0x01. Padding structure only; no operation-field, EntryPoint or chain binding and no nonce frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3454",
+      "relationship": "Open: depth-2 Keccak-256 Merkle root binds its leaves at one-block security order. Tree-leaf binding; it does not cover the nested ABI pack framing, sub-hashed variable-length fields, EntryPoint/chain domain words or the two-dimensional nonce of the ERC-4337 signed hash."
+    }
+  ],
+  "research_direction": "keccak: ERC-4337 EntryPoint v0.7 userOpHash field, EntryPoint and chain binding, two-dimensional nonce frontier.",
+  "provenance": {
+    "discovery_basis": "The signed hash nests three hashing levels: sub-hashes of the variable-length fields inside an eight-word pack, then the pack hash with the EntryPoint and chain words. Fixed 32-byte word framing splits each preimage uniquely, so hash equality propagates down the levels until either every field and domain word agrees or a specific level exhibits distinct preimages with equal digest; the nonce and gas words then split at their 64-bit and 128-bit boundaries.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "Vitalik Buterin",
+          "Yoav Weiss",
+          "Dror Tirosh",
+          "Shahaf Nacson",
+          "Alex Forshtat",
+          "Kristof Gazso",
+          "Tjaden Hess"
+        ],
+        "priority_evidence": "ERC-4337 defines the PackedUserOperation fields, the EntryPoint getUserOpHash as keccak256 of the ABI encoding of the packed-operation hash, the EntryPoint address and the chain id, and the two-dimensional nonce with a 192-bit key and 64-bit sequence number.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-4337",
+        "relationship": "Defines the deployed signed hash, pack fields and nonce structure priced here.",
+        "title": "ERC-4337: Account Abstraction Using Alt Mempool"
+      },
+      {
+        "authors": [
+          "eth-infinitism"
+        ],
+        "priority_evidence": "The reference EntryPoint v0.7 implementation computes the packed-operation hash over sender, nonce, hashed initCode and callData, accountGasLimits, preVerificationGas, gasFees and hashed paymasterAndData, and the userOpHash with the EntryPoint address and chain id.",
+        "reference": "https://github.com/eth-infinitism/account-abstraction",
+        "relationship": "Deployed implementation of the hash framing proved here.",
+        "title": "Account Abstraction (ERC-4337) EntryPoint reference implementation"
+      },
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 defines Keccak-f[1600], the pad10*1 sponge and Keccak-256 at rate 1088 bits, the hash and padding parameters of every level of the signed hash.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the permutation, padding and rate used at each hashing level.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Exact ERC-4337 EntryPoint v0.7 userOpHash binding frontier over the pinned EthLib keccak256: inner hash binds all operation fields including the variable-length initCode, callData and paymaster data, signed hash additionally binds EntryPoint and chain id words, each up to an explicit collision at one of three hashing levels, with replay and single-field tamper corollaries, exact 192-bit key / 64-bit sequence nonce frontier, packed 128-bit gas-pair splitting, empty-field certification and sub-hash block thresholds.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the signed hash value at word level: sender, EntryPoint and chain id enter as their 32-byte ABI words and the nonce and gas fields as their packed words, whose internal splits are proved, but the byte-level ABI encoding of addresses and integers into words, signature validity, account validation logic and EntryPoint execution are not re-proved. Binding is up to an explicit keccak256 collision witness, as it must be: the result does not bound collision advantage. The v0.6 ten-word pack is a different preimage and is not covered. Gas limits are treated as the packed 128-bit pair structure, not as execution gas accounting.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-erc4337-userop-hash-binding.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
