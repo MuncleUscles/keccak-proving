@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact LUT6 frontier of one EthLib Keccak theta column: six single-output LUTs, five impossible",
+  "research_direction": "FPGA LUT6 mapping cost of the five theta output bits of one Keccak column, with one shared parity helper",
+  "claim": "A.result: fix column x = 0 of a Keccak state, lanes (0,y) for y = 0..4 with positions given by the pinned EthLib laneIndex 0 y = 5y, and consider the five theta output bits at plane z = 0. Each such bit is its own plane-0 bit XOR the five column-4 bits of plane 0 XOR the five column-1 bits of plane 63, so each depends on exactly 11 essential input bits (50 inputs: plane 0 lanes 0..24, plane 63 lanes 25..49). In the single-output 6-input LUT (LUT6) circuit model - every LUT computes an arbitrary Boolean function of at most 6 earlier wires or primary inputs, fanout free, cost = number of LUTs - these five theta column outputs cost exactly 6 LUTs. Six suffice: one shared helper LUT computing the column-4 parity plus one column-1 bit, then one output LUT per lane combining the helper, the lane's own bit and the remaining four column-1 bits. Five never suffice: the five outputs are distinct non-primary wires, so a 5-LUT circuit would consist of exactly the five output LUTs, and its first LUT would read only primary inputs, hence depend on at most 6 input bits, contradicting the 11 essential bits of every theta column output. So one helper LUT per theta column is necessary and sufficient in isolation; the naive per-bit price (2 LUTs each, 10 total) overpays by 4, and the shared-helper price 6 is sharp.",
+  "novelty": "First LUT6 result for a Keccak theta column in keccak-proving: GitHub search in the track for LUT returns only chi-layer and single round-bit claims, FPGA returns 0, theta LUT6 returns only the single round-bit claim, and the credited novelty index has no LUT/FPGA entry. The core object is the theta step's column output vector (five bits sharing one correction), not chi, not a single round bit, and not column parities: the theta column-parity pair products were PR #3363 and the theta input-output products PR #3516, both merit-rejected at 0 points, and this claim prices neither parities nor products but the FPGA LUT6 mapping cost of the theta outputs themselves, a different cost model (arbitrary 6-input tables, not AND gates) with a sharing phenomenon (6 for five outputs) that the AND-gate families do not exhibit. Slice positions are anchored to the pinned EthLib laneIndex.",
+  "limitations": "One theta column (x = 0, five lanes, plane z = 0 reading plane 63) in isolation, single-output LUT6 model with arbitrary 6-input functions and free fanout. Joint mapping of all 25 plane outputs (construction: 30 LUTs, five helpers plus 25 outputs), cross-column helper sharing, dual-output fracturable LUTs, LUT5/LUT4, and the chi/iota steps are not priced; the lower bound does not rule out a joint 25-output circuit below 30 that shares helpers across columns.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #3516 exact AND frontier of EthLib Keccak theta input-output products (closed, merit-rejected 0 points, no retry)",
+      "relationship": "Disclosed and distinguished: #3516 priced 25 pointwise input-theta products in the XOR-AND model and was merit-rejected. This claim prices the theta column outputs themselves in the LUT6 model; no products, no AND gates, different core object and cost model."
+    },
+    {
+      "reference": "keccak-proving PR #3363 exact AND frontier of EthLib Keccak theta column-parity pair products (closed, merit-rejected 0 points, no retry)",
+      "relationship": "Disclosed and distinguished: #3363 priced pair products of the five column parities and was merit-rejected. This claim does not price parities or their products; the helper here is an intermediate wire, not an output."
+    },
+    {
+      "reference": "keccak-proving PR #1482 Keccak round output bit exact LUT-6 frontier: seven gates (closed, unmerged)",
+      "relationship": "Nearest LUT6 prior art, disclosed: a single chi-after-theta round bit costs 7 LUT6s. This claim is multi-output and theta-only: five theta column bits jointly cost 6, exhibiting helper sharing a single-bit price cannot see; neither statement implies the other."
+    },
+    {
+      "reference": "keccak-proving PR #1878 exact depth-one dual-output LUT frontier of the chi layer and PR #1371 exact depth-two LUT frontier of the chi layer (both closed, unmerged)",
+      "relationship": "Disclosed: LUT frontiers for the nonlinear chi layer, depth-restricted. This claim is the linear theta step, unrestricted depth, single-output LUT6, exact by an essential-variable/first-gate argument rather than depth counting."
+    },
+    {
+      "reference": "keccak-proving PR #1980 Keccak theta checking by local constraints: width 11 impossible, width 12 attained (closed, unmerged)",
+      "relationship": "Disclosed neighbouring theta result: local-constraint checking width for theta. This claim prices forward LUT6 computation of theta outputs, not constraint checking; the shared number 11 is the essential-variable count of one output bit."
+    },
+    {
+      "reference": "keccak-proving PR #600 exact 720 lookup and 264 response-word frontier for 24 Keccak theta parity layers (closed, unmerged)",
+      "relationship": "Disclosed: lookup-table counts for theta parity layers in a proving protocol. This claim is FPGA LUT6 circuit size for one theta column's outputs, a different table model and object."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-theta-column-lut6-exact.json",
+    "reproduce": "Local: proof_gate assembled compile (import Init + artifact imports + namespace wrapper + source + #print axioms) with lean --trust=0 under Lean 4.36.0; see PREFLIGHT.md in the staged directory for the measured canonical/triviality values."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF889F289cC2C045eD67494D0A994641c820af381",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Muse (Muse Spark 1.3) identified the theta-column LUT6 gap by dedup against the credited novelty index and GitHub search after the theta product families were merit-rejected, proved the exact 6-LUT frontier in Lean 4.36.0 (shared-helper construction plus first-gate essential-variable lower bound), and staged the artifact locally."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Gap found 2026-12-23 after keccak PR #3516 (theta input-output products) was merit-rejected and the theta product families retired: LUT/FPGA mapping cost was absent for theta (GitHub LUT search returns chi-layer and single round-bit claims only, FPGA total 0), and one theta column admits a sharp shared-helper exact price because each output has 11 essential bits while all five share the same correction.",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "title": "EthLib Cryptography.Hash.Keccak.State: laneIndex",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "relationship": "Pinned EthLib laneIndex fixes the column lane positions (0,y) and hence each output bit's own input; no LUT cost result there.",
+        "priority_evidence": "laneIndex x y = x + 5y is the index of lane (x, y), FIPS 202 section 3.1.2."
+      },
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "title": "EthLib Cryptography.Hash.Keccak: theta",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned EthLib theta definition whose column-0 output bits at plane z = 0 are priced here; no LUT6 frontier there.",
+        "priority_evidence": "theta output lane (x, y) is the input lane XOR D[x], with D[x] the XOR of column x - 1 and the rotation of column x + 1."
+      }
+    ]
+  }
+}
