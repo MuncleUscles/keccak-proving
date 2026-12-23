@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A common affine subspace for Keccak output differences and conditional AND counts of 3999 minus k and 1023 minus k",
+  "claim": "Count binary AND gates over ZMod 2 with constants and XOR free. Initially every affine wire is available. Each gate takes two available wires and adds their product to the span. A k-flat is a translate of the image of an additive injection from k bits. Write D(F,k) when for every nonzero output mask c and nonzero input direction d, the bit c dot (F(y+d) + F(y)) is nonconstant on every k-flat.\n\nFor an n-input, m-output circuit with a+t ANDs and 2t < n, there is a nonzero d and a flat of dimension r with n <= r+a on which the entire vector F(y+d) + F(y) is constant. The direction belongs to the linear space of the flat. For m positive, some nonzero output mask uses at most A minus (m minus 1) gates from an A-gate circuit, with subtraction truncated at zero. If every such mask needs p positive gates, the map needs at least p+m-1. For positive n and m and k <= n, D(F,k) implies at least ceil(3n/2)+m-1-k gates.\n\nEthLib State.bit gives a bijection with 1600 bits. The circuit maps agree with the corresponding state maps under this bijection. Each indexed round has exact cost 1600. For each output coordinate a mixed second difference equals its unit vector. Both keccakF and every supported keccakP are bijective and admit a 38400-gate circuit with padding. The common-flat conclusion holds for t <= 799. Under D(F,k) they need at least 3999-k gates for k <= 1600, hence at least 2401 for k <= 1598. Low-bit-first encoding of fixed-length byte vectors is bijective. On all 64-byte inputs the corresponding 256-bit EthLib keccak256 map needs at least 1023-k gates under D(F,k) for k <= 512.\n\nFor any field in additive bijection with 31 bits, the power map x^31 in these coordinates satisfies D(G,15). Each nonzero output mask needs at least 32 ANDs and all outputs together need at least 62. On every 14-dimensional linear subspace and for each nonzero output mask, some four elements have a Moore determinant with conjugate exponents 1, 2, 4, 8 on which that mask is nonzero.",
+  "novelty": "Anthropic's Lean formalization proves the scalar two-input theorem, output elimination and the monomial example. This extension keeps one direction and one flat for the full vector, including the direction in the flat's linear space. It combines the common-flat result with output elimination in a single chronological wire model. The EthLib application uses lambda_xor and invertibility to pull pairs of basis vectors back through the linear layer. The two successor columns in bit_chi give a distinct unordered pair per output. The mixed difference removes bit_iotaWith and isolates that output. This recovers the known round count without a sparse pulse table. Composition supplies the suffix budgets. The same model gives a dimension criterion for all permutation outputs and for the byte-level Merkle digest. The proof also checks the field example against that criterion with no disperser assumption.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000144-multiplicative-complexity-lower-bound",
+      "relationship": "Anthropic's 56-file Lean formalization under lean/ includes AndGates/Statements.lean, Circuits/Wires.lean, TwoInputs.lean, Monomial/Outputs.lean and Monomial/Moore.lean. The proof adapts those arguments and the conjugate window, isolation and odd-length proofs under the CC0 option. The source already establishes the 31-bit example."
+    },
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000017-index-of-encryption-and-complexity-notes/lean/shared/Shared",
+      "relationship": "Anthropic supplies the shared subspace and determinant arguments in LinearAlgebra/Subspaces.lean and LinearAlgebra/CauchyBinet.lean and the trace duality argument in Algebra/Fields/Trace.lean. The local proofs adapt these under CC0."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak",
+      "relationship": "The pinned Linear, Rounds and BitsPermutation modules provide the bit equations, linear layer, state packing and permutation facts. The theorem uses the actual round, keccakP, keccakF and keccak256 definitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/df649c2f8abdc4571c8fdc72617fc8212a56bf81/research/submissions/exact-keccak-round-and-complexity.json",
+      "relationship": "The merged round result proves the same numerical optimum with sparse mixed-difference probes. Here the probes come from an invertible bit-linear map in the same wire model as the conditional bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/df649c2f8abdc4571c8fdc72617fc8212a56bf81/research/submissions/keccak-f1600-and-circuit.json",
+      "relationship": "The merged baseline supplies the prior 38400 count for the full permutation. The proof here composes the indexed EthLib rounds independently and pads shorter suffixes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/df649c2f8abdc4571c8fdc72617fc8212a56bf81/research/submissions/keccak-f1600-24r-simultaneous-multiplier-1630.json",
+      "relationship": "The merged conditional full-round bound uses joint rank tests on a fixed input slice. The present sufficient condition instead quantifies over all output masks, directions and k-flats."
+    }
+  ],
+  "research_direction": "Category 1: XOR and AND circuit cost of the EthLib 24-round permutation and the 64-byte Merkle-node digest",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000144-multiplicative-complexity-lower-bound",
+        "title": "000144: An explicit function that needs nearly 3n/2 AND gates",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "The scalar circuit argument, the output-mask reduction and the trace-Moore example are adapted from Anthropic's Lean formalization. The extension treats all output wires together and instantiates the resulting bounds on EthLib maps.",
+        "priority_evidence": "The locked note contains the README, paper and Lean proofs of Lemmas 2.2 and 3.5, Theorem 3.3 and the monomial examples."
+      }
+    ],
+    "discovery_basis": "The common derivative condition is linear in the wire. Keeping the entire terminal wire space in that condition gives a simultaneous conclusion. The round count follows by applying output elimination to the independent quadratic coordinates of the pinned round."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-two-input-lucky-subspace-multi-output-mc.json",
+    "reproduce": "Run pnp check research/submissions/keccak-two-input-lucky-subspace-multi-output-mc.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the simultaneous circuit result, coordinate interfaces, round probes and EthLib applications with AI assistance. Adapted Anthropic PBC's Lean circuit and Moore proofs under the CC0-1.0 option and checked them in the common wire model."
+  },
+  "limitations": "The permutation and digest dimension bounds are conditional. No value of k is certified for D on multi-round Keccak or on the digest. Some parameter choices cannot satisfy it, including the identity suffix. The 2401 consequence is not an unconditional ladder result. The round optimum does not add across rounds as a lower bound. The 38400 count is an upper budget, not a minimum. The 31-bit field example is a separate unconditional instance, not an identification of Keccak with a monomial. Its derivative substitution can lose one dimension, so the 14-dimensional Moore result gives dimension 15 for D. The model charges binary ANDs only and makes no runtime, memory or proof-size claim."
+}
