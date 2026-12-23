@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib laneAt sliding-window shift frontier: shift law, period-one and period-eight iff (formal)",
+  "claim": "LaneAtShiftFrontier.result proves, anchored to the pinned EthLib Keccak lane reader Internal.laneAt and EthLib.Base.byteAtOrZero (import EthLib.Cryptography.Hash.Keccak) -- the lane of bytes i to i+7, least significant byte first, zero past the end, which is how the sponge reads every absorbed block -- the exact sliding-window frontier of that reader, with zero candidate-defined declarations in the root statement. For every byte string b and offset i: the one-byte shift law laneAt b (i+1) = (laneAt b i >>> 8) ||| (byteAtOrZero b (i+8)).toUInt64 <<< 56, so sliding the window by one byte drops the low byte, shifts the other seven down and brings byte i+8 in at the top; period one is exact, laneAt b (i+1) = laneAt b i iff all nine bytes byteAtOrZero b (i+j) for j < 9 equal byteAtOrZero b i, so a one-byte slide can only be invisible on a constant nine-byte run (in particular past the end, where every byte reads zero); and period eight is exact, laneAt b (i+8) = laneAt b i iff byteAtOrZero b (i+8+j) = byteAtOrZero b (i+j) for every j < 8, so two adjacent lane windows agree iff the eight-byte pattern repeats exactly, with bytes past the end counting as zero on both sides.",
+  "novelty": "First exact sliding-window frontier for the EthLib lane reader Internal.laneAt in this track: fresh searches 2026-12-24 found laneat in 0 of 758 credited research slugs and 0 of 316 open PR titles, the live bricks index (713 keccak bricks) has 0 laneAt symbol matches, and PR body search Internal.laneAt mentions it only inside CREATE2, squeeze-absorb, byteAtOrZero-support, checkpoint-resume, lane read/write-inverse, cross-rate and squeeze512 results, never as a sliding window. The sharp content is the shift-register law together with its two exact period classifications: a one-byte slide is invisible iff the nine-byte run is constant, and an eight-byte slide is invisible iff the byte pattern repeats, both with the zero-past-the-end convention included. Root statement anchored at pinned EthLib Internal.laneAt and EthLib.Base.byteAtOrZero with zero candidate-defined declarations; every part is universally quantified and basic tactics (simp/decide/rfl/trivial/omega/aesop) do not close any part, checked locally on all three parts.",
+  "prior_art": [
+    {
+      "reference": "closed PR #941 (exact EthLib Keccak lane read/write frontier: laneAt and bytesOfLane are two-sided inverses)",
+      "relationship": "Fixed window: reading a lane and writing its bytes back are inverse. Here the window moves: the one-byte shift law relating laneAt at i+1 to laneAt at i and the incoming byte i+8, and exactly when slides by one and by eight bytes are invisible."
+    },
+    {
+      "reference": "closed PR #3127 (exact laneAt/bytesOfLane frontier: reader fiber and kernel iff, window serialization, inverse, range iff length 8)",
+      "relationship": "Fiber/kernel of one fixed window against other buffers and byte lists. Here one buffer at two offsets: period-one iff a constant nine-byte run and period-eight iff the eight-byte pattern repeats, which no fixed-window fiber statement gives."
+    },
+    {
+      "reference": "PR #3835 (exact support frontier of EthLib byteAtOrZero)",
+      "relationship": "Single-byte support: nonzero iff in-range nonzero, append stability. Here byteAtOrZero is only the byte source of the lane reader; the classification is about the 64-bit lane values at shifted offsets, not about one byte."
+    },
+    {
+      "reference": "closed PR #3233 (exact cross-library equivalence of Keccak-256)",
+      "relationship": "laneAt appears inside a whole-hash equivalence with VCVio. Here no hash is computed: the reader itself is classified as a shift register with exact period-one and period-eight invisibility conditions."
+    }
+  ],
+  "research_direction": "EthLib Keccak lane reader: exact laneAt sliding-window shift and period frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-24 via GitHub API and pnp bricks: research tree 758 credited submissions (laneat 0) and 316 open PR titles (laneat 0); bricks live index 713 keccak bricks, laneAt 0 matches; PR body search Internal.laneAt 7 mentions, nearest #941/#3127/#3835/#3233 distinguished, sliding-window laneAt 0 mentions. Protocol pin da044c0f7b80e61da5d03305fd5391083ab82a94, policy sha256 cd01845e6b488e69eead4c5a70610d00a97b0235ec6b57873ded7290c9ee285c per main .open-math/open.json checked 2026-12-24, pin unchanged; FULL-LEAN at that pin re-read (Lean 4.36.0, EthLib 212d502f, imports at most 16, source at most 30000B, artifact at most 32768B); changelog latest 2026-12-21 verified-wasm, no new keccak rule, GEN registration not open."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-ethlib-laneat-sliding-window-shift-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-ethlib-laneat-sliding-window-shift-frontier.json; artifact is a version-2 bundle with imports [EthLib.Cryptography.Hash.Keccak, Mathlib.Tactic.IntervalCases], source with no import lines, theorem LaneAtShiftFrontier.result. Locally verified with Lean 4.36.0 --trust=0 exit 0 in hosted assembly form (import lines + source), axioms only propext, Classical.choice and Quot.sound, no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xeD8989de283357ccf9E84eeAd43F0952ddb6Ab92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "The contributor (AI-assisted, model muse-spark) identified the exact sliding-window frontier of EthLib Internal.laneAt -- the one-byte shift law, period-one iff a constant nine-byte run, period-eight iff the eight-byte pattern repeats -- and proved it in Lean anchored at pinned EthLib Keccak with zero candidate-defined declarations in the root statement."
+  },
+  "limitations": "Only the lane reader Internal.laneAt at offsets i, i+1 and i+8 is classified, for arbitrary byte strings and offsets, with bytes past the end reading zero. The sponge absorbing phase, the permutation, padding construction, digest equality and any Keccak-f[1600] circuit or security bound are not classified. It is not a milestone claim."
+}
