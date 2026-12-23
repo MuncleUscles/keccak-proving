@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak",
+    "EthLib.Cryptography.Hash.Keccak.Steps",
+    "EthLib.Cryptography.Hash.Keccak.State"
+  ],
+  "source": "open EthLib.Cryptography.Hash.Keccak\n\nnamespace Contribution\n\n/-- Unrolled iteration of a self-map, stated without Mathlib so the proof kernel\n    reduces only the pinned EthLib Keccak lane and state maps. -/\ndef iter {α : Type} (f : α → α) : Nat → α → α\n  | 0, x => x\n  | n + 1, x => iter f n (f x)\n\n/-- The lane-labelled state used to witness the sharpness of the order. -/\ndef labelled : State :=\n  ⟨0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24⟩\n\n/-- The lane permutation π of Keccak-f[1600] (FIPS 202 §3.2.3) has exact order 24\n    on the 25-lane state: its 24th iterate is the identity, lane (0,0) is fixed,\n    every other lane has least positive period exactly 24 (one 24-cycle), the\n    source and target maps are mutual inverses, and no smaller positive iterate\n    of the state-level π fixes the labelled state. -/\ntheorem keccakPi_laneOrder_exact24 :\n    (∀ i : Fin 25, iter piTarget 24 i = i) ∧\n    piTarget 0 = 0 ∧\n    (∀ i : Fin 25, i ≠ 0 → ∀ k : Fin 23, iter piTarget (k.val + 1) i ≠ i) ∧\n    (∀ i : Fin 25, piTarget (piSource i) = i) ∧\n    (∀ A : State, iter pi 24 A = A) ∧\n    (∀ k : Fin 23, iter pi (k.val + 1) labelled ≠ labelled) := by\n  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩\n  · decide\n  · decide\n  · decide\n  · decide\n  · intro A\n    cases A\n    rfl\n  · decide\n\nend Contribution\n\n",
+  "theorem": "Contribution.keccakPi_laneOrder_exact24",
+  "dependencies": []
+}
