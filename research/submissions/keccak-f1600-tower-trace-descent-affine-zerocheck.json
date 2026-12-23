@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two coefficients per Keccak-f[1600] zerocheck round and one inner product after trace descent",
+  "claim": "Descent.result checks a fixed trace of 25 EthLib states. Encoding by State.bit is a bijection onto 25 by 1600 entries of ZMod 2. The theorem gives a bijection from 38400 active addresses and 27136 padding addresses to the 16-dimensional Boolean cube. Three ZMod 2 linear maps give the port tables. At each active address the shifted ports read one minus the first chi neighbour of lambda, the second neighbour, and the next bit after undoing iota minus the centre bit. All three shifted ports vanish on padding. Their pointwise product equation holds exactly when each successor is the EthLib round of its predecessor. Then state 24 equals keccakF applied to the input state.\n\nFor finite K of size q, the error bounds are n/q for the multilinear zero test, 2/q per two-coefficient round, 2n/q for adaptive sumcheck and (3n+1)/q for batched zerocheck. The prover sends the linear and quadratic coefficients before the next challenge. The verifier solves for the constant term from the current claim. After n rounds two reported evaluations determine the third. For true claims one strategy works for every challenge. For linear ports with arbitrary offsets, including zero offsets, subtract the public contribution and apply an m-step linear claim protocol. Completeness holds on every tape. False acceptance is at most (3n+1+m)/q, strictly below 2^-128 for n positive and q at least 2^128 times that numerator.\n\nFor fields F and G mapping into K with G over F, the theorem lifts F-linear forms by trace, recombines all basis coordinates, and counts exactly q^([G:F]-1) admissible messages per value. The identity protocol and the rule prepending a checked message and a fresh random batch give arbitrary finite towers. Taking the identity tail gives single-step completeness and soundness. K-linear matrix claims are inner products. The Keccak instance uses the bitwise inclusion into a K matrix. Substituting n = 16 gives the bound (49+m)/q for every binary tower. GF(2^136) has size above the one-step threshold.",
+  "novelty": "Anthropic's Lean formalization ZerocheckDescent.lean proves the general reduction. Here the input is an actual EthLib trace, not a supplied family of affine maps. The proof constructs the ports from lambdaSupport and the round constants. It also constructs a linear extension of each batched binary query to the ambient K matrix. This separates the binary witness from the module on which scalar restriction and trace lifting act. Keeping the overlap in the final random batch proves a strict threshold even when the field size meets the non-strict size requirement exactly.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/ligero-polynomial-challenges",
+      "relationship": "Anthropic's Lean formalization ZerocheckDescent.lean supplies the factored quadratic round, adaptive reduction, trace lifts, message count and tower construction. This proof adapts those arguments and adds the binary trace interface and strict threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d636b014590542a769863e9bd4cc7bac05305b12/research/submissions/keccak-trace-zerocheck-exact-soundness.json",
+      "relationship": "The same 38400 bit equations on a padded cube with four cubic coefficients per round and an attained error. Here two quadratic coefficients suffice and the verifier reduces the final evaluations to a tower claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/8be3016e74726573665542b589bba1b61510e30b/research/submissions/kp-ethlib-batch-keccak-packed-bit-rounds-soundness.json",
+      "relationship": "Uses affine chi ports for multiple traces and a degree-190 weighted check. This result treats one permutation with a Boolean cube and separable field descent."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak",
+      "relationship": "Linear.lean, Rounds.lean and BitsPermutation.lean supply the bit equations, ordered round identities and lane packing used here."
+    }
+  ],
+  "research_direction": "Interactive verification of the 24 EthLib Keccak rounds with binary linear ports and one terminal opening",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Compared the pinned Lean proofs with the merged committed-trace zerocheck and packed batch results. The extension connects binary EthLib ports to the trace protocol on an ambient matrix.",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/ligero-polynomial-challenges",
+        "title": "ZerocheckDescent.lean",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Adapted the Lean proofs under CC0-1.0, with history functions in place of strategy trees and a relation in place of optional output. Added the EthLib circuit, extension of binary queries, composed completeness and strict error threshold.",
+        "priority_evidence": "The pinned file includes round_complete, stepsZerocheck_sound_affine, Proto.step and card_messages."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-f1600-tower-trace-descent-affine-zerocheck.json",
+    "reproduce": "Run pnp check research/submissions/keccak-f1600-tower-trace-descent-affine-zerocheck.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty adapted Anthropic's proof with AI assistance and proved the EthLib trace encoding, ambient linear query extension, composed completeness and strict threshold."
+  },
+  "limitations": "The protocol uses uniform independent challenges, a fixed binary trace and an exact terminal check. The composition theorem assumes a tail protocol satisfying the stated linearity, completeness and soundness laws. The exported identity and step rules give these laws inductively, with the scalar action restricted along each field map. The tower is specified by these constructors rather than by a list of fields. Only the binary image of the trace is used in the K matrix. The theorem gives the field size and threshold for one step, not a fixed basis or a concrete transcript. A message count is a fibre cardinality, not a serialization algorithm. No commitment scheme, zero knowledge, noninteractive transformation, sharp soundness constant or runtime bound is claimed."
+}
