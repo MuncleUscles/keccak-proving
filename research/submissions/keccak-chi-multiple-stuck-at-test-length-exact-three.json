@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact multiple stuck-at test length of the Keccak chi row is three patterns, two insufficient",
+  "claim": "For EthLib's Keccak chi (EthLib.Cryptography.Hash.Keccak.chi, bit extraction State.bit at bitIndex, anchored in the root by the pinned bit_chi row formula), take one chi row in its standard circuit form: input wires x_i, AND wires p_i = (not x_{i+1}) and x_{i+2}, output wires y_i = x_i xor p_i, indices mod 5. A multiple stuck-at fault is an arbitrary subset of the 15 wires each forced to a fixed bit, encoded by mask/value rows (mx,vx) for inputs, (mp,vp) for AND wires, (my,vy) for outputs; faulty(mx,vx,mp,vp,my,vy,x) recomputes the row with those wires forced. The root proves the exact test length is three patterns. Upper bound: the three patterns (1,0,1,0,0), (0,1,0,1,0), (1,1,0,0,1) detect every multiple stuck-at fault: if the faulty output equals chiRow on all three patterns then all three masks are zero, i.e. no wire is stuck. Lower bound: for any two patterns a,b there is a nonempty mask m of AND wires stuck at 0 that neither pattern detects (faulty output equals chiRow at both a and b), because each pattern has pRow weight at most 2 (adjacent 01 pairs on a 5-cycle), so two patterns leave an AND position with p_i = 0 in both. Hence two patterns cannot detect all multiple stuck-at faults, and in fact cannot even detect all single AND-output stuck-at-0 faults. Three patterns are therefore necessary and sufficient, with no restriction on fault multiplicity.",
+  "novelty": "First exact multiple stuck-at test-length frontier for the Keccak chi row: arbitrary subsets of all 15 standard-circuit wires stuck at arbitrary bits are all detected by three explicit patterns, and two patterns provably miss a nonempty AND-output stuck-at-0 fault. Single stuck-at test length (#779) restricts to one faulty wire on the full layer; here multiplicity is unrestricted on the row and the same length three is exact, so multiplicity costs no extra patterns. Fault checksum/identification results (#998/#1008/#1746) add syndrome bits or localize faults instead of minimizing test patterns. Collision check 2026-12-23: 'multiple stuck-at' 0 PRs, 'multiple stuck' 0, slug absent from credited/open slug lists; 'stuck-at' hits are the single-fault/checksum results distinguished here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/779",
+      "relationship": "Exact single stuck-at test length of the chi layer (three patterns); here arbitrary multiple stuck-at faults on all 15 row wires, exact length three with a two-pattern lower bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1746",
+      "relationship": "Two-bit fault checksum frontier (syndrome bits for double faults); here minimum test-pattern count for unrestricted stuck-at multiplicity, no checksum bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1008",
+      "relationship": "Single-bit fault identification in the chi layer; here fault detection by test patterns, exact pattern count, multiple faults."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2270",
+      "relationship": "AND-gate fault-injectivity dichotomy; here stuck-at faults on input, AND and output wires of the standard row circuit with exact test length."
+    }
+  ],
+  "research_direction": "Keccak chi circuit frontier: exact multiple stuck-at test length of the standard chi row circuit.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "title": "EthLib Keccak chi and bit_chi",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned chi row anchored in root.",
+        "priority_evidence": "Pinned EthLib commit; Linear anchor route used on this track."
+      }
+    ],
+    "discovery_basis": "Exact frontier: three patterns verified against all mask/value fault encodings by sequential mask forcing; lower bound by pRow weight at most 2 per pattern. Collision check 2026-12-23."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-multiple-stuck-at-test-length-exact-three.json",
+    "reproduce": "Lean 4.36.0 stub-verified (EthLib declarations verbatim) --trust=0 -DwarningAsError=true, axioms propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x60860E8468f91B06B8B668a8d9A0a00A5e0d46A6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted (Muse): target selection after collision search, Lean proof authored and stub-verified, submission prepared.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "One chi row in standard x/p/y circuit form and stuck-at faults only; no bridging, delay or transient faults, no full-layer test scheduling, and the three patterns are not claimed unique."
+}
