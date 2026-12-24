@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact read-dependency frontier for EthLib Keccak-256 absorption: lane offsets iff",
+  "claim": "Exact read-dependency frontier for Keccak-256 absorption at the pinned EthLib@212d502f entry point. For every pair of lane readers read, read' : Nat -> UInt64 and every start offset, the following are equivalent: (1) for every permutation step f : State -> Id State, every initial state S and every depth n, Internal.absorbBlocks f RATE_256 read n start S = Internal.absorbBlocks f RATE_256 read' n start S; and (2) read and read' agree at exactly the lane offsets start + RATE_256 * k + 8 * i for every block k and every rate lane i < 17. So absorption at rate 136 depends on a reader exactly at the 17 lane offsets of each 136-byte block and nowhere else: agreement there is sufficient for every step, state and depth, and every single such position is necessary, already detected by the identity step comparing depths k and k+1 from the zero state. Zero self-definitions in the statement.",
+  "novelty": "New exact iff for the read-dependency set of pinned Keccak-256 absorption: upstream EthLib proves the one-direction locality law absorbBlocks_congr_read (agreement below rate*n at multiples of 8 suffices for a fixed depth), but never states that the lane-offset positions start + 136*k + 8*i, i < 17, are exactly the positions absorption can see, that every one of them is necessary, or that indistinguishability over every step, state and depth is equivalent to agreement there and nowhere else. Dedup 2026-12-23: GitHub PR search in MuncleUscles/keccak-proving for absorbBlocks_congr_read and the slug returns 0; pnp bricks (703 keccak bricks) has 0 hits for absorbBlocks_congr_read and dependency, absorbBlocks only in the split brick PR #2833; none of the 740 research-branch submissions mentions congr-read, read-dependency or dependency. Not a parameter variant, census, readout, fiber, codec or separation result; the rate is the fixed 136-byte Keccak-256 rate and the frontier is the exact dependency set of the sponge absorbing phase.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@212d502f EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean: absorbBlocks_congr_read, absorbBlock_congr_read, absorbBlocks_add",
+      "relationship": "Pinned one-direction read-locality law and block-split law, disclosed; this candidate proves every lane-offset position is also necessary and classifies reader indistinguishability over every step, state and depth exactly, which upstream never states."
+    },
+    {
+      "reference": "Closed PR #949 / bricks PR #2833 exact EthLib Keccak absorbBlocks split frontier, MuncleUscles/keccak-proving",
+      "relationship": "Splitting a fixed reader's block fold at a seam with no extra permutation; it does not address which reader positions absorption depends on or necessity of any position."
+    },
+    {
+      "reference": "Closed PR #1881 Keccak-256 lane-input entrypoint exact law, MuncleUscles/keccak-proving",
+      "relationship": "Final-state acceptance and read/capacity/squeeze masking at the digest entrypoint; it does not classify the exact dependency set of absorbBlocks over every step and depth."
+    }
+  ],
+  "research_direction": "Tight Keccak-256 sponge indifferentiability: exact read-dependency set of the absorbing phase at the 136-byte rate",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Triple dedup 2026-12-23: 740 submissions on research branch (recursive tree, not truncated), congr-read/read-depend/dependency 0, absorb only ethlib-keccak-absorbblocks-split and keccakbits-chi-absorb-derivative; pnp bricks keccak track 703 indexed, absorbBlocks_congr_read 0, dependency 0, absorbBlocks only PR #2833 split brick; GitHub PR search via gh.py absorbBlocks_congr_read 0, slug 0, absorbBlocks read dependency only closed #1881. Pin evidence: keccak Policy v7 libraries EthLib@212d502f, VCVio@de1c84d6, QuantumFoundations@5ecbeec2, PolyFun@7f64d8b2; main four JSON re-read via gh.py 2026-12-23 and byte-identical to local config, protocol da044c0f. Module EthLib.Cryptography.Proofs.Hash.Keccak.Basic and every declaration signature read at EthLib@212d502f via GitHub API contents. Statement uses only pinned declarations, zero self-definitions, no match in statement. Triviality: one exact iff, 0 of 1 parts closed by rfl/simp/omega/decide/constructor+simp alone (tested). Core mirror with exact upstream definitions and two upstream theorems as stub axioms compiles Lean 4.36.0 exit 0, axioms propext/Quot.sound plus the two stubs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-absorb-read-dependency-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak256-absorb-read-dependency-exact-frontier.json --lean. Locally verified with Lean 4.36.0: exit 0, axioms within propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf0f6Ec128A1a6d824D5640972f292e99AbA91EDf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI agent working for the contributor chose the target after triple dedup (credited slugs, bricks index, open+merged PR titles/theorem names), stated the exact frontier, wrote the plain-Lean proof, and verified it locally with Lean 4.36.0 including the axiom check. No credited dependency bundles are reused."
+  },
+  "limitations": "Dependency classification for the abstract lane reader of absorbBlocks at the fixed Keccak-256 rate only: no claim about digest equality for a fixed permutation step alone, collision resistance or indifferentiability advantage; necessity is quantified over every step, state and depth, witnessed by the identity step at depths k and k+1. Pinned wrapper not compiled locally (no EthLib/Mathlib checkout); core mirror with exact upstream definitions and theorem signatures as stub axioms verified with Lean 4.36.0. Hosted preflight must confirm wrapper names before signing/submitting; slot claim must refresh dedup and policy first. Merit risk medium-high: sufficiency is the pinned congr-read law, so novelty rests on exact necessity of every lane-offset position, disclosed in prior_art."
+}
