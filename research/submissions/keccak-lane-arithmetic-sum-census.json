@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Lane arithmetic sum census of EthLib Keccak: pi/iota/complement exact, theta/chi bounds, absorbBlock (formal)",
+  "claim": "Theorem Contribution.keccak_lane_arithmetic_sum_census over the pinned EthLib declarations pi, iota, theta, chi, rho, lambda, round, RC, laneIndex, State.get, State.zero, rotl and Internal.absorbBlock, imports listed in the artifact, no import line in source. laneSum A is the sum of the 25 lane values A.a0.toNat + ... + A.a24.toNat (grouped by rows via sum5), compState complements every lane, xorState is lane-wise xor, thetaCorr A is five times the sum of the five theta correction words, chiAndSum A is the sum of the 25 chi AND terms, and absorbSum136 spells out the absorbed rate-136 lane sum (source definitions). Twelve parts: pi preserves laneSum exactly; iota adjusts it exactly by -A.a0.toNat + (A.a0 xor RC).toNat; complement is exact, laneSum (compState A) = 25 * (~~~0).toNat - laneSum A; laneSum A <= 25 * (~~~0).toNat; laneSum A = 0 iff A = State.zero; lane-wise xor is subadditive, laneSum (xorState A B) <= laneSum A + laneSum B; theta is two-sided bounded by thetaCorr A in both directions; chi is two-sided bounded by chiAndSum A in both directions; absorbBlock at rate 136 has laneSum exactly absorbSum136 (capacity lanes untouched, rate lanes xored with the read block); and rho, lambda and round each strictly increase laneSum on some state and strictly decrease it on some state (explicit witnesses), so none of them preserves or monotone-bounds the arithmetic lane sum.",
+  "novelty": "Three-gate dedup 2026-12-24: GitHub org:MuncleUscles open+closed+merged PR search: theorem name 0, 'laneSum keccak' 0, slug-token 'lane-arithmetic-sum keccak' 0, 'lane-sum keccak pi iota theta' 1 hit closed #1155 round parity laws (bit parity, different statement), 'arithmetic sum lanes keccak' hits are theta carry-free lane identity (closed #3257) and rho offset/rust-model work, different statements; local candidate-bank/scoreboard grep laneSum/thetaCorr/chiAndSum/absorbSum136 0. Adjacent credited/open/closed work covers parity laws, popcount/weight spectra, zero-lane support and sector censuses; none states the arithmetic lane-sum census: exact pi/iota/complement transport, max and zero classification, xor subadditivity, two-sided theta/chi correction bounds, exact absorbBlock lane sum, or strict increase/decrease witnesses for rho/lambda/round. Credited/brick ledger distinction: arithmetic lane-sum is a different family from every credited brick and from the sector-census/defect/lattice/unchecked-aliasing/zero-lane families in judging or banked.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1155",
+      "relationship": "Closed round parity laws (bit parity of theta/chi/iota). This candidate sums full lane values arithmetically, with exact transport and two-sided correction bounds; different quantity and statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3257",
+      "relationship": "Closed theta lane integer-sum iff pairwise carry-free (single lane). This candidate is a whole-state lane-sum census across pi/iota/complement/xor/theta/chi/absorbBlock/rho/lambda/round; no carry-free iff restated."
+    }
+  ],
+  "research_direction": "EthLib Keccak arithmetic lane-sum transport and correction bounds",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-24 all-repo GitHub PR search (open+closed+merged) as in novelty; local candidate-bank/scoreboard grep 0; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Keccak.lean theta/rho/pi/chi/iota/round and Internal.absorbBlock/blockLane, State.lean laneIndex/State.get, Rounds.lean lambda; observed that the arithmetic sum of lane values is preserved by the lane permutation pi, adjusted exactly by iota's single-lane xor, complemented exactly because v.toNat + (~~~v).toNat = (~~~0).toNat, and subadditive under lane-wise xor because a.toNat + b.toNat = (a xor b).toNat + 2 * (a &&& b).toNat (proved by strong induction on the binary expansion); theta and chi each xor every lane with a known correction word (theta D[x], chi AND term), so the same xor inequality bounds laneSum in both directions by five times the correction-word sum and by the AND-term sum respectively; absorbBlock at rate 136 xors exactly lanes 0-16 with the read block and leaves capacity lanes 17-24, giving the exact absorbSum136 formula; and rho rotations move a high bit to a low position or a low bit high, so rho/lambda/round strictly decrease laneSum on a single high-bit lane and strictly increase it on small-lane states; then formalized the census in core Lean, grouped by rows (sum5) so every omega step stays small."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lane-arithmetic-sum-census.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Hash.Keccak.State', 'EthLib.Cryptography.Hash.Keccak.Rounds'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext, Classical.choice, Quot.sound (verified 2026-12-24 against exact pinned replica of Bytes/Keccak/State/Steps/Rounds fetched at the pin with module headers stripped, core Lean only, no Mathlib, empty stderr, pp.all root type 6798B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib Keccak declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Root uses source definitions sum5/laneSum/compState/xorState/colParity/thetaCorr/chiAndRow/chiAndSum/absorbSum136 (gate WARN for root self-def, as in prior sector candidates; they only spell out the sum/correction/absorb formulas and keep pp.all root type at 6798B). Source 25153B (gate WARN above 12KB, below the 30000B cap). Claim-day three-gate re-sweep and hosted true EthLib recompile required; local compile is against an exact pinned replica. Merit risk: parity/popcount/weight neighbours are active; differentiation is exact arithmetic transport and two-sided correction bounds across all step mappings plus absorbBlock. Triviality per root part: no part is closable by a fixed decide/simp/rfl tactic alone (0 of 12); nine parts are universal formulas/bounds/iff and three are existential witness pairs needing the exhibited states."
+}
