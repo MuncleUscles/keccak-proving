@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact online buffer of EthLib Keccak pi: twenty lane bits must be held, twenty suffice",
+  "research_direction": "One-pass online memory for the Keccak pi lane permutation read and emitted in lane order",
+  "claim": "A.result: read the 25 lane bits of one Keccak plane in lane order 0..24 and emit the pi output bits in output order, output j being input piSource j for the pinned EthLib piSource. An online algorithm has a fixed state type, updates state and emits a list of bits at each arriving lane, must have emitted exactly the first four outputs (sources 0, 6, 12, 18) after the first 24 lanes arrive, and must emit all 25 outputs in order by the end (a final flush from the last state is allowed). The buffered set B at that cut is the 20 lanes 1,2,3,4,5,7,8,9,10,11,13,14,15,16,17,19,20,21,22,23 (the arrived lanes whose piTarget position is at least 4), and every bit of B is essential to the output. Twenty state bits suffice (store B, emit sources 0,6,12,18 on arrival, emit the remaining 21 outputs when lane 24 arrives), and no online algorithm with fewer than 2^20 states exists: inputs supported on B give 2^20 pairwise distinguishable cut states, since the first four emitted bits and the last arriving bit are then fixed while the remaining outputs recover all of B.",
+  "novelty": "First online-buffer/streaming-state result for the Keccak pi lane permutation in keccak-proving: GitHub search in the track for 'pi streaming', 'pi online buffer', 'online permutation' and 'streaming pi lane' returns no pi streaming claim (the streaming hits are Hasher256 absorb, chi gate-triple packing and full 24-round state). The core object is the pinned piSource/piTarget lane permutation itself, not theta (whose correction-vector claim #3904 was merit-rejected and whose column LUT6 #3751 credited) and not chi. The exact phenomenon is the sharp cut: after 24 of 25 lanes, only 4 outputs are emittable and the other 20 arrived bits are all still needed, so online pi needs a 20-lane buffer, nearly the whole plane, despite pi being pure wiring offline.",
+  "limitations": "One plane (one bit per lane; lane values scale the buffer to 20 lanes), lanes arriving in index order 0..24 and outputs emitted in index order, deterministic exact online algorithms with a fixed state type and the stated emission deadline at the 24-lane cut (first four outputs due, remaining outputs after the last lane). Other arrival/emission orders (where the buffer can be much smaller), randomized or approximate streaming, multi-plane state, and the rho/theta/chi/iota steps are not priced. The lower bound is a fooling-set argument at the critical cut; the content is identifying that cut, the exact buffered set, and the matching 20-bit construction.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #3904 ethlib-keccak-theta-correction-additive-xor-exact (same account, closed unmerged, merit-rejected 0 points): exact additive XOR complexity of the theta correction vector",
+      "relationship": "Disclosed as required: #3904 priced theta correction bits in the XOR-gate model and was merit-rejected. This claim changes both core object (pinned pi lane permutation, no theta, no parities) and model (online one-pass buffer state, no gates), per the family rule after a merit rejection."
+    },
+    {
+      "reference": "keccak-proving PR #3751 ethlib-keccak-theta-column-lut6-exact (same account, merged and credited 150 points): exact LUT6 frontier of one theta column",
+      "relationship": "Disclosed and distinguished: credited theta-column result in the FPGA LUT6 model. This claim is about pi wiring memory online; no theta output, no LUTs, and the lower bound is a cut fooling set rather than LUT counting."
+    },
+    {
+      "reference": "keccak-proving PR #3741 exact order 24 of the Keccak pi lane permutation: one 24-cycle, lane (0,0) fixed (closed unmerged)",
+      "relationship": "Nearest pi-core prior art, disclosed: that result prices the cycle structure/order of piTarget. This claim prices online buffer state in lane arrival/emission order; the 20-lane cut phenomenon is not implied by the cycle structure, and no order or cycle claim is made here."
+    },
+    {
+      "reference": "keccak-proving PR #1121 Keccak pi needs exactly 23 lane swaps (closed unmerged) and PR #1737 exact asymmetric hop cost of pi on a five-row ring (closed unmerged)",
+      "relationship": "Disclosed pi routing prior art: swap count and ring hop cost are offline routing models. This claim is the one-pass online memory model with an emission deadline; neither swaps nor hops are priced, and the exact 20-bit state bound does not follow from either."
+    },
+    {
+      "reference": "keccak-proving PR #3710 exact streaming-memory frontier for Keccak chi gate-triple packing (closed unmerged) and PR #3089 exact one-pass streaming memory of 24-round Keccak-f[1600] (closed unmerged)",
+      "relationship": "Nearest streaming-model prior art, disclosed: chi packing state and full-permutation state. This claim isolates the pi step alone in lane order and finds the sharp 20-of-25 buffer at the 24-lane cut; no chi gates and no rounds are involved."
+    },
+    {
+      "reference": "keccak-proving PR #3732 exact in-place ancilla frontier of EthLib Keccak rho/pi (closed unmerged)",
+      "relationship": "Disclosed and distinguished: in-place ancilla counts for permuting lanes in place. Online streaming buffer with ordered arrival/emission is a different resource; the construction here is not in-place and the lower bound is state distinguishability at a cut, not ancilla count."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-pi-online-buffer-exact.json",
+    "reproduce": "Local: proof_gate assembled compile (import Init + artifact imports + namespace wrapper + source + #print axioms) with lean --trust=0 under Lean 4.36.0; see PREFLIGHT.md in the staged directory for the measured canonical/triviality values."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF889F289cC2C045eD67494D0A994641c820af381",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Muse (Muse Spark 1.3) identified the online-buffer gap for the pi lane permutation by GitHub dedup after the theta correction claim #3904 was merit-rejected (changing core object away from theta/chi per the family rule), computed the exact 20-lane buffered set at the 24-lane cut, and proved the matching construction and 2^20 state lower bound in Lean 4.36.0."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Gap found 2026-12-24 while refilling the keccak slot after PR #3904 (theta correction additive XOR) was merit-rejected: the staged theta-row reserve shared the theta core and was voided under the family rule, so a non-theta/non-chi core was scanned. pi/rho/iota/pad exact-spec forms are saturated (pi order #3741, swaps #1121, hop cost #1737, in-place ancilla #3732, all closed unmerged), but 'pi streaming'/'pi online buffer'/'online permutation' searches return no online-memory claim for pi, and the 24-lane cut buffer is exactly 20 lanes.",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "title": "EthLib Cryptography.Hash.Keccak.Steps: piTarget and piSource",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Hash/Keccak/Steps.lean",
+        "relationship": "Pinned EthLib piSource defines the output order priced here (output j is input piSource j) and piTarget characterizes the buffered set B; no online-buffer result there.",
+        "priority_evidence": "piSource i = lane ((x + 3y) mod 5, x) for i = (x,y), FIPS 202 section 3.2.3; piTarget i = lane (y, (2x + 3y) mod 5)."
+      },
+      {
+        "authors": [
+          "NIST"
+        ],
+        "title": "FIPS 202: SHA-3 Standard, section 3.2.3 (pi step mapping)",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Standard definition of the pi lane permutation whose online buffer is priced; the standard gives no streaming-memory frontier.",
+        "priority_evidence": "FIPS 202 Algorithm 3: A'[x,y] = A[(x+3y) mod 5, x] for all (x,y)."
+      }
+    ]
+  }
+}
