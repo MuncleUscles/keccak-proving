@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact last-block lane-XOR transport frontier for EthLib Keccak-256 absorption: transport iff lane offset in last block",
+  "claim": "Exact last-block lane-XOR transport frontier for Keccak-256 at the pinned EthLib@212d502f entry point. For every message length len and byte offset p, the following are equivalent: (1) for every permutation step f : State -> Id State, every lane reader read : Nat -> UInt64 and every word v, XORing v into the reader at p transports unchanged through absorption to the state before the last permutation, i.e. Internal.stateBeforeLastPermutation f RATE_256 len (fun q => if q = p then read q ^^^ v else read q) = (fun S => S.xorLane (p % RATE_256 / 8) v) <$> Internal.stateBeforeLastPermutation f RATE_256 len read; and (2) 8 divides p and p / RATE_256 = len / RATE_256, i.e. p is a lane offset inside the last 136-byte block. So a single-lane XOR differential reaches the pre-last-permutation state as exactly that lane XOR iff it sits in the last block: earlier-block differentials pass through a permutation call and can be annihilated, and non-lane or past-the-end offsets are invisible to absorption while the transported form would move a lane. Zero self-definitions in the statement.",
+  "novelty": "New exact iff for single-lane XOR differential transport through Keccak-256 absorption: upstream EthLib proves the one-direction last-block law stateBeforeLastPermutation_xorLane (a lane XOR in the last block reaches the state before the last permutation unchanged), but never states that the last-block lane condition is also necessary, that an earlier-block lane differential does not transport (it passes through a permutation call), or that non-lane and past-the-end offsets cannot satisfy the transport equation. This is a differential-propagation boundary, distinct from the credited absorb read-dependency frontier #4084, which classifies which reader positions absorption sees at all rather than where a differential survives unchanged. Dedup 2026-12-25: GitHub PR search in MuncleUscles/keccak-proving for stateBeforeLastPermutation_xorLane returns 0 and no open PR mentions xorLane or stateBeforeLastPermutation; pnp bricks (781 keccak bricks) has 0 hits for both stateBeforeLastPermutation names; none of the 824 research-branch submissions mentions xorlane, last-block or statebefore. Not a parameter variant, census, readout, fiber, codec or separation result; the rate is the fixed 136-byte Keccak-256 rate and the frontier is the exact transport set of the absorbing phase.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@212d502f EthLib/Cryptography/Proofs/Hash/Keccak/LastBlock.lean: stateBeforeLastPermutation_xorLane; EthLib/Cryptography/Proofs/Hash/Keccak/State.lean: State.get_xorLane",
+      "relationship": "Pinned one-direction last-block transport law and lane-read law, disclosed; this candidate proves both hypotheses (lane offset, last block) are also necessary over every step, reader and word, which upstream never states."
+    },
+    {
+      "reference": "Credited PR #4084 keccak256-absorb-read-dependency-exact-frontier, MuncleUscles/keccak-proving (own account, 475 points)",
+      "relationship": "Classifies exactly which reader lane offsets absorbBlocks depends on; it does not address differential transport to the pre-last-permutation state, the last-block boundary, or annihilation of earlier-block differentials by a permutation call."
+    },
+    {
+      "reference": "Closed PR #3735 xorLane/xorBlockByte absorb-gate frontier and closed PR #2730 State.xorLane sequential composition, MuncleUscles/keccak-proving",
+      "relationship": "Algebra of xorLane/xorBlockByte as state operations in isolation; neither involves stateBeforeLastPermutation, message length, or the last-block transport boundary."
+    },
+    {
+      "reference": "Closed PR #2423 cross-rate pre-permutation frontier and closed PR #1523 stateBeforeLastPermutation checkpoint bundle, MuncleUscles/keccak-proving",
+      "relationship": "Rate-136/72 state comparison and checkpoint decomposition of the same entry point; neither classifies where a single-lane XOR differential transports unchanged."
+    }
+  ],
+  "research_direction": "Tight Keccak-256 sponge indifferentiability: exact differential transport boundary of the absorbing phase at the 136-byte rate",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Triple dedup 2026-12-25: 824 credited submissions on research branch bf6c78ee (recursive tree, not truncated), xorlane/xor-lane/last-block/lastblock/statebefore slug hits 0 (absorb-read only own credited keccak256-absorb-read-dependency-exact-frontier #4084); pnp bricks keccak track 781 indexed, stateBeforeLastPermutation_xorLane 0, stateBeforeLastPermutation 0, xorLane 1 unrelated chi brick pr-3622; GitHub PR search via gh.py: stateBeforeLastPermutation_xorLane 0, open xorLane 0, open stateBeforeLastPermutation 0, merged xorLane only #3293 iota-through-lambda. Pin evidence: keccak Policy v7 libraries EthLib@212d502f, VCVio@de1c84d6, QuantumFoundations@5ecbeec2, PolyFun@7f64d8b2, protocol da044c0f, policy cd01845e; modules EthLib.Cryptography.Proofs.Hash.Keccak.LastBlock and EthLib.Cryptography.Proofs.Hash.Keccak.State and every declaration signature read at EthLib@212d502f via GitHub API contents. Statement uses only pinned declarations, zero self-definitions, no match in statement. Triviality: one exact iff, 0 of 1 parts closed by rfl/simp/omega/decide/constructor+simp alone (tested, each exit 1). Core mirror with exact upstream definitions and two upstream theorems as stub axioms compiles Lean 4.36.0 exit 0, axioms propext/Quot.sound plus the two stubs; exact-form assembly (stub imports + namespace + stripped source) also exit 0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-lastblock-lane-xor-transport-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak256-lastblock-lane-xor-transport-exact-frontier.json --lean. Locally verified with Lean 4.36.0: exit 0, axioms within propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf0f6Ec128A1a6d824D5640972f292e99AbA91EDf",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI agent working for the contributor chose the target after triple dedup (credited slugs, bricks index, open+merged PR titles/theorem names), stated the exact frontier, wrote the plain-Lean proof, and verified it locally with Lean 4.36.0 including the axiom check. No credited dependency bundles are reused."
+  },
+  "limitations": "Transport classification for a single-lane XOR differential at the fixed Keccak-256 rate only, quantified over every step, reader and word: no claim about the fixed Keccak-f permutation alone, multi-lane differentials, digest equality, collision resistance or indifferentiability advantage. Necessity is witnessed by the constant-zero step with zero reader and v = 1. Pinned wrapper not compiled locally (no EthLib checkout); core mirror with exact upstream definitions and theorem signatures as stub axioms verified with Lean 4.36.0. Hosted preflight must confirm wrapper names before signing/submitting; slot claim must refresh dedup and policy first. Merit risk medium: sufficiency is the pinned stateBeforeLastPermutation_xorLane law, so novelty rests on the exact boundary (both hypotheses sharp, earlier-block and invisible offsets excluded), disclosed in prior_art."
+}
