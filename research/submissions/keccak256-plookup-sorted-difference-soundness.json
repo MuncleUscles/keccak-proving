@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Plookup sorted-difference grand-product soundness, zero characteristic overflow, and multi-block EthLib keccak256 lookup arithmetization",
+  "claim": "SortedLookup.result works over every finite field K with decidable equality. Write q for its size, p for its characteristic, n for the query count and D = d+1 for the table length. The left list of pairs consists of n query loops followed by the d consecutive table pairs. The right list comes from n+D proposed entries. Each pair (x,y) contributes gamma*(1+beta)+x+beta*y, so a query loop contributes (1+beta)*(gamma+x). The formal products in K[beta][gamma] agree exactly when the pair multisets agree. If every right factor is nonzero, a running product with both endpoints one forces every accumulator entry nonzero and gives evaluated equality. Conversely evaluated equality then admits such an accumulator. For D at least two, formal equality forces membership, and membership gives a list with formal equality and agreement at all challenges. A missing value allows at most (2*(n+D)-3)*q passing pairs for any fixed list. For tuples of width m, compression uses powers of alpha starting at zero. Membership gives the same completeness for each alpha. For a missing tuple, even a list chosen as a function of alpha passes at most (D*max(m-1,0)+2*(n+D)-3)*q^2 triples. A singleton table [0] admits query 1 with list [1,1]. At n = D = 2 the all-zero inputs and list give a valid accumulator with nonzero right factors at beta = 0 and gamma = 1. For D = 2 and a single absent query, beta = -1 admits an accumulator with both products zero for every gamma. For any two-entry table and absent v, p copies of v preclude formal equality for every list. At p = 2 and q = 8 strictly fewer than q^2 challenge pairs pass. The theorem supplies an element outside zero and one for q at least three.\n\nA single injective 44-row table in K^8 uses two tag bits for five-bit parity, chi and XOR. The wiring has 1088 absorption queries and 24 rounds of 320 parity, 320 correction, 1600 theta update, 1600 chi and 64 iota queries. This gives 94784*B rows for B = EthLib blockCount at the Keccak-256 rate. For each ByteArray an honest field trace gives the EthLib digest, table membership and compressed completeness. Wiring alone admits a wrong digest for every message. Table membership forces the correct digest. For any different digest, a wired trace passes at most (189568*B+393)*q^2 triples against any list strategy depending on alpha. The empty message and 136 zero bytes have honest witnesses with 94784 and 189568 queries.\n\nThe theorem proves primality of 2130706433 and existence of fields of sizes 2130706433^5, 2^146 and 8 with the corresponding characteristics. For one block the bound is below 2^-137 but above 2^-138 over KoalaBear^5. The bound is at most 2^-128 exactly from extension degree five over KoalaBear and degree 146 over the binary field. Over KoalaBear^5 the same criterion holds exactly through 680 blocks.",
+  "novelty": "Polynomial roots recover pair multiplicities as natural numbers. With at least one table edge, a single walk cannot also visit a disjoint loop at an absent query. This removes the multiplicity limit of the cited LogUp argument and the timestamp condition of the offline memory argument. The 44-row construction trades more queries per block than the 48-row memory table for four fewer static rows and an error count that also applies in characteristic two.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Defines the bit coordinates, rotations, round constants, ordered rounds, sponge and byte readout used in the wiring proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsPermutation.lean",
+      "relationship": "Connects the bit permutation to EthLib keccakF and verifies the rotation offsets and round constant bits against the lane implementation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean",
+      "relationship": "The proof uses padded_blockCount_eq, paddedBlock_eq and keccak256_eq to identify the byte digest."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/e2911fe4fcda6a905574d8212a695a4448ec503f/research/submissions/keccak256-sparse-base-logup-frontier.json",
+      "relationship": "Studies sparse-base LogUp and the characteristic limit on multiplicities. Here a pair multiset identity works without that limit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/4060bba22fa49573fc926ff9c52ae62837d0d6f0/research/submissions/keccak256-lasso-offline-memory-frontier.json",
+      "relationship": "Uses 48 static rows and 84480 queries per block with read timestamps. Here the sorted list replaces the timestamps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/8add5ebd7d5d70e0ba4b9da91f9f8a5471a63fa1/research/submissions/keccak256-hyperplonk-productcheck-lfsr-frontier.json",
+      "relationship": "Analyzes product and permutation checks and a degree-three Keccak circuit. Here the factors encode adjacent values and the circuit uses only table queries and wiring."
+    }
+  ],
+  "research_direction": "Keccak proving cost and interactive lookup checks for arbitrary-length Ethereum Keccak-256 messages.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I investigated whether checking an ordered walk rather than summing multiplicities would let a small Keccak table work over binary extensions. I combined the standard sorted-difference idea with a rescaling proof in a polynomial ring, a constructive duplicate-vertex argument, two coefficient bounds and a field-valued trace that follows the pinned EthLib bit model. The proof is independent of the cited submissions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-plookup-sorted-difference-soundness.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-plookup-sorted-difference-soundness.json --lean with the pinned Policy v7 configuration and Lean 4.36.0 image. The exported theorem is SortedLookup.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty designed the tagged lookup wiring and formalized the product, counting, extraction and field-size proofs in Lean with AI assistance."
+  },
+  "limitations": "The bounds count equality tests with a fixed wired witness before alpha and a sorted list fixed before beta and gamma. They translate to error bounds for independent uniform challenges. They need not be informative for small fields. The accumulator equivalence requires nonzero right factors. Completeness at all challenges concerns product equality, not division at zeros. The field thresholds concern the proved upper bound, not an optimal error rate. The theorem does not implement commitments, zero knowledge or Fiat-Shamir, and does not claim an optimal table size or a runtime improvement."
+}
