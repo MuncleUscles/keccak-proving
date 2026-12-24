@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Cached quotient lookup soundness for EthLib Keccak-256 with 19,432 queries per padded block",
+  "claim": "For every byte string, a fixed lookup circuit checks the full EthLib Keccak-256 computation. Let B count its padded blocks. In characteristic above 255, the construction packs bytes injectively and uses one table of 131,072 positions with 69,632 distinct rows. The two first-column fibers contain 65,536 and 4,096 distinct rows. The circuit admits a schedule of 19,432 B queries before domain padding.\n\nFor any n >= 19,432 B the schedule fixes the wire indices before the message. Pins fix the constants and all 1,088 B padded input bits. An honest assignment satisfies every lookup, uses at most 19,432 B distinct rows and yields the EthLib digest. Another pinned assignment yields a different digest. For every pinned assignment, membership forces the full 1,600-bit final state and the digest. The bound below applies directly when the digest read from the wires differs from EthLib keccak256.\n\nOver a finite field F, take primitive roots of orders N and n with N nonzero in F and 0 < n < ringChar F. Compress five columns with powers 0 through 4 of a. Write I for interpolation on successive powers of a primitive root w of order k. Below degree k the subgroup sum is k times evaluation at zero. The cache entries q_i = (I(t) - t_i)/(X - w^i) have natural degree at most max(k - 2, 0). Compression commutes with caching. If y_i(t_i + b) = m_i, then I(y)(I(t) + b) - I(m) equals (X^k - 1) Q, where Q sums w^i y_i q_i / k over nonzero y_i.\n\nFor N table positions, D distinct table rows and n queries, membership gives one m before any challenge. For every non-pole a,b the explicit cached Q gives exact table and query checks with a matching weighted sum at zero. Both m and the table vector y have support at most the number of distinct queries. For a missing row, any set of passing triples has size at most (5D + n - 1 + 2(max(N,n) - 1)) |F|^2.\n\nFor prime p = 2,130,706,433, the proof constructs a field K of order p^5 and characteristic p. Its multiplicative order has 2-adicity 24, with primitive roots through order 2^24. For the empty message at n = 32,768 the numerator is 643,069. The inequality 643,069 times 2^128 <= p^j holds exactly for j >= 5. For 136 zero bytes at n = 65,536 the numerator is 675,837. At n = 2^24 it is 50,679,805. All three meet the bound at degree five. The exact block ceilings are 863 for this largest radix-two domain and 109,649 for the raw count below p.",
+  "novelty": "The proof construction uses two tagged truth tables. The 65,536 XOR8 rows compute x XOR y on bytes. The 4,096 chi4 rows compute x XOR ((NOT y) AND z) on four-bit words. Bit wiring handles rotations, permutations and nibble selection. The construction uses 136 + 24 * (400 + 400 + 4) queries per padded block. Absorption uses 136 queries. Each round uses 400 for theta, 400 for chi and 4 for iota.\n\nThe cache separates table preprocessing from the choice of compression. The honest prover needs only one representative table index per distinct query. Repeating queries to fill a domain does not increase this support bound. For soundness, multiplicities may depend on a. The four polynomials may depend on a and b, but not on the final evaluation point c. Separating one missing row costs at most 4D compression values. Clearing one factor per distinct compressed value costs at most D + n - 1 shifts. One nonzero residual covers all remaining passing points, so the final term uses the larger of the two degree bounds rather than their sum.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2022/1763",
+      "relationship": "Eagen, Fiore and Gabizon introduced cached quotients for lookup arguments in cq: Cached quotients for fast lookups. This proof bounds the number of challenge triples that accept an incorrect EthLib Keccak-256 digest. It does not model polynomial commitments."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Defines the executable hash, rate, digest length and padded block count."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Defines the bit states, steps, padding and squeeze used to prove the circuit correct."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean",
+      "relationship": "Relates the padded block count and bit sponge to the executable hash. The proof uses this equality after recovering the witness state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/e2911fe4fcda6a905574d8212a695a4448ec503f/research/submissions/keccak256-sparse-base-logup-frontier.json",
+      "relationship": "Sparse-base LogUp uses two challenges and a different table. Here multiplicities can depend on compression and the third challenge checks subgroup quotient residuals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/4060bba22fa49573fc926ff9c52ae62837d0d6f0/research/submissions/keccak256-lasso-offline-memory-frontier.json",
+      "relationship": "The earlier lookup circuit uses memory timestamps. This construction uses byte XOR and four-bit chi with shared Boolean wires and no timestamps."
+    }
+  ],
+  "research_direction": "Keccak lookup proving with preprocessed polynomial quotients",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The cached quotient method comes from Eagen, Fiore and Gabizon. I derived the sparse identity from the derivative of the subgroup nodal polynomial and combined distinct-pole counting with a fixed Keccak circuit. I did not adapt an external Lean proof or a credited bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-cached-quotient-lookup-soundness.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-cached-quotient-lookup-soundness.json --lean with the pinned policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the standalone argument, circuit and Lean proofs with AI assistance."
+  },
+  "limitations": "The theorem gives an existence proof, not an executable prover or a benchmark. It specifies the tag counts and wiring guarantees, not a unique table layout or a lower bound on queries. It assumes Boolean values, shared indices, fixed pins and the specified squeeze. The count excludes bit routing and table preprocessing. Support counts indexed terms, not necessarily nonzero polynomials. The verifier rejects poles. At size k it requires witness degree below k and a zero quotient or quotient degree plus two at most k. It compares the weighted evaluations at zero and tests both residuals at c, with numerator I(m) on the table side and one on the query side. The probability interpretation assumes fixed rows and independent uniform challenges without resampling poles. The theorem does not cover commitments or a noninteractive transform."
+}
