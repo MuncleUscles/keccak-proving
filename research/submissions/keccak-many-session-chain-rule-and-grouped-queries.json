@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Adaptive one-bit masking and grouped query soundness for all 24 EthLib Keccak rounds",
+  "research_direction": "Multi-session hiding and correlated polynomial checks for EthLib Keccak round-bit tables",
+  "claim": "KeccakSessions.result indexes 24 groups of 25 × 64 post-round bits. Each state is iota(chi(lambda)) on the preceding EthLib rounds prefix. It equals the next prefix and the last state is keccakF. The readout is State.bit on these states. Tables from distinct inputs agree at no more than 38,376 of the 38,400 positions.\n\nFor one session or a finite family of sessions, each tape space is finite with real weights. Equality of weighted transcript sums against every real test on each full challenge list lifts to any number of adaptive moves. Lists are latest first and the transcript includes the initial response. Validity includes the empty history and each valid list extends to a full one. Invalid moves leave the view unchanged. The many-session law uses product weights and an interleaving scheduler observing all views. A responder starts at false and answers a position with a fair bit XOR the selected table bit. For any two tables this gives equality on length-one lists. For n pairs of EthLib inputs and independent masks, the two joint views have equal expectations for every test under a one-answer cap per session.\n\nFor the Boolean table b AND c the result includes one-answer equality, lack of two-answer equality and two-move tests with expectations 1 and 0 for one session and for two sharing a mask. For any distinct a,b the two-session test with a shared mask can also attain expectations 1 and 0 on input pairs (a,a) and (a,b).\n\nFor uniform independent draws the product law gives probability p = (|S| / |G × Pt|)^t of all t pairs lying in S. Fixing groups with multiplicities q gives at most p times the product over g of (|G| q(g) / t)^q(g), and at most p for equal allocations. Both bounds apply to agreement with any proposed Keccak bit table. There exists a schedule with six draws per round for which every input has a comparison table with 19200 agreements and acceptance probability 2^(-144).\n\nTake n distinct field points x(t) and curves w(t) of degree at most el. Index Q by triples (j,i,k) with j ≤ B, i < μ A minus D j and k < H+1 minus el j. If the number of triples exceeds n times the sum of (μ minus b)(H+1 minus el b) over b < μ, there is one nonzero coefficient array Q for all z and all polynomials P of degree at most D. Agreement P(x(t)) = w(t)(z) at A or more points forces Q(X,z,P) = 0 with monomials X^i z^k P^j. The result checks this strict count, D B ≤ μ A and el max(B,μ) ≤ H for ten source certificates and for (n,D,A,el,μ,B,H) = (38400,1599,19200,1,1,2,4).",
+  "novelty": "Anthropic's Lean formalization in ManySessionChainRule.lean supplies the adaptive chain rules, Boolean examples, interpolation argument and ten counts. GroupedPoints.lean supplies the grouped AM-GM inequality. This extension uses the same EthLib position space for the response and the agreement event. Cancelling the iota bit and applying bit extensionality, chi and linear-step injectivity and prefix injectivity gives at least one disagreement per round for distinct inputs. The proof of the independence witness uses a differing keccakF output bit in the final round.\n\nThe proof enumerates Fin 24 × Fin 6 and constructs a table keeping the first 800 bits of each round and complementing the rest. It attains the uniform comparison bound. The additional interpolation certificate matches this table size and half-agreement threshold. It has 214410 coefficients against 192000 constraints. A cubic summation identity evaluates the counts without enumerating all terms.",
+  "limitations": "The session result concerns deterministic adaptive schedulers, finite tapes and real tests. General weights need not be probabilities. The Keccak specialization fixes the input pairs and samples only the masks. It gives one masked bit per session, not zero knowledge for a complete proof system. Two sessions can use State.zero and State.ofFn with every lane one. A schedule can query each once.\n\nQuery schedules and agreement sets are fixed before sampling independent points with replacement. Empty spaces use total real division. The direct bit comparison uses a reference trace. The half-agreement table need not itself be a valid execution. The 144-bit example concerns half agreement, not every incorrect trace. Interpolation is a separate field theorem and numerical certificate, not a joint transcript protocol. A vanishing identity alone does not certify correctness. All count formulas use truncated natural subtraction. For example, over the rationals map (r,j) to 1600r+j. At z = 0 one of the constant polynomials 0 and 1 agrees on at least half the bits. This is an algebraic and sampling result, not a commitment construction or a measured cost reduction.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-many-session-chain-rule-and-grouped-queries.json",
+    "reproduce": "pnp check research/submissions/keccak-many-session-chain-rule-and-grouped-queries.json --lean"
+  },
+  "dependencies": [],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/deal-leave-batching",
+        "title": "ManySessionChainRule.lean",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Adapted the Lean proofs of one, many, the masking witnesses, vanishing_exists and certificates under CC0-1.0. The extension uses EthLib readouts and adds a count for the Keccak table size.",
+        "priority_evidence": "The pinned file contains SessionHybrids and VanishingCurves at a9d52cd52f439085d5bcb306a8c318cd258878e9."
+      },
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/folded-row-per-level/RowLevels",
+        "title": "GroupedPoints.lean",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Adapted the Lean proof of grouped_points_bound under CC0-1.0 and supplied a finite product probability proof, equal-allocation comparison and Keccak round specialization.",
+        "priority_evidence": "The pinned file states and proves FoldedRowStep.grouped_points_bound at a9d52cd52f439085d5bcb306a8c318cd258878e9."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography",
+        "title": "EthLib Keccak definitions and round proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Imported the Keccak bit and round semantics, bit extensionality, prefix and permutation injectivity, and the keccakF rounds equation.",
+        "priority_evidence": "The KP verifier pins EthLib at 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Compared both pinned Lean sources with the EthLib round, state and bit results. The new statements use the same post-round locations for masking and sampling. The additional count uses the number of these positions."
+  },
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/deal-leave-batching",
+      "relationship": "Anthropic's Lean formalization in ManySessionChainRule.lean proves the single and interleaved session laws, the Boolean masking examples and the vanishing interpolation theorem with ten certificates."
+    },
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/folded-row-per-level/RowLevels",
+      "relationship": "Anthropic's Lean formalization in GroupedPoints.lean proves the independent grouped-point bound with the multiplicity factor."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography",
+      "relationship": "Hash/Keccak.lean and Proofs/Hash/Keccak files Linear.lean, Rounds.lean, Permutation.lean and State.lean provide the permutation, bit equations and injectivity results."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty adapted the cited Anthropic proofs and formalized the EthLib session, grouped sampling and correlated interpolation results with AI assistance."
+  }
+}
