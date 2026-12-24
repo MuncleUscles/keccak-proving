@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three-round Keccak slide-defect census: round-constant transitions force 851 and 873 bits (formal)",
+  "claim": "Exact slide-defect census for three consecutive Keccak-f[1600] rounds in the pinned EthLib bit model (EthLib.Cryptography.Models.KeccakBits.round), at the only two round-constant transitions where sliding by one round injects a single-bit defect. For rounds 8,9,10 versus the slid rounds 9,10,11, the defect (xor of the two three-round outputs on the same input state, for every base state) has 781 positions forced false, 70 forced true, and 749 sharp positions where both values occur. For rounds 15,16,17 versus 16,17,18 it has 806 forced false, 67 forced true, and 727 sharp. The root statement encodes the forced-false and forced-true position sets as explicit 1600-bit masks (bit (y*5+x)*64+z) using only upstream State/round and Nat.testBit, with no candidate-defined definitions. Mechanism: the slide defect is injected only by iota (round-constant differences in lane (0,0): weights 1,4,3 at the first transition and 1,3,5 at the second); propagating known/unknown defect bits through lambda (eleven-bit cones) and chi (a chi output difference bit is forced exactly when the next two input difference bits are known to vanish) gives the forced sets, and nine explicit witness states per transition show every remaining position takes both values. Self-contained proof, no declared formal dependency.",
+  "novelty": "Surveyed 2026-12-24 the keccak-proving PR corpus by title and body (3,910 PRs up to #3918): 'slide defect' 0 hits, 'slid pair' 0, 'round-constant transition' 0, 'defect census' 1 hit (closed #1528, ML-KEM byte encoding, unrelated), slug absent from research (404). Closest credited record: #3782 three-round rotational defect census (500 forced false, 57 forced true, 1043 sharp for lane rotation by one bit through rounds 0,1,2) — a different symmetry (rotational cryptanalysis, defect injected by iota against rotation) from the slide defect here (same input through round triples offset by one round, defect injected by round-constant differences), with different round triples, injection weights and census. Closed #2886/#2690 slide commutation frontier (rounds commute iff equal, no nonzero lane-0 slide) does not propagate a slide defect through three rounds or classify forced/sharp positions. Not the credited column single-bit truncated differential #3781, not integral #3628/#3157, boomerang #3458/#3264, one-round mask #3310, generic challenge #3149, padding #2988, chi UBCT #2687, installment #2171 or overflow #2470: a multi-round Keccak-specific security bound (slide-attack defect) with no declared formal dependency.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3782",
+      "relationship": "Credited: three-round rotational defect census, 500 forced false / 57 forced true / 1043 sharp for rotating every lane by one bit through rounds 0,1,2. Different symmetry and defect source (rotation versus iota) from the slide defect here (round triples offset by one round, round-constant differences), different rounds and census."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2886",
+      "relationship": "Closed unmerged: commutation/slide frontier, rounds commute iff equal and no nonzero lane-0 slide. It does not propagate a slide defect through three rounds or classify forced and sharp defect positions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3781",
+      "relationship": "Credited: three-round truncated impossible differential, column-x=0 single-bit fault meets every plane. Input-difference propagation, not a slide defect between offset round triples; no forced/sharp census."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Models.KeccakBits: State, round (pinned upstream)",
+      "relationship": "Upstream defines the KeccakBits state and round. This submission adds the exact three-round slide-defect census over those pinned definitions."
+    }
+  ],
+  "research_direction": "Multi-round Keccak-f[1600] security: slide attacks and round-constant defect propagation through three rounds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Round-constant differences between consecutive rounds have weight one only at transitions 8->9 and 15->16, so a three-round slide pair starting at rounds 8 and 15 injects the sparsest possible defect. Known/unknown defect propagation through lambda cones and forced chi bits (mask tables over 25 lanes) gave 851 and 873 forced positions; random witness search found nine states per transition covering both values at every remaining position. Formalised from scratch in the pinned EthLib bit model with lane-mask tables and a Nat-lane evaluator proved equal to the EthLib round; no formal dependency is declared."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-round-slide-defect-census-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 -DwarningAsError=true with the listed imports prepended against the pinned EthLib/Mathlib stack; #print axioms KeccakSlide.result gives exactly propext, Classical.choice, Quot.sound. Triviality probes first|rfl|decide|omega|simp and simp_all|grind do not prove the statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD29C8D9A14baa2139C81fdBc5f458874302858C1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: identification of the two single-bit round-constant slide transitions, known/unknown defect propagation census, witness search, and the Lean formalisation."
+  },
+  "limitations": "Exactly three consecutive rounds at the two single-bit round-constant slide transitions (starting rounds 8 and 15) in the pinned EthLib bit model, and the forced/sharp defect census only: no slide-pair search complexity, no key-recovery or full 24-round slide claim, and other starting rounds (larger injection weight, fewer forced bits) are not censused. No AND-gate, RMFE or GKR cost claim is made. Equivalence of the bit model with the lane implementation for round indices below 24 is upstream EthLib, not reproved."
+}
