@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact CIDv1 raw keccak-256 multihash frontier: canonical varint header, parse fiber, collision equivalence (formal)",
+  "claim": "Exact CIDv1 raw content-address frontier for the pinned EthLib Keccak-256 digest, with the canonical unsigned-varint codec that frames it. Writing h for pinned keccak256 on byte lists, enc/dec for the multiformats unsigned-varint encoder and a decoder that rejects non-canonical encodings, mh d for the keccak-256 multihash enc(0x1b) ++ enc(32) ++ d and cid m for enc(1) ++ enc(0x55) ++ mh (h m) (CIDv1, raw codec 0x55, keccak-256 multihash code 0x1b), the theorem proves six exact facts with no hypotheses. First, the varint codec is an exact canonical frontier: dec (enc n) = some (n, []) for every n, and every byte string decoding to n with empty remainder is exactly enc n, so non-canonical multi-byte encodings of small values are rejected, never silently accepted. Second, the encoding length frontier is sharp: enc n is one byte iff n < 128 and at most two bytes iff n < 16384, which is exactly why all four header values 1, 0x55, 0x1b and 32 occupy one byte each. Third, every CID is exactly the four header bytes [1, 0x55, 0x1b, 0x20] followed by the 32-byte pinned digest, has length exactly 36, parses back to that digest, and the digest length plus pinned Keccak.RATE_256 is 168. Fourth, the parse fiber is exact: a byte string parses to d iff it is the four header bytes followed by d with d of length exactly 32, so no other version, codec, hash code, digest length or trailing byte is accepted. Fifth, CID equality is exactly digest equality: cid a = cid b iff h a = h b, so content-address collisions are precisely keccak256 collisions with no framing collisions added or hidden. Sixth, the boundary is sharp on both sides: the non-canonical version encoding [0x81, 0x00] in place of [0x01] is rejected for every 32-byte digest, and every proper truncation of a CID to fewer than 36 bytes is rejected.",
+  "novelty": "Framing results on this track classify SP 800-185 cSHAKE/KMAC and TupleHash encodings, KangarooTwelve Sakura framing, ParallelHash framing, delimited-suffix domain separation and ENS namehash; none of them treats content addressing. Searches of open and merged PRs for multihash, CIDv1, IPFS, multibase, content addressing, unsigned varint and raw codec returned no hits. The new point is the exact canonical-varint frontier underneath the CIDv1 raw keccak-256 address: the decoder accepts a byte string for n iff it is the canonical enc n (non-canonical encodings such as [0x81, 0x00] for version 1 are rejected), the one-byte frontier n < 128 and two-byte frontier n < 16384 are both sharp, the parse fiber is exactly the four header bytes plus a 32-byte digest, and CID equality is exactly pinned keccak256 digest equality. The nearest framing neighbours are distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #986: SP 800-185 cSHAKE/KMAC framing exact frontier, left_encode self-delimiting, encode_string injective",
+      "relationship": "SP 800-185 length encodings inside cSHAKE customization. Here the encoding is the multiformats unsigned varint framing a CIDv1 content address, with a canonical-acceptance iff and sharp one/two-byte length frontiers."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #1194: SP 800-185 TupleHash framing exact frontier, joint injectivity of tuple and output length",
+      "relationship": "Tuple encoding injectivity. No tuple encoding here; injectivity is at the content-address level, CID equality iff pinned digest equality, over a canonical varint header."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #967: KangarooTwelve Sakura framing exact frontier, final node injective",
+      "relationship": "Tree-hash Sakura framing. A CID is a single framed digest, not a tree mode; the exact parse fiber and non-canonical rejection proved here have no Sakura counterpart."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #997: ParallelHash framing exact frontier, final input determines block size, parallelism and output length",
+      "relationship": "ParallelHash parameter framing. Here the framed parameters are version, codec, hash code and digest length, each proved to sit exactly on the one-byte varint frontier."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #915: exact delimited-suffix domain-separation frontier for Keccak, injective at every rate iff suffix-free",
+      "relationship": "Suffix domain separation inside sponge padding. CID separation is by the varint header before the digest: parse accepts exactly one header, and non-canonical header encodings are rejected."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #1679: ENS namehash keccak256 collision-reduction frontier",
+      "relationship": "Namehash recursion over keccak256. Here there is no recursion: a single digest is framed, and collisions of the framed address are proved exactly equal to digest collisions."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open PR #3614: keccak256 Merkle path position-binding exact frontier",
+      "relationship": "Merkle authentication-path position binding. A CID binds one whole content digest with no path; the frontier is canonical header acceptance and truncation rejection, not path position."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #945: Keccak-256 sponge length-extension exact frontier, squeezed rate leaves exactly 2^512 states",
+      "relationship": "Length extension against raw sponge hashing. This result classifies the framed digest as stored and parsed: exact fiber, exact length 36, and rejection of every proper truncation."
+    }
+  ],
+  "research_direction": "CIDv1 content addressing on Keccak-256: canonical varint, multihash parse fiber and collision frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/multiformats/cid/blob/9eca1c5ba064823a5ddbe13e9925f9b6c9d19c84/README.md",
+        "title": "CID (Content IDentifier) specification",
+        "authors": [
+          "multiformats"
+        ],
+        "relationship": "Normative CIDv1 structure: version, codec and multihash as unsigned varints; raw codec 0x55.",
+        "priority_evidence": "CID specification, CIDv1 binary format."
+      },
+      {
+        "reference": "https://github.com/multiformats/multihash/blob/b43ec1026a610fa87878e53b3daecf3a14b3ef6f/README.md",
+        "title": "Multihash specification and table",
+        "authors": [
+          "multiformats"
+        ],
+        "relationship": "Normative multihash framing and the keccak-256 hash code 0x1b with 32-byte digest classified here.",
+        "priority_evidence": "Multihash table, keccak-256 code 0x1b."
+      },
+      {
+        "reference": "https://github.com/multiformats/unsigned-varint/blob/dd184f1ce89c81808503bb719b5fcb13844d08f3/README.md",
+        "title": "Unsigned varint specification",
+        "authors": [
+          "multiformats"
+        ],
+        "relationship": "Normative canonical unsigned-varint encoding whose exact acceptance and length frontiers are proved here.",
+        "priority_evidence": "Unsigned varint specification, canonical encoding."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib: Ethereum specification library in Lean (pinned Keccak module)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned EthLib Keccak declarations (keccak256, RATE_256) used verbatim in the theorem statement.",
+        "priority_evidence": "Pinned EthLib Keccak module at the cited commit."
+      }
+    ],
+    "discovery_basis": "Selected 2026-12-23 as a keccak reserve after sweeping open and merged PRs across framing, sponge, circuit and dynamics families: SP 800-185, KangarooTwelve, ParallelHash, ENS namehash and Merkle-path framing are covered, but searches for multihash, CIDv1, IPFS, multibase, content addressing, unsigned varint and raw codec returned no hits. All four CIDv1 header values lie below the sharp one-byte varint frontier 128, giving an exact canonical-acceptance, parse-fiber and collision-equivalence frontier anchored to pinned keccak256 and RATE_256."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-cidv1-multihash-varint-exact-frontier.json",
+    "reproduce": "Run `pnp check research/submissions/keccak-cidv1-multihash-varint-exact-frontier.json --lean`; selected theorem is `CidK.result`. Imports [EthLib.Cryptography.Hash.Keccak] from the pinned EthLib; verified locally with Lean 4.36.0, lean --trust=0 -DwarningAsError=true, axioms propext/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the unoccupied frontier, wrote the Lean proof and drafted this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Framing and parsing only, for CIDv1 with raw codec and keccak-256 multihash over byte lists. No collision-resistance, preimage or content-availability claim is made; CID equality is proved exactly equivalent to pinned keccak256 digest equality, and multibase text encodings of CIDs are not treated."
+}
