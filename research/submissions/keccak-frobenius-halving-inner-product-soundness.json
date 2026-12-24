@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Adaptive Frobenius halving for packed inner products of EthLib Keccak round parities",
+  "research_direction": "Reduce weighted chi product claims across Keccak rounds to a packed inner product over a finite extension",
+  "claim": "PackedRound.result works over finite K inside F with an I-indexed basis b, expressed by bijective packing y ↦ Σᵢ yᵢ • bᵢ. Write s = |I| = [F:K] and q = |F|. It gives trace coordinates dᵢ, the power law for K = ZMod 2 and a reduction for arbitrary finite N,W, coefficients A,a, tables Y,w and m with s ≤ 2^m. Put ip(A,w) = Σₓ wₓ • Aₓ. The claim Σᵤ Σᵢ Yᵤᵢ • ip(Aᵤᵢ,w) + ip(a,w) = v reduces to Σᵤ pack(Yᵤ) · ip(Σᵢ dᵢ φ(Aᵤᵢ),w) + ip(a,w) = vOut. Here φ sums inverse Frobenius powers with recursively computed challenge coefficients. The verifier updates vOut using one report before each challenge. True claims have a strategy passing all tapes. For false claims every adaptive strategy passes on at most an m/q fraction of uniform tapes.\n\nFor each wire j choose an input state, a round r below 24 and a bit height. Fix x,y in Fin 5. Apply lambda to the state after the first r rounds. At that row and height take the complemented bit at x+1 and the bit at x+2. Their product equals the bit at x of round r XOR the same bit of iota applied directly to the lambda state. An arbitrary map J from N × I to the wires selects the first bits for Y, and w stores the second bits. Each Aᵤᵢ selects J(u,i) with weight cᵤᵢ. The weighted output parities plus ip(a,w) equal the input expression. For this value versus any proposed scalar the reduction holds at m = ceil(log2 s). Round 23 after 23 rounds equals keccakF on every input. Output bit zero is the low bit of lane zero's first byte and changes under XOR of one into that lane.\n\nThe result also gives additive fiber counts, exact linear merge and linear map collision counts, the affine merge bound, the quadratic product identity and two-challenge bound, and adaptive product error at most 2m/q. For any field automorphism it gives the padded fold identity, honest step and strategy, uniqueness of a successful challenge for a false step, the one-challenge and m/q bounds, and the final coefficient test for 1 ≤ T ≤ 2^m. For a+1 equal blocks it gives the fold identity and false-claim bounds a/q with powers or 1/q with independent coefficients after a first coefficient of one.",
+  "novelty": "Anthropic's Lean formalization FrobeniusHalving.lean supplies the counting, adaptive halving and trace arguments. The extension identifies an EthLib parity whose linear bit and round constant cancel before packing. It turns the remaining two chi inputs into a shared witness and a selected table. Repeated selections and different round numbers are allowed in one packed sum. The same reduction covers all finite base fields because the XOR is taken on bits before scalar embedding. At K = ZMod 2 the powers are iterated squarings. The curried games expose the message order, padded updates, public coefficients and final test without assuming a supplied verifier or a terminal value computed from the witness.",
+  "limitations": "The verifier checks a scalar for canonical round prefixes. It does not authenticate a supplied trace or prove a polynomial commitment opening. Each batch fixes x and y. Weights can cancel, so the m/q bound requires a different scalar, not just a different wire. The product game is a separate bound, not a composed probability. The field challenges are uniform and independent. Reports are deterministic functions of earlier challenges. The cardinality identities use Nat.card, with probability interpretations only on finite spaces. Bounds can exceed one. No runtime or memory improvement is measured.\n\nFor example take K = ZMod 2 and F of order 256 with an eight-element basis. Then m = 3. Use two rows and two wires with x = y = z = 0, round 23 and J selecting the wire by row. Set a to zero. Give the first coordinate of the first row weight one and all other coordinates weight zero. This reads one parity. Flipping output bit zero changes this scalar. The exported witness proves the bit change for every input. The example specializes the theorem rather than evaluating a field implementation.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-frobenius-halving-inner-product-soundness.json",
+    "reproduce": "pnp check research/submissions/keccak-frobenius-halving-inner-product-soundness.json --lean"
+  },
+  "dependencies": [],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/ligero-polynomial-challenges",
+        "title": "FrobeniusHalving.lean: Frobenius halving and the inner-product layer",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Adapted the Lean proofs for the counting tools, binary product games, automorphism folds, trace expansion and packed reduction. Copyright 2026 Anthropic PBC. Used under CC0-1.0.",
+        "priority_evidence": "The cited commit contains FrobeniusHalving.lean with the original proofs of frobenius_halving_complete and frobenius_halving_sound."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography",
+        "title": "EthLib Keccak state, lanes, linear layer and rounds",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Imported the track baseline for state bits, bytes, chi, iota, round prefixes and keccakF.",
+        "priority_evidence": "The pinned Proofs/Hash/Keccak modules Linear, Rounds, State and Lanes contain the bit, prefix and byte lemmas used here."
+      }
+    ],
+    "discovery_basis": "The new code proves the selected parity identity and applies the trace reduction to those exact EthLib wires. The original generic results are credited to Anthropic."
+  },
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/ligero-polynomial-challenges",
+      "relationship": "Anthropic's Lean formalization FrobeniusHalving.lean proves the underlying algebraic reductions. This work adapts those proofs and adds the EthLib instance."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography",
+      "relationship": "The pinned bit_chi, bit_iotaWith, round_eq_lambda, keccakF_eq_rounds and lane read lemmas specify the operations used by the parity check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/42b4fb746af046c36e5fb97ff6a531fde49d8da7/research/submissions/kp-ethlib-keccak-gf4-grid-frobenius-twist-hidden-call-soundness.json",
+      "relationship": "The merged ternary grid result uses a quadratic packing and a padded switch on hidden traces. Here a variable extension degree sets the number of recursive folds for a canonical parity sum."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty adapted the credited Lean proofs and proved the curried verifier equations, EthLib parity reduction and output witness with AI assistance."
+  }
+}
