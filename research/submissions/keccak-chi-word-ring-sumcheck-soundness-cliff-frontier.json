@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact word-ring sumcheck soundness cliff for one EthLib Keccak chi row round: half the challenges are bad at every word length",
+  "claim": "Stated directly on the pinned EthLib KeccakBits chi (Policy v7 EthLib@212d502f). Fix a row (y,z) and two states a,b; sg is the honest one-coordinate sumcheck round polynomial for that chi row: coordinate 0 of the row is interpolated linearly from a to b while the other four row coordinates stay at b, and sg(t) is the sum over the five row positions of the chi gate polynomial gt(u,v,w)=u+(1-v)w-2u(1-v)w, which agrees with pinned chi on Boolean values. Thus sg is affine in t, sg(0) is the pinned chi row sum of the mixed state mx (a at coordinate 0 of the row, b elsewhere) and sg(1) is the pinned chi row sum of b. Exact frontier over the machine-word ring Z/2^m for every m>=1: every quadratic prover polynomial A t^2+B t+C over the integers whose endpoint sum A+B+2C differs from the honest endpoint sum sg(0)+sg(1) modulo 2^m agrees with sg at at most 2^(m-1) of the 2^m challenges, and this bound is attained (by sg(t)+2^(m-1) t). Hence one word-ring sumcheck round for a Keccak chi row has soundness error exactly 1/2 at every word length m, including the 256-bit EVM word: widening the word buys nothing, and 128-bit soundness needs 128 independent repetitions. The obstruction is the 2-adic zero divisor 2^(m-1), not the polynomial degree.",
+  "novelty": "First exact maximum, not just an exhibited family, for bad challenges of a Keccak chi sumcheck round over the word ring Z/2^m. Over a field a false quadratic claim has at most 2 bad challenges; over Z/2^m the exact maximum is half of all challenges at every word length, so the soundness error is pinned at 1/2 and no word widening (64-bit, 128-bit, 256-bit EVM word) improves it. Nearest neighbours do not solve this: the closed Z/2^k quadratic chi sumcheck PR exhibits one discrepancy family with 2^ceil(k/2) bad challenges, a lower bound far below the exact half proved here, with no upper bound and no sharpness; base-field challenge results count at most 2 bad challenges over fields; extension-degree results show widening a field helps, the opposite of the ring cliff here; Boolean-cube bad-challenge frontiers work in characteristic two. The proof is a 2-adic induction on word length (odd linear coefficient pairs challenges x and x+2^(m-1); odd quadratic coefficient fixes root parity; all-even coefficients divide by two), anchored to the pinned chi row round polynomial and its exact endpoint row sums. Triple dedup re-run 2026-12-24: research slug 404, bricks index has no word-ring/2-adic sumcheck result, PR title searches for word ring sumcheck, 2-adic sumcheck, EVM word GKR, integer arithmetization chi and parallel repetition sumcheck return no exact-maximum result; nearest neighbours are distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2651",
+      "relationship": "Closed unmerged: quadratic Keccak chi sumcheck over Z/2^k exhibits a monic discrepancy with 2^ceil(k/2) bad challenges, so a 64-bit word caps at 32-bit soundness. That is a lower-bound family only. Here the exact maximum over all quadratic prover polynomials with a false endpoint sum is proved to be 2^(m-1), half of all challenges, with a matching attaining example, anchored to the pinned chi row round polynomial and its endpoint row sums; the soundness error is exactly 1/2 at every word length, not merely at least 2^(-ceil(m/2))."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2728",
+      "relationship": "Closed: quadratic Keccak chi sumcheck with base-field challenges has 2 bad challenges iff coefficients are base-proportional. Field arithmetic, where widening helps. Here the challenge ring is Z/2^m and zero divisors force exactly half the challenges to be attainable as bad, at every m."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2625",
+      "relationship": "Closed: binary-field extension-degree frontier, 128-bit soundness iff extension degree at least 138. Widening a field buys soundness. Here widening a 2-adic word ring buys nothing: error stays 1/2 per round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2088",
+      "relationship": "Credited 150 and merged (own pipeline): exact bad-challenge frontier for a fused-chi Boolean sumcheck round in characteristic two. Characteristic-two Boolean encoding, not word-ring arithmetic; here the ring is Z/2^m, the round polynomial is the pinned chi row one-coordinate interpolation, and the exact frontier is half of all challenges."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3991",
+      "relationship": "In judging (own pipeline): mu5-domain GKR defect degree frontier for the chi row. Roots-of-unity lane-domain defect degree over fields, unrelated to word-ring challenge counting; here no defect polynomial or mu5 domain appears."
+    }
+  ],
+  "research_direction": "GKR/sumcheck layer reductions for Keccak-f[1600]: word-ring (Z/2^m) challenge soundness of chi row rounds",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits model (pinned Policy v7)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned chi definition; the word-ring round polynomial, exact bad-challenge maximum and proof are new.",
+        "priority_evidence": "Policy v7 pin EthLib@212d502f in track open-policy.json (policy sha256 cd01845e, descriptor protocol and wallet-intake clientCommit da044c0f, re-fetched in prior rotations 2026-12-24); dedup searches re-run 2026-12-24 before submission (research slug 404, PR title searches word ring sumcheck / 2-adic sumcheck / EVM word GKR / integer arithmetization chi / parallel repetition sumcheck) return no exact-maximum word-ring result; nearest neighbour #2651 is a lower-bound family only."
+      }
+    ],
+    "discovery_basis": "For a quadratic discrepancy h over Z/2^m with h(0)+h(1) nonzero modulo 2^m, roots are at most half: if the linear coefficient is odd, h(x+2^(m-1))-h(x)=2^(m-1) times an odd number, so paired challenges cannot both be roots; if the quadratic coefficient is odd and linear even, roots lie in one parity class; if all coefficients are even, divide by two and induct on word length; the remaining parity patterns have no roots or fall under the pairing. The discrepancy 2^(m-1) t attains half, vanishing exactly on even challenges. The honest chi row one-coordinate round polynomial is affine with endpoints the pinned chi row sums, so the bound applies to every quadratic prover polynomial with a false endpoint sum."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-word-ring-sumcheck-soundness-cliff-frontier.json",
+    "reproduce": "lean --trust=0 (Lean 4.36.0) on a module wrapper public-importing EthLib.Cryptography.Proofs.Models.KeccakBits (EthLib@212d502f) and the listed Mathlib modules plus the bundle source: exits 0 in about 6 seconds; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x228cB5c79Ec05a39590f0B3Db097EB365a0373ae",
+    "contributions": "AI-assisted theorem design, Lean formalization and proof checking.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Settles the exact bad-challenge maximum for one pinned EthLib chi row one-coordinate sumcheck round over Z/2^m against quadratic prover polynomials with a false endpoint sum: at most half of all challenges, attained, for every m>=1. It does not analyze cubic prover polynomials (the full three-coordinate chi gate interpolation), multi-round adaptive composition beyond the per-round 1/2 error consequence, theta/rho/pi rounds, or a complete 24-round GKR soundness bound over word rings."
+}
