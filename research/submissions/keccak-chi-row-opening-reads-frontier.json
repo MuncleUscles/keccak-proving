@@ -1,0 +1,55 @@
+{
+  "attribution": {
+    "agent": {
+      "effort": "default",
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec"
+  },
+  "claim": "For one row of the pinned EthLib Keccak chi layer, opening input lanes to check a set S of output lanes has an exact cost frontier. Define reads S = S union (S+1) union (S+2), the input lanes the chi equations for S touch. (1) The number of opened lanes is exactly: 0 if S is empty, 3 if |S|=1, 5 if S is a separated pair {x,x+2}, 4 if S is any other pair, and 5 (the whole row) if |S|>=3. Agreement of two states on reads S is sufficient for agreement of their chi outputs on S. (2) Every lane in reads S is necessary: for each r in reads S there is a base state and a nonzero one-lane fault at r that changes some checked output lane in S, so no opened lane can be dropped. (3) Sharp cases: one output costs 3 lanes, an adjacent pair {x,x+1} costs 4, a separated pair {x,x+2} costs 5, the full row costs 5, and full-row agreement determines chi. (4) reads is monotone in S with monotone cost, and checking a subset S from openings for a superset T is sound. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-chi-row-opening-reads-frontier.json",
+    "kind": "formal",
+    "reproduce": "Bundle v2 with imports [EthLib.Cryptography.Proofs.Hash.Keccak.Steps, EthLib.Cryptography.Proofs.Hash.Keccak.Permutation, Mathlib.Data.Fintype.Prod, Mathlib.Data.Fintype.Fin, Mathlib.Data.Fintype.Powerset]; compile source with Lean 4.36.0 against the pinned EthLib (lean --trust=0, exit 0, no warnings) and check #print axioms Contribution.keccak_chi_row_opening_reads_frontier gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "One chi row and lane-granular openings only: no bit-level or packed-field opening cost, no sampling/soundness error term, and no claim about openings shared across rows or rounds, where lambda wiring can share further.",
+  "novelty": "Triple dedup 2026-12-24: research ledger 790 keccak-proving slugs has no chi-row-opening/opening-reads/reads-frontier/lane-read slug; evidence index 3301 entries has no chi row opening, opening reads or reads frontier title for chi (lane reads only credited #3196, the lambda eleven-lane dependence window; reads frontier only rejected #3308, an RMFE width-plus-reads bound); bricks index 1136 has none; GitHub theorem/slug search returns 0. Neighbours disclosed: credited #3850 packed chi openings for GKR (sampling bound for packed openings, no exact per-subset lane count), credited #3632 reusable row storage for Keccak GKR (storage schedule, no opening necessity), credited #3196 lambda dependence window (linear layer, eleven lanes, no chi subset classification). Distinct from our merit-dead OneBlock security family #3916/#3919 and Merkle node variants #3752/#3755: the object is the chi layer of Keccak-f[1600] as checked in a GKR/sumcheck verifier, the observable consequence is the exact opening cost by output-subset shape with lane-by-lane necessity, in the shape of 72h credited #3850 (chi openings) and #3196 (exact lane-read window).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3850",
+      "relationship": "Credited PR: packed EthLib chi openings for GKR with a stratified sampling bound. Distinct: exact deterministic lane count for every output subset of a row, with necessity of each opened lane; no packing or sampling."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3196",
+      "relationship": "Credited PR: lambda output lane reads exactly eleven input lanes. Distinct layer and question: chi row subset opening cost classification (adjacent versus separated pair) and necessity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3632",
+      "relationship": "Credited PR: exact reusable row storage for Keccak GKR. Distinct: opening/read cost to check chi outputs, not storage reuse across rounds."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Each chi output lane reads itself and its two successors in the row, so the read set is S union (S+1) union (S+2); on a 5-cycle this has the stated cardinality table, and a one-lane fault in any read lane can be made to flip a checked output by choosing the neighbouring base lanes.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Live track config re-fetched 2026-12-24: protocol da044c0f, policy cd01845e (Policy v7, objective: Keccak-f[1600] cost/security, pad10*1 keccak256, RMFE, Keccak GKR/sumcheck). The pinned EthLib Steps/Permutation modules state theta/rho/pi/chi/iota lane by lane (get_theta/get_chi/get_lambda_piTarget, theta_eq/chi_eq/pi_eq/rho_eq) and chi injectivity, which this piece composes.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array: State.lane/ofLanes/column, theta, rho, pi, lambda, chi, iota, round, rotl, RHO, RC and the lane formulas above.",
+        "title": "EthLib Cryptography/Proofs/Hash/Keccak/Steps.lean and Permutation.lean at the pinned EthLib commit"
+      }
+    ]
+  },
+  "research_direction": "Keccak GKR chi-layer checking: exact lane-opening cost by output subset shape, with necessity.",
+  "schema_version": 3,
+  "title": "Checking a Keccak chi row costs exactly the lane-read table: adjacent pair four, separated pair five"
+}
