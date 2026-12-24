@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Unchecked-parameter silent aliasing witness census of EthLib Keccak: rotl/getD/xorLane/overwrite/padding/roundConstant/Hasher digest/xorBlockByte (formal)",
+  "claim": "Theorem Contribution.keccak_unchecked_parameter_aliasing_witness_census over the pinned EthLib declarations rotl, State.getD, State.xorLane, State.overwrite, paddingByte, pad, padding, blockCount, Internal.roundConstant, Hasher256.digest, Internal.xorBlockByte and EthLib.Base.byteAtOrZero, imports listed in the artifact, no import line in source. Ten universal parts classify every unchecked Nat/UInt64 parameter of the Keccak entry points: rotl shift amounts alias iff they agree mod 64; State.getD at index i is zero for every state iff 25 <= i; State.xorLane at index i is the identity for every state and word iff 25 <= i; State.overwrite with k >= 25 ignores the input state entirely, and overwrite ignores every M entry at index >= 25 (entries beyond the first 25 lanes are silently dropped); paddingByte at rate 0 is the indicator of i = 0; pad at rate 0 is the identity, padding at rate 0 is empty and blockCount at rate 0 is constantly 1 (no padding is added and no error is raised); Internal.roundConstant has exact period 255 in the round index, so out-of-range round indices silently alias in-range ones; Hasher256.digest silently truncates an over-long pending buffer: two hashers with the same state, pending of at least the 136-byte rate, and pending agreeing on the first 136 bytes have equal digests regardless of all later pending bytes; and Internal.xorBlockByte at byte position p is the identity for every state and byte iff the lane of p is not wholly inside the rate or p names a lane at index >= 25, so bytes in a partial lane or beyond the state are silently dropped.",
+  "novelty": "Three-gate dedup 2026-12-24: GitHub org:MuncleUscles open+closed+merged PR search: theorem name 0, slug 0, 'unchecked parameter aliasing keccak rotl xorLane' 0, 'silent aliasing keccak' 0, 'rotl period aliasing' 0, 'xorLane out of range' 0, 'Hasher256 digest pending truncation' 0, 'xorBlockByte partial lane dropped' 0; local candidate-bank/scoreboard grep 0. Adjacent credited/open/closed work covers the in-range exact laws of these functions (absorbBlock identity/fiber, pad/unpad, laneOfArray, Hasher streaming, readout), none states the out-of-domain aliasing/truncation classification across the unchecked parameters, the rotl mod-64 iff, the getD/xorLane iff thresholds, the overwrite tail drop, the rate-0 padding collapse, the roundConstant period-255 aliasing, or the Hasher digest pending truncation. Credited/brick ledger distinction: this is an unchecked-witness security census of silent parameter aliasing, a different family from every credited brick (dependence window, separable sector) and from the sector-census/defect/lattice families in judging.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/805",
+      "relationship": "Open Hasher256 streaming law: in-range chunking/digest equivalence under the pending < rate invariant. This candidate proves the complementary out-of-invariant behaviour: digest truncates pending beyond the first rate block, which the streaming law does not state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/520",
+      "relationship": "Closed sub-lane defect: absorbBlock identity iff rate < 8 and sponge consequences. This candidate does not restate absorbBlock identity; its xorBlockByte part is the exact per-position identity iff including the lane-index >= 25 disjunct, one of ten unchecked-parameter parts."
+    }
+  ],
+  "research_direction": "EthLib Keccak unchecked-parameter silent aliasing and truncation classification (security)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-24 all-repo GitHub PR search (open+closed+merged) as in novelty; local candidate-bank/scoreboard grep 0; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Keccak.lean rotl/State.xorLane/paddingByte/pad/blockCount/Internal.roundConstant/Hasher256.digest/Internal.xorBlockByte and State.lean State.getD/State.overwrite; observed that every Nat/UInt64 parameter that the types do not bound silently aliases instead of failing: UInt64 shifts wrap mod 64 so rotl amounts alias mod 64, getD/xorLane pattern matches fall through to zero/identity past lane 24, overwrite only ever writes the first 25 lanes, rate-0 padding degenerates to no padding, roundConstant is defined for every round index with period 255 from the rc LFSR, Hasher256.digest absorbs exactly one block so pending bytes past the rate never reach the digest, and xorBlockByte drops bytes whose lane is not wholly in the rate or beyond the state; then formalized the exact iff/truncation census in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-unchecked-parameter-aliasing-witness-census.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Hash.Keccak.State'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext, Classical.choice, Quot.sound (verified 2026-12-24 against exact pinned replica of Bytes/Keccak/State/Steps/Rounds fetched at the pin with module headers stripped, core Lean only, no Mathlib, empty stderr, pp.all root type 7196B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib Keccak declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Source 16437B (gate WARN above 12KB) but pp.all root type only 7196B and proof terms are shallow (bit extensionality, Fin 25 case elimination, omega). Claim-day three-gate re-sweep and hosted true EthLib recompile required; local compile is against an exact pinned replica. Merit risk: jury may read individual parts as helper readouts; differentiation is the cross-entry-point unchecked-aliasing classification with iff thresholds and the Hasher digest truncation witness, in the bug/unchecked-witness family. All ten root parts are universal iff/truncation statements; none is closable by a fixed decide/simp/rfl tactic (triviality share 0/10)."
+}
