@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact mask-polarity frontier of EthLib Keccak chi: masked chi injective iff shifted operand masks complementary",
+  "claim": "EthlibKeccakChiMaskPolarity.main, Lean 4.36, imports EthLib.Cryptography.Hash.Keccak, EthLib.Cryptography.Proofs.Hash.Keccak.Basic and EthLib.Cryptography.Proofs.Hash.Keccak.State (EthLib@212d502f). For per-lane XOR masks p q : Fin 5 -> Fin 5 -> UInt64, the masked chi layer sending lane (x,y) to A[x,y] ^ ((A[x+1,y] ^ p x y) & (A[x+2,y] ^ q x y)) is injective on the pinned EthLib Keccak state iff p (x+1) y ^^^ q x y = ~~~0 for every x y: the mask on the second AND operand at lane x must be the exact complement of the mask on the first AND operand at the next lane x+1, in every one of the 64 bits. No hypotheses. Sufficiency is conjugation: XORing the mask q (x-2) y into the state before and after turns masked chi into the pinned chi exactly under this condition, and chi is injective. Necessity is sharp at a single bit: if p (x0+1) y0 and q x0 y0 agree in bit z, two distinct states supported on row y0 and bit z collide, by a finite row-pattern collision. The pinned chi itself is the case p = ~~~0, q = 0, stated in the root. On the finite 1600-bit state, injective is permutation: a masked/complemented chi implementation (masking countermeasure, complementing) stays a permutation iff its operand masks are complementary with this one-lane shift; one equal-polarity bit anywhere destroys injectivity, with an explicit two-state collision.",
+  "novelty": "GitHub issue search on MuncleUscles/keccak-proving (2026-12-24, all states): 'chi polarity injective' 0 hits, 'complemented chi injective' 2 unrelated, 'generalized chi mask' nearest open tap-pair classification #2125 (tap offsets, no masks), 'chi mask injective' nearest correlated-mask opening #2257 (opening shares, not operand-mask polarity). Local novelty index: polarity 0. Nearest neighbours: closed AND-mask-state equivariance #3383 (AND-masking the whole state commuting with steps), closed lane-mask equivariance #3338 (uniform AND/OR mask commuting with steps), closed complementing-state #3792 and complement conjugation #3220 (global complement defect at chi), open chi-type operation classification #3799 (binary operation in place of AND). None classifies per-lane XOR masks on chi's two AND operands or the shifted complementarity condition p (x+1) y ^^^ q x y = ~~~0. Present result is exactly that injectivity frontier, with single-bit sharpness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream: defines State and the chi step mapping whose masked form is classified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean",
+      "relationship": "Pinned upstream: defines State.lane and State.ofLanes and proves chi_eq, the lane formula used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3383",
+      "relationship": "Closed neighbour: AND-mask-state equivariance across steps. Present result masks chi's AND operands by XOR and classifies injectivity, not commutation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3338",
+      "relationship": "Closed neighbour: uniform lane AND/OR mask equivariance. Present masks are per-lane, on the operands, with a shifted complementarity condition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3792",
+      "relationship": "Closed neighbour: global complementing breaks at chi unless row-constant. Present result is the exact per-lane operand-mask polarity frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2125",
+      "relationship": "Open neighbour: chi tap-pair offset classification. Present result fixes the standard taps and varies operand masks."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 section 3.2.4: the chi step mapping A[x,y] ^ ((~A[x+1,y]) & A[x+2,y]) being masked."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] chi layer under masking: exact operand-mask polarity condition for masked chi to remain a permutation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-24 before submission: GitHub all-state search chi mask polarity injective / masked chi / operand mask complementary in keccak-proving found no same statement (0 hits for chi mask polarity injective); local novelty index polarity/maskedChi 0; nearest neighbours distinguished in prior_art. Pinned source: https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-chi-mask-polarity-injectivity-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccak-chi-mask-polarity-injectivity-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Proofs.Hash.Keccak.Basic', 'EthLib.Cryptography.Proofs.Hash.Keccak.State', 'Mathlib.Data.UInt', 'Mathlib.Tactic.FinCases', 'Mathlib.Data.Fintype.Pi']) compiles with lean --trust=0 and #print axioms EthlibKeccakChiMaskPolarity.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS 2026-12-19)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved masked chi with per-lane operand masks p, q is injective iff p (x+1) y ^^^ q x y = ~~~0 for all lanes x y, by conjugation to the pinned chi under the condition and by an explicit single-row single-bit collision when any bit has equal polarity. Identified pinned chi as the p = ~~~0, q = 0 case in the root statement."
+  },
+  "limitations": "Only XOR masks on the two AND operands of chi are classified; AND/OR state masking, tap-offset variants, and the other step mappings are not claimed. Injectivity is stated rather than bijectivity, though on the finite state the two coincide."
+}
