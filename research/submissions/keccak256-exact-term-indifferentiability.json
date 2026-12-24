@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 indifferentiability at the Bertoni Lemma-5 exact term plus correction, below the closed form from cost two at EthLib@212d502f (formal)",
+  "claim": "Contribution.result proves that pad10*1 Keccak-256 over a uniform permutation of the 1600-bit state (EthLib keccak256With, cost keccak256Cost) is indifferentiable from a random oracle on byte strings with bound spongeExact 1088 512 N + C(N,2)/2^1344 + 3*C(N,2)/2^1600 at cost N, in both directions, with one simulator that asks the random oracle at most once per call. The first term is the exact product of Bertoni, Daemen, Peeters and Van Assche (Eurocrypt 2008), Lemma 5, at rate 1088 and capacity 512, as formalized in EthLib spongeExact; the correction is the explicit price of the permutation switch and recorded-state collisions in the credited refined simulator analysis, including the gap between that analysis's capacity potential 1 - prod_{j=1}^N (1 - j/2^512) and the exact term, here proved at most 2*C(N,2)/2^1600. The same theorem proves this bound equals EthLib's closed form spongeBound 1088 512 (equation (6)) at cost at most one and is strictly below it at every cost at least two: the slack between the closed form and the exact term beats the correction, with slack increment (a-b)(1 - P_N/(1-b)) at least N/2^1025 against correction growth at most N/2^1343, where a = (N+1)/2^512, b = N/2^1600 and P_N is the exact product. Downstream, every random-oracle bound carried to the sponge through EthLib keccak256_realProb_le, whose hypothesis Keccak256Indifferentiable is the closed form, improves to delta plus the exact term plus the correction; consumers pricing Keccak-256 as a random oracle at large query budgets (multi-block collision and preimage transports, commitment and Merkle security accounting) get the tight Lemma-5 term instead of its closed-form overestimate, up to a correction below 2^-1343 per query pair.",
+  "novelty": "The credited tight proof (keccak-proving PR #411, 4200 points) proves Keccak256Indifferentiable with the closed form spongeBound 1088 512 and states in its limitations: the bound is the closed form (6), not the exact product of Lemma 5. EthLib proves keccak256Indifferentiable_of_spongeExact, so the exact term was left as a hypothesis, and its generic sponge theorem gives only spongeIndiffBound, twice the tight capacity term. This submission closes the gap up to an explicit correction: it compares the credited analysis's capacity potential with the exact product (the denominator prod (1 - i/2^1600) saves at most 2*C(N,2)/2^1600, by a Weierstrass product bound), transports the credited refined indifferentiability theorem to the exact-term bound, and proves the result is strictly below the closed form from cost two on by an increment argument on the slack, including the saturated regime N >= 2^512 where the exact term is 1. Nearest neighbours do not cover this: the credited saturation frontier spongeExact 1088 512 N = 1 iff N >= 2^512 (#2208) and closed-form nontriviality frontier (#2209) price the terms against 1 without an indifferentiability statement; the factor-two comparison of the generic bound against twice the exact term (#3237) and the closed-form constant frontier (#2529) were merit-rejected bound comparisons that improve no theorem; two-block collision (#4057, credited) and preimage (#4106, open) transports consume the generic spongeIndiffBound term, not the exact term. No credited or open submission states indifferentiability with the Lemma-5 exact term, with or without a correction, or a bound strictly below spongeBound 1088 512.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #411 (credited, pr-411-5033a9749615-e3aced3fa208): Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound, Keccak256Indifferentiable proved",
+      "relationship": "Credited dependency: its refined simulator theorem keccak256_indifferentiableR (bound C(N,2)/2^1600 + capPot + C(N,2)/2^1344) is transported here to the exact term; its limitations leave the exact Lemma-5 product open, which this submission closes up to the stated correction."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Proofs.Hash.Keccak.Indifferentiability: Keccak256Indifferentiable, keccak256Indifferentiable_of_spongeExact, keccak256_realProb_le; EthLib.Cryptography.Proofs.Indifferentiability: spongeExact, spongeBound, spongeExact_le_spongeBound",
+      "relationship": "Upstream anchor: the exact term, closed form, cost function and random-oracle transfer are EthLib's; EthLib does not prove the exact-term hypothesis."
+    },
+    {
+      "reference": "keccak-proving PR #2208 (credited): exact saturation frontier spongeExact 1088 512 N = 1 iff N >= 2^512; PR #2209 (credited): closed-form nontriviality frontier",
+      "relationship": "Prices the exact and closed-form terms against 1; neither states indifferentiability nor compares the two terms against each other with a correction."
+    },
+    {
+      "reference": "keccak-proving PR #3237 (closed, merit-rejected): generic sponge bound equals twice the Lemma-5 exact term iff cost at most one; PR #2529 (closed, merit-rejected): Bertoni bound constant and cost frontier",
+      "relationship": "Bound comparisons only; they improve no indifferentiability theorem. This submission proves the stronger statement they could not: an actual indifferentiability bound at the exact term plus correction, strictly below the closed form."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3025",
+      "relationship": "Closed analytic characterization: the Bertoni Lemma-5 exact term equals the equation-(6) closed form iff cost at most one at Keccak-256/512 parameters. It proves no indifferentiability statement and no correction term; this bundle proves indifferentiability at the exact term plus correction and strict inequality below the closed form from cost two."
+    },
+    {
+      "reference": "keccak-proving PR #4057 (credited): two-block keccak256 collision bound with spongeIndiffBound term; PR #4106 (open): two-block preimage bound with spongeIndiffBound term",
+      "relationship": "Downstream consumers of the indifferentiability term at the generic bound; the exact-term bound proved here is the tighter term such transports price against."
+    },
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, Sponge Functions, Eurocrypt 2008, Lemma 5 and Theorem 2 (equation (6))",
+      "relationship": "Source of the exact product term and closed form at rate 1088, capacity 512."
+    }
+  ],
+  "research_direction": "Tight sponge indifferentiability bounds for pad10*1 keccak256 (Policy v7 territory 1)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "title": "Sponge Functions",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Lemma 5 exact term and equation (6) closed form at rate 1088, capacity 512, as formalized in EthLib spongeExact/spongeBound.",
+        "priority_evidence": "Published at Eurocrypt 2008; Lemma 5 exact term and equation (6) closed form formalized in EthLib spongeExact/spongeBound at the pinned commit."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/411",
+        "title": "Keccak-256 sponge indifferentiability with the tight Bertoni et al. bound",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "Credited refined simulator analysis reused as a declared dependency; this submission adds the exact-term comparison, transport and strict-below-closed-form slack argument.",
+        "priority_evidence": "Merged and credited on keccak-proving research as pr-411-5033a9749615-e3aced3fa208 (4200 points); limitations state the bound is the closed form, not the exact Lemma-5 product."
+      }
+    ],
+    "discovery_basis": "Closest-neighbour scan of credited and open keccak-proving submissions on indifferentiability (PR #411, #2208, #2209, #2529, #3237, #4057, #4106) plus EthLib Indifferentiability sources at 212d502f: the exact term is left as a hypothesis upstream and open in the credited tight proof's limitations; the capacity-potential gap and slack increment argument are the new steps."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-exact-term-indifferentiability.json",
+    "reproduce": "pnp check research/submissions/keccak256-exact-term-indifferentiability.json --lean; locally compiled with Lean 4.36.0 against EthLib@212d502f imports plus the credited dependency bundle, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [
+    {
+      "id": "pr-411-5033a9749615-e3aced3fa208",
+      "use": "Uses the credited refined indifferentiability theorem KI.keccak256_indifferentiableR with bound tightBound (2^1600) (2^512) (2^832*2^512), its capacity potential KI.capPot/KI.capProd and capPot_le_one, and its real closed form KI.spongeBound_eq_ofReal'.",
+      "importance": "The refined simulator analysis is what brings the capacity term from the generic (N^2+N)/2^512 down to the product potential; without it no bound at the exact Lemma-5 term plus a 2^-1344-scale correction is reachable, since EthLib's generic theorem is a factor two above the exact term."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: closest-neighbour collision scan, capacity-potential versus exact-term comparison, slack increment argument, Lean formalization, submission record drafting. The refined simulator proof is the credited PR #411 bundle, declared as a dependency."
+  },
+  "limitations": "The bound is the exact Lemma-5 term plus the explicit correction C(N,2)/2^1344 + 3*C(N,2)/2^1600, not the exact term alone: the recorded-state collision term C(N,2)/2^1344 of the credited simulator analysis is not absorbed, so EthLib's hypothesis Indifferentiable with bound spongeExact 1088 512 itself remains unproved. The notion is EthLib's: functionality-respecting single-stage games, no running-time bounds, 256-bit digest only, ideal-permutation model; it says nothing about Keccak-f[1600] itself. The strict improvement over the closed form is proved for cost at least two, with equality at cost at most one. The proof depends on the credited PR #411 bundle as declared."
+}
