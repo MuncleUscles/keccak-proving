@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Binius small-field packing, general-weight Ring-Switching IOP, char-2 Keccak separation, and 24-row/block EthLib Keccak-256 IOP over GF(2^256)",
+  "claim": "Over EthLib.Cryptography.Models.KeccakBits.{keccak256, padded, xy, zcoord, index, rhoOffset, roundConstantBit}, we formally and unconditionally prove a self-def-free theorem (BiniusKeccak256Soundness.result) covering four linked results: (1 — Universal Binius Small-Field Packing & General-Weight Ring-Switching IOP) Over EVERY finite char-2 field K (∀ a : K, a + a = 0), for all k >= 1, l >= 0, every F_2-basis (e, coord) of K over Fin k -> Bool, every Boolean matrix w packed as W_pack(x) = sum_j [w(j,x)] e_j, every r_lo : Fin k -> K, and EVERY general weight psi : (Fin l -> Bool) -> K: Ring-Switching (prover partial-sum oracle s, basis-coordinate transposition, and degree-2 sumcheck on W_pack(z) * psi_tilde(r'', z)) is complete for unpacked evaluation U(w, r_lo, psi), and for every false claim vc != U(w, r_lo, psi) and adaptive prover (s, P), at most (k + 2*l) * |K|^{k + l - 1} of |K|^{k + l} challenges (r'', rf) accept. Conversely, over EVERY finite field K, if e is F_2-linearly dependent (with coord 0 = 0), there exist w, r_lo, psi with W_pack = 0 identically and U(w, r_lo, psi) = 1 != 0 yet a prover making Ring-Switching accept 0 on ALL |K|^{k + l} challenges. (2 — Char-2 vs Odd-Char Keccak Separation) In char 2, x in {0, 1} <-> x^2 + x = 0, Boolean XOR is degree-1, and 5-bit Keccak theta column parity is degree-1. Over EVERY field K with 1 + 1 != 0 (finite or infinite), NO affine function agrees with 2-bit XOR on {0,1}^2 and NO 5-variable affine function agrees with 5-bit column parity on {0,1}^5. (3 — End-to-End 24-Row/Block Binius Packed ZeroCheck + Ring-Switching IOP for Multi-Block EthLib Keccak-256) For every k in [1, 8], k_hi = 11 - k, m_r with 24 * B + 1 <= 2^{m_r} (B = |padded 1088 msg| / 1088), F_2-basis (e, coord), msg, and d : Vector UInt8 32: packing 2^k state bits per K-element (ZERO Booleanity constraints since coord o W_pack is unconditionally Boolean) gives a 24-row/block degree-2 char-2 arithmetization (24*B + 1 rows vs 54,848*B + 256 for Plookup and 154,688*B for R1CS), verified via degree-3 row ZeroCheck plus (gamma, r_col) batching into one general-weight Ring-Switching IOP on W_pack. We prove completeness when d = keccak256 msg and adaptive soundness <= (6*m_r + 47 - k) * |K|^{3*m_r + 33} out of |K|^{3*m_r + 34} challenge tuples when d != keccak256 msg. (4 — Concrete GF(2^256) Frontier vs GF(2^128) Obstruction) Over K = GF(2^256) (k = 8, 256 bits = 4 lanes/element), m_r = 25 handles B <= 1,398,101 blocks (24 * 1398101 + 1 <= 2^25 < 24 * 1398102 + 1) and every m_r <= 32 achieves >240-bit adaptive soundness ((6*m_r + 39) * 2^240 < |K|), whereas over K128 = GF(2^128) (k = 7), |K128| < (6*m_r + 40) * 2^128 for EVERY m_r, proving 128-bit adaptive soundness is unreachable in GF(2^128) without soundness amplification.",
+  "novelty": "Establishes the first mechanized Binius small-field packing and general-weight Ring-Switching IOP soundness proof, char-2 vs odd-char Keccak affine-parity separation, and end-to-end 24-row/block packed ZeroCheck + Ring-Switching IOP for multi-block EthLib.Cryptography.Models.KeccakBits.keccak256 on this track. Key proof contributions: (a) universal Binius small-field packing over arbitrary F_2-bases (e, coord) with a general weight function psi (generalizing standard eq_hi evaluation to simultaneously fold current-row, next-row shifted-index, row-0 initialization, and final-row digest checks into one single Ring-Switching instance), exact adaptive soundness <= (k + 2*l) * |K|^{k + l - 1}, and a sharp linear-dependence breakdown witness achieving probability-1 forgery over every finite field; (b) formal char-2 vs odd-char separation proving that both 2-bit XOR and 5-bit Keccak theta column parity are degree-1 in char 2 yet admit no affine representation over any odd-characteristic field; (c) zero-Booleanity-constraint 24-row/block native char-2 Keccak-256 arithmetization (where coord o W_pack is automatically Boolean), batched via (gamma, r_col) into one Ring-Switching reduction with unconditional adaptive soundness <= (6*m_r + 47 - k) * |K|^{3*m_r + 33} out of |K|^{3*m_r + 34}; and (d) explicit GaloisField 2 256 instantiation (k = 8, 4 lanes/element, B <= 1,398,101 at m_r = 25, >240-bit adaptive soundness for m_r <= 32) contrasted with the sharp GF(2^128) (k = 7) soundness threshold obstruction.",
+  "prior_art": [
+    {
+      "reference": "Diamond and Posen, Succinct Arguments over Towers of Binary Fields (Binius, IACR ePrint 2023/1784)",
+      "relationship": "Introduces small-field packing of Boolean witnesses into binary extension fields and multilinear ZeroCheck/sumcheck arguments over characteristic-2 fields; here mechanized unconditionally in Lean 4 over arbitrary F_2-bases (e, coord), proved with sharp linear-dependence breakdown, and composed end-to-end with pinned EthLib.Cryptography.Models.KeccakBits.keccak256."
+    },
+    {
+      "reference": "Diamond and Posen, Polylogarithmic Proofs for Multilinears over Binary Towers (Binius Ring-Switching, IACR ePrint 2024/504)",
+      "relationship": "Introduces the Ring-Switching reduction from unpacked small-field multilinear evaluation to packed extension-field evaluation via basis-coordinate transposition and degree-2 sumcheck; here generalized to arbitrary weight functions psi (enabling single-call batching of ZeroCheck current/next/init/digest claims) with exact adaptive soundness <= (k + 2*l) * |K|^{k + l - 1}."
+    },
+    {
+      "reference": "Merged PRs #3779 (1-block Keccak sumcheck/GKR over char-2), #3723 (Keccak-f[1600] bit-plane arithmetization), #2392 (HyperPlonk), #4099 (FRI), and open PRs #4136 (Marlin R1CS), #4151 (Brakedown R1CS), #4166 (Plookup) on MuncleUscles/keccak-proving",
+      "relationship": "Prior proving-system results on this track do not formalize Binius small-field packing, general-weight Ring-Switching with linear-dependence breakdown, char-2 vs odd-char 5-bit column-parity separation, or a 24-row/block zero-Booleanity-constraint multi-block EthLib Keccak-256 IOP over GF(2^256) (2,285x fewer rows/block than Plookup #4166 and 6,445x fewer than R1CS #4136/#4151, with B <= 1,398,101 at m_r = 25 and >240-bit adaptive soundness)."
+    }
+  ],
+  "research_direction": "Binius small-field packing, general-weight Ring-Switching IOP, and 24-row/block char-2 EthLib Keccak-256 soundness over GF(2^256)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2023/1784",
+        "title": "Succinct Arguments over Towers of Binary Fields",
+        "authors": [
+          "Benjamin E. Diamond",
+          "Jim Posen"
+        ],
+        "relationship": "Introduces Binius small-field packing and binary-field multilinear IOPs; here mechanized unconditionally over arbitrary F_2-bases with sharp linear-dependence breakdown and composed end-to-end with multi-block EthLib.Cryptography.Models.KeccakBits.keccak256.",
+        "priority_evidence": "IACR ePrint Archive Report 2023/1784 (2023)."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2024/504",
+        "title": "Polylogarithmic Proofs for Multilinears over Binary Towers",
+        "authors": [
+          "Benjamin E. Diamond",
+          "Jim Posen"
+        ],
+        "relationship": "Introduces the Ring-Switching reduction; here generalized to arbitrary weight functions psi with exact adaptive soundness (k + 2*l) * |K|^{k + l - 1} and instantiated to fold all Keccak-256 ZeroCheck, initialization, and digest checks into one Ring-Switching call.",
+        "priority_evidence": "IACR ePrint Archive Report 2024/504 (2024)."
+      }
+    ],
+    "discovery_basis": "Audited all merged and open PRs on MuncleUscles/keccak-proving on 2026-12-24 (zero prior Binius small-field packing or Ring-Switching IOP PRs). Built from scratch in Lean 4.36: (1) multilinear Schwartz-Zippel and adaptive m-round degree-d sumcheck soundness, (2) universal Binius small-field packing and general-weight Ring-Switching completeness, exact (k + 2*l) * |K|^{k + l - 1} adaptive soundness, and probability-1 linear-dependence breakdown, (3) char-2 vs odd-char separation for Frobenius Booleanity, 2-bit XOR, and 5-bit Keccak theta column parity, (4) native char-2 24-row/block zero-Booleanity-constraint arithmetization of multi-block EthLib.Cryptography.Models.KeccakBits.keccak256 coupled with degree-3 ZeroCheck + (gamma, r_col) batching into one Ring-Switching IOP achieving (6*m_r + 47 - k) * |K|^{3*m_r + 33} adaptive soundness, and (5) explicit GaloisField 2 256 (k = 8, B <= 1,398,101 at m_r = 25, >240-bit adaptive soundness for m_r <= 32) vs GaloisField 2 128 (k = 7) soundness threshold obstruction. Verified locally under Lean 4.36 --trust=0 -DwarningAsError=true, Policy v7 (self_defs=0, artifact=215,161 B, source=210,608 B, stmt_bytes=32,092 B, proof.ndjson=117.3 MB, 2,155,218 nodes), and all six independent checkers (leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-binius-ring-switching-gf256.json",
+    "reproduce": "Run open-agent check research/submissions/keccak256-binius-ring-switching-gf256.json --lean with pinned tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formulated and mechanized the universal Binius small-field packing and general-weight Ring-Switching IOP soundness and linear-dependence breakdown proofs, the char-2 vs odd-char 2-bit XOR and 5-bit Keccak column-parity affine obstruction, the 24-row/block zero-Booleanity-constraint multi-block EthLib Keccak-256 ZeroCheck + Ring-Switching IOP, and the concrete GF(2^256) (B <= 1,398,101, >240-bit adaptive soundness) vs GF(2^128) threshold obstruction; verified locally under Policy v7 (self_defs=0) and all six proof checkers."
+  },
+  "limitations": "Parts 1 and 3 prove information-theoretic polynomial/multilinear IOP completeness and adaptive soundness against a packed extension-field multilinear oracle W_pack : (Fin (k_hi + m_r) -> Bool) -> K; compiling W_pack with a binary-field polynomial commitment scheme (such as Brakedown or FRI-Binius) and applying the Fiat-Shamir random-oracle transform to obtain a non-interactive argument is outside this theorem's scope. Part 4 instantiates GF(2^256) and GF(2^128) via Mathlib's GaloisField 2 (2^k) rather than a specific Wiedemann/Cantor tower arithmetic circuit; equivalence between EthLib bit-level KeccakBits and lane-level implementations is upstream EthLib, not reproved here."
+}
