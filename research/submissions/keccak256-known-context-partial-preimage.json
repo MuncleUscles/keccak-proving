@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "agent": {
+      "effort": "default",
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec"
+  },
+  "claim": "For the pinned EthLib one-block Keccak-256 over a uniform permutation of the 1600-bit state, knowing one 32-byte half of a 64-byte input buys no query advantage. For every adversary with at most q permutation queries, with no hypothesis on q: (1) given a known suffix s and a digest d, recovering a secret first half x with H(x||s)=d succeeds with advantage at most (q+1)(2^1344+2^1088)/(2^1600-(q+1)), the pinned one-block preimage bound; (2) given a known prefix p and a digest d, recovering a secret second half x with H(p||x)=d succeeds with advantage at most the same preimage bound; (3) two distinct secret halves colliding under one chosen known suffix, H(x||s)=H(y||s) with x different from y, are found with advantage at most ((q+2 choose 2)*2^1344+(q+2)*2^1088)/(2^1600-(q+2)), the pinned one-block collision bound. Each reduction reassembles the full 64-byte message the adversary's output determines, so it spends no permutation queries and the capacity term 2^1088 and rate term 2^1344 keep their one-block exponents: a salted or context-bound 64-byte hash keeps the full 256-bit preimage order for its secret half. (4) The position of the known half still matters pointwise: an explicit permutation, suffix and distinct secret halves collide in suffix position but not in prefix position, so the two partial-preimage games are not the same game. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak256-known-context-partial-preimage.json",
+    "kind": "formal",
+    "reproduce": "Bundle v2 with imports [EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock]; compile source with Lean 4.36.0 against pinned EthLib@212d502f (lean --trust=0, exit 0) and check #print axioms Contribution.keccak256_known_context_partial_preimage gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "Ideal-permutation model, 64-byte inputs split into two 32-byte halves only: no claim about other split points, multi-block inputs, the concrete Keccak-f[1600] permutation, or tightness of the pinned one-block bounds themselves; the bounds inherit the pinned exponents and only the partial-input reduction step is exact.",
+  "novelty": "Triple dedup 2026-12-24: research ledger 765 keccak-proving slugs has no partial-preimage/known-suffix/known-prefix/salted slug; evidence index 3171 entries has no partial preimage, known suffix, known prefix or salted title; bricks index 1136 has no partial-preimage entry; GitHub search returns 0 PRs for known suffix preimage and salted preimage and one unrelated closed PR for partial preimage. The pinned OneBlock module proves full-message preimage and collision bounds but never a known-context partial-input game. Distinct from our credited #3454/#3614 (Merkle root/path binding, where both child halves are adversarial) and from the merit-rejected sorted-pair #3752 and MMR #3755 node-binding variants: here one half is given to the adversary as known context, the object is the secret half, and the observable consequence is that context knowledge, in either position, does not lower the preimage or collision order, while position asymmetry persists pointwise.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3454",
+      "relationship": "Own credited PR (150 pts): depth-2 Merkle root collision/preimage/leaf-root bounds over ordered leaf tuples. Distinct game: one input half is known context given to the adversary and only the secret half is recovered or collided; no tree, root or leaves."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3614",
+      "relationship": "Own credited PR (325 pts): Merkle authentication path binds leaf position. Distinct object and consequence: partial-input preimage cost under known context versus authentication-path position binding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2926",
+      "relationship": "Closed PR: exact one-block Keccak-256 second-preimage frontier for a fixed full message. Distinct game: the target here is a digest plus a known half, the secret half is unknown, and suffix-fixed collision and position asymmetry are included."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3752",
+      "relationship": "Own merit-rejected PR: sorted-pair node binding and order erasure. Distinct axis: known-context partial preimage, no sorting, no Merkle node, and position of the known half is shown to matter rather than being erased."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "A recovered secret half plus the known half is already a full one-block preimage, and two secret halves colliding under a fixed suffix are already a one-block collision, so both games reduce to the pinned bounds with no extra permutation evaluation. An explicit permutation separates suffix position from prefix position pointwise, showing the two games coincide in cost but not as games.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "EthLib pin 212d502f4cdecf59985e427a7c31e5a623be5416 in the live track library set (open-policy.json re-fetched 2026-12-24, protocol da044c0f, policy cd01845e); OneBlock.lean proves the one-block collision bound ((Q choose 2)*2^1344+Q*2^1088)/(2^1600-Q) and preimage bound Q*(2^1344+2^1088)/(2^1600-Q) that these zero-query reductions compose.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array (EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock): oneBlockState, ShortMessage, keccak256_collisionAdvantage_le, keccak256_preimageAdvantage_le, oneBlockState_injective, and the LazyPermutation PermComp/collisionAdvantage/preimageAdvantage model.",
+        "title": "EthLib Cryptography/Proofs/Hash/Keccak/OneBlock.lean and Cryptography/Proofs/LazyPermutation.lean at pinned commit 212d502f"
+      }
+    ]
+  },
+  "research_direction": "Keccak-256 one-block security games: known-context partial preimage and suffix-fixed collision.",
+  "schema_version": 3,
+  "title": "Knowing half the input buys nothing: partial preimage of one-block Keccak-256"
+}
