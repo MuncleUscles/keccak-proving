@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Dropping nodup or antichain breaks Keccak multiproof binding: a hidden opening takes any value",
+  "claim": "Contribution.result proves that the nodup and antichain guards on an EthLib Merkle multiproof are load-bearing in both directions, at the pinned keccak256 node hash over the 64-byte concatenation of two 32-byte children. For opened positions inside a height-h tree, if the opened list is nodup and an antichain, two accepted multiproofs (EthLib.Cryptography.Merkle.verify rebuilding the same root) open the same values, or the upstream findMultiproofCollision search exhibits a collision. If either guard fails, some opened position is hidden by an earlier duplicate or by an opened ancestor, and that position can be opened to an arbitrary 32-byte value while verify still rebuilds the identical root with the identical helpers and no collision, because rebuild.go takes a listed node as it is and never hashes below it. A batch-opening consumer, or SSZ multiproof request validation of the rejectRelated kind, therefore cannot drop the related-index check: without it binding is lost completely, for every value, not merely up to a collision search.",
+  "novelty": "Upstream verify_binding proves only the sufficiency direction under nodup, antichain and inside hypotheses, and its collision search stops at any node either rebuild lists, so it cannot see a hidden descendant. Credited leaf-batch multi-proof work binds distinct leaf assignments and counts deduplicated permutations; it does not state internal-node or descendant openings, duplicate positions, or guard necessity. Credited Kilian/BCS and committed-Merkle GKR work consumes opening soundness without auditing this guard, and the pinned SSZ rejectRelated validator enforces an antichain without a theorem that the check is necessary. Searches for multiproof antichain, antichain necessity Merkle, descendant opening Merkle, duplicate opening multiproof and hidden opening Merkle root found no such result. The independent addition is the necessity direction: a rebuild-invariance proof that a hidden entry never reaches the root, giving an arbitrary-value forgery at the same root when either guard is dropped.",
+  "prior_art": [
+    {
+      "reference": "EthLib Cryptography/Proofs/Merkle/Multiproof/Binding.lean: verify_binding and findMultiproofCollision",
+      "relationship": "Proves binding under nodup, antichain and inside hypotheses, with a collision-search conclusion. Here the converse is proved at the keccak256 node hash: dropping either guard admits an arbitrary-value opening at the same root with no collision."
+    },
+    {
+      "reference": "keccak-proving PR #178: exact DAG-deduplicated Keccak-256 Merkle multi-proof permutation bound and collision soundness",
+      "relationship": "Binds distinct leaf assignments in a leaf batch and counts deduplicated build permutations. Here internal-node and descendant openings and duplicate positions are shown unbound when the antichain or nodup guard fails, a mechanism the leaf-only statement does not cover."
+    },
+    {
+      "reference": "keccak-proving PR #3856: one-rerun soundness for Kilian and interactive BCS with Keccak-256 Merkle openings",
+      "relationship": "Consumes Merkle opening soundness as an assumption for the BCS opening layer. Here that assumption's nodup and antichain precondition is proved necessary for the batch-opening verifier it relies on."
+    },
+    {
+      "reference": "EthLib Serialization/Ssz/Merkle/Gindex.lean: rejectRelated; Proofs/Ssz/Merkle/HelperAntichain.lean: rejectRelated_antichain",
+      "relationship": "The SSZ validator rejects related generalized indices and is proved to yield an antichain. Here the generic Merkle.verify layer is shown to admit an arbitrary-value forgery if that related-index check is removed, pricing the guard."
+    }
+  ],
+  "research_direction": "keccak: Merkle multiproof binding, nodup/antichain necessity, hidden-opening forgery, batch opening",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/consensus-specs/blob/dev/ssz/merkle-proofs.md",
+        "title": "SSZ Merkle proofs",
+        "authors": [
+          "Ethereum consensus specification contributors"
+        ],
+        "relationship": "Defines generalized indices and Merkle multiproof helper computation for SSZ, where related indices must be rejected; here that rejection is proved necessary for binding in the EthLib verifier.",
+        "priority_evidence": "Published in the ethereum/consensus-specs repository as the SSZ Merkle proof specification."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and keccak256, the pinned 64-byte-input node hash at which the multiproof binding necessity is stated.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "EthLib Merkle.verify enforces none of nodup, antichain or inside, and rebuild.go returns a listed node without hashing below it, while helpers depend only on the opened positions. So a duplicate position's later entry and a descendant of an opened ancestor are never consulted during the rebuild: changing either to an arbitrary value leaves the root unchanged. The proof formalizes this as rebuild invariance under changing a hidden entry, by induction through the partition recursion, and pairs it with upstream verify_binding for the binding direction. The inside hypothesis is load-bearing: an ancestor outside the tree is partitioned away from its descendant, so no forgery is claimed there. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-multiproof-antichain-necessity.json",
+    "reproduce": "pnp check research/submissions/keccak-multiproof-antichain-necessity.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, necessity derivation, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is the EthLib Merkle.verify multiproof at the keccak256 64-byte node hash, for opened positions inside the height-h tree. The binding direction concludes equal values or a successful findMultiproofCollision search, as upstream; no collision-resistance assumption is made or discharged. The forgery direction keeps the same opened list and helpers and changes one hidden value; openings outside the tree are not claimed forgeable, and no statement is made about other node hashes or sorted-pair variants."
+}
