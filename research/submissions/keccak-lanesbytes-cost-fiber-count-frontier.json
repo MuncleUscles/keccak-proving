@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Keccak lanesBytes cost fiber count: lane messages at permutation cost N are the 17-lane window sum of 2^(64n) (formal)",
+  "claim": "For EthLib Keccak-256 lane-string messages a : Array UInt64, read as the byte string lanesBytes a (EthLib.Cryptography.Hash.Keccak.lanesBytes, each lane least significant byte first) and charged the upstream byte-message permutation cost keccak256Cost (EthLib.Cryptography.Hash.Keccak.keccak256Cost, one call per padded 136-byte rate block), Contribution.result proves the exact cost-fiber count at every budget N: the number of lane strings with keccak256Cost of their lanesBytes exactly N equals the sum over the seventeen-lane window 17*(N-1) <= n < 17*N of 2^(64*n), with the empty fiber at N = 0 included, and the number within budget N equals the sum over n < 17*N of 2^(64*n). Seventeen lanes fill one rate block, so each extra permutation call admits exactly seventeen more lanes and the window is sharp at both ends. This is the exact lane-input message-space size at a given permutation budget: the quantity collision, preimage and transcript counting for the lane-input entrypoint keccak256Lanes consume, and the bridge between the upstream charge bound stated in lanes (hashBlocks) and the byte-message cost keccak256Cost used by the indifferentiability hypothesis. The root statement quantifies directly over the pinned upstream lanesBytes and keccak256Cost declarations.",
+  "novelty": "No credited, bricks-indexed, open or merged result on this track counts the exact keccak256Cost fiber over lanesBytes lane strings: searches on 2026-12-25 over all 826 credited submission slugs (research tree, not truncated; lanesbytes/lane-cost/cost-fiber/keccak256cost/hashblocks slugs: 0), the live bricks index (5,185 bricks, 781 on this track; lanesBytes, keccak256Cost, hashBlocks and cost-fiber hits: 0), and PR titles via authenticated GitHub API (lanesBytes open 0 and merged 0; keccak256Cost open only the two-block preimage bound #4106 and merged only #4057/#3839, neither a lane fiber count; hashBlocks open/merged 0) found no such count. The closest hits are the closed seventeen-lane block budget #1702 (hashBlocks n = n/17+1, a cost value with no fiber count), the closed byte-message budget frontier #2430 (cost <= N iff length < 136N, bytes not lane strings and no count), the closed cost append frontier #2987 (concatenation saving in bytes), and the closed lane-input entrypoint law #1881 (final-state acceptance and masking, no budget fiber). This is the first exact count of lane-string messages at each permutation cost, as the sharp seventeen-lane window sum; re-scan at signing time, as this reserve was checked at build time on 2026-12-25 and prior-art occupancy can change before it is claimed.",
+  "prior_art": [
+    {
+      "reference": "Seventeen-lane block budget for EthLib Keccak-256 of lanes (closed PR #1702, not merged)",
+      "relationship": "States the cost value hashBlocks n = n/17 + 1 and sharp charge/query bounds in the lane count n. Here the fiber over all lane strings at exact cost N is counted, giving the seventeen-lane window sum of 2^(64n); no cost value is reproved as the main statement."
+    },
+    {
+      "reference": "Keccak-256 exact permutation-call budget frontier (closed PR #2430, not merged)",
+      "relationship": "Byte-message budget classification cost <= N iff message length < 136N. This submission restricts to lane-string messages through lanesBytes, fixes the exact cost rather than a budget inequality, and counts the fiber; it proves no byte-length classification."
+    },
+    {
+      "reference": "EthLib Keccak-256 cost append frontier (closed PR #2987, not merged)",
+      "relationship": "Concatenating byte messages saves one permutation call iff the length residues mod 136 sum below the rate. Here no concatenation is considered; the exact-cost fiber over lane strings is enumerated by lane count."
+    },
+    {
+      "reference": "Keccak-256 lane-input entrypoint exact law (closed PR #1881, not merged)",
+      "relationship": "Final-state acceptance, pad classes and read/capacity/squeeze masking for the lane-input entrypoint. This submission counts how many lane inputs sit at each permutation cost, a budget quantity the entrypoint law does not state."
+    },
+    {
+      "reference": "Two-block EthLib keccak256 preimage bound (open PR #4106)",
+      "relationship": "A preimage advantage bound at cost N+2 for two-block byte messages. The present count is the exact size of the lane-string cost fiber that such counting arguments consume as a denominator; no advantage bound is claimed."
+    },
+    {
+      "reference": "ethereum/EthLib pinned Keccak lane and cost specification (EthLib.Cryptography.Hash.Keccak.lanesBytes, length_lanesBytes, keccak256Cost, blockCount, RATE_256; keccak256Lanes charge bound via hashBlocks)",
+      "relationship": "Upstream specification only: lanesBytes is defined lane by lane, its length is proved, keccak256Cost charges one call per padded block, and the lane-input charge bound is stated through hashBlocks, but no exact cost-fiber count over lane strings is proved upstream. This submission imports those modules and quantifies its root statement directly over lanesBytes and keccak256Cost."
+    }
+  ],
+  "research_direction": "Exact permutation-cost fiber count of EthLib Keccak lane-string messages through lanesBytes and keccak256Cost.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scanned all 826 credited submission slugs (research branch tree via authenticated GitHub API, not truncated; lanesbytes/lane-cost/cost-fiber/keccak256cost/hashblocks slugs 0), the live bricks index (5,185 bricks via ethpq.org/bricks.json, 781 on keccak-proving; lanesBytes/keccak256Cost/hashBlocks/cost-fiber hits 0), and open+merged PR titles on keccak-proving via authenticated GitHub API (2026-12-25; lanesBytes 0/0, keccak256Cost open #4106 and merged #4057/#3839 only, hashBlocks 0/0, closest closed #1702/#2430/#2987/#1881 distinguished in prior_art). Proof written from scratch in Lean 4.36: lanesBytes length gives cost = size/17 + 1, so exact cost N is the seventeen-lane window 17*(N-1) <= size < 17*N, and lane strings of a fixed length n are the functions Fin n -> UInt64, counted by 2^(64n) and summed over the window. Verified locally with lean --trust=0 -DwarningAsError=true (exit 0) against same-name stubs of lanesBytes, length_lanesBytes, RATE_256, blockCount and keccak256Cost copied from EthLib commit 212d502f; the artifact imports the real EthLib modules. Axioms exactly propext/Classical.choice/Quot.sound; no sorry/native_decide/bv_decide/simpa. pp.all rendering of the root theorem type measured locally at 2,283B, and 5,500B including the reachable upstream definitions, below the 20,000B safety target under the 32,768B checker limit. Re-scan prior art at signing time before claiming this reserve."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lanesbytes-cost-fiber-count-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-lanesbytes-cost-fiber-count-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc8653EA9Bd274EF2DBd4210E641d7fB1206AFB85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the lanesBytes exact-cost fiber count target after three-way prior-art search over credited slugs, bricks and open/merged PRs, rejecting the saturated chi-triple, theta, quintic RMFE, rc-shift, spongeBound/spongeExact and alternation/chord/selector families; proved the sharp seventeen-lane window and cumulative budget counts in Lean 4.36 (cost = size/17 + 1 from the lanesBytes length, exact-cost window equivalence, fixed-length lane strings counted as Fin n -> UInt64, anchored directly to the pinned EthLib lanesBytes and keccak256Cost); verified locally with lean --trust=0, #print axioms and pp.all rendering measurement. AI-assisted formalization."
+  },
+  "limitations": "The count is for lane-string messages read through lanesBytes at the Keccak-256 rate (seventeen lanes per 136-byte block) and exact permutation cost N, including the empty fiber at N = 0; byte messages that are not lane-aligned, the Keccak-512 rate, and digest collision probabilities themselves are separate quantities built on this fiber size."
+}
