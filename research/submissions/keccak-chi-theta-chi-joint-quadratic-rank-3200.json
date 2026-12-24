@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact joint quadratic rank 3200 of EthLib Keccak chi layer and theta-chi round: no AND sharing (formal)",
+  "claim": "KeccakChiThetaChiJointQuadRank.ethlib_chi_theta_chi_joint_quadratic_rank_3200. Let Qr be tied by hypothesis to the Bool theta-chi quadratic part: Qr[x,y,z](A)=(A[x+1,y,z]+sum_y A[x,y,z]+sum_y A[x+2,y,z-1]) && (A[x+2,y,z]+sum_y A[x+1,y,z]+sum_y A[x+3,y,z-1]), where + is xor sum over Bool and the two factors are the theta output bits L[x+1,y,z], L[x+2,y,z]. Five exact facts hold. (1) Joint independence: for Bool coefficients c,d, if the xor sum over all a,b,cc of (c[a,b,cc] && Qr[a,b,cc](A)) + (d[a,b,cc] && (A[a+1,b,cc] && A[a+2,b,cc])) is false for every input A, then c=0 and d=0. Thus the 1600 theta-chi quadratic parts and the 1600 plain chi monomials A[a+1,b,cc]&&A[a+2,b,cc] are jointly linearly independent over GF(2): joint quadratic rank exactly 3200. (2) Every Qr[x,y,z] takes value true on some input. (3) Every plain chi monomial takes value true on some input. (4) Qr[x,y,z] vanishes on the zero input. (5) Pinned EthLib anchor: (theta S).a0 = S.a0 xor ((S.a4 xor S.a9 xor S.a14 xor S.a19 xor S.a24) xor rotl(S.a1 xor S.a6 xor S.a11 xor S.a16 xor S.a21,1)) and (chi S).a0 = S.a0 xor ((not S.a1) and S.a2), identifying L with EthLib theta and the monomial with the chi AND term. Hence any XOR-AND circuit computing both the chi layer output and the theta-chi round output needs at least 3200 AND gates (each AND gate adds at most one new quadratic dimension) and 3200 suffice by separate layers: theta preprocessing destroys all AND sharing with the plain chi layer. Proof: Qr[x,y,z] owns the private monomial A[x+2,y+1,z-1]*A[x+2,y,z], occurring in no other Qr and no plain chi monomial, by rotation coupling to lane z-1.",
+  "novelty": "AND-sharing bounds for Keccak layers usually treat one layer at a time (chi row multiplicative complexity five, chi-after-theta slice 25 gates) or joint theta variants. Here the full 1600-bit state is treated jointly for plain chi versus theta-chi: the joint quadratic rank is exactly 3200, so no AND gate can be shared between the two output sets. The mechanism is a private monomial across lanes z and z-1 created by the theta rotation, not a slice argument, degree count, or dimension count. This differs from the closed chi-after-theta slice frontier (PR 2363, 25 gates on one slice, rank classification over linear layers) by covering all 64 lanes with rotation coupling and the joint plain-versus-mixed rank, and from degree/quartic chi companions (own credited PR 3622; merit-rejected PR 3764/3915) which measure algebraic degree, not quadratic rank or gate sharing.",
+  "prior_art": [
+    {
+      "reference": "FIPS 202 SHA-3 standard / Keccak specification: theta step C[x,z]=xor_y A[x,y,z], D[x,z]=C[x-1,z] xor C[x+1,z-1]; chi step A[x,y,z] xor ((not A[x+1,y,z]) and A[x+2,y,z])",
+      "relationship": "Defines theta and chi; L is the theta output bit and Qr/plain monomials are the chi AND quadratic parts, anchored to pinned EthLib theta/chi lane formulas."
+    },
+    {
+      "reference": "Exact AND frontier of the EthLib Keccak chi-after-theta slice: 25 gates and a rank classification over all linear layers (closed on this track, PR 2363)",
+      "relationship": "One 25-bit slice, chi-after-theta alone. Present result is full-state joint rank of plain chi together with theta-chi across all 64 rotation-coupled lanes, rank exactly 3200, via a private monomial across lanes z and z-1 that a slice argument cannot see."
+    },
+    {
+      "reference": "Exact XOR-AND multiplicative complexity of one Keccak chi row is five (closed on this track, PR 687)",
+      "relationship": "Single row, plain chi alone. Present result is the joint full-state rank of two output sets and the resulting no-sharing frontier between plain and theta-mixed chi."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-theta-chi-joint-quadratic-rank-3200.json",
+    "reproduce": "Run pnp check research/submissions/keccak-chi-theta-chi-joint-quadratic-rank-3200.json; select KeccakChiThetaChiJointQuadRank.ethlib_chi_theta_chi_joint_quadratic_rank_3200. Root ties Qr by hypothesis to the explicit Bool theta-chi quadratic part; no auxiliary definitions, match or let in root; no import lines in source; imports EthLib.Cryptography.Hash.Keccak, Mathlib.Algebra.Field.ZMod, Mathlib.Algebra.Ring.BooleanRing, Mathlib.Data.Fintype.BigOperators, Mathlib.Tactic.Ring, Mathlib.Tactic.LinearCombination. Verified Lean 4.36.0 assembled form (import Init + imports + namespace + artifact source) exit 0, axioms [propext, Classical.choice, Quot.sound], no sorry/native_decide/bv_decide."
+  },
+  "limitations": "Quadratic-rank frontier for the two named output sets (plain chi layer and theta-chi round) in the XOR-AND model where each AND gate contributes at most one new quadratic dimension; it is not a lower bound for the full 24-round Keccak-f[1600] permutation, whose intermediate outputs need not be produced, and not an RMFE width bound d*(k).",
+  "research_direction": "Keccak AND-gate sharing frontier: joint quadratic rank of plain chi and theta-chi outputs is exactly 3200, no shared AND gates",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Lean formalization of the exact joint quadratic rank 3200 of the EthLib Keccak chi layer and theta-chi round: private-monomial coefficient extraction across rotation-coupled lanes z and z-1, joint Bool-coefficient independence, nonzero witnesses, zero-input vanishing, and pinned EthLib theta/chi lane anchor."
+  },
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Searched this track (repo MuncleUscles/keccak-proving, open and merged PRs, 2026-12-25) via GitHub search API: theta-chi round quadratic rank 1600 (nearest closed PR 2363 slice, open PR 4145 joint theta variants), quadratic rank 1600 theta (no full-state joint rank), theorem name search 0. Credited keccak slugs in state.json (rho-separated chi quartic PR 3622, chi-quadratic-graph-span, chi-column-parity-surjective) and local candidate index have no overlap. Monomial-algebra RMFE genre avoided after jury rejection PR 4093; degree companions avoided after PR 3764/3915.",
+    "sources": [
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "title": "Keccak specification / FIPS 202 SHA-3 standard",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Defines theta and chi step mappings whose quadratic parts are ranked here; rank result proved from first principles against pinned EthLib theta/chi.",
+        "priority_evidence": "Standard definitions of theta/chi; no priority claimed for Keccak itself."
+      }
+    ]
+  }
+}
