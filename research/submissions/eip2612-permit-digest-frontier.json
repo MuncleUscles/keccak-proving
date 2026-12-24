@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EIP-2612 permit digest frontier on EthLib Keccak-256: 192/66-byte framing, three permutations, collision dichotomy",
+  "claim": "Contribution.result proves, anchored to the pinned EthLib keccak256, RATE_256 and blockCount (import EthLib.Cryptography.Hash.Keccak.State, EthLib@212d502f), the exact framing frontier of the EIP-2612 permit digest. structPreimage packs the six 32-byte words (typehash, owner, spender, value, nonce, deadline) into a 192-byte preimage; finalPreimage packs 0x19 0x01, the 32-byte domain separator and the 32-byte struct hash into 66 bytes; permitDigest is keccak256 of the final preimage of the struct hash. For all choices of the seven words: the struct preimage determines the six-word tuple exactly (framing is injective, no boundary shift); the final preimage equality holds iff the domain separators are equal and either the struct preimages are equal or the struct hashes collide on distinct struct preimages; and permitDigest equality holds iff the final preimages are equal or the final keccak256 collides on distinct final preimages. The permutation budget is exact: blockCount RATE_256 of the 192-byte struct preimage is 2 and of the 66-byte final preimage is 1, so a permit digest costs exactly three Keccak-f[1600] permutations, with the struct layer crossing the 136-byte rate and the final layer inside one block.",
+  "novelty": "The EIP-2612 permit digest is unrecorded as a core object on this track: three-gate search 2026-12-24 over 771 credited research slugs (git tree not truncated; no permit or 2612 slug), the live bricks index for this track (729 indexed bricks; queries 'EIP-2612' and 'permit digest' both 0 matches) and PR-title searches ('permit' 0, 'EIP-2612' 0) found no permit framing result. The nearest records are other signing constructions: EIP-712 typed-data binding in general, the EIP-191 personal-sign prefix, Safe multisig transaction hashing and HMAC key blocks. None fixes the permit struct's six-word 192-byte preimage, its two-permutation struct layer against the one-permutation 66-byte final layer, or the two-layer collision dichotomy for the permit fields.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #3659 EIP-712 typed-data digest binds domain and struct, version byte splits EIP-191",
+      "relationship": "That treats the generic EIP-712 two-layer digest. This result fixes the EIP-2612 permit instantiation: the six-word struct preimage is 192 bytes and costs two permutations at rate 136, the final preimage is 66 bytes and costs one, and both framing layers are proved injective with an exact collision dichotomy per layer."
+    },
+    {
+      "reference": "Closed PR #3567 exact EIP-191 personal-sign frontier of pinned EthLib Keccak-256: one rate block iff at most 106 bytes",
+      "relationship": "That is the single-layer 0x19-prefixed personal-sign message with a variable length. The permit digest is the 0x19 0x01 two-layer construction with fixed 192-byte and 66-byte preimages; the length is not variable and the budget is exactly three permutations."
+    },
+    {
+      "reference": "Open PR #3928 exact HMAC key-block frontier on pinned EthLib Keccak-256; closed PR #3391 Safe multisig transaction hash permutation count",
+      "relationship": "Those count permutations for HMAC key preprocessing and Safe transaction hashing. Here the counted object is the permit struct-plus-final framing, and the count is paired with field-level injectivity of both preimages, which neither record determines."
+    }
+  ],
+  "research_direction": "EIP-2612 permit digest over pinned EthLib Keccak-256: exact two-layer framing injectivity, collision dichotomy and permutation budget.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Own prior-art search 2026-12-24: all 771 research-branch credited slugs via git-trees API (tree not truncated; no permit/2612 slug), live bricks index via pnp bricks --track keccak-proving (729 indexed bricks; 'EIP-2612' 0 matches, 'permit digest' 0), and PR-title searches via the search API ('permit' 0, 'EIP-2612' 0; nearest EIP-712 #3659, EIP-191 #3567, Safe #3391, HMAC #3928). Derived the budget from the fixed word widths: six 32-byte struct words give a 192-byte preimage, blockCount at rate 136 is 192/136+1 = 2; the final preimage 2+32+32 = 66 bytes gives 1; total three permutations. Framing injectivity follows by recovering each 32-byte word with take/drop at multiples of 32; each digest equality then splits into preimage equality or a keccak256 collision on distinct preimages. Formalized structPreimage, finalPreimage, structHash and permitDigest over the pinned EthLib keccak256 and certified the frontier in Lean.",
+    "sources": [
+      {
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned upstream source checked 2026-12-24; no priority claim over the pinned code itself or over EIP-2612.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned EthLib module defining keccak256, RATE_256 and blockCount, imported through EthLib.Cryptography.Hash.Keccak.State; the root statement quantifies over the seven 32-byte permit words and applies exactly those pinned definitions.",
+        "title": "EthLib Keccak-256 sponge and block count (pinned 212d502f)"
+      }
+    ]
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/eip2612-permit-digest-frontier.json",
+    "kind": "formal",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 after importing EthLib.Cryptography.Hash.Keccak.State (EthLib@212d502f); theorem Contribution.result, axioms propext/Quot.sound only. Then run pnp format on both JSON files and pnp check research/submissions/eip2612-permit-digest-frontier.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x56b98004B7236BF1190D47c1418018283fc2DA09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-slug, bricks and PR-title searches showed the EIP-2612 permit digest unrecorded while chi readout, parity-lumpability, state-XOR and sponge-entrypoint families were taken or refused; derived the exact 192/66-byte preimage lengths and the 2+1 permutation budget at rate 136; proved fixed-width framing injectivity for both layers by 32-byte take/drop recovery and the per-layer collision dichotomy; formalized the permit digest over the pinned EthLib keccak256 in Lean; assembled the bundle. AI assistance was used for search, drafting and checking; the contributor reviewed the statement and limits."
+  },
+  "limitations": "Scope is the EIP-2612 permit digest framing with the typehash and domain separator as given 32-byte words: their own derivations, signature recovery, nonce/deadline semantics and the concrete PERMIT_TYPEHASH value are not classified here. Collision alternatives are stated as exact dichotomies; no collision resistance of keccak256 is assumed or proved."
+}
