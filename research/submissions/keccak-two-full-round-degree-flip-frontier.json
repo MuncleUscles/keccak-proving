@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact degree flip of two full Keccak rounds: one-round bit degree two, two-round bit degree four, no cubic (pinned EthLib)",
+  "claim": "KeccakTwoFullRoundDegreeFlip.ethlib_two_full_round_degree_flip_frontier. Let f be lane-a10 bit 9 of round 1 (round 0 A) in pinned EthLib (round = iota (chi (pi (rho (theta A))))), restricted to the affine slice where only input bits a2[63]=x1, a1[49]=x2, a4[55]=x3, a3[3]=x4 are free and every other input lane bit is zero; let g be lane-a24 bit 47 after one round on the same slice; let P, Q, L be the general Bool cubic (15 coefficients), quadratic (11) and affine (5) polynomials in x1..x4, coefficients given by Nat->Bool functions and tied by hypothesis. Four exact facts hold. (1) No cubic coefficient function makes P agree with f on all 16 assignments, so this two-full-round bit has algebraic degree at least four. (2) Explicit quadratic coefficient functions give f = Q_a ^^ (Q_b && Q_d) with Q_a=0, Q_b=x2*x3, Q_d=1+x4+x1*x4, so the degree is exactly four and the AND-depth of two full rounds on this restriction is exactly two; the ANF is x2*x3 + x2*x3*x4 + x1*x2*x3*x4 with quartic coefficient one. (3) No affine coefficient function computes g. (4) A quadratic witness Q_e with e selecting x3 and x2*x3 computes g, so the one-round bit has degree exactly two (ANF x3 + x2*x3). Hence on this slice the algebraic degree flips from exactly two after one full round to exactly four after two full rounds, attaining the composition bound: theta diffusion between the chi layers does not cancel the quartic term, and the degree does not stall at three.",
+  "novelty": "Algebraic degree growth over full Keccak rounds is usually bounded by doubling per round, but whether theta diffusion between chi layers cancels the top-degree term is a separate question from chi-layer separation. This result proves the bound is attained for the actual round function round = iota (chi (pi (rho (theta A)))) in pinned EthLib: on an explicit four-bit slice a one-round bit has degree exactly two (no affine, quadratic witness) while a two-round bit has degree exactly four (no cubic, one-AND-of-quadratics witness, quartic coefficient one). The regime boundary is the round count itself: degree flips two to four and does not stall at three. This differs from rho/pi/lambda chi-separation quartic frontiers (own credited PR 3622, rejected PR 3764), which compose chi layers with a single linear map and never run theta, pi and iota as a full round twice; no prior credited result on this track pins the exact degree of two full rounds against the one-round degree on the same slice.",
+  "prior_art": [
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, Keccak specification / FIPS 202 SHA-3 standard: theta, rho, pi, chi, iota step mappings and the round function",
+      "relationship": "Defines the round function analysed here; the exact degree flip is proved from first principles against pinned EthLib round."
+    },
+    {
+      "reference": "Exact degree-four AND frontier of rho-separated Keccak chi (credited on this track, PR 3622)",
+      "relationship": "Two chi layers separated by rho only. The present result composes two full rounds including theta diffusion, pi and iota, and additionally pins the one-round degree on the same slice."
+    },
+    {
+      "reference": "Exact degree-five AND frontier of three lambda-separated Keccak chi layers (own PR 3764, merit-rejected)",
+      "relationship": "Three chi layers separated by lambda = pi o rho o theta, no iota and no one-round comparison. The present result is the two-full-round degree flip, a different quantity."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-two-full-round-degree-flip-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-two-full-round-degree-flip-frontier.json; select KeccakTwoFullRoundDegreeFlip.ethlib_two_full_round_degree_flip_frontier. Root quantifies f, g, P, Q, L tied by hypothesis to the restricted pinned EthLib round bits and general Bool cubic/quadratic/affine polynomials with Nat->Bool coefficient functions; no auxiliary definitions, match or let in root; no import lines in source; imports only EthLib.Cryptography.Hash.Keccak. Verified Lean 4.36.0 in EthLib env, assembled form (import Init + imports + namespace B_<hash> + source): exit 0, axioms [propext, Classical.choice, Quot.sound], no sorry/native_decide/bv_decide/macro/notation/syntax; source 8667 bytes, pp.all root 12849 bytes, triviality 0/4. Lower bounds: fourth finite difference kills every cubic and second difference in x2,x3 kills every affine polynomial by derivative rules; restricted EthLib round-bit differences equal one by concrete evaluation."
+  },
+  "limitations": "One output bit after one round and one after two rounds on an explicit four-bit affine restriction; no claim about other slices or bits, three or more rounds, full-state degree, or AND-gate circuit lower bounds for the full permutation.",
+  "research_direction": "Keccak AND/degree frontier: two full rounds attain exact degree four against one-round degree two on one slice",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Lean formalization that two full EthLib Keccak rounds flip algebraic degree from exactly two to exactly four on the stated slice (no cubic computes the two-round bit, quadratic X+Y*Z witness, one-round bit no affine with quadratic witness), proved by finite differences."
+  },
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Searched this track (repo MuncleUscles/keccak-proving, open and merged PRs, 2026-12-24) via GitHub search API: chi inverse / theta kernel / annihilator families already have competing open PRs (2823, 2676, 3801) and were rejected as targets; two rounds degree and algebraic degree two rounds exact four returned no direct PR (closest: two-chi ANF PR 3776, three-round line-degree PR 3768, own credited rho-separated PR 3622 and merit-rejected lambda-separated PR 3764); slug and theorem name absent from credited slugs in state.json and from local candidate/frontier index. GitHub search hit 403 after these queries and that call class was stopped; theorem-name search could not be run and should be rechecked before claiming.",
+    "sources": [
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "title": "Keccak specification / FIPS 202 SHA-3 standard",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Defines the Keccak step mappings and round function analysed here; degree flip proved from first principles.",
+        "priority_evidence": "Standard definition of the Keccak round function; no priority claimed for Keccak itself."
+      }
+    ]
+  }
+}
