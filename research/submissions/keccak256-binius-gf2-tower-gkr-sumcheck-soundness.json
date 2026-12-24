@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Shared challenges for packed binary Keccak-256: adaptive layer sumcheck with error at most 44 over the field size",
+  "claim": "For every ByteArray a, the padded bits at rate 1088 copy the message bits and append a one, 8(136 − a.size mod 136) − 2 zeros and a one.\n\nFix B ≥ 1 and a finite field K of characteristic two with q = 2^m elements, m ≥ 1. The proof constructs an injective state table on 11 Boolean coordinates and a packing of m successive layer bits per field word before any message or digest is chosen. For every word table and field point its multilinear extension is the basis weighted sum of the bit extensions. The circuit absorbs each padded block and applies 24 rounds of theta, rho, pi, chi and iota. XOR is binary addition without extra product gates. Chi uses a + (1 + b)c. For every message and 32 byte digest, a Boolean assignment from zero through these gates to the squeezed digest exists exactly when the digest equals EthLib keccak256 of that message.\n\nFor each predecessor, layer and query point, the equality weighted polynomial sums to the output evaluation. Its individual degree is at most d = 2 for affine layers or d = 3 for chi. An honest sumcheck succeeds on every tape. For any false scalar claim, any polynomial strategy depending on earlier challenges passes on at most 11d/q of tapes.\n\nOne honest strategy works for all inputs with Keccak.blockCount 136 a.size ≤ B. Each has a packed trace accepted on every tape. For every wrong digest, every fixed packed table and every adaptive strategy, acceptance is at most 44/q and at most 4B ceil(log2 1600)/q. Oversize inputs are rejected. The verifier shares two independent uniform 11 element vectors across all layers. It checks sumcheck messages against evaluations from the submitted words.\n\nWith the same positive B and input rule, the construction over GaloisField 2 256 gives error strictly below 2^-128 for B ≤ 2^100. Over GaloisField 2 128 it gives at most 2^-112 for B ≤ 2^8. Theta is nonconstant. Chi fails the affine identity, so it requires degree two over the binary field.",
+  "novelty": "The verifier reuses all 22 random field elements across the full padded computation. A wrong digest with a matching squeeze forces at least one inconsistent edge before the verifier samples anything. Fix that edge. Its multilinear discrepancy can vanish on at most 11/q of query points. On every other point adaptive sumcheck adds at most 33/q. Acceptance requires every edge to pass, so this argument pays neither a union bound over rounds nor a block selection cost. The proof connects this argument to the same packed words used for the linear and chi openings. The proof builds these packings through quadratic extensions.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2023/1784",
+      "relationship": "Diamond and Posen, Succinct Arguments over Towers of Binary Fields, describe binary tower packing. This proof uses that setting for a full table interactive Keccak verifier. It does not implement their commitment protocol."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Defines the bit coordinates, round functions, block extraction and squeeze used to specify the circuit."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean",
+      "relationship": "Relates the padded bit sponge to the executable Keccak hash. The new proof transports the arithmetic trace through this identity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/9ae532af23684c647c210b3248d6139b1ca6b402/research/submissions/keccak-unpacked-gkr-exact-adaptive-rounds.json",
+      "relationship": "Gives an attained error for an unpacked permutation verifier. Here each packed layer is fixed before a common query and the claim covers the padded byte sponge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/9ae532af23684c647c210b3248d6139b1ca6b402/research/submissions/segmented-keccak256-exact-gkr.json",
+      "relationship": "Uses signed gates and segment boundaries over an odd characteristic field. This verifier keeps every layer in binary coordinates and reuses its random vectors across all edges."
+    }
+  ],
+  "research_direction": "Binius style tower packing and parallel GKR layer reductions for the full EthLib Keccak-256 sponge",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I checked the pinned bit model and sponge, the primary paper record, open work and merged Keccak layer and segment results. I derived the fixed edge proof and the packed verifier locally. The search covers these comparisons rather than all protocols. No submission bundle or external proof was ported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-binius-gf2-tower-gkr-sumcheck-soundness.json",
+    "reproduce": "pnp check research/submissions/keccak256-binius-gf2-tower-gkr-sumcheck-soundness.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the shared challenge verifier and formalized the packing, soundness, EthLib trace and field budgets with AI assistance."
+  },
+  "limitations": "Commitment means a fixed table available in full before either vector is sampled. The verifier reads the relevant words and evaluates the predecessor projections from them. It does not use a trusted execution trace. Sumcheck polynomials may depend on the public query and the entire previous challenge prefix. The bound counts uniform tapes and does not claim optimal error. This is a parallel full table GKR model, not a succinct commitment construction, a Fiat-Shamir proof or a runtime comparison. The zero XOR overhead refers to nonlinear gates. Additions, table access and the 121 layer checks per padded block still cost work. Padding is affine at fixed byte length."
+}
