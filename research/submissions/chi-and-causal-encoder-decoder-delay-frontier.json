@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi AND causal-encoder decoder-delay frontier: causal packing iff width at least k + 1 and delay at least one",
+  "claim": "For packed Keccak chi AND channels -- causal encoders phi, gamma producing one packed word chiAnd (phi u) (gamma v) of width m from which a decoder psi recovers chiAnd u v, where chiAnd is defined lane-wise from EthLib Keccak chi (lane 0 of chi with lane 1 the complement of u i and lane 2 equal to v i, so chiAnd u v is the coordinatewise AND) -- require causality: packed coordinate i of each encoder depends only on operand coordinates strictly before i, and require the decoder to have delay d: output coordinate j depends only on packed coordinates up to j + d. Such a causal packing of k >= 1 channels at width m with decoder delay d exists if and only if k + 1 <= m and 1 <= d. Flipping the last operand coordinate while the other operand is all-ones leaves every packed coordinate up to k - 1 unchanged, because each such coordinate sees only earlier operand coordinates; so width at most k makes the whole packed word unchanged and delay 0 makes the last decoder output unchanged, while the recovered AND changes in the last coordinate. It is sharp by shifting both operands one coordinate later (packed coordinate 0 is zero, coordinate j + 1 carries operand coordinate j, surplus coordinates are zero), the decoder reading packed coordinate j + 1 for output j, which is causal with delay exactly one.",
+  "novelty": "First causal-encoder decoder-delay packing frontier for diagonal Keccak chi AND channels on this track: global five-track PR and code searches for the theorem name, ChiPackCausalDelay, 'decoder delay packing' and 'online encoder chi packing' hit nothing, 'causal encoder packing' on keccak hit only closed RMFE channel-cap pieces (#1330 causal shift-invariant cap k <= 4, #2870 Hankel anti-causal window cap six, neither merged) and 'streaming encoder packing' only the closed streaming-memory gate-triple piece #3710, and the bricks ledger has no causal-encoder or decoder-delay packed entry. The nearest neighbours offset the encoder cross inner product by one (#4092, open, same author), keep the two encoder images at Hamming distance at least two (#4058, closed, merit rejected 0 points, same author), require both encoders to saturate on the zero operand (#4046, closed, merit rejected 0 points, same author), require every all-ones probe to own a private coordinate (#4021, closed, merit rejected 0 points, same author), require the all-ones probes to be linearly independent over F2 (#3977, closed, merit rejected 0 points, same author), forbid complementary packed pairs (#3956, closed, merit rejected 0 points, same author), require every packed coordinate unbiased over operand pairs (#3943, closed, merit rejected 0 points, same author) or minimise the packed image (#3806, closed, merged and credited 150 points, same author); here no image, probe, coordinate, fault, saturation or inner-product constraint is imposed and no shift-invariance, RMFE linearity or streaming state is assumed -- arbitrary causal encoders plus a delay-d decoder force the exact width k + 1 and delay at least one, with chiAnd anchored in EthLib chi inside the core definition.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #4092, chi AND inner-product-offset packing frontier (open, same author)",
+      "relationship": "The encoder cross inner product must exceed the operand inner product by one, forcing width k + 1. Here inner products are unrestricted; causality of the encoders and the decoder delay force width k + 1 and delay at least one."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #4058, chi AND separated encoder-images packing frontier (closed, merit rejected 0 points, same author)",
+      "relationship": "The two encoder images must stay at Hamming distance at least two, forcing width k + 2. Here images may intersect and encoders may be non-causal in value; only the coordinate dependence order is constrained."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #4046, chi AND zero-saturated encoder frontier (closed, merit rejected 0 points, same author)",
+      "relationship": "Both encoders must output the all-ones word on the zero operand, forcing width k + 2. Here encoder values at zero are unrestricted; packed coordinate i may depend only on earlier operand coordinates."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #4021, chi AND irredundant-probe packing frontier (closed, merit rejected 0 points, same author)",
+      "relationship": "Every all-ones probe must own a private coordinate, forcing width 2^k + k - 1. Here probes are unrestricted; the constraint is causal dependence plus decoder delay."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #1330, causal shift-invariant encoder binary RMFE exact channel cap k <= 4 (closed, not merged)",
+      "relationship": "A shift-invariant RMFE encoder with causal dependence caps the channel count at four. Here encoders are arbitrary causal maps with no shift-invariance or RMFE linearity, the decoder has an explicit delay, and the exact frontier is width k + 1 and delay at least one for every k."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3710, exact streaming-memory frontier for Keccak chi gate-triple packing (closed, not merged)",
+      "relationship": "A streaming packer for chi gate triples needs five state bits. Here there is no state machine or gate-triple stream; packed coordinate i may depend only on earlier operand coordinates and decoder output j only on packed coordinates up to j + d."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3977, chi AND linearly-independent-probe packing frontier (closed, merit rejected 0 points, same author)",
+      "relationship": "The all-ones probes must be linearly independent over F2, forcing width 2^k. Here probes may be dependent; flipping the last operand coordinate is invisible to causal packed coordinates up to k - 1."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #3806, chi AND minimum-image packed-word frontier (closed, merged and credited 150 points, same author)",
+      "relationship": "The packed word depends only on the AND through an injective code, minimising the image size at width k. Here the packed image is unrestricted but causal encoders need width k + 1 and decoder delay at least one."
+    }
+  ],
+  "research_direction": "Keccak chi AND causal-encoder delay frontier: causal packing iff width at least k + 1 and decoder delay at least one.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned upstream declaration substantively used: chiAnd is defined lane-wise from EthLib.Cryptography.Hash.Keccak.chi, and the packed word produced by the causal encoders is a chiAnd combination in the core ChiPackCausalDelay definition.",
+        "title": "EthLib Keccak chi (FIPS 202 Algorithm 4), pinned EthLib 7e6e4b91",
+        "priority_evidence": "Three-gate duplicate check refreshed 2026-12-25 03:07 CST before submission (checklist 31, global): research slug submission/artifact 404 on all five Lean tracks (10/10); PR searches for the theorem name chiAnd_causal_encoder_decoder_delay_frontier, ChiPackCausalDelay, 'decoder delay packing' and 'online encoder chi packing' 0 across all five tracks, 'causal encoder packing' on keccak only five closed RMFE pieces (#1330 causal shift-invariant cap, #2870 Hankel anti-causal cap, #2790, #1807, #1375, none merged); code searches for the theorem name, ChiPackCausalDelay, CausalEnc and DelayDec 0 across all five tracks; global bricks ledger (5,165 entries) key terms theorem name, ChiPackCausalDelay, causal encoder, decoder delay, online encoder, streaming packing and causal packing all 0. Neighbours verified live: #4092 inner-product-offset open (same author), #4058 separated encoder-images and #4046 zero-saturated closed merit rejected 0 points (same author), #4021 irredundant-probe and #3977 linearly-independent-probe closed merit rejected 0 points (same author), #1330 causal shift-invariant RMFE cap and #3710 streaming-memory gate-triple closed not merged, #3806 minimum-image closed merged and credited 150 points (same author).",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3806",
+        "relationship": "Nearest credited neighbour: minimum-image packing at width k; this submission instead imposes causal encoders and a decoder delay and proves exact width k + 1 and delay at least one.",
+        "title": "Chi AND minimum-image packed-word frontier (closed, merged and credited 150 points, same author)",
+        "priority_evidence": "Nearest neighbours inner-product-offset #4092 (open, same author), separated encoder-images #4058 and zero-saturated #4046 (closed, merit rejected, same author), irredundant-probe #4021 and linearly-independent-probe #3977 (closed, merit rejected, same author), causal shift-invariant RMFE cap #1330 and streaming-memory gate-triple #3710 (closed, not merged) and minimum-image #3806 (closed, merged and credited 150 points, same author), all disclosed in prior_art. None constrains encoder causality plus decoder delay for arbitrary encoders, so the exact width k + 1 and delay at least one frontier is new.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Keccak-proving packing frontier: instead of constraining the packed image, probes, coordinate statistics, faults, encoder values at a point or encoder inner products, it constrains the online information flow -- each packed coordinate may depend only on earlier operand coordinates and each decoder output only on packed coordinates up to a delay -- and determines the exact width k + 1 and delay one, complementing the inner-product-offset, separated-images, zero-saturated and minimum-image width results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-and-causal-encoder-decoder-delay-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/chi-and-causal-encoder-decoder-delay-frontier.json --lean; locally the source compiles under Lean 4.36.0 with lake env lean --trust=0 -DwarningAsError=true in the EthLib environment with zero warnings (bare and bundle-wrapped), axioms exactly propext, Classical.choice, Quot.sound, passes a local nanoda precheck (5,010 declarations checked, bundle declarations free of _private/splitter/congr_simp/eq_N), and the canonical theorem-plus-definitions rendering (bundle-wrapped) measures 4,071 bytes, below the 32,768-byte pilot limit. All five imports (four Mathlib modules plus EthLib.Cryptography.Hash.Keccak.State) are present as oleans in the pinned EthLib/Mathlib build and Mathlib.* imports are allowed under Policy v7 (at most sixteen)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact causal-encoder decoder-delay frontier for Keccak chi AND channels with chiAnd anchored in EthLib Keccak chi inside the ChiPackCausalDelay definition: a causal packing with decoder delay d exists iff k + 1 <= m and 1 <= d (k >= 1), via the last-coordinate flip against causal prefixes and the one-step shift construction; ran the global three-gate duplicate check (five-track PR and code searches, bricks ledger), verified lean --trust=0, axioms, canonical size and nanoda locally, and assembled the candidate with AI agent assistance."
+  },
+  "limitations": "Exactly one packed word, exact recovery for every operand pair, deterministic causal encoders (packed coordinate i sees operand coordinates strictly before i) and a decoder whose output j sees packed coordinates up to j + d only. Lookahead encoders, randomised or interactive encoders, approximate recovery, and a classification of the extremal causal packings at width k + 1 and delay one are not classified."
+}
