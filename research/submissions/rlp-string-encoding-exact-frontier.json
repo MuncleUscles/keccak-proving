@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact RLP byte-string encoding frontier on EthLib Keccak-256: prefix ranges, injectivity, rate thresholds",
+  "claim": "Contribution.result proves, anchored to the pinned EthLib keccak256, RATE_256 and blockCount (import EthLib.Cryptography.Hash.Keccak.State, EthLib@212d502f), the exact frontier of the Recursive Length Prefix encoding of a byte string, the serialization hashed by keccak256 for trie nodes and transactions. rlpString encodes a single byte below 0x80 as itself, a payload of at most 55 bytes with prefix 0x80 plus length, and a longer payload (length below 256^8) with prefix 0xb7 plus k, the k minimal big-endian length bytes, then the payload; rlpHash is keccak256 of the encoding. For all payloads below 256^8 bytes, as one pair equality: encoding equality holds iff the payloads are equal, so the encoding is injective across all three regimes; hash equality holds iff the encodings are equal or keccak256 collides on distinct encodings; the head byte is below 0x80 iff the payload is a single low byte, lies in 0x80-0xb7 iff it is not a single low byte and has at most 55 bytes, and lies in 0xb8-0xbf iff it has at least 56 bytes, with the length-of-length k then minimal, 256^(k-1) at most the length and the length below 256^k; the encoding length and head byte are exactly 1 and the byte itself, length+1 and 0x80+length, or length+1+k and 0xb7+k by regime; and the permutation budget at rate 136 is exact: one block iff the encoding has at most 135 bytes, two blocks iff it has 136 to 271 bytes, with blockCount RATE_256 of the encoding length equal to its length divided by 136 plus 1.",
+  "novelty": "The RLP byte-string encoding is unrecorded as a core object on this track: three-gate search 2026-12-24 over 804 credited research slugs (git tree not truncated; no rlp, recursive-length, encoding or serialize slug), the live bricks index for this track (757 indexed bricks; 'rlp' 0 matches, 'recursive length' 0, 'prefix encoding' 0) and PR-title searches ('rlp' only mentions inside the branch-node, EIP-7702, CREATE2 and EIP-2718 results, 'rlp encoding' 0 dedicated, 'recursive length prefix' 0 dedicated) found no RLP result. The nearest records classify a Merkle Patricia branch node referencing threshold and a hex-prefix path encoding, neither of which fixes the RLP string prefix ranges 0x80/0xb7/0xb8, injectivity across the single-byte, short and long regimes, or minimality of the length-of-length field. Nothing on the track separates the three RLP string regimes by head byte or gives the 135/136-byte encoding threshold where its hash crosses one sponge block.",
+  "prior_art": [
+    {
+      "reference": "Credited PR #3393 Merkle Patricia branch node: inline iff payload at most 30 bytes, else 1-4 Keccak permutations by exact payload bands",
+      "relationship": "That classifies referencing of a seventeen-item branch node by its RLP payload size. This result is the underlying serialization itself for byte strings: exact prefix ranges, injectivity in the payload, and minimal length-of-length, none of which the branch-node threshold states."
+    },
+    {
+      "reference": "Open PR #4043 Merkle Patricia hex-prefix path encoding: flag byte, injectivity, rate thresholds",
+      "relationship": "That encodes leaf and extension node paths as flag nibble plus packed nibbles. RLP string encoding is a different serialization layer with disjoint prefix ranges (single byte below 0x80, short 0x80-0xb7, long 0xb8-0xbf) and a big-endian length-of-length field; no nibble packing or node-kind flag appears here."
+    },
+    {
+      "reference": "Credited slug keccak-delimited-suffix-domain-separation-exact: delimited suffix domain separation",
+      "relationship": "That separates sponge inputs by padding suffix. Here the object is the pre-hash serialization: payload recovery from the encoded bytes across all length regimes, before any padding or absorption."
+    }
+  ],
+  "research_direction": "RLP byte-string encoding over pinned EthLib Keccak-256: exact prefix ranges, injectivity and rate thresholds.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Own prior-art search 2026-12-24: all 804 research-branch credited slugs via git-trees API (tree not truncated; no rlp/recursive-length/encoding/serialize slug), live bricks index via pnp bricks --track keccak-proving (757 indexed bricks; 'rlp' 0, 'recursive length' 0, 'prefix encoding' 0), and PR-title searches via the search API ('rlp' only mentions in branch-node #3393, EIP-7702 #3344, CREATE2 #3672 and EIP-2718 #4014 titles, 'rlp encoding' and 'recursive length prefix' no dedicated result; commutative sorted-pair Merkle already open #3896 and logs bloom closed #3547, both avoided). Derived the encoding from the RLP specification: single byte below 0x80 as itself, short form 0x80+length up to 55 bytes, long form 0xb7+k with k minimal big-endian length bytes for 56 or more bytes, so head-byte ranges 0x00-0x7f, 0x80-0xb7 and 0xb8-0xbf are disjoint and the payload is recovered regime by regime, decoding the length field in the long case. Encoding length at rate 136 gives one block iff at most 135 encoded bytes and two iff 136 to 271. Formalized beAux, lenBytes, beVal, rlpString and rlpHash over the pinned EthLib keccak256 and certified the frontier in Lean.",
+    "sources": [
+      {
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned upstream source checked 2026-12-24; no priority claim over the pinned code itself.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned EthLib module defining keccak256, RATE_256 and blockCount, imported through EthLib.Cryptography.Hash.Keccak.State; the root statement quantifies over byte-string payloads and applies exactly those pinned definitions to the RLP encoding.",
+        "title": "EthLib Keccak-256 sponge and block count (pinned 212d502f)"
+      },
+      {
+        "authors": [
+          "Ethereum contributors"
+        ],
+        "priority_evidence": "Public specification checked 2026-12-24; no priority claim over the RLP specification itself.",
+        "reference": "https://ethereum.org/en/developers/docs/data-structures-and-encoding/rlp/",
+        "relationship": "Defines Recursive Length Prefix encoding of byte strings: single byte below 0x80 as itself, short form 0x80 plus length up to 55 bytes, long form 0xb7 plus length-of-length with big-endian length bytes, whose exact frontier this result formalizes.",
+        "title": "Recursive Length Prefix (RLP) serialization"
+      }
+    ]
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/rlp-string-encoding-exact-frontier.json",
+    "kind": "formal",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 after importing EthLib.Cryptography.Hash.Keccak.State (EthLib@212d502f); theorem Contribution.result, axioms propext/Classical.choice/Quot.sound only. Then run pnp format on both JSON files and pnp check research/submissions/rlp-string-encoding-exact-frontier.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x56b98004B7236BF1190D47c1418018283fc2DA09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-slug, bricks and PR-title searches showed RLP encoding unrecorded while chi readout, inverse-chi, parity-lumpability, EIP framing, sorted-pair Merkle and logs-bloom families were taken or refused; derived the disjoint head-byte classification (below 0x80, 0x80-0xb7, 0xb8-0xbf), minimality bounds 256^(k-1) at most length below 256^k for the length-of-length field, and the exact encoded-length thresholds 135/136 and 271 at rate 136; proved big-endian length decoding, payload recovery in each regime and hence injectivity, the hash collision dichotomy, and the length, head-byte and blockCount formulas; formalized the encoding over the pinned EthLib keccak256 in Lean; assembled the bundle. AI assistance was used for search, drafting and checking; the contributor reviewed the statement and limits."
+  },
+  "limitations": "Scope is the RLP encoding of a byte string and its keccak256 digest for payload lengths below 256^8 (the eight-byte length-of-length domain): RLP lists, nested items, integer canonicality beyond byte-string payloads, and trie or transaction structures built from the encoding are not classified here. Collision alternatives are stated as exact dichotomies; no collision resistance of keccak256 is assumed or proved."
+}
