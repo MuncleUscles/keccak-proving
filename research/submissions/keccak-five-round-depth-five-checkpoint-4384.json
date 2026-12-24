@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exposing the four-round checkpoint in a depth-five EthLib Keccak circuit forces stage widths 800/256/128/1600 and at least 4,384 AND gates (formal)",
+  "claim": "Contribution.result, anchored on EthLib.Cryptography.Hash.Keccak.round and State.bit at EthLib@212d502f, proves that every multiplicative-depth-five XOR-AND circuit (affine wiring and fan-out free, chronological stage model spelled out in the statement) computing all 1,600 output bits after any five EthLib Keccak-f[1600] round indices, whose stage-4 boundary also exposes the full intermediate state after the first four rounds through a checkpoint readout that may read only stage 1-4 gates, has stage widths m1>=800, m2>=256, m3>=128, m4>=1600, at least 1,600 further stage-5 gates, and at least 4,384 AND gates in total. The new step is the checkpoint width: if m4<1600, a nonzero output mask cancels every stage-4 coefficient of the checkpoint readout, so that mask combination of the four-round output is computed from stage 1-3 gates alone and has algebraic degree at most 8; but the credited four-round isolation certificate gives it a nonzero degree-16 coefficient, a contradiction. Without the checkpoint the credited depth-five bound needs only m4>=64 (2,848 total), so exposing the intermediate state at the depth-optimal boundary raises the stage-4 width from 64 to the full 1,600 and the total floor from 2,848 to 4,384. Reusable wherever a layered Keccak prover or GKR-style witness schedule must expose an intermediate round state at a fixed multiplicative-depth boundary.",
+  "novelty": "Collision scout 2026-12-23 (gh search prs on MuncleUscles/keccak-proving, merged+open+closed visible; plain phrases: multiplicative complexity, AND gates lower bound, rank lower bound, linear invariance, depth-3/depth four/depth five, 1,650/2,400/3,200 AND, unrestricted rounds require, joint/intermediate/checkpoint state AND, 4384, stage four 1600): no merged or open checkpoint stage-width bound. Nearest neighbours are distinct: merged #2211 five rounds at depth five >=2,848 with stage widths 800/256/128/64/1600 and no intermediate readout (used as a dependency); merged #477/#505 four unrestricted rounds >=2,399/2,400 via the isolation certificate (pr-477 used as a dependency); merged #1609 four rounds at depth four >=2,784; merged #3466 three rounds at depth three >=2,720; open #509 three unrestricted rounds >=2,140 and open #513/#821 six/seven unrestricted rounds >=2,400 are different round counts and models; closed #295 was a research note on 24-round checkpoint interfaces, rejected on merit, with no formal depth-five stage-width theorem. New here: the formal checkpoint-cost jump at the depth-five boundary, m4 64->1600 and total 2,848->4,384, proved by cancelling stage-4 checkpoint coefficients against the four-round degree-16 isolation certificate. This is not the next sequential rung of the trail/cube/separable-rank families and not a clone of #2211: the statement adds the four-round checkpoint readout that #2211 does not have, and the width conclusion for stage 4 is 25x the credited one.",
+  "prior_art": [
+    {
+      "reference": "pr-2211-76fe5574cb24-04125d846ac7 (merged #2211, five rounds at depth five >=2,848, stage widths 800/256/128/64/1600)",
+      "relationship": "Dependency: supplies the Circuit5 stage model and the credited stage widths for the five-round output; it has no checkpoint readout and only m4>=64."
+    },
+    {
+      "reference": "pr-477-f2ace7f87e52-2920cdaa1fd9 (merged #477, four unrestricted rounds >=2,399, FourRoundRecord.complete_isolation)",
+      "relationship": "Dependency: supplies the certified degree-16 isolation certificate for four-round output masks used to force m4>=1600."
+    },
+    {
+      "reference": "Pinned EthLib@212d502f EthLib/Cryptography/Hash/Keccak.lean (round, State.bit, RC, ROUNDS) and Proofs/Hash/Keccak/{Linear,Rounds}.lean",
+      "relationship": "Upstream definitions anchored in the statement; the checkpoint stage-width theorem is new."
+    }
+  ],
+  "research_direction": "AND-gate lower-bound ladder for multi-round Keccak-f[1600]: checkpoint/witness exposure cost at fixed multiplicative depth",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2211",
+        "title": "Five full Keccak-f[1600] rounds at depth five require 2,848 AND gates",
+        "authors": [
+          "KubtheBeast"
+        ],
+        "relationship": "Credited dependency brick pr-2211: Circuit5 stage model and stage widths 800/256/128/64/1600 for the five-round output.",
+        "priority_evidence": "Public merged work predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/477",
+        "title": "Four unrestricted rounds of Keccak-f[1600] require at least 2,399 AND gates",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Credited dependency brick pr-477: degree-16 isolation certificate for four-round output masks.",
+        "priority_evidence": "Public merged work predating this submission."
+      }
+    ],
+    "discovery_basis": "Extension of credited bricks: combine the depth-five stage-width bound with the four-round isolation certificate through a stage-4 coefficient-cancellation (left-kernel) argument for the checkpoint readout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-five-round-depth-five-checkpoint-4384.json",
+    "reproduce": "pnp format + pnp check research/submissions/keccak-five-round-depth-five-checkpoint-4384.json at the current protocol pin, then hosted preflight / hosted Lean in the Policy v7 verifier. Slim resubmission after the 2026-12-24 full-verifier timeout on the previous head: same statement, proof split into three helper lemmas (mask_exists, masked_deg8, mask_deg8_false), no decide in the candidate source, explicit finrank computation, trimmed imports. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against a stub of the pinned EthLib definitions plus the two dependency bundles, axioms [propext, Classical.choice, Quot.sound], triviality 0 by fixed-tactic self-test (simp/decide/omega/rfl all fail at the root)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2211-76fe5574cb24-04125d846ac7",
+      "use": "Apply KeccakDepthFive2848.result to the depth-five circuit for the five-round output, giving stage widths 800/256/128 and 1600 stage-5 gates.",
+      "importance": "Supplies the credited depth-five stage-width bound and Circuit5 model that the checkpoint argument extends."
+    },
+    {
+      "id": "pr-477-f2ace7f87e52-2920cdaa1fd9",
+      "use": "Use FourRoundRecord.complete_isolation and coef_P4: every nonzero mask combination of four-round outputs has a nonzero degree-16 coefficient, so it cannot cancel all stage-4 checkpoint coefficients unless stage 4 is 1600 wide.",
+      "importance": "Supplies the certified four-round isolation certificate that forces the checkpoint stage width from 64 to 1600."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: checkpoint stage-width argument, formalization over credited depth-five and isolation bricks, collision scout."
+  },
+  "limitations": "The checkpoint readout is required to read only stage 1-4 gates (the intermediate state is exposed at the stage-4 boundary); a joint circuit that lets stage-5 gates help compute the four-round state is a different interface and is not bounded here. The bound is for multiplicative depth exactly five and five rounds with a four-round checkpoint; optimality of 4,384 is not claimed (the standard construction uses 8,000 gates)."
+}
