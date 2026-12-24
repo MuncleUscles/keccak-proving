@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact squeeze byte-source frontier of EthLib Keccak: byte k from f^[(p+k)/rate], SHAKE256 formula, shake256To36 no extra permutation (formal)",
+  "claim": "One theorem, Contribution.keccakSqueezeBytes_exact, gives the exact byte-level frontier of the pinned EthLib Keccak squeezing loop Internal.squeezeBytes and of SHAKE256. For any state map f, any rate with 0 < rate, any starting byte position p < rate, any count n, state S, and prior output out, squeezing appends exactly the closed-form stream whose byte k is byte (p + k) % rate of f applied (p + k) / rate times to S. Hence the permutation first fires exactly at appended byte rate - p and then exactly once per further block of rate bytes: no earlier application, no skipped application, and no application after the final byte of a block-aligned request. Consequently, for every message there is a single absorbed state S, depending only on the message, such that every SHAKE256 output byte k, at every requested length exceeding k, is byte k % RATE_256 of keccakF applied k / RATE_256 times to S; and the 36-byte readout shake256To36 never applies an extra permutation, its byte k being byte k of that same S for all k < 36, since 36 < RATE_256 = 136.",
+  "novelty": "GitHub PR title search in MuncleUscles/keccak-proving: 'squeezeBytes in:title' and 'shake256To36 in:title' return nothing, and 'spongeAbsorb in:title' returns only a permutation-call count for the absorb side. Upstream EthLib itself proves only that squeezing appends n bytes (squeezeBytes_size) and that shorter outputs are prefixes of longer ones (squeezeBytes_prefix, shake256_prefix); neither identifies which state each output byte is read from. Prior squeeze results classify readout width, rate/capacity splits, and prefix laws. Here the exact byte source is pinned for every position: byte k comes from byte (p + k) % rate of the (p + k) / rate-th iterate, which fixes the first permutation firing at byte rate - p, the once-per-block cadence thereafter, the SHAKE256 byte formula uniformly over all output lengths, and the fact that shake256To36 reads its 36 bytes from the absorbed state with no extra permutation. No prior result gives this closed form or the 36-byte readout frontier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2882",
+      "relationship": "Exact permutation-call frontier of spongeAbsorb (closed): absorb-side call count, rate-multiple jump, and read positions. Here the squeeze side: the exact state and byte each output byte is read from, for arbitrary f, rate, and starting position."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/996",
+      "relationship": "SHAKE XOF squeeze exact frontier (closed): prefix law, (l-1)/r extra permutations, every rate block sharp. Here the byte-level closed form behind that count, uniform over lengths, plus the shake256To36 no-extra-permutation readout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/931",
+      "relationship": "Exact EthLib Keccak squeeze frontier (closed): digest determines exactly the first 4 (256) / 8 (512) lanes. Here which iterate of the permutation each squeezed byte is read from, at every output position and length."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 section 4 Algorithm 8 defines the squeezing phase and section 6.2 SHAKE256; upstream EthLib proves output size and prefix laws only. Here the exact byte-source closed form and its SHAKE256 consequences."
+    }
+  ],
+  "research_direction": "Exact squeeze byte-source frontier of EthLib Keccak: byte k from f^[(p+k)/rate], SHAKE256 uniform byte formula, shake256To36 no extra permutation.",
+  "provenance": {
+    "discovery_basis": "GitHub PR-title searches: 'squeezeBytes' and 'shake256To36' in title return nothing and 'spongeAbsorb' returns only the absorb-side call count, so the squeeze byte-source frontier is unoccupied; upstream EthLib proves size and prefix laws but not which iterate each byte is read from. Mechanism: induction on the byte count, splitting at the block boundary p + 1 = rate, where the iterate count (p + k) / rate increments by exactly one and the byte position wraps; the SHAKE256 form follows from the pinned shake256_eq characterization with RATE_256 = 136 > 36.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "NIST"
+        ],
+        "priority_evidence": "FIPS 202 section 4 Algorithm 8 steps 8-10 define squeezing one rate block at a time with a permutation between blocks, and section 6.2 defines SHAKE256; the exact byte-source closed form is proved here for the pinned EthLib loop.",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Definitions of the sponge squeezing phase and SHAKE256; no byte-level closed form there.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-squeeze-bytes-exact-frontier.json",
+    "reproduce": "Lean 4.36.0; compile bundle with listed import (EthLib.Cryptography.Proofs.Hash.Keccak.Shake) in ethlib-root, lake env lean --trust=0 exit 0, no warnings, #print axioms exactly propext/Classical.choice/Quot.sound; source 5931 bytes; pnp check syntax-pass, estimatedStatementBytes 4255, no warnings."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0d6979c704E3DAC45dd459dF5Dc56ab6c18c1Ed2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Searched PR titles for squeezeBytes (no hits), shake256To36 (no hits), spongeAbsorb (one permutation-call result), and squeeze/shake generally (prefix, size, rate/capacity and readout results, none giving the byte-level closed form), selected the exact squeeze frontier of Internal.squeezeBytes, proved the closed form by induction on the byte count with the block-boundary case split at p + 1 = rate, derived the SHAKE256 byte formula at every length and the no-extra-permutation 36-byte readout from the pinned shake256_eq characterization, and verified locally."
+  },
+  "limitations": "The closed form assumes the documented squeezing regime 0 < rate and p < rate; outside it the loop still terminates but the byte formula is not claimed. The absorbed SHAKE256 state is existential: its internal absorb construction is not unfolded here, and absorb-side permutation counts are a separate frontier. Nothing is claimed about the cost of the permutation itself or about squeezing at rates above the 200-byte state width, where State.byte reads past the state."
+}
