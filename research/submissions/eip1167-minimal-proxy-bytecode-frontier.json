@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EIP-1167 minimal-proxy bytecode frontier on EthLib Keccak-256: 45/55-byte framing, one permutation each",
+  "claim": "Contribution.result proves, anchored to the pinned EthLib keccak256, RATE_256 and blockCount (import EthLib.Cryptography.Hash.Keccak.State, EthLib@212d502f), the exact bytecode framing frontier of the EIP-1167 minimal proxy. runtimeCode packs the fixed 10-byte prefix 363d3d373d3d3d363d73, the 20-byte implementation address and the fixed 15-byte suffix 5af43d82803e903d91602b57fd5bf3 into 45 bytes; creationCode prepends the fixed 10-byte creation prefix 3d602d80600a3d3981f3, giving 55 bytes; codeHash and initHash are keccak256 of the runtime and creation code. For all implementation addresses: runtime-code equality holds iff the implementation addresses are equal (the embedded address is recovered exactly, no boundary shift); creation-code equality holds iff runtime-code equality holds; codeHash equality holds iff the runtime codes are equal or keccak256 collides on distinct runtime codes; initHash equality holds iff the creation codes are equal or keccak256 collides on distinct creation codes; and no runtime code equals any creation code, so the two hash preimages are domain-separated by length alone. The permutation budget is exact: blockCount RATE_256 of the 45-byte runtime code and of the 55-byte creation code are both 1, so each hash costs exactly one Keccak-f[1600] permutation inside a single 136-byte rate block.",
+  "novelty": "The EIP-1167 minimal-proxy bytecode is unrecorded as a core object on this track: three-gate search 2026-12-24 over 775 credited research slugs (git tree not truncated; no 1167, proxy, clone, extcodehash or codehash slug), the live bricks index for this track (729 indexed bricks; queries 'minimal proxy', 'proxy bytecode', 'extcodehash' and 'codehash' all 0 matches) and PR-title searches ('1167' 0, 'minimal proxy' 0, 'proxy bytecode' 0, 'extcodehash' 0) found no minimal-proxy framing result. The nearest records are other address-binding constructions: CREATE2 address derivation, the EIP-7702 delegation designator and signing-digest framing such as EIP-2612 permit. None fixes the 45-byte runtime and 55-byte creation bytecode framing, the embedded-address injectivity, or the runtime-versus-creation preimage separation.",
+  "prior_art": [
+    {
+      "reference": "Credited slug keccak-create2-address-exact-frontier (PR #3771): CREATE2 address exact frontier, one Keccak permutation",
+      "relationship": "That derives the 20-byte CREATE2 address from the 0xff-prefixed deployer/salt/init-code-hash preimage. This result fixes the EIP-1167 init code itself: the 55-byte creation bytecode and 45-byte runtime bytecode framing, embedded implementation-address injectivity, and both code hashes, which the CREATE2 record treats only through an opaque init-code hash."
+    },
+    {
+      "reference": "Closed PR #3689 EIP-7702 delegation designator binds delegate up to collision, clearing exact",
+      "relationship": "That is the 23-byte 0xef0100-prefixed delegation designator stored as account code. The EIP-1167 runtime is a 45-byte executable DELEGATECALL proxy with fixed 10-byte prefix and 15-byte suffix around the implementation address, plus a distinct 55-byte creation code; neither framing determines the other."
+    },
+    {
+      "reference": "Open PR #3934 exact EIP-2612 permit digest frontier on EthLib Keccak-256: 192/66-byte framing, three permutations",
+      "relationship": "That counts permutations for a two-layer signing digest whose struct layer crosses the rate. Here both preimages are executable bytecode inside one rate block, the budget is one permutation each, and the separation statement is runtime code never equalling creation code rather than a field-level signing dichotomy."
+    }
+  ],
+  "research_direction": "EIP-1167 minimal-proxy bytecode over pinned EthLib Keccak-256: exact 45/55-byte framing injectivity, collision dichotomy and permutation budget.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Own prior-art search 2026-12-24: all 775 research-branch credited slugs via git-trees API (tree not truncated; no 1167/proxy/clone/extcodehash/codehash slug, nearest keccak-create2-address-exact-frontier), live bricks index via pnp bricks --track keccak-proving (729 indexed bricks; 'minimal proxy' 0, 'proxy bytecode' 0, 'extcodehash' 0, 'codehash' 0), and PR-title searches via the search API ('1167' 0, 'minimal proxy' 0, 'proxy bytecode' 0, 'extcodehash' 0; nearest CREATE2 #3771, EIP-7702 designator #3689, EIP-2612 permit #3934). Derived the lengths from the EIP-1167 constants: runtime 10+20+15 = 45 bytes, creation 10+45 = 55 bytes, both below rate 136 so blockCount is 1 each. Framing injectivity follows by cancelling the fixed prefixes and recovering the 20-byte address with take/drop; each hash equality then splits into preimage equality or a keccak256 collision on distinct preimages, and 45 != 55 separates the two preimage domains. Formalized runtimeCode, creationCode, codeHash and initHash over the pinned EthLib keccak256 and certified the frontier in Lean.",
+    "sources": [
+      {
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned upstream source checked 2026-12-24; no priority claim over the pinned code itself or over EIP-1167.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned EthLib module defining keccak256, RATE_256 and blockCount, imported through EthLib.Cryptography.Hash.Keccak.State; the root statement quantifies over the 20-byte implementation address and applies exactly those pinned definitions.",
+        "title": "EthLib Keccak-256 sponge and block count (pinned 212d502f)"
+      },
+      {
+        "authors": [
+          "EIP-1167 authors"
+        ],
+        "priority_evidence": "Public standard checked 2026-12-24; no priority claim over EIP-1167 itself.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-1167",
+        "relationship": "Defines the minimal-proxy creation bytecode 3d602d80600a3d3981f3363d3d373d3d3d363d73<implementation>5af43d82803e903d91602b57fd5bf3 whose 45-byte runtime and 55-byte creation framing this result formalizes.",
+        "title": "EIP-1167: Minimal Proxy Contract"
+      }
+    ]
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/eip1167-minimal-proxy-bytecode-frontier.json",
+    "kind": "formal",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 after importing EthLib.Cryptography.Hash.Keccak.State (EthLib@212d502f); theorem Contribution.result, axioms propext/Quot.sound only. Then run pnp format on both JSON files and pnp check research/submissions/eip1167-minimal-proxy-bytecode-frontier.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x56b98004B7236BF1190D47c1418018283fc2DA09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-slug, bricks and PR-title searches showed the EIP-1167 minimal-proxy bytecode unrecorded while chi readout, parity-lumpability, state-XOR, CREATE2, EIP-7702 designator and signing-digest families were taken or refused; derived the exact 45/55-byte runtime/creation lengths and the one-permutation budget at rate 136; proved fixed-prefix framing injectivity by prefix cancellation and 20-byte take/drop recovery, the per-hash collision dichotomy, and runtime-versus-creation length separation; formalized the proxy bytecode over the pinned EthLib keccak256 in Lean; assembled the bundle. AI assistance was used for search, drafting and checking; the contributor reviewed the statement and limits."
+  },
+  "limitations": "Scope is the EIP-1167 bytecode framing and its two keccak256 code hashes with the implementation address as a given 20-byte word: DELEGATECALL execution semantics, gas, deployment success and clone-factory behaviour are not classified here. Collision alternatives are stated as exact dichotomies; no collision resistance of keccak256 is assumed or proved."
+}
