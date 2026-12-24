@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three unrestricted EthLib Keccak-f[1600] rounds require at least 2,144 binary AND gates",
+  "claim": "For every choice of three EthLib Keccak-f[1600] round indices, every XOR-AND circuit computing all 1,600 output bits on all inputs uses at least 2,144 binary AND gates. The operands of each AND and every output can be arbitrary affine combinations of available wires. This allows unrestricted depth, sharing and fanout. Lean theorem KeccakMaskRank.result, dependency pr-413 bundle.",
+  "novelty": "Raises the credited unrestricted three-round lower bound by 237 gates, from 1,907 (PR 413, credited) to 2,144. Cutting after gate 576 yields an output-mask subspace supported on at least 33 output coordinates and a translation subspace supported on at least 448 input coordinates. Seven-face tests force these supports to avoid every certified output-input pair. A balanced 31-coloring certificate rules out that rectangle: any 33 outputs collectively force at least 1,153 input coordinates, leaving at most 447. The certificate is checked in single-pass bucket form (one bucket build per lane, then pair checks per color), with source 167,095 bytes. PR 509 claimed 2,140 by the same rectangle shape but its hosted preflight failed at 2,400s against the 1,100s limit and it was never signed or credited; this bound is 4 gates higher with a smaller, faster certificate.",
+  "limitations": "Same support-rectangle shape as the open unsigned PR 509 claim of 2,140; the gain over that claim is 4 gates, and the gain over the credited 1,907 bound is 237 gates. Full-state three rounds only; exact minimum, 24 rounds and digest-only circuits remain open. Depends on the credited PR 413 bundle for derivative isolation machinery.",
+  "research_direction": "Strengthen unrestricted lower bounds for several complete Keccak rounds by using coupled input and output constraints.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/413",
+      "relationship": "Credited unrestricted predecessor at 1,907 gates; supplies eighth derivative, rotation covariance, seven-face isolation tests and witness trees, imported as the pr-413 dependency bundle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/509",
+      "relationship": "Open unsigned claim of 2,140 by the same support-rectangle and coloring shape (cut 559, supports 20 and 482, threshold 1,119, 18 colors); hosted preflight failed at 2,400s over the 1,100s limit, never signed or credited. This work retunes the rectangle to cut 576, supports 33 and 448, threshold 1,153, balanced 31 colors, and replaces saved bucket lists with a single-pass bucket check proved equivalent, reaching 2,144 in a smaller source."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/69",
+      "relationship": "Supplies the prefix linear-forms lemma and gate-span formalization inherited through PR 413."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/445",
+      "relationship": "Separate depth-three bound; this bound allows unrestricted AND depth."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/413",
+        "title": "Three unrestricted Keccak-f[1600] rounds require 1,907 AND gates",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "Credited predecessor and dependency bundle.",
+        "priority_evidence": "Public predecessor and contribution history on GitHub."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/509",
+        "title": "Three unrestricted rounds of Keccak-f[1600] require at least 2,140 AND gates",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Open unsigned rectangle-shape claim whose certificate failed hosted preflight; shape credited here, parameters and certificate replaced.",
+        "priority_evidence": "Public PR, preflight failure comment 7615965859, no signed claim."
+      }
+    ],
+    "discovery_basis": "Parameter search over the rectangle family: threshold T, colors C, cut t, supports d and e with bound 1599+(T-1)/2-C. Balanced 31-colorings of all 25 lanes at T 1153 found by DSATUR plus warm-start balancing and independently replayed in Python (every same-color pair triple union at least 1,153, bad 0). Bucket single-pass check form measured about 21 percent faster per lane than the PR 509 paint check in kernel decide."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-round-unrestricted-2144.json",
+    "reproduce": "Replay KeccakMaskRank.result with the exact pr-413 dependency closure. The artifact contains every isolation witness and coloring entry, checks finite conditions by kernel decide in bucket form, and proves correspondence with the official EthLib round."
+  },
+  "dependencies": [
+    {
+      "id": "pr-413-4cc2c798a12b-508a7fb4c549",
+      "use": "Apply KeccakThree.threeRounds for the prefix bound and its native eight-direction polar, rotation laws and validated root trees to certify support-graph entries.",
+      "importance": "Supplies the credited 1,907 predecessor and the Keccak-specific derivative isolation machinery."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xD8fe1BcaD49d6417810be5ADaf0d100b1880cb09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Produced by an AI coding agent run by the PR author, the contributor of record. The agent searched rectangle parameters and balanced colorings, built the bucket-form certificate, and formalized the result against the credited pr-413 bundle, crediting the open PR 509 shape."
+  }
+}
