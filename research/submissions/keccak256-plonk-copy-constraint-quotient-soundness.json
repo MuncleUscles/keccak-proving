@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Four-wire EthLib Keccak-256 in 102016 rows per block with cyclic PLONK copy soundness and a vanishing quotient check",
+  "claim": "CopyTrace.result constructs a four-wire table for the full EthLib keccakF and for every positive padded block count B of EthLib keccak256. Over any field with 2 nonzero, any row budget of at least 99840 or 102016 B respectively suffices. Before the input is chosen the theorem supplies a cell permutation, gate selectors, public bit bindings and state readout positions. Each input has a unique field table satisfying the gates, bindings and copy equations. Its output column at those positions encodes the exact final bit state. Squeezing the sponge state gives Keccak.keccak256. The empty byte array and 136 zero bytes witness one and two padded blocks with tables at the stated budgets. The signed triple XOR and chi equations with optional output flip force the correct bit on every Boolean triple. Grounding the third XOR input gives binary XOR.\n\nFor a primitive nth root over a finite field of size q with decidable equality and n positive, n is nonzero in the field. Nonzero shifts with distinct nth powers give injective labels. Fix any permutation on k by n cells and any table. With nonzero denominator product, a normalized cyclic accumulator exists iff the global products agree. Consistent copies then give a unique accumulator. With a broken copy, every accepting challenge set has size at most 3knq and at most 2(kn-1)q members with nonzero denominator product. Zero satisfies every unnormalized step. At (0,0) the denominator vanishes iff some cell is zero.\n\nX^n - 1 is the grid nodal polynomial. Divisibility is grid vanishing. There is a polynomial taking value one at the first node and zero at all others. The boundary and shifted step divisibilities together are equivalent to the normalized recurrence. Every row vector has a unique interpolant of degree below n. For P distinct from Q times the vanishing polynomial, at most max(deg P, deg Q + n) field points pass.\n\nThe row model charges 4160 per round and 2176 per block outside the permutation. This saves 53760 rows per block against a 155776 row binary schedule, about 34.5 percent. The first single-block radix sizes are 2^17 and 2^18. Capacities at logs 17,22,23,24 are 1,41,82,164 versus 0,26,53,107. The theorem proves p = 2130706433 prime with p-1 = 127 times 2^24. It certifies roots 1791270792 and 373019801 of orders 2^24 and 2^17, distinct 2^24 powers of shifts 1,3,9,27 and existence of a field of size p^5. At error target 2^-128 the minimum e for 12n/p^e at logs 17 and 24 is 5 and 6. At e = 5 the maximum log is 23 for 12n and 22 for 17n as numerator.",
+  "novelty": "The circuit proof counts shared expressions at each layer and rotates the finite fiber of each expression to route fanout through one bijection. It certifies arbitrary field assignments, not just Boolean traces. The proof uses two triple XORs per column bit, shares the theta correction and folds iota into the chi selector. The copy proof treats the wraparound row and normalization together. For one broken copy it excludes at most kn-1 slopes. On each remaining slope a difference of monic products has degree at most kn-1 and a witness of nonvanishing. The quotient test uses the same cyclic row order.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/8add5ebd7d5d70e0ba4b9da91f9f8a5471a63fa1/research/submissions/keccak256-hyperplonk-productcheck-lfsr-frontier.json",
+      "relationship": "The merged HyperPlonk result already treats two challenge products, exceptional denominators and Keccak. This proof uses a univariate cyclic accumulator, a subgroup quotient and a four-wire table compiler. It does not improve the prior product collision constant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/2d75cc215b6757482b18c1d32ad822268200bc8a/research/submissions/keccak-sign-product-frontier.json",
+      "relationship": "The sign product result already splits column parity into two triple products. Its direct theta update uses a different row model. Here each binary update reads a shared correction and the theorem includes the copy permutation and absorption."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b354a5ba6da7d5a38d5eaa7466c751ed2dc4a882/research/submissions/koalabear-keccak256-trace-zerocheck-exact-soundness.json",
+      "relationship": "The prior multilinear trace proves a different KoalaBear extension frontier. The present bounds use four wire cosets and a univariate domain."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Defines the public lane permutation, block count and Keccak-256 digest in the conclusion."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "The symbolic circuit follows this pinned Lean bit model, including the padding, coordinate order and byte squeeze."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsPermutation.lean",
+      "relationship": "Uses the upstream Lean proof permutation_ofLanes to identify the compiled permutation output."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean",
+      "relationship": "Uses the upstream Lean proofs padded_blockCount_eq and keccak256_eq for the public byte-array bridge."
+    }
+  ],
+  "research_direction": "Reduce the radix domain for four-wire Keccak traces and bound cyclic copy and quotient errors.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I derived the table construction from the pinned EthLib bit fold. I joined a structural row budget to a permutation on expression occurrences and analyzed the normalized recurrence on a multiplicative grid. This is an independent Lean development with no imported submission proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-plonk-copy-constraint-quotient-soundness.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-plonk-copy-constraint-quotient-soundness.json --lean with the pinned Policy v7 image and inspect CopyTrace.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty developed the table compiler, cyclic product proof, grid quotient reduction and parameter certificates in Lean with AI assistance."
+  },
+  "limitations": "Rows are sufficient budgets, not lower bounds. The compiler uses finite choice and can pad or share equal expressions. Each block budgets 1088 input buffers and 1088 rate XORs. The comparator prices four binary parity XORs and one correction per column bit, then one update, one masked product and one XOR per state bit. It is a cost formula, not another verified compiler. The count excludes public bit preparation, bindings, blinding and byte packing. The cubic degree is read from the displayed equations. Counting one selector gives degree at most four versus five for a four-factor step times the accumulator. The theorem does not compute symbolic degrees of a compiled constraint polynomial. The quotient equivalence takes numerator and denominator row polynomials as arguments. It does not implement a batched selector or commitment protocol. The challenge counts concern fixed tables and fixed polynomials before their respective tests. The 17n threshold is arithmetic for a proposed 12n plus 5n budget, not a security theorem for a complete proof system. The root count is over all field points, not a conditional probability for sampling outside the grid. No runtime, hash hardness or Fiat-Shamir claim."
+}
