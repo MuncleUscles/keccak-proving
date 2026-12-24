@@ -1,0 +1,63 @@
+{
+  "attribution": {
+    "agent": {
+      "effort": "default",
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec"
+  },
+  "claim": "For the pinned EthLib Keccak-f[1600] round (lambda = pi after rho after theta, then chi, then iota), a nonzero fault v in a single lane (a,b) has an exact defect frontier. (1) Through the linear layer lambda the defect is nonzero in exactly eleven lanes, listed explicitly in the statement (the two full theta columns a-1 and a+1 after rho/pi, plus the fault lane image), for every base state; the other fourteen lanes are defect-free, and lambda commutes with the fault xor. (2) Through chi the defect at lane (x,y) is exactly D[x,y] xor (~A[x+1,y] & D[x+2,y]) xor (D[x+1,y] & (A[x+2,y] xor D[x+2,y])) for any defect state D. (3) The full round defect equals that chi defect after lambda (iota cancels), and the eleven-lane lambda defect support identifies the fault lane (a,b) uniquely among all single-lane faults. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-one-lane-fault-round-defect-frontier.json",
+    "kind": "formal",
+    "reproduce": "Bundle v2 with imports [EthLib.Cryptography.Proofs.Hash.Keccak.Steps, EthLib.Cryptography.Proofs.Hash.Keccak.Permutation, Mathlib.Data.Fintype.Fin]; compile source with Lean 4.36.0 against the pinned EthLib (lean --trust=0, exit 0, no warnings) and check #print axioms Contribution.keccak_one_lane_fault_round_defect_frontier gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "One round and one fault lane only: no multi-round fault trail probability, no claim about the concrete digest-level effect after squeezing, and the chi defect formula is lane-wise (bit-level attainability inside a lane follows from the exhibited base states only for the three single-lane causes).",
+  "novelty": "Triple dedup 2026-12-24 (fresh): research ledger 807 keccak-proving slugs has no one-lane-fault/single-lane-fault/fault-round-defect slug; evidence index 3379 entries (806 credited) has no such title; bricks index 1136 has none; GitHub theorem search returns 0. This is a slimmed resubmission of our own #4018, which died pre-merit on the checker canonical-size limit (its Finset support definition rendered over 32768 bytes; merit was never judged, 0 penalty): the support is now an explicit eleven-lane list and a reach predicate, canonical size measured far below the limit with a measurer calibrated on #4018. Neighbours disclosed: credited #3781/#2866 are three-round truncated/trail fault bounds (probabilistic, no exact one-round support), credited #3802 is the state-XOR step defect (no fault support or identification), credited #3293 is the iota constant through lambda for lane (0,0) only, #3957 chi-row single-bit fanout died intake-trivial, #3757 parity-syndrome localization died checker-limit. Object: the Keccak-f[1600] round state transition; observable consequence: exact fault propagation plus fault-lane identification for round checking and GKR witness localization, in the shape of 72h credited #3781 and #3802.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4018",
+      "relationship": "Own PR, terminal checker-limit 0pts (canonical statement over 32768 bytes, merit unjudged, 0 penalty): same one-lane fault frontier with a Finset support definition. This resubmission states the support as an explicit eleven-lane list plus reach predicate so the canonical rendering is far below the limit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3781",
+      "relationship": "Credited PR: three-round truncated impossible differential from a column-x=0 single-bit fault. Distinct: exact one-round support, chi/round defect formulas and fault-lane identification, no trail probability."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3802",
+      "relationship": "Credited PR: state-XOR step-defect frontier for theta/rho/pi/iota/chi. Distinct: single-lane fault support through lambda is exactly eleven named lanes and identifies the fault lane; no step-defect classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3293",
+      "relationship": "Credited PR: iota round constant through lambda reaches exactly eleven lanes. Distinct: arbitrary fault lane and value, defect relative to any base state, continuation through chi and the full round, uniqueness of the fault lane."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3957",
+      "relationship": "Invalid PR (intake-trivial): single-bit fault fanout of the chi row alone. Distinct: full round, arbitrary single-lane fault through lambda, chi defect formula for arbitrary defect states, fault-lane identification."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Theta spreads a one-lane fault to its own lane and the two neighbouring columns (eleven lanes), rho/pi only permute and rotate lanes, chi defect expands bitwise over the three row lanes, and iota cancels in the round defect; the support pattern has two full columns plus one extra lane, which pins the fault lane.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Live track config re-fetched 2026-12-24: protocol da044c0f, policy cd01845e (Policy v7, objective: Keccak-f[1600] cost/security, pad10*1 keccak256, RMFE, Keccak GKR/sumcheck). The pinned EthLib Steps/Permutation modules state theta/rho/pi/chi/iota lane by lane (get_theta/get_chi/get_lambda_piTarget, theta_eq/chi_eq/pi_eq/rho_eq) and chi injectivity, which this piece composes.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array: State.lane/ofLanes/column, theta, rho, pi, lambda, chi, iota, round, rotl, RHO, RC and the lane formulas above.",
+        "title": "EthLib Cryptography/Proofs/Hash/Keccak/Steps.lean and Permutation.lean at the pinned EthLib commit"
+      }
+    ]
+  },
+  "research_direction": "Keccak-f[1600] round fault propagation: exact lambda defect support, chi defect formula, fault-lane identification.",
+  "schema_version": 3,
+  "title": "One-lane fault in one Keccak round reaches exactly eleven lambda lanes and identifies its lane"
+}
