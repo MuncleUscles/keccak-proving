@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "agent": {
+      "effort": "default",
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec"
+  },
+  "claim": "For the pinned EthLib one-block Keccak-256 over a uniform permutation of the 1600-bit state, a single permutation call admits no Joux-style multicollision cascade. For every adversary with at most q permutation queries, with no hypothesis on q: (1) three pairwise distinct 32-byte messages with one digest are found with advantage at most ((q+2 choose 2)*2^1344+(q+2)*2^1088)/(2^1600-(q+2)), the pinned one-block collision bound; (2) two distinct 32-byte preimages of one given digest are found with advantage at most (q+1)(2^1344+2^1088)/(2^1600-(q+1)), the pinned one-block preimage bound; (3) a cross-length triple, a 32-byte message, a 64-byte message and a second distinct 32-byte message all with one digest, is found with advantage at most the same collision bound, the 32/64 length gap making the reduced one-block pair distinct. Each reduction outputs messages the adversary already produced, so it spends no permutation queries and the capacity term 2^1088 and rate term 2^1344 keep their one-block exponents. (4) The bounds are about query cost, not impossibility: an explicit permutation and three distinct messages share one digest while a fourth message is separated, so triple collisions exist pointwise but finding one costs the full birthday order, unlike the multi-block Joux cascade where r colliding absorb pairs yield 2^r messages. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak256-oneblock-multicollision-resistance.json",
+    "kind": "formal",
+    "reproduce": "Bundle v2 with imports [EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock]; compile source with Lean 4.36.0 against pinned EthLib@212d502f (lean --trust=0, exit 0) and check #print axioms Contribution.keccak256_oneblock_multicollision_resistance gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "Ideal-permutation model, one-block messages only (32-byte and 64-byte): no claim about multi-block multicollisions, where the Joux cascade applies, the concrete Keccak-f[1600] permutation, or tightness of the pinned one-block bounds themselves; the bounds inherit the pinned exponents and only the multicollision reduction step is exact.",
+  "novelty": "Triple dedup 2026-12-24: research ledger 765 keccak-proving slugs has no multi-collision/multicollision/3-collision/tricollision slug (its seven merkle slugs are multiproof DAG, circuit upper/depth/AND flats, GKR soundness, and our credited root #3454 and path #3614); evidence index 3171 entries has no multi-collision or 3-collision title and exactly one multicollision entry, the rejected multi-block Joux construction #943; bricks index 1136 has no multicollision entry; GitHub search returns no one-block multicollision-resistance PR (multi-collision hits are multi-block/multi-proof pieces). The pinned OneBlock module proves pair collision and single preimage bounds but never a triple, double-preimage, or cross-length triple game. Distinct from our credited #3454/#3614 (Merkle root/path binding over ordered leaves) and from the merit-rejected sorted-pair #3752 and MMR #3755 node-binding variants: the object here is the multicollision game itself, and the observable consequence is the absence of the Joux cascade inside one block, contrasted with #943 where the cascade is exactly what multi-block absorb provides.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/943",
+      "relationship": "Rejected PR: Keccak sponge multicollision construction, r colliding absorb pairs yield exactly 2^r messages (Joux cascade, multi-block). Distinct and complementary direction: this piece proves the cascade cannot start inside one block, triple/double-preimage/cross-length-triple advantages obey the pinned one-block bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3454",
+      "relationship": "Own credited PR (150 pts): depth-2 Merkle root collision/preimage/leaf-root bounds over ordered leaf tuples. Distinct object: no tree or leaves, the multicollision games over bare one-block messages and the Joux-absence consequence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3614",
+      "relationship": "Own credited PR (325 pts): Merkle authentication path binds leaf position. Distinct object and consequence: multicollision query cost versus path position binding; no authentication path appears here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/689",
+      "relationship": "Closed PR: multi-block Keccak-256 collision, second-preimage and preimage resistance. Distinct scope: single permutation call, triple and cross-length multicollision games, no multi-block absorb."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "A multicollision output already contains a colliding pair and a double preimage already contains a preimage, so each game reduces to the pinned one-block bound with no extra permutation evaluation; the cross-length triple uses the 32/64 length gap for message distinctness. An explicit permutation with a triple collision and a separated fourth message shows the result is a query-cost statement, matching the contrast with the multi-block Joux cascade.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "EthLib pin 212d502f4cdecf59985e427a7c31e5a623be5416 in the live track library set (open-policy.json re-fetched 2026-12-24, protocol da044c0f, policy cd01845e); OneBlock.lean proves the one-block collision bound ((Q choose 2)*2^1344+Q*2^1088)/(2^1600-Q) and preimage bound Q*(2^1344+2^1088)/(2^1600-Q) that these zero-query reductions compose.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array (EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock): oneBlockState, ShortMessage, keccak256_collisionAdvantage_le, keccak256_preimageAdvantage_le, oneBlockState_injective, and the LazyPermutation PermComp/collisionAdvantage/preimageAdvantage model.",
+        "title": "EthLib Cryptography/Proofs/Hash/Keccak/OneBlock.lean and Cryptography/Proofs/LazyPermutation.lean at pinned commit 212d502f"
+      }
+    ]
+  },
+  "research_direction": "Keccak-256 one-block security games: multicollision resistance and Joux-cascade absence.",
+  "schema_version": 3,
+  "title": "One-block Keccak-256 has no Joux cascade: multicollisions cost the birthday bound"
+}
