@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Zero-lane support diffusion census of EthLib Keccak: pi/rho/lambda preserve, iota/round adjustment, chi/theta zero iff, absorbBlock capacity (formal)",
+  "claim": "Theorem Contribution.keccak_zero_lane_support_diffusion_census over the pinned EthLib declarations pi, rho, lambda, iota, chi, theta, round, RC, laneIndex, State.get, rotl and Internal.absorbBlock, imports listed in the artifact, no import line in source. zeroLanes counts the zero lanes of a state (ind/zeroLanesTail/zeroLanes and colXor/absorbZero136 are source definitions spelling out the count, the column xor and the absorbBlock zero count). Eleven parts: pi preserves the zero-lane count exactly; rho preserves it exactly (rotl of a lane is zero iff the lane is zero); lambda therefore has exactly the zero-lane count of theta; iota changes the count by the exact adjustment +1 if lane 0 equals the round constant, -1 if lane 0 was zero; a chi output lane is zero iff the input lane equals the AND term (~~~next &&& next-next) in its row; a theta output lane is zero iff the input lane equals colXor of column x+4 xor rotl of colXor of column x+1; chi output all-zero forces the input to be the zero state; a dense witness with zeroLanes = 0 whose chi image has at least 15 zero lanes; a single-lane witness with zeroLanes = 24 whose theta image has exactly 14 zero lanes; absorbBlock at rate 136 zero-lane count equals the capacity-lane zero count (lanes 17-24, untouched) plus the count of rate lanes cancelled by the absorbed block; and round changes the count by the same exact iota adjustment applied to chi (lambda A).",
+  "novelty": "Three-gate dedup re-swept claim-day 2026-12-25 (first sweep 2026-12-24): GitHub org:MuncleUscles open+closed+merged PR search: theorem name 0, 'zeroLanes keccak pi rho lambda' 0, slug-token and 'zero lane support diffusion keccak chi theta' each 1 hit which is open #5031 round dependency census (33 essential inputs, ANF monomials), a different statement; 'Hamming weight single bit theta lambda expansion' 0; local candidate-bank/scoreboard grep zeroLanes/colXor/absorbZero136 0. Adjacent credited/open/closed work covers dependence windows, sensitivity/influence spectra, avalanche weight at zero, branch number and parity/lane-XOR lumpability; none states the zero-lane support count census: exact preservation under pi/rho, lambda equals theta count, exact iota/round adjustment, chi/theta zero-lane iff conditions, chi all-zero rigidity, dense-to-sparse and single-lane diffusion witnesses, or the absorbBlock capacity zero-count formula. Credited/brick ledger distinction: support-count diffusion is a different family from every credited brick and from the sector-census/defect/lattice families in judging.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5031",
+      "relationship": "Open round dependency census: 33 essential inputs and ANF monomial counts for one round output bit. This candidate counts zero lanes of whole states under each step mapping and absorbBlock; no overlap in statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3498",
+      "relationship": "Closed 24-round single-bit avalanche spectrum at zero: Hamming weight growth of a single-bit difference through keccakF. This candidate is about zero-lane support of arbitrary states under single step mappings, with exact preservation/adjustment formulas, not avalanche weight."
+    }
+  ],
+  "research_direction": "EthLib Keccak zero-lane support diffusion across step mappings and absorbBlock",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-24 all-repo GitHub PR search (open+closed+merged) as in novelty; local candidate-bank/scoreboard grep 0; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Keccak.lean theta/rho/pi/chi/iota/round and Internal.absorbBlock, State.lean laneIndex/State.get, Rounds.lean lambda; observed that pi permutes lanes and rho rotates each lane (zero iff zero) so both preserve the zero-lane count exactly and lambda inherits theta's count, iota touches only lane 0 giving an exact +/-1 adjustment, chi/theta output lanes vanish exactly on explicit input equations (the chi row equations force every lane bit to zero by the 5-cycle AND argument), a repeating (1,1,2,1,2) row pattern is dense yet chi sends it to 15 zero lanes while a single nonzero lane theta-diffuses to exactly 11 nonzero lanes, and absorbBlock at rate 136 leaves capacity lanes 17-24 untouched so its zero count splits into capacity plus cancelled rate lanes; then formalized the census in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-zero-lane-support-diffusion-census.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Hash.Keccak.State', 'EthLib.Cryptography.Hash.Keccak.Rounds'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext, Classical.choice, Quot.sound (verified 2026-12-24 against exact pinned replica of Bytes/Keccak/State/Steps/Rounds fetched at the pin with module headers stripped, core Lean only, no Mathlib, empty stderr, pp.all root type 12647B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib Keccak declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Root uses source definitions ind/zeroLanesTail/zeroLanes/colXor/absorbZero136 (gate WARN for root self-def, as in prior sector candidates; they only spell out the count/column-xor/absorb formula and keep pp.all root type at 12647B). Source 14415B (gate WARN above 12KB). Claim-day three-gate re-sweep and hosted true EthLib recompile required; local compile is against an exact pinned replica. Merit risk: support/diffusion neighbours (sensitivity, avalanche, branch number) are active; differentiation is exact zero-lane count preservation/adjustment/iff conditions across all step mappings plus absorbBlock. Nine of eleven root parts are universal; the two existential witnesses need the exhibited states, so no part is closable by a fixed decide/simp/rfl tactic alone (triviality share 0/11)."
+}
