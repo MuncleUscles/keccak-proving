@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One-read linear summary of Keccak GKR input slices needs 4096 coordinates: full 64x64 span, tight encoding (EthLib@212d502f)",
+  "claim": "Fix any field F, any instance height h and any instance point a. Transcribe the leanVM Keccak GKR input opening's slice table over EthLib Keccak state lanes: entry (o,z) of sl col a is the equality-weighted sum over Boolean instance points u of bit z of lane o%25 of the committed state col u o (slots 0..49 are the two segment states' lanes, slots 50..63 the zero-verifier-weight spare slots), and rp M x is the terminal response, slice z's multilinear evaluation over the 64 slots at slot challenge x. The theorem proves 28 consequences jointly. Some instance point has nonzero equality weight; Boolean slot points read out exactly one row of any table, including the zero-weight tail row 63. A committed column supported on one instance point and one slot with a single-bit lane word realizes a nonzero scalar multiple of every matrix unit, including units in the zero-weight tail slot 63 and in the segment rows. Hence the slice tables at the fixed point a span the whole 64x64 space (span finrank 4096). Consequently any linear summary L of the slice table formed before the slot challenge, with linear readouts D x answering rp at every challenge x for every committed column, is injective, the readouts in fact agree with rp on every matrix, every entry is recoverable from the summary by the Boolean readout, and the summary dimension d satisfies 4096 <= d, at every height h (the deployed h = P+4 included) and over every field. No summary with d < 4096 exists, and no linear map into fewer than 4096 coordinates is injective. Encoding the table entrywise into 4096 coordinates attains the bound with a summary answering every challenge, so 4096 is tight. The zero-weight tail row is not deletable from the summary: the Boolean readout at slot 63 recovers row 63 of every table, and of every slice table, from the summary.",
+  "novelty": "The new content is the pre-challenge linear-summary dimension floor for the input opening's slice table and its tightness, at every fixed instance point and height. Credited #3796 bounds address-alphabet sizes for a shared lookup table decoding input openings (a discrete symbol count with side bits, attaining 127 stored mask sums at E=64, g=8); it does not bound the dimension of a linear summary that must answer the terminal response at an unknown slot challenge, and its decoder may use the pack point and joint side information. Credited #540 streams the input opening in two passes by rereading the committed column, removing the materialized 16x64 table; this result shows the complementary fact that a one-read linear summary cannot compress below the full 4096 coordinates, so rereading (or nonlinearity/interaction) is necessary, not merely convenient. Credited #174 transcribes open.rs slices and the BitFold subset-sum table and proves the entry formula; it does not address summary dimension, span of slice tables, or the zero-weight tail slots. Credited #3447 removes the block padding table from the input-opening expression and #3407 compresses the layer GKR with a zero-weight stop; neither bounds pre-challenge storage of the slice table. The span argument uses single-bit committed columns, which are legitimate committed columns for the prover's data structure even though they are not reachable Keccak executions, exactly as #3796 allows arbitrary spare-slot contents.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #3796 (credited): One shared lookup table for Keccak GKR input openings, with a sharp address bound",
+      "relationship": "Closest neighbour. Bounds discrete address-alphabet sizes with side bits for decoding openings; does not bound linear-summary dimension for answering the terminal response at an unknown slot challenge."
+    },
+    {
+      "reference": "keccak-proving PR #540 (credited): Stream the leanVM Keccak GKR input opening in two passes",
+      "relationship": "Removes the materialized table by rereading the column. This submission proves a one-read linear summary cannot go below 4096 coordinates, so the reread is necessary within the linear one-read model."
+    },
+    {
+      "reference": "keccak-proving PR #174 (credited): leanVM's Keccak GKR prover opening, open.rs slices with transpose64 and BitFold evaluates every slot bit at a pack point",
+      "relationship": "Transcribes slices and proves the entry formula. No summary-dimension, span, or tail-slot statement."
+    },
+    {
+      "reference": "keccak-proving PR #3447 (credited): Keccak GKR input openings without the block padding table",
+      "relationship": "Removes one allocation from the opening expression; does not bound pre-challenge slice-table storage."
+    },
+    {
+      "reference": "keccak-proving PR #3407 (credited): Compressed Keccak GKR across layers with a sound zero-weight stop and adaptive tape bound",
+      "relationship": "Layer compression and zero-weight termination for the verifier contraction; the zero verifier weight of slots 50..63 does not make them deletable from a summary that must answer every slot challenge, which is proved here."
+    },
+    {
+      "reference": "EthLib@212d502f EthLib.Cryptography.Proofs.Models.KeccakBits: State, stateBit",
+      "relationship": "Upstream anchor: slice entries are EthLib Keccak state bits via stateBit at linear index 64*(slot%25)+z, and the genuine segment-row clause is stated for arbitrary EthLib segment states."
+    },
+    {
+      "reference": "leanVM formal/Statement/Prover/Keccak.lean sliceTable/inputProve (pinned prover transcription source)",
+      "relationship": "Defines the 64x64 slice table materialized before the six slot challenges and the terminal response; transcribed here over EthLib lanes because the Keccak track stack does not import leanVM."
+    }
+  ],
+  "research_direction": "Keccak-specific GKR/sumcheck reductions for keccak_gkr witness tables: prover cost lower bounds for the input opening (Policy v7 territory 3)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679/formal/Statement/Prover/Keccak.lean",
+        "title": "The Keccak prover: the inputs' opening",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Source definition transcribed: 64 slots, 64 slices, equality-weighted committed lane bits, six slot challenges, terminal response; slots 50..63 have zero slot weight.",
+        "priority_evidence": "Upstream leanVM Keccak statement defines 64 slots/64 slices with zero-weight tail slots 50..63; no dimension bound for one-read linear summaries is stated there."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3796",
+        "title": "One shared lookup table for Keccak GKR input openings; Stream the leanVM Keccak GKR input opening in two passes",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Closest credited work on input-opening storage; their limitations leave the one-read linear-summary dimension open.",
+        "priority_evidence": "Credited #3796/#540 limitations leave the one-read linear-summary dimension open; checked 2026-12-25 against credited/open corpus, no item states the 4096 lower bound."
+      }
+    ],
+    "discovery_basis": "Credited #3796/#540 limitations leave the one-read linear-summary dimension open. Checked 2026-12-25 against credited/open corpus (810 credited, 275 open) and live search; closest #3796/#540/#174/#3447/#3407 read in full, none states the 4096 dimension bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-slice-linear-summary-4096.json",
+    "reproduce": "pnp check research/submissions/keccak-gkr-slice-linear-summary-4096.json --lean; locally compiled with Lean 4.36.0 against EthLib@212d502f (EthLib-keccak project) plus Mathlib, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan against credited/open Keccak GKR input-opening work, span-of-slice-tables argument, Lean formalization over EthLib state lanes, submission record drafting."
+  },
+  "limitations": "The bound is for one-read linear summaries with linear readouts that must answer the terminal response at every slot challenge (Boolean challenges already suffice) for every committed column, including arbitrary spare-slot contents and columns that are not reachable Keccak executions; the prover's summary data structure must handle the committed column as given. It does not restrict nonlinear compression, interaction, challenge-dependent rereading of the column (the credited two-pass streaming opening rereads), or summaries that only answer the verifier's zero-tail-weight contraction rather than the full terminal response. The column is transcribed over EthLib state lanes (slot o reads lane o%25) rather than imported from leanVM, which is outside the Keccak track stack; the flat column index x + 2^h*o is represented by its Boolean instance point and slot. No runtime, peak-memory, or soundness claim is made."
+}
