@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Lane difference operator nilpotency census of EthLib Keccak: commutation, chi defect, kernel, absorbBlock (formal)",
+  "claim": "Theorem Contribution.keccak_lane_difference_operator_nilpotency_census over the pinned EthLib declarations theta, rho, pi, lambda, iota, chi, round, RC, laneIndex, State.get, State.zero, State.ofFn, rotl, iotaWith and Internal.absorbBlock, imports listed in the artifact, no import line in source. dLane v = v xor rotl v 1 is the lane difference operator, dState applies it to all 25 lanes, dIter iterates dState, and dChiDefect b c = (~~~b &&& c) xor (~~~rotl b 1 &&& rotl c 1) xor (~~~dLane b &&& dLane c) (source definitions spelling out the operator and the chi defect). Thirteen parts: dState commutes with theta, with rho, with pi, and therefore with lambda; iota is exact, dState (iota ir A) = iotaWith (dLane (RC.get ir)) (dState A); every chi output lane satisfies the exact defect formula (dState (chi A)) lane = (chi (dState A)) lane xor dChiDefect of the two neighbour lanes, and chi does not commute with dState (explicit witness); the kernel is exact, dState A = State.zero iff every lane of A is 0 or all-ones; the 32nd iterate is exact, dIter 32 A has lanes A lane xor rotl (A lane) 32; the 64th iterate is always State.zero while the 63rd is not (single-bit lane witness), so the nilpotency index is exactly 64; absorbBlock is exact, dState of an absorbed block is the block absorbed into dState S with every read lane replaced by its dLane, at every rate; and round is exact, dState (round ir A) = iotaWith (dLane (RC.get ir)) (dState (chi (lambda A))).",
+  "novelty": "Three-gate dedup 2026-12-24: GitHub org:MuncleUscles open+closed+merged PR search: theorem name 0, 'dLane keccak' 0, 'difference operator nilpotent keccak chi' 0, slug-token 'lane-difference-operator keccak' 4 hits all lambda/theta-rho-pi fixed-point classification (closed #2113/#2142/#1489) and a chi quartic coefficient (closed #3426), different statements; 'delta operator keccak theta lambda commute' only closed #2113; local candidate-bank/scoreboard grep dLane/dChiDefect/dIter 0. Adjacent credited/open/closed work covers lambda fixed points, lane-rotation equivariance, rotational defect, dependence windows and sector censuses; none states the lane difference operator census: commutation with theta/rho/pi/lambda, exact iota/round/absorbBlock transport, the chi defect formula, the exact kernel, the 32-step closed form, or 64-step nilpotency with sharp 63-step witness. Credited/brick ledger distinction: difference-operator nilpotency is a different family from every credited brick and from the sector-census/defect/lattice/unchecked-aliasing/zero-lane families in judging or banked.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2113",
+      "relationship": "Closed lambda fixed-point classification (exactly four states). This candidate studies the lane difference operator dState, its commutation/defect/kernel/nilpotency; no fixed-point statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3063",
+      "relationship": "Closed lane-rotation frontier of rounds (uniform lane rotation equivariance and its iota defect). This candidate applies id xor rotl-1 lane-wise, not a rotation, and adds chi defect, kernel and nilpotency; different operator and statement."
+    }
+  ],
+  "research_direction": "EthLib Keccak lane difference operator algebra across step mappings and absorbBlock",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-24 all-repo GitHub PR search (open+closed+merged) as in novelty; local candidate-bank/scoreboard grep 0; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Keccak.lean theta/rho/pi/chi/iota/round and Internal.absorbBlock/blockLane, State.lean laneIndex/State.get/State.ofFn, Steps.lean iotaWith, Rounds.lean lambda; observed that the lane difference dLane v = v xor rotl v 1 is GF(2)-linear and rotation-equivariant, so applying it lane-wise commutes with the linear step mappings theta/rho/pi and hence lambda, while iota and absorbBlock transport exactly by applying dLane to the round constant and to every absorbed lane; chi is the only nonlinear step and its failure to commute is the explicit three-term defect dChiDefect in the two neighbour lanes; dLane v = 0 iff v is constant (0 or all-ones) because consecutive bits must agree around the 64-cycle; and (1 + x)^(2^m) = 1 + x^(2^m) in characteristic two gives the 32-step closed form v xor rotl v 32 and 64-step nilpotency, sharp since a single-bit lane survives 63 steps as the all-ones lane; then formalized the census in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lane-difference-operator-nilpotency-census.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Hash.Keccak.State', 'EthLib.Cryptography.Hash.Keccak.Steps', 'EthLib.Cryptography.Hash.Keccak.Rounds'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext, Classical.choice, Quot.sound (verified 2026-12-24 against exact pinned replica of Bytes/Keccak/State/Steps/Rounds fetched at the pin with module headers stripped, core Lean only, no Mathlib, empty stderr, pp.all root type 8768B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib Keccak declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Root uses source definitions dLane/dState/dIter/dChiDefect (gate WARN for root self-def, as in prior sector candidates; they only spell out the operator/iterate/defect and keep pp.all root type at 8768B). Source 18041B (gate WARN above 12KB). Claim-day three-gate re-sweep and hosted true EthLib recompile required; local compile is against an exact pinned replica. Merit risk: fixed-point/rotation neighbours are active; differentiation is the difference-operator algebra (commutation, chi defect, kernel, nilpotency index) across all step mappings plus absorbBlock. Triviality per root part: the pi commutation part is rfl-closable (1 of 13 parts, 7.7% < 25% threshold); the other twelve parts are universal formulas, an iff kernel classification, or existential witnesses needing the exhibited states, none closable by a fixed decide/simp/rfl tactic alone."
+}
