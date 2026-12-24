@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Nova-style folding for EthLib Keccak-256: three-challenge extraction and 155,776 rank-one rows per padded block",
+  "claim": "NovaKeccak.result treats linear maps A,B,C on vectors over a commutative ring with arbitrary column and row index types. Linearity means preserving x + r y. For d = Az * Bz - u Cz - E rowwise, folding u and z linearly and E as E1 + r t + r^2 E2 gives d1 + r (T - t) + r^2 d2. Here T = Az1 * Bz2 + Az2 * Bz1 - u1 Cz2 - u2 Cz1. Valid inputs and exact T suffice for every r. Starting at zero, any B valid inputs and any challenge path admit cross terms preserving every prefix and passing every local challenge.\n\nOver any integral domain, including every field, a finite passing set of size above two forces both inputs valid and t = T. The scalar residual with coefficients ab, -(a+b), 1 factors as (r-a)(r-b) and vanishes exactly at a and b. At u = 1 and E = 0 validity means Az * Bz = Cz. At u = 0 the C term disappears. An unrestricted error vector can satisfy any assignment. For row values 0,0,1 the residual vanishes at (u,E) = (0,0) and (1,-1) but not (1,0). Three local passes per step recover all input equations, cross terms and prefix validity. For q elements, any set S of B-draw vectors with some incorrect passing fold satisfies |S| q <= 2 B q^B. Each step fixes both inputs and t as functions of the draw vector with its own coordinate erased.\n\nIf 2 is nonzero, the XOR and two-row chi gates force the encoded outputs on bits. Two standard XOR inputs give T = -4 != 0. The theorem constructs finite linear systems for each EthLib round, keccakF and the block chain. Each Boolean input has a unique full field assignment satisfying the rows and input pins, with output bits read at fixed coordinates. Theta uses 1280 + 320 + 1600 rows and chi uses 3200. This gives 6400 per round, 153600 per permutation or 155200 with state bit checks. Adding 1088 absorption XORs to 153600 gives 154688, then 1088 block bit checks give 155776.\n\nFor every message and digest, linked standard block assignments from zero to the 32-byte squeeze exist iff the digest is EthLib.keccak256 of the message. The general folding laws apply to these same linear maps. The empty and 136-zero-byte messages admit traces with one and two blocks. For p = 2^31 - 2^24 + 1 = 2130706433 the theorem proves primality and existence of an odd field of size p^5. Then 2/p^5 < 2^-153 and 2 B 2^128 <= p^5 iff B <= 64528065. This allows 8775816840 padded bytes, or strictly fewer message bytes.",
+  "novelty": "A fixed rank-one constraint system (R1CS) serves all message lengths. Its rate rows connect the padded bits to the preceding output. The proof forces every internal wire from the column parities through chi, then reindexes the rows and wires into linear maps with public input and output coordinates. This gives the hash certificate exactly the linearity required for the relaxed fold. The count allows both endpoint errors to be wrong, so the leading coefficient need not vanish. A coordinate swap proves the union count even if claims depend on every other draw.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Defines the lane permutation, rate, padding, block count, squeeze and Keccak-256 target."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Supplies the Boolean coordinates, absorption and round semantics used to derive the rank-one rows."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsPermutation.lean",
+      "relationship": "Relates the bit model to round and keccakF and proves the packing inverse laws."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean",
+      "relationship": "Relates the fold over padded block bits to lane absorption for the multi-block digest proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean",
+      "relationship": "Supplies the sponge absorption identity and digest extraction used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/6a78ede81bc68d959e625e3090aad7d863044104/research/submissions/keccak-ccs-high-degree-folding-frontier.json",
+      "relationship": "Fuses rounds in characteristic two with the second error exact. Here the block uses odd-field quadratic rows and extraction checks both relaxed inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b354a5ba6da7d5a38d5eaa7466c751ed2dc4a882/research/submissions/koalabear-keccak256-trace-zerocheck-exact-soundness.json",
+      "relationship": "Gives odd-field multi-block trace uniqueness and a KoalaBear zerocheck. Here the test folds relaxed instances instead of running sumcheck over trace rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b0d9c9985c3bd8d5ee56c989eb8ec70a6a6b95f1/research/submissions/keccak-bipolar-koalabear-gkr.json",
+      "relationship": "Uses bipolar encoding and KoalaBear parameters for layered verification. The row system here uses zero and one with affine XOR factors."
+    }
+  ],
+  "research_direction": "Odd-field relaxed R1CS folding for incremental verification of Keccak-256",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I compared the merged folding and trace results against the pinned EthLib bit and lane definitions. I derived a shared block matrix with a homogeneous coordinate, proved uniqueness by recovering each gate output, and proved the sponge induction over a single matrix shape. I proved extraction separately for all linear maps of this form. I derived the finite grid count by exchanging a draw with an extra field element. The prime proof uses Lucas witness 3. The Lean source is standalone and imports no contribution bundles."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-nova-relaxed-r1cs-folding-soundness.json",
+    "reproduce": "pnp check research/submissions/keccak256-nova-relaxed-r1cs-folding-soundness.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized the folding laws, counting proof, gate construction, block trace extraction and field parameters with AI assistance."
+  },
+  "limitations": "This is the algebraic folding relation, not a proof of commitment binding, Fiat-Shamir security, a recursive verifier or a non-interactive argument of knowledge. Each local test keeps the same prefix, fresh assignment and proposed cross term. Three challenges recover relaxed validity, not freshness. Standard steps require separate checks u = 1 and E = 0. The extraction theorem covers arbitrary relaxed steps. The digest equivalence uses standard rows, not one randomly sampled fold. The hash certificate also fixes the homogeneous wire to one, supplies padded input bits and links the full state across steps. It checks the final state encoding and squeeze externally.\n\nThe count gives a probability bound for independent uniform draws. It is a union bound, not an exact multi-step failure rate. The field threshold refers to that bound. Sharpness is for the scalar quadratic, not a claim of two accepting challenges for a wrong digest. The rank-one counts are for this construction, not a lower bound. Rho and pi are wiring and iota changes an affine factor. Padding, linking, the squeeze, commitments and the cost of checking a folded instance are outside the row count."
+}
