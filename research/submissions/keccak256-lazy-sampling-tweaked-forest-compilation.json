@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Adaptive tweak forest compilation for 97-byte Keccak-256 nodes and unique extraction from honest call tables",
+  "claim": "Contribution.result uses EthLib's Vector UInt8 DIGEST_LEN_256 with cardinality 2^256. A node stores tag 0 or 1 followed by three 32-byte digests in slot order. Its 97 bytes fit below RATE_256 = 136. The encoding, oneBlockState of the encoding and the state after 24 rounds each identify the node. The initial state belongs to zeroCapacity, which has at most 2^1088 states. On that state keccakF equals rounds 0 ROUNDS. EthLib keccak256 of the bytes equals squeeze256 of the resulting state. At most 2^1344 states squeeze to that node digest. Let post map a node to its final state. For uniform H : State → (digest × Unit), H composed with post gives every event the same probability as a uniform node function.\n\nA deterministic next query takes the newest-first history. After q calls that history has length q, agrees with the oracle and survives changing an unread answer. Its table drops repetitions. For finite inputs and outputs, suppose R excludes the empty table. Fix any i, any non-R table of size at most i and any fresh input. Assume at most b(i) answers make R true on insertion. Then the final R count over functions times the output cardinality is at most the function count times the sum of b(i) for i below q.\n\nA parent map selects a slot for each child with a parent. Reading follows matching digest links in the table. Reads imply membership, grow with the table and compose. With rank increasing toward parents, reads decrease rank. Absent distinct entries sharing a tweak and digest, reads are unique per tweak and restrict along strict ancestry. Each old entry designates one digest for the incoming tweak. Avoiding these digests preserves the read set of every call in the enlarged table. Rb means such a duplicate or a local Bad event evaluated on full reads. Outside Rb every verifier subtable call avoids Bad and its reads have unique full-table matches per tweak. For finite output factors let c be table size times extension cardinality. At most c answers hit the designated digests. From inside Rb at most c answers leave it. From outside at most k+c enter if every local Bad count is at most k. Take all types finite with nonempty digest and extension types. Suppose the Bad fraction is at most epsilon for each input and each read predicate. The final Rb probability for a uniform function is at most Q epsilon + Q^2/(2 times digest cardinality).\n\nHere tag 0 feeds slot 0 of tag 1. Bad requires a read and an answer digest in L. For |L| = 2^128 the bound is Q/2^128 + Q^2/2^257. On honest runs outside Rb, verifier answers equal the node hash and extracted answers equal the post-state squeeze. A parent repeating the child digest in all slots triggers Rb with that child iff its answer belongs to L, never alone. Distinct tag 0 inputs sharing a digest trigger Rb. For each honest child and its honest repeated-slot parent, some size-2^128 L avoids Rb.",
+  "novelty": "Anthropic's Lean formalization in blake3-leaf-proof/LazySampling.lean already proves the adaptive count, ranked forest compilation, deterministic extraction and abstract two-call example. This extension derives the digest cardinality from the actual EthLib return type. It exhibits an injective 97-byte serialization and carries the node identity through one-block absorption and all 24 rounds. Splitting a state function into its values on this image and its complement proves equality of event probabilities for arbitrary node function predicates. This allows the same adaptive query calculation on state-indexed ideal answers. The honest table instead uses the fixed EthLib squeeze. The proof identifies the extracted answers in that table and constructs a set of the required size for each honest child and repeated-slot parent. The three separation tests hold without a size premise on L.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/blake3-leaf-proof",
+      "relationship": "Anthropic's Lean formalization in LazySampling.lean supplies LeafProofGame.run, lazy_bound, the Reach and insertion arguments, both compilation theorems and two_call_instance. The proof adapts these arguments under CC0-1.0. It expresses reads by their least closure and ancestry by Relation.TransGen."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak",
+      "relationship": "OneBlock.lean supplies keccak256_of_size_lt, oneBlockState_injective, zero capacity membership and both state counts. Rounds.lean supplies keccakF_eq_rounds and rounds_injective. The node encoding and the table restriction argument use these results."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/Constructions/SampleableType/Basic.lean",
+      "relationship": "The pinned arrayVectorEquivFin and instFintypeVector identify array-backed vectors with finite functions. The proof counts the bytes using FinEnum.card_UInt8."
+    }
+  ],
+  "research_direction": "Adaptive oracle compilation and verifier subtable extraction for single-block EthLib Keccak-256 nodes",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/short-proofs/blake3-leaf-proof",
+        "title": "LazySampling.lean, LeafProofGame",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Adapted the history, finite counting, ranked forest, extraction and two-call proofs from Anthropic's Lean formalization. Copyright 2026 Anthropic PBC. Used under CC0-1.0. The extension adds the EthLib node map, uniform table restriction and honest hash interpretation.",
+        "priority_evidence": "Commit a9d52cd52f439085d5bcb306a8c318cd258878e9 contains LazySampling.lean, blob 0381b66b4258f824f7749fda4fce84fdcb0d591e, including compile_bound_classical, compile_bound_det and two_call_instance."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography",
+        "title": "Keccak.lean and the OneBlock.lean and Rounds.lean proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The imported definitions fix the Keccak digest, byte rate, state, squeeze and round count. The proof uses the existing one-block and permutation theorems.",
+        "priority_evidence": "The KP verifier image pins EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416 with these definitions and proofs."
+      }
+    ],
+    "discovery_basis": "The generic compilation and the abstract example come from the cited Lean source. The extension uses the pinned Keccak implementation and an equivalence of finite function spaces. No research bundle is imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-lazy-sampling-tweaked-forest-compilation.json",
+    "reproduce": "pnp check research/submissions/keccak256-lazy-sampling-tweaked-forest-compilation.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty adapted the credited forest proofs and formalized the EthLib serialization, state restriction, concrete counting and honest extraction with AI assistance."
+  },
+  "limitations": "The probability is a fraction of all functions with uniform weight. Queries are classical and deterministic given the history. The state-indexed probability uses a uniform answer function on post states, not the fixed squeeze or a sampled permutation. There is no probabilistic conclusion for fixed keccak256. The encoding is injective up to the post state, not necessarily after squeezing. The concrete interface has two tags and three slots, with Unit as the extension. Q can exceed two. The deterministic verifier statement assumes a subtable and absence of Rb in the full table. It identifies existing reads, not the existence of a child for every slot. The honest pair witness selects L after fixing that pair. The result does not measure prover runtime or storage."
+}
