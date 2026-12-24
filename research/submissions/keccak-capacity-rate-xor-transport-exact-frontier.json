@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact theta split of the Keccak-256 capacity/rate lane-XOR pair, surjectivity, and round/keccakF separation of zero-summary states (formal)",
+  "claim": "Stated over pinned EthLib Keccak (EthLib 212d502f) declarations State.lane, State.column, theta, round, keccakF, rotl: Contribution.keccak_capacityRate_xorTransport_exact_frontier proves the exact theta transport of the Keccak-256 sponge lane-XOR pair, where capXor is the XOR of the eight capacity lanes 17-24 (512 capacity bits) and rateXor the XOR of the seventeen rate lanes 0-16 (1088 rate bits). Theta splits its column corrections across the sponge boundary: capXor(theta A) = capXor A xor (column 4 xor rotl (column 1) 1) xor (column 0 xor rotl (column 2) 1), while rateXor(theta A) = rateXor A xor (column 1 xor rotl (column 3) 1) xor (column 2 xor rotl (column 4) 1) xor (column 3 xor rotl (column 0) 1); the split is forced by the per-column lane counts in the 17/8 rate/capacity partition (capacity columns occur an even number of times and cancel). The pair (rateXor, capXor) is surjective onto all 128-bit values. Sharpness: a state with zero rate and capacity XOR already separates from the zero state under every round index and under the full 24-round keccakF, so no function of the 128-bit lane-XOR summary determines the capacity XOR after even one round. Reduction: sponge capacity cannot be compressed to a 64-bit lane XOR (nor the rate+capacity pair to 128 bits) in GKR/sumcheck witness summaries or indifferentiability state compression; the theta split identifies exactly which column corrections leak across the rate/capacity boundary.",
+  "novelty": "First exact theta correction split for the sponge 17/8 rate/capacity lane-XOR pair (x=0,1 corrections land in capacity, x=2,3,4 in rate, forced by per-column lane counts), with surjectivity of the 128-bit pair and sharpness witnesses separating zero-summary states under every round index and full keccakF. Prior lumpability cards classify parity profiles and lane-XOR over all 25 lanes; the deployed Keccak-256 rate/capacity split summary is new.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #3973 (lane-XOR lumpability: theta rotates by 1, pi fixes, iotaWith xors rc, rho/chi/lambda/rounds do not lump) and #2525 (conserved lane-xor subsets).",
+      "relationship": "Those classify the XOR of all 25 lanes / lane subsets. This card classifies the sponge-specific pair (rate lanes 0-16, capacity lanes 17-24): the exact theta correction split across the boundary, surjectivity, and round/keccakF separation of zero-summary states."
+    },
+    {
+      "reference": "Open PR #3998 (linear-form parity-profile lumpability census) and closed #3533/#3784/#3793 (column/row/diagonal parity lumpability).",
+      "relationship": "Parity profiles are 320-bit quotients along linear-form directions. Here the quotient is the 128-bit rate/capacity lane-XOR pair of the deployed Keccak-256 sponge split; the theta split and witnesses are unrelated."
+    },
+    {
+      "reference": "Closed PR #1149 (sponge rate/capacity exact counting: absorb bijection, capacity invariance, squeeze fibers) and #1267 (absorb: rate XORs block, capacity untouched).",
+      "relationship": "Absorb-side invariance only. This card is about the permutation: how theta moves the capacity/rate XOR summaries across the boundary and why the summary cannot track a round, which absorb invariance does not determine."
+    },
+    {
+      "reference": "Pinned EthLib Keccak theta/round/keccakF (Proofs.Hash.Keccak.Steps/Rounds/Permutation).",
+      "relationship": "Upstream supplies the step definitions and lane formulas; the capacity/rate XOR theta split, surjectivity and separation witnesses are new."
+    }
+  ],
+  "research_direction": "Sponge capacity isolation: exact theta leak terms of the Keccak-256 rate/capacity lane-XOR summary and its round/keccakF separation.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate search 2026-12-24: research-branch tree (1,586 paths, 788 submission slugs, not truncated) has no capacity-rate-xor/capXor/rateXor slug; GitHub PR search in MuncleUscles/keccak-proving for capXor (0), rateXor (0), capacityXor (0), capacity xor (only absorb/serialization cards #697/#1267/#2977/#3083/#3169), rate xor (only absorb cards); neighbours disclosed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-capacity-rate-xor-transport-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports ['EthLib.Cryptography.Proofs.Hash.Keccak.Steps', 'EthLib.Cryptography.Proofs.Hash.Keccak.Rounds', 'EthLib.Cryptography.Proofs.Hash.Keccak.Permutation']; lean --trust=0 exit 0; axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the sponge capacity/rate lane-XOR target after duplicate search over merged slugs and open+closed PR key-function search, derived the theta correction split from per-column lane counts in the 17/8 partition, proved surjectivity of the pair, found a zero-summary sharpness witness separating under every round index and full keccakF, and formalised the frontier in Lean over the pinned EthLib declarations."
+  },
+  "limitations": "Classifies theta transport of the 128-bit rate/capacity lane-XOR summary, its surjectivity, and round/keccakF separation; it does not by itself give an AND-gate lower bound or a sponge indifferentiability bound."
+}
