@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "QuickSilver VOLE IT-MAC polynomial checking soundness for multi-block EthLib Keccak-256",
+  "claim": "Silver.result checks an entire padded EthLib Keccak-256 trace with a two-element response. Let E be a finite field of size q. For any subfield of E, tags M = K + wΔ respect subfield linear combinations. A dot product of key vectors is quadratic in Δ with the dot product of values as its quadratic coefficient. A fixed alternative opening to a distinct value matches the same key for at most one Δ.\n\nFor M rows in any fixed order, weight row j by χ^j starting at j = 0. The verifier checks one field value against U - VΔ. For the honest response the difference is Δ² times the weighted residual. Valid assignments pass for every challenge. At fixed verifier keys and challenges, each V has exactly one mask u giving the corresponding accepting response. Without masking two valid assignments can give different responses at identical keys. With χ fixed at one, two inconsistent rows can sum to zero for every assignment and every homogenizing scalar. For an invalid assignment and arbitrary reply function of χ, at most (M+1)q of the q² pairs (χ, Δ) pass.\n\nFor each positive padded block count B there is one layout with 154688 B indexed wires and M = 154688 B + 256 rows. Each row reads a fixed public bit position in the digest bits followed by the padded message. It selects a gate with three pins, each a wire or a constant. The row formula is quadratic in the wires and homogenizing scalar. For every message of that block count there is a bit trace independent of the digest. The row equations hold exactly for its field encoding and the executable EthLib keccak256 digest. The honest check passes for every pair. A wrong trace or digest has acceptance fraction at most (154688 B + 257)/q. Every B occurs, starting with the empty message and 136 zero bytes for B = 1 and B = 2.\n\nA field of characteristic p = 2130706433 and size p^5 exists. In this field the bound is at most 2^-128 exactly for B ≤ 834, and the acceptance count meets that target throughout this range. Neither 2^128 nor p^4 meets the size requirement even for one block.",
+  "novelty": "One geometric batch covers absorb, all 24 rounds per block and digest equality. A wire address consists of a block and either a rate index or a round and slot. Each round uses 1280 column XORs, 320 differences, 1600 theta XORs, 1600 AND-NOT products and 1600 final XORs. Rho and pi change addresses. Iota complements selected output pins. The 1088 absorb rows per block pass capacity by reference. Forward substitution forces all wires to be bits without Booleanity rows. The proof connects the resulting equations to the executable byte digest through BitsSponge. For invalid traces at most M-1 batch scalars erase the residual. Each other scalar leaves a nonzero quadratic in the secret key even after the response is chosen. A Lucas certificate supplies the prime for the finite field construction. The forward bit-gate arithmetization of EthLib Keccak-256 follows the standard universal-characteristic BitsSponge wiring pattern, whereas the new contribution here is the QuickSilver VOLE IT-MAC degree-two authenticated check, unique masking-fiber hiding, finite-field soundness bound, omission counterexamples and KoalaBear extension threshold.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2021/076",
+      "relationship": "Yang, Sarkar, Weng and Wang introduce QuickSilver for circuits and polynomials. The protocol idea is prior work. This proof gives a finite counting argument for a geometric check and composes it with a specific Keccak-256 wire relation."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2026/3220",
+      "relationship": "Gligoroski applies QuickSilver checks to SHA3-256 preimages with binary vectors and forward and backward steps. Here the relation uses Ethereum padding, arbitrary block counts and forward quadratic rows in any characteristic."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean",
+      "relationship": "The padded block count, lane correspondence and keccak256_eq identify the public inputs and outputs of the checking relation with the byte implementation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Steps.lean",
+      "relationship": "The round wiring uses piSource to locate the preimage lane before applying the bit offset."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/8add5ebd7d5d70e0ba4b9da91f9f8a5471a63fa1/research/submissions/keccak256-hyperplonk-productcheck-lfsr-frontier.json",
+      "relationship": "The merged HyperPlonk construction uses degree three and Booleanity constraints. This circuit splits chi and authenticates a quadratic trace with a different error budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/00b616106a140bd58e02f67971711dae3ed129a2/research/submissions/keccak-chi-two-hint-degree2-gkr-and-one-hint-frontier.json",
+      "relationship": "The paired-round result batches binary checkpoint equations. Here a second hidden evaluation checks the authenticated response and the trace runs from padded bytes through the digest."
+    }
+  ],
+  "research_direction": "Quadratic Keccak-256 witness checking with subfield authentication and one batch across all padded blocks",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I designed a typed address space around the EthLib bit sponge, then derived a common homogenized row equation for XOR, AND-NOT and output complements. This permits one counting proof for every gate and the resulting block limit. The Lean development is independent of external proof code."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-quicksilver-vole-itmac-soundness.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-quicksilver-vole-itmac-soundness.json --lean using the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty designed and formalized the wire layout, authenticated check, mask and batching witnesses, digest equivalence and concrete field bounds with AI assistance."
+  },
+  "limitations": "This is the polynomial check in an ideal correlated-tag model. The message and digest are public. Assignment, tags, mask pair and ordering are fixed before independent uniform χ and Δ. The prover sees χ but not Δ. The count allows any deterministic reply table, with prover coins fixed. The mask statement concerns response hiding for a valid assignment, not a full zero-knowledge simulation. The examples distinguish two omissions, not all alternative protocols. Two elements count the response only, excluding VOLE setup and witness authentication. The threshold is sharp for the stated upper bound, not a lower bound on the optimal error. No Fiat-Shamir conversion, timing or memory measurement is claimed."
+}
