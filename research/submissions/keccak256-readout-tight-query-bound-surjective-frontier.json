@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact readout frontier for tight Keccak-256 query bound: postcomposition preserves tightness iff the readout is surjective (formal)",
+  "claim": "For every readout g from the 256-bit Keccak digest (Vector UInt8 DIGEST_LEN_256) to any type beta and every message msg, postcomposing the pinned EthLib permutation-oracle computation keccak256With forward msg with g keeps the block-count bound keccak256Cost msg tight in the upstream IsTightQueryBound sense if and only if g is surjective. The surjective direction transfers the upstream byte-digest tightness isTightQueryBound_keccak256With_forward along g. The new content is the converse exactness direction, which upstream does not state: if some value b lies outside the range of g, tightness fails at the exact cost, witnessed by the continuation that asks one extra forward permutation call at b and is pure elsewhere; the mapped computation never reaches b, so it still meets the cost bound, while tightness would force that extra call to fit in zero remaining queries. Hence truncated, constant, or otherwise non-surjective readouts are exactly the readouts that destroy tightness, and bijective or merely surjective readouts are exactly those that preserve it, with no hypotheses on g or msg.",
+  "novelty": "Classifies all digest readouts by whether they preserve the tight permutation-call bound of pinned keccak256With forward at keccak256Cost: exactly the surjective ones. Upstream proves tightness only for the identity (byte) readout; the non-surjective failure direction, with an explicit one-extra-call continuation at a missed value, is not in upstream or prior submissions.",
+  "prior_art": [
+    {
+      "reference": "Upstream EthLib isTightQueryBound_keccak256With_forward (Proofs/Hash/Keccak/Unfold, pinned)",
+      "relationship": "Tightness for the byte digest itself (identity readout); here the exact dichotomy over every readout g, including failure for every non-surjective g, which upstream does not state."
+    },
+    {
+      "reference": "Keccak-256 cost/game iff PR #2430 (closed)",
+      "relationship": "Cost<=N iff length<136N tight-query/game-cost equivalence for the byte computation; here no length arithmetic, instead a readout-surjectivity classification of when tightness survives postcomposition."
+    },
+    {
+      "reference": "hashBlocks sharp query/charge bounds PR #1702 (closed)",
+      "relationship": "Sharpness in the number of blocks n for the lanes-input bound; here sharpness is in the output readout, via the IsTightQueryBound predicate, not in block count."
+    }
+  ],
+  "research_direction": "pad10*1 Keccak-256 sponge indifferentiability: exact tight permutation-call cost frontier under digest readouts.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup 2026-12-24: 3898 PR titles (open 326 / closed-merged 845 / closed 2727) and 763 research slugs searched; IsTightQueryBound|tight query 0 hits, surjective readout/output-map 0 hits, surjective only 3 unrelated titles; closest #2430/#1702 both closed, no open competition. Upstream EthLib pinned declaration surface read directly (Unfold/Sponge.Unfold/OneCallPermutation)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-readout-tight-query-bound-surjective-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak256-readout-tight-query-bound-surjective-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xEa638907C9eC408546aE074B2E933b08268D7f27",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact readout dichotomy over pinned upstream declarations in Lean 4.36; assembled source compiled lean --trust=0 against a stub transcribed from the pinned modules (upstream tightness/query-bound lemmas as labeled axioms), remaining axioms within propext/Classical.choice/Quot.sound."
+  },
+  "limitations": "Byte-digest readout only (Vector UInt8 DIGEST_LEN_256), forward permutation oracle, and the upstream IsTightQueryBound notion of tightness; no claim about lanes readouts, inverse calls, or collision/preimage security. Local compile used a stub transcribed from pinned EthLib modules; hosted checker uses real EthLib/VCVio."
+}
