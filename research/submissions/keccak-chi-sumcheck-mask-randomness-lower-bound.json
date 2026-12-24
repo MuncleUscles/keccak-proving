@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Batched Keccak chi sumcheck masking: joint hiding needs one independent random bit per slice",
+  "claim": "For one variable slice of a pinned EthLib KeccakBits chi sumcheck round over a characteristic-two field, varying the AND-operand bit at column 2, the quadratic coefficient bit is the XOR of the two Boolean slice values and equals the negation of the neighbour bit a[1,0,0]. For n batched slices whose mask coefficient bits are generated linearly over GF(2) from s independent uniform random bits by a binary matrix M, perfect joint hiding of the neighbour bits - identical transcript counts for every coefficient vector - holds if and only if M is surjective, hence only if s >= n. One chi layer of 320 slices therefore needs at least 320 independent random bits and 24 layers 7680; below that bound two neighbour-bit patterns have different transcript counts. A single shared mask bit hides every coordinate marginally (exactly one randomness value matches any observed coordinate) yet for n >= 2 fails jointly and leaks every pairwise coefficient difference exactly. Independent mask bits hide with a unique randomness value per transcript, and hiding is preserved under slice permutation, restriction to fewer slices, and appending an unused randomness bit.",
+  "novelty": "Credited work shows one unmasked chi slice leaks its neighbour bit through the quadratic coefficient and that degree-two masking of that single slice is necessary and sufficient. The priced question here is the randomness cost, measured in bits, of hiding many slices at once, as batched Keccak GKR/sumcheck arithmetisations require: can mask coefficient bits be generated linearly from fewer independent random bits than slices, for instance by sharing one bit? The answer is an exact dichotomy. Jointly, no compression is possible at all: perfect hiding of the coefficient vector is equivalent to surjectivity of the binary mask-generation matrix, so s >= n is necessary, 320 random bits per chi layer and 7680 over 24 layers, with an explicit pair of neighbour-bit patterns distinguished below the bound. Marginally, sharing looks safe - each single coordinate is perfectly hidden by one shared mask bit - which is exactly why the joint failure and the exact pairwise-difference leak matter downstream: a batched implementation that reuses or linearly compresses mask randomness passes every per-slice check while leaking the neighbour-bit pattern up to a common shift. Extension-field-linear mask generation is GF(2)-linear, so the bit bound applies to it as well.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3559",
+      "relationship": "Credited: one unmasked chi slice leaks the neighbour bit through the vanishing quadratic coefficient, degree-one zero-sum masks cannot hide it, and a quadratic mask can move that one coefficient to any target. That is the single-slice statement; the present result prices batched slices jointly: mask coefficients generated linearly from s random elements hide all neighbour bits perfectly iff the generation matrix is surjective, so s >= n (320 per layer, 7680 over 24), while one shared coefficient hides marginally but leaks pairwise differences."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/971",
+      "relationship": "Closed: communication and masking-randomness frontier for a single cubic Keccak chi sumcheck round polynomial (3 field elements per round, uniform mask on the mask space iff perfect hiding, mask-reuse difference law for that one polynomial). The present model exposes one quadratic coefficient per batched slice and asks how many independent random bits must generate the whole coefficient vector; the answer is surjectivity of the binary generation matrix and s >= n, with the marginal-versus-joint shared-mask dichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3067",
+      "relationship": "Credited: one carry-corrected sumcheck checks every chi gate in a batch of EthLib Keccak-256 hashes with soundness error at most (4n+50)/q. That batches for soundness; it does not hide witness bits. The present result is the complementary zero-knowledge cost of batching: jointly hiding the exposed chi slice coefficient bits needs one independent random bit per exposed slice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3537",
+      "relationship": "Credited: exact interpolation degree of a masked parity of one chi row (two in characteristic two, else three to five by mask geometry). Mask there means an output parity mask selecting row positions, not a sumcheck masking polynomial; the present result concerns randomness for masking round-polynomial coefficients across batched slices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3507",
+      "relationship": "Credited: chi wire constraint degree is exactly two in every characteristic and one auxiliary Boolean wire does not drop it. Degree two is why the round polynomial has a quadratic coefficient at all; the present result prices hiding that coefficient jointly across slices, which constraint degree alone does not address."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3241",
+      "relationship": "Credited: exact width frontier of randomness-masked (blinded, 1-private) GF(2) polynomial RMFEs for chi AND packing. That is privacy of packed AND channels under an encoder; the present result is perfect hiding of sumcheck transcript coefficients under linear mask generation, with a surjectivity criterion and an s >= n random-bit lower bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3920",
+      "relationship": "Open: adaptive one-bit masking and grouped query soundness for all 24 EthLib rounds, with one-answer view equality for masked bit tables. That masks readout bits adaptively; the present result is non-adaptive perfect hiding of the full quadratic-coefficient vector of batched chi slices, exact iff the mask-generation matrix is surjective."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3728",
+      "relationship": "Credited: minimum 64-way Keccak GKR witness groups with shared inputs and exact commitment and layer readout. Witness grouping shares inputs for prover cost; the present result shows the dual sharing - sharing mask randomness across slices - is exactly what joint zero-knowledge forbids, despite marginal safety."
+    }
+  ],
+  "research_direction": "keccak: exact mask-randomness lower bound for jointly hiding batched chi sumcheck quadratic coefficients in GKR reductions.",
+  "provenance": {
+    "discovery_basis": "In characteristic two the single-slice quadratic coefficient bit is the negated neighbour bit. Batching n slices exposes a coefficient bit vector; masking XORs M r for uniform random bits r, with M binary. Transcript counts for two coefficient vectors agree for all observations iff their XOR difference lies in the range of M, and all differences occur, so perfect joint hiding is equivalent to surjectivity of M and forces s >= n by counting. One shared mask bit is the rank-one case: each coordinate marginal is uniform, but pairwise differences are unmasked.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 defines the Keccak-f[1600] chi step mapping whose output bit, varied in its AND-operand input, gives the quadratic sumcheck slice coefficient classified here; the pinned EthLib KeccakBits model transcribes that chi step.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the chi step mapping used here.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Exact mask-randomness frontier for batched EthLib chi sumcheck slices in characteristic two: quadratic coefficient bit equals the negated neighbour bit; transcript-count translation and fiber dichotomy (count is 0 or the kernel count); perfect joint hiding iff the binary mask-generation matrix is surjective, hence s >= n random bits, at least 320 per chi layer and 7680 over 24 layers, with a distinguishing pair below the bound; shared mask bit hides each coordinate marginally with unique matching randomness but fails jointly for n >= 2 and leaks pairwise differences; independent mask bits hide with unique randomness; hiding preserved under slice permutation, restriction and appending an unused randomness bit; single-randomness-bit readout formula.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is perfect (information-theoretic) hiding of the quadratic coefficient bits of batched chi slices in characteristic two, with mask bits generated linearly over GF(2) from independent uniform random bits; statistical hiding with small error, nonlinear mask generation, odd-characteristic coefficient values in {0,d,-d}, and masking of the full round polynomial beyond its quadratic coefficient are not priced. The 320/7680 bounds count slices whose coefficients are all exposed in one transcript; a protocol that combines slices into fewer exposed coefficients before masking is governed by the number actually exposed, by the same surjectivity criterion.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-sumcheck-mask-randomness-lower-bound.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
