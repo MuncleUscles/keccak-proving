@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Merkle Patricia hex-prefix path encoding frontier on EthLib Keccak-256: flag byte, injectivity, rate thresholds",
+  "claim": "Contribution.result proves, anchored to the pinned EthLib keccak256, RATE_256 and blockCount (import EthLib.Cryptography.Hash.Keccak.State, EthLib@212d502f), the exact frontier of the hex-prefix (compact) path encoding that heads every leaf or extension node of a Merkle Patricia trie. hpEncode packs the flag nibble (2 for a leaf, 0 for an extension, plus 1 for an odd-length path), a zero padding nibble for even-length paths, and the path nibbles two per byte; hpHash is keccak256 of the encoding. For all leaf flags and paths, as one pair equality: encoding equality holds iff the leaf flag and the whole path are both equal, so leaf-versus-extension and path parity are recovered exactly from the encoding; hash equality holds iff the encodings are equal or keccak256 collides on distinct encodings; the encoding length is exactly path.length/2+1 bytes; its head byte is exactly 16 times the flag nibble plus the first path nibble for odd paths and plus 0 for even paths, so the head byte lies in 0x00, 0x10-0x1f, 0x20 or 0x30-0x3f by node kind and parity; and the permutation budget at rate 136 is exact: one block iff the path has at most 269 nibbles, two blocks iff it has 270 to 541 nibbles, with blockCount RATE_256 of the encoding length equal to (path.length/2+1)/136+1.",
+  "novelty": "The hex-prefix path encoding is unrecorded as a core object on this track: three-gate search 2026-12-24 over 793 credited research slugs (git tree not truncated; no hex, nibble or patricia slug, trie slugs only account-trie first-round rank, prefix-trie gate bounds and affine batch trie), the live bricks index for this track (754 indexed bricks; 'hex prefix' and 'hex-prefix' 0 matches, 'patricia' only the branch-node referencing result PR #3393) and PR-title searches ('hex-prefix' 0, 'hex prefix encoding' 0, 'extension node' 0, 'leaf node path' 0, 'path encoding trie' 0, 'compact encoding trie' 0) found no hex-prefix result. The nearest record is the credited Merkle Patricia branch node, a seventeen-item node with no path encoding at all. Nothing on the track fixes the flag-nibble classification, exact leaf/path recovery from the packed bytes, or the 269/270-nibble threshold where the encoding hash crosses one sponge block.",
+  "prior_art": [
+    {
+      "reference": "Credited PR #3393 Merkle Patricia branch node: inline iff payload at most 30 bytes, else 1-4 Keccak permutations by exact payload bands",
+      "relationship": "That classifies referencing of a seventeen-item branch node, which carries no path. This result is the complementary node kind: the hex-prefix path encoding heading leaf and extension nodes, with exact flag-byte classification, injectivity in (leaf, path), and nibble-length rate thresholds."
+    },
+    {
+      "reference": "Credited slug account-trie-keccak-first-round-rank: address-to-trie-key hashing AND-gate rank",
+      "relationship": "That counts circuit cost of hashing 20-byte account addresses into trie keys. Here the object is the path encoding inside the trie nodes themselves, proved injective with exact head byte and length, not a gate count."
+    },
+    {
+      "reference": "Credited slug keccak-prefix-trie-and-bounds: AND-gate cost bounds for Keccak-256 prefix tries",
+      "relationship": "That bounds shared-prefix circuit cost over message prefixes. This is the Merkle Patricia compact path encoding: flag nibble, parity padding and nibble packing, with exact recovery of node kind and path from the bytes."
+    }
+  ],
+  "research_direction": "Merkle Patricia hex-prefix (compact) path encoding over pinned EthLib Keccak-256: exact flag byte, injectivity and rate thresholds.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Own prior-art search 2026-12-24: all 793 research-branch credited slugs via git-trees API (tree not truncated; no hex/nibble/patricia slug, trie slugs only account-trie-keccak-first-round-rank, keccak-prefix-trie-and-bounds, keccak256-affine-batch-trie), live bricks index via pnp bricks --track keccak-proving (754 indexed bricks; 'hex prefix' 0, 'hex-prefix' 0, 'patricia' only branch-node PR #3393, 'nibble' only an unrelated leanVM lane-map result), and PR-title searches via the search API ('hex-prefix' 0, 'hex prefix encoding' 0, 'extension node' 0, 'leaf node path' 0, 'path encoding trie' 0, 'compact encoding trie' 0; nearest branch node #3393). Derived the encoding from the Merkle Patricia specification: flag nibble 2 for leaf and 0 for extension plus 1 for odd path length, zero padding nibble for even length, nibbles packed high-first, so the packed list always has even length and byte-wise recovery of nibble pairs gives injectivity in (leaf, path) once the flag nibble fixes kind and parity. Encoding length path.length/2+1 at rate 136 gives one block iff at most 269 nibbles and two iff 270 to 541. Formalized pairBytes, flagNibble, hpNibbles, hpEncode and hpHash over the pinned EthLib keccak256 and certified the frontier in Lean.",
+    "sources": [
+      {
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned upstream source checked 2026-12-24; no priority claim over the pinned code itself.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned EthLib module defining keccak256, RATE_256 and blockCount, imported through EthLib.Cryptography.Hash.Keccak.State; the root statement quantifies over the leaf flag and nibble path and applies exactly those pinned definitions to the hex-prefix encoding.",
+        "title": "EthLib Keccak-256 sponge and block count (pinned 212d502f)"
+      },
+      {
+        "authors": [
+          "Ethereum contributors"
+        ],
+        "priority_evidence": "Public specification checked 2026-12-24; no priority claim over the Merkle Patricia trie specification itself.",
+        "reference": "https://ethereum.org/en/developers/docs/data-structures-and-encoding/patricia-merkle-trie/",
+        "relationship": "Defines the hex-prefix (compact) encoding of leaf and extension node paths: flag nibble for node kind and path-length parity, zero padding nibble for even length, nibbles packed two per byte, whose exact frontier this result formalizes.",
+        "title": "Merkle Patricia Trie: hex-prefix encoding"
+      }
+    ]
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/mpt-hex-prefix-path-encoding-exact-frontier.json",
+    "kind": "formal",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 after importing EthLib.Cryptography.Hash.Keccak.State (EthLib@212d502f); theorem Contribution.result, axioms propext/Classical.choice/Quot.sound only. Then run pnp format on both JSON files and pnp check research/submissions/mpt-hex-prefix-path-encoding-exact-frontier.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x56b98004B7236BF1190D47c1418018283fc2DA09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-slug, bricks and PR-title searches showed the hex-prefix encoding unrecorded while chi readout, inverse-chi, parity-lumpability, EIP framing and signing-digest families were taken or refused and the branch node was the only credited Patricia object; derived the flag-nibble classification (head byte 0x00, 0x10-0x1f, 0x20, 0x30-0x3f by kind and parity) and the exact nibble thresholds 269/270 and 541 at rate 136; proved nibble-pair packing injective on even-length lists, leaf/path recovery from the encoding, the hash collision dichotomy, and the length and blockCount formulas; formalized the encoding over the pinned EthLib keccak256 in Lean; assembled the bundle. AI assistance was used for search, drafting and checking; the contributor reviewed the statement and limits."
+  },
+  "limitations": "Scope is the hex-prefix path encoding itself and its keccak256 digest: the surrounding leaf/extension node RLP list, the value or child reference, branch nodes, and trie root computation are not classified here. Collision alternatives are stated as exact dichotomies; no collision resistance of keccak256 is assumed or proved."
+}
