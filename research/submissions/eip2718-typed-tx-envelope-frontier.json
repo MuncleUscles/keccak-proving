@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EIP-2718 typed-transaction envelope frontier on EthLib Keccak-256: legacy separation, rate thresholds",
+  "claim": "Contribution.result proves, anchored to the pinned EthLib keccak256, RATE_256 and blockCount (import EthLib.Cryptography.Hash.Keccak.State, EthLib@212d502f), the exact EIP-2718 typed-transaction envelope frontier. typedTx packs a type byte from the reserved range 0x00-0x7f (assigned 0x01 access-list, 0x02 EIP-1559, 0x03 blob, 0x04 EIP-7702) before the payload body; legacyTx is an RLP list whose head byte is a list header 0xc0-0xff; both transaction hashes are keccak256 of the whole preimage. For all types, payloads and legacy heads, as one pair equality: typed-envelope equality holds iff type and payload are both equal (type byte and body are recovered exactly); no typed envelope equals any legacy preimage, so the two transaction-hash preimage domains are separated by the head byte alone; typed-hash equality holds iff the envelopes are equal or keccak256 collides on distinct envelopes; and a typed hash equal to a legacy hash forces a keccak256 collision on distinct preimages, with no same-preimage case. The permutation budget is exact at rate 136: the envelope is one block iff the payload is at most 134 bytes, two blocks iff it is 135 to 270 bytes, and in general blockCount RATE_256 of the envelope length is (payload length + 1) / 136 + 1.",
+  "novelty": "The EIP-2718 typed-transaction envelope is unrecorded as a core object on this track: three-gate search 2026-12-24 over 790 credited research slugs (git tree not truncated; no 2718, typed or envelope slug), the live bricks index for this track (748 indexed bricks; queries '2718', 'typed transaction' and 'transaction envelope' all 0 matches) and PR-title searches ('2718' 0, 'typed transaction' 0, 'transaction envelope' 0, 'tx hash' 0, 'legacy transaction' 0) found no typed-envelope result. The nearest records are other keccak256 preimage constructions: CREATE2 address derivation, the EIP-1167 minimal-proxy bytecode and the EIP-7702 delegation designator. None fixes the reserved type-byte range against the legacy RLP list-header range, the forced-collision cross-domain dichotomy, or the 134/135-byte payload threshold where the envelope hash crosses one sponge block.",
+  "prior_art": [
+    {
+      "reference": "Credited slug keccak-create2-address-exact-frontier (PR #3771): CREATE2 address exact frontier, one Keccak permutation",
+      "relationship": "That derives the 20-byte CREATE2 address from the 0xff-prefixed deployer/salt/init-code-hash preimage. This result is the consensus transaction-hash envelope: a reserved 0x00-0x7f type byte before an arbitrary payload, separated from every legacy RLP-list preimage whose head byte is 0xc0-0xff, with payload-length permutation thresholds at the 136-byte rate."
+    },
+    {
+      "reference": "Open PR #3941 exact EIP-1167 minimal-proxy bytecode frontier on EthLib Keccak-256: 45/55-byte framing, one permutation each",
+      "relationship": "That fixes deployed proxy bytecode framing around an embedded implementation address, always inside one sponge block. Here the payload length is unbounded, the exact one-block/two-block payload thresholds 134/135 and 270 are part of the frontier, and the separation is between transaction types, not runtime versus creation code."
+    },
+    {
+      "reference": "Closed PR #3689 EIP-7702 delegation designator binds delegate up to collision, clearing exact",
+      "relationship": "That is the 23-byte 0xef0100-prefixed delegation designator stored as account code, one payload ingredient of a type-0x04 transaction. This result classifies the EIP-2718 envelope itself for every reserved type byte against legacy transactions; it does not classify authorization lists or delegation designators."
+    }
+  ],
+  "research_direction": "EIP-2718 typed-transaction envelope over pinned EthLib Keccak-256: exact type/payload recovery, legacy domain separation and rate thresholds.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Own prior-art search 2026-12-24: all 790 research-branch credited slugs via git-trees API (tree not truncated; no 2718/typed/envelope slug, nearest keccak-create2-address-exact-frontier), live bricks index via pnp bricks --track keccak-proving (748 indexed bricks; '2718' 0, 'typed transaction' 0, 'transaction envelope' 0), and PR-title searches via the search API ('2718' 0, 'typed transaction' 0, 'transaction envelope' 0, 'tx hash' 0, 'legacy transaction' 0; nearest CREATE2 #3771, EIP-1167 proxy bytecode #3941, EIP-7702 designator #3689). Derived the head-byte ranges from EIP-2718 (type byte 0x00-0x7f reserved, assigned 0x01-0x04) and RLP list headers (0xc0-0xff), so the ranges are disjoint and type/payload recovery is head/tail of the envelope. Each hash equality then splits into preimage equality or a keccak256 collision on distinct preimages, and across domains the preimage case is impossible. Envelope length payload+1 at rate 136 gives blockCount (payload+1)/136+1, one block iff payload at most 134, two iff 135 to 270. Formalized typedTx, legacyTx and both hashes over the pinned EthLib keccak256 and certified the frontier in Lean.",
+    "sources": [
+      {
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "priority_evidence": "Pinned upstream source checked 2026-12-24; no priority claim over the pinned code itself or over EIP-2718.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "relationship": "Pinned EthLib module defining keccak256, RATE_256 and blockCount, imported through EthLib.Cryptography.Hash.Keccak.State; the root statement quantifies over the EIP-2718 type byte, payload and legacy RLP head byte and applies exactly those pinned definitions.",
+        "title": "EthLib Keccak-256 sponge and block count (pinned 212d502f)"
+      },
+      {
+        "authors": [
+          "EIP-2718 authors"
+        ],
+        "priority_evidence": "Public standard checked 2026-12-24; no priority claim over EIP-2718 itself.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-2718",
+        "relationship": "Defines the typed transaction envelope TransactionType || TransactionPayloadBody with the type byte in the reserved 0x00-0x7f range (assigned 0x01-0x04) and the transaction hash as keccak256 of the envelope, whose exact frontier against legacy RLP-list transactions this result formalizes.",
+        "title": "EIP-2718: Typed Transaction Envelope"
+      }
+    ]
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/eip2718-typed-tx-envelope-frontier.json",
+    "kind": "formal",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 --trust=0 after importing EthLib.Cryptography.Hash.Keccak.State (EthLib@212d502f); theorem Contribution.result, axioms propext/Classical.choice/Quot.sound only. Then run pnp format on both JSON files and pnp check research/submissions/eip2718-typed-tx-envelope-frontier.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x56b98004B7236BF1190D47c1418018283fc2DA09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-slug, bricks and PR-title searches showed the EIP-2718 envelope unrecorded while chi readout, parity-lumpability, CREATE2, EIP-1167 proxy bytecode, EIP-7702 designator and signing-digest families were taken or refused; derived the disjoint head-byte ranges (reserved type 0x00-0x7f versus legacy RLP list header 0xc0-0xff) and the exact payload thresholds 134/135 and 270 at rate 136; proved type/payload recovery by head/tail, typed-versus-legacy preimage separation, the per-hash collision dichotomy with the cross-domain case forced to a collision, and the blockCount formula; formalized the envelope over the pinned EthLib keccak256 in Lean; assembled the bundle. AI assistance was used for search, drafting and checking; the contributor reviewed the statement and limits."
+  },
+  "limitations": "Scope is the EIP-2718 envelope and its keccak256 transaction hash with the payload body as a given byte list: RLP validity of the body, per-type field semantics, signature validity and sender recovery are not classified here. Collision alternatives are stated as exact dichotomies; no collision resistance of keccak256 is assumed or proved."
+}
