@@ -1,0 +1,99 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact HMAC key-block frontier on pinned EthLib Keccak-256: block size is the 136-byte rate, key equivalence exact, ipad/opad differ everywhere (formal)",
+  "claim": "Exact key-block frontier for HMAC built on the pinned EthLib Keccak-256, where the HMAC block size is the 136-byte Keccak-256 rate itself. Writing h for pinned keccak256 on byte lists, k0 k for the RFC 2104 key block (the key zero-padded to 136 bytes when at most 136 bytes, its 32-byte digest zero-padded when longer), xc c for bytewise xor with a constant, and hmac k m for h((k0 k xor opad) ++ h((k0 k xor ipad) ++ m)) with ipad 0x36 and opad 0x5c, the theorem proves five exact facts with no hypotheses. First, every key block has length exactly Keccak.RATE_256 and every HMAC output has length 32. Second, two short keys have the same key block if and only if they agree at every one of the 136 block positions with zero padding, so short-key equivalence is exactly equality up to trailing zero bytes. Third, every long key is exactly equivalent to its own digest as a short key: same key block and same HMAC on every message. Fourth, the ipad and opad blocks differ at every one of the 136 positions, with bytewise xor exactly 0x6a everywhere, so the inner and outer first absorb blocks are separated in every byte. Fifth, the inner hash input is exactly one full rate block plus the message and the outer hash input is exactly 168 bytes, one full rate block plus the 32-byte inner digest. Together this is the exact framing boundary of HMAC-Keccak-256: key preprocessing dichotomy at the rate length, trailing-zero key equivalence, long-key digest reduction, and all-byte ipad/opad separation.",
+  "novelty": "Framing results on this track classify SP 800-185 cSHAKE/KMAC and TupleHash encodings, KangarooTwelve Sakura framing, ParallelHash framing, delimited-suffix domain separation and sponge length extension; none of them treats HMAC, the canonical keyed construction, on Keccak-256. The new point is that the HMAC block size equals the Keccak-256 rate, so the key block is exactly one absorb block: the theorem proves the key-length dichotomy at exactly 136 bytes against pinned Keccak.RATE_256, short-key equivalence if and only if agreement up to trailing zeros at all 136 positions, exact reduction of every long key to its digest key, ipad/opad separation in every byte with xor constantly 0x6a, and exact inner and outer absorb input lengths. Searches of open and merged PRs for HMAC, ipad opad, HKDF and key derivation returned no hits, and the nearest framing neighbours are distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #986: SP 800-185 cSHAKE/KMAC framing exact frontier, left_encode self-delimiting, encode_string injective",
+      "relationship": "KMAC key framing inside cSHAKE customization. Here the construction is HMAC itself on pinned keccak256: key block dichotomy at the 136-byte rate, trailing-zero key equivalence and ipad/opad all-byte separation, none of which KMAC framing states."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #1194: SP 800-185 TupleHash framing exact frontier, joint injectivity of tuple and output length",
+      "relationship": "Tuple encoding injectivity. No tuple encoding here; the frontier is HMAC key preprocessing and inner/outer block separation."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #967: KangarooTwelve Sakura framing exact frontier, final node injective",
+      "relationship": "Tree-hash Sakura framing. HMAC is a two-level keyed construction, not a tree mode; the exact key equivalence classes proved here have no Sakura counterpart."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #997: ParallelHash framing exact frontier, final input determines block size, parallelism and output length",
+      "relationship": "ParallelHash parameter framing. Here the single parameter is the HMAC block size, proved equal to pinned Keccak.RATE_256 with exact key dichotomy at that boundary."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #915: exact delimited-suffix domain-separation frontier for Keccak, injective at every rate iff suffix-free",
+      "relationship": "Suffix domain separation inside sponge padding. HMAC separation is by key-block xor constants: ipad and opad blocks differ in every byte with xor exactly 0x6a, a different mechanism and frontier."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #3116: exact weak-key and equivalent-key dichotomy of the keyed EthLib Keccak chi row",
+      "relationship": "Equivalent keys for a keyed chi row. Here equivalence is for HMAC keys themselves: short keys equivalent iff equal up to trailing zeros, long keys exactly equivalent to their digest, over the full pinned keccak256."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving closed PR #945: Keccak-256 sponge length-extension exact frontier, squeezed rate leaves exactly 2^512 states",
+      "relationship": "Length extension against raw sponge hashing, the attack HMAC's nested construction resists. This result classifies the HMAC framing that provides that resistance: exact key block, equivalence and separation boundaries."
+    }
+  ],
+  "research_direction": "HMAC on Keccak-256: exact key-block, key-equivalence and ipad/opad separation frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.198-1.pdf",
+        "title": "FIPS 198-1 The Keyed-Hash Message Authentication Code (HMAC)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative HMAC construction: key preprocessing to block size, ipad 0x36 and opad 0x5c, nested hashing classified here.",
+        "priority_evidence": "FIPS 198-1, HMAC definition and key preprocessing."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc2104.txt",
+        "title": "RFC 2104 HMAC: Keyed-Hashing for Message Authentication",
+        "authors": [
+          "Krawczyk",
+          "Bellare",
+          "Canetti"
+        ],
+        "relationship": "Original HMAC specification with the key-length dichotomy at the hash block size.",
+        "priority_evidence": "RFC 2104, HMAC definition, ipad/opad constants."
+      },
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative Keccak-256 rate of 1088 bits (136 bytes), the HMAC block size boundary proved here.",
+        "priority_evidence": "FIPS 202, Keccak-256 rate and capacity."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib: Ethereum specification library in Lean (pinned Keccak module)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned EthLib Keccak declarations (keccak256, RATE_256) used verbatim in the theorem statement.",
+        "priority_evidence": "Pinned EthLib Keccak module at the cited commit."
+      }
+    ],
+    "discovery_basis": "Selected 2026-12-22 as a keccak reserve after sweeping open and merged PRs across equivariance, direction transport, diffusion, framing and circuit families: SP 800-185, KangarooTwelve and ParallelHash framing are covered, but searches for HMAC, ipad opad, HKDF and key derivation returned no hits, and the HMAC block size for Keccak-256 equals the 136-byte rate exactly, giving an exact key dichotomy, trailing-zero equivalence and all-byte ipad/opad separation anchored to pinned keccak256 and RATE_256."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-hmac-key-block-exact-frontier.json",
+    "reproduce": "Run `pnp check research/submissions/keccak-hmac-key-block-exact-frontier.json --lean`; selected theorem is `HmacK.result`. Imports [EthLib.Cryptography.Hash.Keccak] from the pinned EthLib; verified locally with Lean 4.36.0, lean --trust=0 -DwarningAsError=true, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the unoccupied frontier, wrote the Lean proof and drafted this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Framing and key preprocessing only, for HMAC on Keccak-256 with 136-byte block size and 32-byte digest. No unforgeability, PRF security or collision-resistance claim is made; key equivalence means identical key block and identical HMAC function by construction, not a cryptanalytic statement about keccak256."
+}
