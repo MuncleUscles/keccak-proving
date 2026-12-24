@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 permutation backdoor cliff: arbitrary short-message readout iff at most 8 lanes, any digest realizable",
+  "claim": "Selected theorem KeccakPermutationBackdoor.result, over the pinned EthLib one-block Keccak-256 state map oneBlockState and Internal.squeeze256 (EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock, .Lanes and .State, EthLib@212d502f). For a readout of the first k of the 25 state lanes (k at most 25), every function F from byte strings to k lanes is realized on all short messages (below the 136-byte rate) by some state permutation pi, with readout of pi (oneBlockState m) equal to F m, iff k is at most 8. The mechanism is exact capacity: at most 8 readout lanes leave 17 lanes, exactly the 17 rate lanes of the one-block state, to encode the message injectively before extending to a permutation; past 8 lanes the readout fiber has at most 2^1024 states while there are 2^1080 messages of 135 bytes, so a constant readout is impossible. In particular, at the 4-lane Keccak-256 digest readout, every prescribed 32-byte digest function on short messages is realized by some permutation: the sponge structure alone imposes no restriction on the short-message digest function, so security rests entirely on the permutation being the fixed honest Keccak-f[1600], not on the one-block sponge framing.",
+  "novelty": "Checked 2026-12-24, three gates. Bricks cache 4594 (generatedAt 2026-12-22T16:20Z), keccak 641, full text: backdoor 0, kleptograph 0, prescribed digest 0, arbitrary function 2 (RMFE encoder bricks PR#8/PR#3204, unrelated), oneBlockState 2 (keccak PR#1975 image classification, pq-theory PR#595). novelty_index.py query (keccak-proving) for permutation backdoor readout lanes arbitrary function oneBlockState squeeze256 realizable: no same-statement hit; nearest PR#1975 classifies the oneBlockState image, PR#525 is a sponge/random-oracle cost bound. GitHub fresh search on MuncleUscles/keccak-proving (all 200): backdoor permutation keccak256 arbitrary function total 0, kleptographic keccak sponge total 0, exists permutation digest constant total 0, programmed digest prescribed function total 0, readout lanes permutation realizable total 0, arbitrary function oneBlockState total 1 (closed #944 round-0 AND frontier, unrelated). Suggested angles were rejected first: overwriteBlock has open #3901 plus closed #2981/#3194/#3112/#2122, unpad has closed #628/#2824/#3474/#1729, keccak256Cost has closed #2987/#2430/#2529, hashBlocks has closed #1702.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock oneBlockState_injective, lane_oneBlockState; .Lanes Lanes4.bytes_read_packBytes; .State State.ext_get, State.get_ofFn (pinned EthLib@212d502f)",
+      "relationship": "Upstream gives the one-block state map, its injectivity below the rate, zero capacity lanes, and the digest lane readback. The arbitrary-function realizability iff at 8 readout lanes and the prescribed-digest backdoor are not stated upstream."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1975",
+      "relationship": "Credited brick. Classifies and counts the image of oneBlockState below RATE_256. It does not study which functions a chosen permutation can realize, the readout-lane capacity cliff, or prescribed digests."
+    },
+    {
+      "reference": "FIPS 202, Sections 4 and 6.1, sponge construction and Keccak-256 parameters r=1088, c=512, d=256",
+      "relationship": "Source of the rate, capacity and digest lengths formalized in pinned EthLib: 17 rate lanes, 8 capacity lanes, 4 digest lanes. The exact 8-lane backdoor cliff is formalized here."
+    }
+  ],
+  "research_direction": "Keccak-256 sponge security boundary: chosen-permutation backdoor capacity, arbitrary short-message function iff readout at most 8 lanes",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Pinned EthLib oneBlockState/squeeze256; encode the 17-lane one-block state into the non-readout lanes and extend the resulting injection to a permutation; fiber cardinality 2^1024 versus 2^1080 135-byte messages past 8 lanes. Three-gate dedup 2026-12-24 as in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-permutation-backdoor-readout-cliff-exact-frontier.json",
+    "reproduce": "At EthLib root: flock state/lean.lock lake env lean --trust=0 -DwarningAsError=true on bundle imports (EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock, .Lanes, .State, Mathlib.Logic.Equiv.Fintype, Mathlib.Data.Fintype.Card) + namespace B_test wrapper + artifact source; theorem KeccakPermutationBackdoor.result, no sorry/native_decide/bv_decide, axioms propext/Classical.choice/Quot.sound. Then pnp format both JSON files and pnp check the submission with OPEN_MATH_PROBLEM_DIR=tools/config-keccak-proving."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF7BfAEcfFAF7414236231a2701Df8c192311900A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Target selection after credited-ledger, bricks full-text and open/merged/closed PR deduplication, statement design, Lean proof and submission text by the contributor's agent (Muse Spark, Meta AI)."
+  },
+  "limitations": "This is the one-block ideal-permutation model: short messages below the 136-byte rate and a freely chosen state permutation, not the fixed Keccak-f[1600]. It does not claim a backdoor in Keccak-f[1600] itself, nor realizability for multi-block messages at or above the rate, where the same permutation is called repeatedly."
+}
