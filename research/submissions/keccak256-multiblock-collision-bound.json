@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Multi-block EthLib keccak256 collision bound: birthday term plus tight sponge indifferentiability at cost N+2k for k >= 3 blocks (formal)",
+  "claim": "PROVED IN THIS SUBMISSION: Collision resistance of pad10*1 EthLib keccak256 for inputs spanning k rate blocks with k >= 3 (272 bytes and above), the range credited PR #4057 leaves unclaimed. For an adaptive adversary making at most t hash-oracle queries with total keccak256Cost at most N and outputting two messages of at most k blocks each (each below 136*k bytes), this submission proves the probability over a uniform permutation of the 1600-bit state that the two distinct messages have equal keccak256 digests is at most (t+2)(t+1)/(2*2^256) plus spongeIndiffBound (2^1600) (2^512) (N+2*k). The first term is the 256-bit random-oracle birthday bound for t+2 queries including verification; the second is the tight Bertoni sponge indifferentiability term at capacity 512, evaluated at total cost N+2*k where the extra 2*k is exactly the two verification hashes of at most k blocks each — one permutation call per absorbed block. The proof bridges the caching-oracle and lazy-random-oracle semantics by induction, shows a winning run leaves a cache collision, proves the general per-block cost lemma (keccak256Cost m <= k for m.size < 136*k), and transports the birthday bound through the upstream keccak256 indifferentiability theorem. At k = 2 the bound reduces exactly to #4057's bound (N+4).",
+  "novelty": "No prior merged or open PR proves a keccak256 collision bound for messages of 3 or more blocks. Credited PR #4057 (two-block bound) states verbatim in its limitations: 'no bound is claimed for outputs of 272 bytes or more in this submission.' This submission proves exactly that missing range, for arbitrary block count k >= 3, with the indifferentiability term evaluated at total cost N + 2*k — a per-block cost ledger, not a fixed constant. The novelty is the tight multi-block indifferentiability cost accounting: the general cost lemma (keccak256Cost m <= k for m.size < 136*k) and the bound form that grows with the block count. The bound was designed Python-first (cost ledger verified for k = 1..20 with 0 violations, boundary sharp; k = 2 reduces exactly to #4057's N+4 bound; the bound is strictly monotone in k). Checked and distinct: credited #3897 (universal n-round differential trail frontier) is a trail result, not a sponge collision bound; closed #2694 (four-round differential hull) is a differential object whose jury reason (novelty 1, 'thin corollary... does not use the four-round structure') this design answers directly, since the per-block ledger makes the proof genuinely depend on the block count. Upstream EthLib proves a collision bound only for one-block messages below 136 bytes, and #4057 only for two blocks below 272 bytes. The birthday term is the standard random-oracle term; the new content is the multi-block indifferentiability accounting.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving#4057 (merged, credited, two-block EthLib keccak256 collision bound)",
+      "relationship": "Supplies the stated gap this submission fills: its limitations say verbatim 'no bound is claimed for outputs of 272 bytes or more in this submission.' #4057 proves the two-block bound (birthday term plus tight sponge indifferentiability at cost N+4) for messages below 272 bytes; this submission extends the same machinery to arbitrary block count k >= 3 with the per-block ledger N+2*k, and reduces exactly to #4057's bound at k = 2."
+    },
+    {
+      "reference": "EthLib.Cryptography.Hash.Keccak keccak256_collisionAdvantage_le, keccak256_indifferentiable, keccak256Cost and spongeIndiffBound (pinned EthLib 212d502f in the track policy stack)",
+      "relationship": "One-block collision bound below 136 bytes and tight sponge indifferentiability; neither states a multi-block collision probability, which this submission derives by transport with the general per-block cost lemma."
+    },
+    {
+      "reference": "VCVio OracleComp.QueryTracking.Birthday prEvent_cacheCollision_le_birthday_total_tight (pinned VCVio de1c84d6 in the track policy stack)",
+      "relationship": "Random-oracle cache-collision birthday bound for total-query-bounded computations, transported here to keccak256 over a uniform permutation."
+    },
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, Sponge Functions, Eurocrypt 2008, indifferentiability bound at rate 1088 and capacity 512",
+      "relationship": "Normative sponge security bound whose tight term prices the indifferentiability loss at total cost N+2*k for the multi-block verification."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving#2694 (closed Dec 24, merit-rejected, four-round differential hull bound)",
+      "relationship": "The slot's previous submission, a differential hull bound over four rounds — a different object (differential hulls, not sponge collisions). Its jury reason (novelty 1, 'thin corollary... does not use the four-round structure') is the design constraint this submission answers: the per-block ledger makes the proof genuinely depend on the block count."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving#3897 (merged, credited, universal n-round differential trail frontier)",
+      "relationship": "Proves a universal differential trail frontier (2^-160 at 24 rounds); a trail result about differential propagation, not a sponge collision bound, and it does not state any multi-block collision probability."
+    }
+  ],
+  "research_direction": "Multi-block sponge indifferentiability and collision security of pad10*1 keccak256 at rate 136, capacity 512, for k >= 3 blocks",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4057",
+        "title": "Two-block EthLib keccak256 collision bound: birthday term plus tight sponge indifferentiability at cost N+4 (formal)",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Supplies the two-block machinery this submission extends (caching-oracle simulation bridge, win-implies-cache-collision, verification cost accounting) and the stated gap it fills: its limitations say verbatim 'no bound is claimed for outputs of 272 bytes or more in this submission.'",
+        "priority_evidence": "Credited PR #4057, merged."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Sponge.lean",
+        "title": "EthLib keccak256 sponge indifferentiability",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Proves keccak256 indifferentiability with the tight sponge bound in the pinned EthLib stack; this submission transports its birthday bound through that theorem.",
+        "priority_evidence": "Pinned EthLib revision named in the track policy."
+      }
+    ],
+    "discovery_basis": "Limitations-mining (Dec 24 scout): merged PR #4057's limitations state verbatim 'no bound is claimed for outputs of 272 bytes or more in this submission.' Bound form designed Python-first (design_check.py): the cost ledger (size//136 + 1 <= k for size < 136*k, k = 1..20, 0 violations, boundary sharp), the k = 2 case reduces exactly to #4057's N+4 bound, the bound is strictly monotone in k and < 1 at cryptographic parameters. Checked locally with Lean 4.36.0 + pinned EthLib 212d502f / VCVio de1c84d6 (axioms propext, Classical.choice, Quot.sound only; no sorry, no native_decide; pp.all folded statement 22,679 B vs #4057's 20,607 B, both well under the 32,768-byte canonical limit)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-multiblock-collision-bound.json",
+    "reproduce": "Hosted verification: pnp preflight PR_NUMBER --wait (Open-Mathematics-Check, 6-checker Lean 4.36.0). Local format check: pnp check research/submissions/keccak256-multiblock-collision-bound.json. Local kernel check: Lean 4.36.0 + pinned EthLib 212d502f / VCVio de1c84d6 on the artifact source passes at default and 2M heartbeats with axioms propext, Classical.choice, Quot.sound only; no sorry, no native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted (Muse Spark via Muse harness, directed by the wallet owner): Limitations-mining scout finding the stated gap in credited PR #4057; Python-first design of the bound form (cost ledger, k = 2 reduction to #4057, monotonicity in k); Lean proof of the multi-block collision bound with the per-block cost ledger (keccak256Cost m <= k for m.size < 136*k) and the tight indifferentiability term at N + 2*k.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x9480bb0Dc7aAe5b13B239132105083481eE94f8C"
+  },
+  "limitations": "Proves the collision bound for messages of at most k rate blocks with k >= 3 (272 bytes and above); it does NOT cover the one- and two-block ranges, which remain the upstream EthLib bound (below 136 bytes) and credited #4057 (below 272 bytes) — the theorem as stated requires 3 <= k. It does not claim a tighter birthday term, sharpness of the bound, or collision resistance for other hashes, rates, or capacities. Permutation-oracle adversaries that query the permutation directly are covered only through the indifferentiability cost accounting, as in #4057. The bound is an upper bound on the collision probability, not an attained value."
+}
