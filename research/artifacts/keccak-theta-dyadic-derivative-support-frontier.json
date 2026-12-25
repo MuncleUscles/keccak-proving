@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Models.KeccakBits"
+  ],
+  "source": "namespace Contribution\nopen EthLib.Cryptography.Models.KeccakBits\ndef so (m : Nat) : State := fun x y z => ((m >>> index x y z) &&& 1) == 1\ndef cm (m x : Nat) : Nat := (List.range 64).foldl (fun a z =>\n  if column (so m) ⟨x % 5, by omega⟩ ⟨z % 64, by omega⟩ then a + 1 <<< z else a) 0\ndef st (m : Nat) : Nat :=\n  let c := (List.range 5).map (cm m)\n  m ^^^ (List.range 5).foldl (fun a x =>\n    let r := c.getD ((x + 4) % 5) 0 ^^^\n      ((c.getD ((x + 1) % 5) 0 <<< 1 &&& 2 ^ 64 - 1) ||| c.getD ((x + 1) % 5) 0 >>> 63)\n    a + (List.range 5).foldl (fun b y => b + r <<< (64 * (x + 5 * y))) 0) 0\ndef it (k m : Nat) : Nat := (List.range k).foldl (fun a _ => st a) m\ndef ex (m : Nat) : Nat :=\n  let d := if m % 2 = 0 then 1 else 2\n  1 + (List.range 10).foldl (fun a y => a + 1 <<<\n    (64 * ((if y < 5 then d else 5 - d) + 5 * (y % 5)) +\n      (if (y < 5) = (m % 4 < 2) then 0 else 2 ^ m))) 0\nset_option maxRecDepth 8192 in\nset_option maxHeartbeats 800000 in\ntheorem result : ∀ m : Nat, m < 6 → it (2 ^ m) 1 = ex m := by decide\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
