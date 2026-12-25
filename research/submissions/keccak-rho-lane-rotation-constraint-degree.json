@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Rho lane rotation needs constraint degree 2^28: lanes 3 and 5 cannot stay lane-packed",
+  "claim": "Contribution.result prices the lane-value representation of the pinned EthLib rho step. Over any field of characteristic zero or characteristic above 2^92, for any lane i whose pinned RHO offset is 28 or 36 (lanes 3 and 5, the maximal values of min(r, 64-r) in the RHO table), a single polynomial constraint in the input lane value and the output wire value, of total degree at most d, vanishing exactly on the graph of that rho lane over all 64-bit lane values, exists if and only if d is at least 2^28. The lower bound is line counting: the rotation graph meets each of the 2^28 lines y = 2^r x - q(2^64-1), q < 2^28, in at least 2^28 points, so a constraint of smaller degree vanishes on every line and has 2^28 distinct roots as a polynomial in the output wire over F[X]. The bound is sharp: the product of the 2^28 line factors for offset 28, and the analogous inverse-rotation product for offset 36, are exact constraints of total degree 2^28. A lane-packed Keccak prover therefore cannot check the rotation of lanes 3 and 5 with any single constraint below degree 2^28 and must bit- or limb-decompose those lanes, against the degree-6 single constraint for a lambda output bit in the bit-level representation.",
+  "novelty": "Credited constraint-degree frontiers price Boolean bit wires: the lambda output wire at degree 6, the theta column-parity wire at degree 3, the chi output wire at degree 2, all over Boolean inputs. Credited rho witness-column work prices rational affine readout with a codebook and explicitly does not claim finite-field constraint degree; credited Goldilocks packing and KoalaBear limb work price carries and limbs for a chosen decomposition. None states the implicit constraint degree of a lane-value rotation graph. Searches for rotation constraint degree, implicit polynomial lane, polynomial constraint rotation, lane-packed constraint and rho constraint found no such result; the nearest closed piece extracts one bit from a packed limb by a univariate polynomial, a different object and mechanism. The independent addition is the exact 2^28 frontier at the pinned maximal rho offsets, with the decomposition consequence in the statement.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #2975: exact constraint-degree frontier of the Keccak lambda output wire, degree 6 exists and none at most 5",
+      "relationship": "Prices one constraint for a lambda output bit over Boolean input bits at total degree exactly 6. Here the lane-value representation is priced instead: one constraint on a pinned rho lane graph needs degree exactly 2^28, so the representation choice itself carries the cliff."
+    },
+    {
+      "reference": "keccak-proving PR #2268: exact degree frontier for EthLib Keccak theta column-parity GKR constraint, cubic optimal",
+      "relationship": "Prices a Boolean theta parity wire at degree 3. Here a 64-bit lane value and its rho rotation are the variables, and line counting on the rotation graph forces degree 2^28 at offsets 28 and 36."
+    },
+    {
+      "reference": "keccak-proving PR #3507: Keccak chi wire constraint degree exactly two in every characteristic",
+      "relationship": "Prices a Boolean chi output wire at degree 2 by affine-value analysis. Here the object is the bivariate implicit graph of a pinned rho rotation, priced by distinct line roots, not a Boolean wire."
+    },
+    {
+      "reference": "keccak-proving PR #606: Keccak rho across 24 rounds, exactly 576 affine witness columns and 8,544 bits",
+      "relationship": "Prices rational affine readout of all rotations with a codebook, explicitly without finite-field constraint degree. Here a single finite-field polynomial constraint on one pinned lane is shown impossible below degree 2^28, so decomposition cannot be avoided by one clever constraint."
+    },
+    {
+      "reference": "EthLib Cryptography/Proofs/Hash/Keccak/Steps.lean: get_rho",
+      "relationship": "States lane i of rho A is rotl (A.get i) RHO[i]. Here exactness is stated on that lane graph and transported through get_rho to the rotation graph whose constraint degree is priced."
+    }
+  ],
+  "research_direction": "keccak: rho lane rotation implicit polynomial constraint degree, lane-packed arithmetisation cliff",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and the rho rotation offsets; lanes 3 and 5 carry offsets 28 and 36, the maximal min(r, 64-r) values at which the constraint-degree cliff is stated.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2018/828",
+        "title": "Aurora: Transparent Succinct Arguments for R1CS",
+        "authors": [
+          "Eli Ben-Sasson",
+          "Alessandro Chiesa",
+          "Michael Riabzev",
+          "Nicholas Spooner",
+          "Madars Virza",
+          "Nicholas P. Ward"
+        ],
+        "relationship": "Constraint degree is the cost parameter of arithmetisation systems; here the exact degree floor for checking a lane-packed rho rotation by one constraint is determined.",
+        "priority_evidence": "Published as IACR ePrint 2018/828 and at EUROCRYPT 2019."
+      }
+    ],
+    "discovery_basis": "Writing rotl_r(x) = 2^r x - q(2^64-1) with q the wrapped high bits, the rotation graph lies on lines indexed by q. For the pinned offsets 28 and 36, the first 2^28 lines each carry at least 2^28 graph points, so an exact constraint of total degree below 2^28 restricts to zero on every line and acquires 2^28 distinct roots as a polynomial in the output wire over F[X], forcing degree at least 2^28. The product of the 2^28 line factors, and its inverse-rotation analogue for offset 36, attains the bound. Characteristic zero or above 2^92 makes lane values and line intercepts embed injectively, so the field equation and the integer equation coincide on the box. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rho-lane-rotation-constraint-degree.json",
+    "reproduce": "pnp check research/submissions/keccak-rho-lane-rotation-constraint-degree.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, line-counting derivation, Lean formalization, submission drafting."
+  },
+  "limitations": "One polynomial constraint in the two lane values, exact on the full 64-bit graph, over fields of characteristic zero or above 2^92 where a lane embeds injectively; smaller fields such as Goldilocks do not embed a 64-bit lane and need carry checks instead, consistent with credited packing work. It does not price multi-constraint systems with auxiliary wires, lookup arguments, or batched constraints, where decomposition is exactly the recommended route. The frontier is stated at the maximal pinned offsets 28 and 36; other lanes have the smaller frontier 2^{min(r,64-r)} by the same argument, not stated here."
+}
