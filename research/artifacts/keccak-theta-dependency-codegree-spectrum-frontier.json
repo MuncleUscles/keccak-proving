@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Models.KeccakBits"
+  ],
+  "source": "namespace Contribution\nopen EthLib.Cryptography.Models.KeccakBits\ndef one (p : Nat) : State := fun a b z => index a b z == p\ndef base : List Nat := [0, 256, 576, 896, 1216, 1536, 127, 447, 767, 1087, 1407]\ndef ov (k : Nat) : Nat := base.foldl (fun n p =>\n  if theta (one p) ⟨(k / 64) % 5, by omega⟩ ⟨(k / 64) / 5 % 5, by omega⟩\n      ⟨k % 64, by omega⟩ then n + 1 else n) 0\ndef w (n : Nat) : Nat :=\n  if n == 0 then 1 else if n == 1 then 10000 else if n == 5 then 10000 ^ 2\n  else if n == 10 then 10000 ^ 3 else if n == 11 then 10000 ^ 4 else 0\ndef tally : Nat := (List.range 16).foldl (fun a b => a +\n  (List.range 100).foldl (fun a2 j => a2 + w (ov (100 * b + j))) 0) 0\nset_option maxRecDepth 8192 in\nset_option maxHeartbeats 800000 in\ntheorem result : tally =\n    1565 + 20 * 10000 + 10 * 10000 ^ 2 + 4 * 10000 ^ 3 + 10000 ^ 4 := by decide\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
