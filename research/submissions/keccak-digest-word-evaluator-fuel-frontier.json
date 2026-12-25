@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Unchecked-fuel evaluator frontier for the EthLib KECCAK256 digest word: split/go/toBE.go exact laws, extremal and head-byte iffs (formal)",
+  "claim": "Eleven universal parts classify the unchecked evaluators that read and write the EthLib KECCAK256 digest word. The halving evaluator ofBE.split returns ofBE bytes at every fuel, including fuel zero, with the sharp bound below 256^length; the seven-byte chunk evaluator ofBE.go acc bytes equals 256^length*acc+ofBE bytes and stays below 256^length*(acc+1). Extremal readings are exact iffs: ofBE bytes is 256^length-1 iff every byte is 255, and zero iff every byte is zero; appending byte strings shifts by exactly 256^(second length) and the append reads zero iff both parts do. The writer loop toBE.go appends its already-written suffix verbatim with exact length n+written.length, reads back as x mod 256^n, and is unchanged when x grows by 256^n, the unchecked truncation witness. byteLength of a cons reading is the full length iff the head byte is nonzero. For the digest itself, the KECCAK256 word toNat equals ofBE.split at any fuel of the digest bytes and is below 2^256; it is the maximal word 2^256-1 iff every digest byte is 255; and when the digest bytes are b::rest its byteLength is exactly 32 iff b is nonzero, and at most 32 always.",
+  "novelty": "Three-gate dedup 2026-12-25: GitHub org:MuncleUscles open+closed+merged PR search theorem name 0, slug 0, ofBE.split 0, ofBE.go 0, byteLength+keccak 0, toBE.go 1 unrelated closed pq-evm-blueprints#3879; code search theorem 0, ofBE.split 0, toBE.go 0; local credited ledger, brick subjects and candidate-bank INDEX/scoreboard grep 0. Adjacent byteLength minimal-width and lane/byte entrypoint work does not state the unchecked-fuel/chunk evaluator laws for the digest word, the extremal all-255/all-zero iffs, the toBE.go suffix and truncation-period laws, or the maximal-word and head-byte byteLength iffs as one frontier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2601",
+      "relationship": "Closed ByteOrder minimal-width code law (byteLength frontier, toBE/ofBE roundtrip, ofBE? acceptance). This candidate does not restate the general width law; it classifies the unchecked split fuel and seven-byte chunk evaluators, extremal readings, toBE.go suffix/truncation period, and the KECCAK256 digest-word maximal and head-byte iffs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1881",
+      "relationship": "Closed Keccak-256 lane-input entrypoint law (keccak256Lanes/keccak256ToLanes). This candidate is about the byte evaluators ofBE.split/ofBE.go/toBE.go reading and writing the digest word, not the lane entrypoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1170",
+      "relationship": "Closed Lanes frontier: toLEBytes/ofLEBytes little-endian lane codec bijection. This candidate is the big-endian evaluator family with unchecked fuel, chunk accumulator bound and extremal iffs, not the little-endian lane codec."
+    }
+  ],
+  "research_direction": "EthLib KECCAK256 digest-word evaluators: unchecked split fuel, chunk accumulator bound, extremal and head-byte classification",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak/ByteOrder/U256/EVM instruction (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-25 all-repo GitHub PR search (open+closed+merged) as in novelty; local candidate-bank/scoreboard grep; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Base.ByteOrder ofBE.split/ofBE.go/ofBE.horner/toBE.go/byteLength and Execution.Evm.keccak. Observed split takes an unchecked fuel that never changes the value, go reads seven bytes at a time with an exact accumulator shift law, and toBE.go carries an already-written suffix verbatim while truncating x modulo 256^n; extremal byte readings and the head byte determine the maximal word and full byteLength. Formalized in core Lean with small induction lemmas."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-digest-word-evaluator-fuel-frontier.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Base.ByteOrder', 'EthLib.Base.U256', 'EthLib.Execution.Evm.Instructions.Keccak'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext and Quot.sound (verified 2026-12-25 against exact pinned replica of ByteOrder/Bytes/Keccak/State/Steps/Rounds/U256/Evm-Instructions-Keccak fetched at the pin with module headers stripped, core Lean only, no Mathlib, empty stderr, pp.all root type 10262B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Formal statement over the pinned EthLib declarations only; it classifies the digest-word evaluators and extremal/head-byte readings and does not claim collision resistance or gas/memory semantics. Replica compile only at bank time; claim day requires three-gate re-sweep and hosted true-pin recompile. Canonical pp.all root type 10262B and source 12558B are both low."
+}
