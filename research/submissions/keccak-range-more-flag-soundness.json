@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A more answer to a Keccak-256 snap range proof forces a key after the range, or a collision",
+  "claim": "Contribution.result proves the missing soundness direction for the more flag of an EthLib trie range proof at the pinned keccak256 node hash. Against the root of an honest secured trie (a state or storage trie, whose keys are stored under their Keccak-256 hash) with distinct keys, any entries and any proof that Trie.verifyRange keccak256 accepts with an answer that RangeAnswer.ofMore sends to RangeAnswer.more force one of two outcomes: the trie really holds a key whose hash lies after the last entry sent (vacuously, holds a key at all when no entry is sent), or there are two different byte strings with one Keccak-256 hash. A snap-sync client reading verifyAccountRange or verifyStorageRanges therefore cannot be sent fetching past the end of the trie by a fake more answer: without a collision, more means a further key exists. The entries are arbitrary; upstream soundness between the ends forces them to be exactly the honest range, or yields a collision.",
+  "novelty": "Upstream verifyRange_sound_secured proves the entries sound between the two ends but its statement explicitly caveats that when the range check shows a key after the range, the theorem does not say the trie holds one; verifyAccountRange_sound carries the same asymmetry at the RangeAnswer level. Upstream verifyRange_complete proves the more flag matches existence only for the honest proof built from the two end proofs. Neither covers an adversarial proof answering more with no key after the range. Credited Patricia branch-node payload-band work states no range semantics. Searches for verifyRange, RangeAnswer, ofMore, checkSubtree, verifyAccountRange, verifyStorageRanges, trie range proof, snap range and range continuation found no such result. The independent addition is flag soundness for adversarial proofs, via a new append-invariance lemma for checkSubtree: a successful check reads only the first proof node matching each reference hash, so extending the sent proof with the honest end proofs cannot change its answer, while completeness on the extended proof answers toEnd when no key follows.",
+  "prior_art": [
+    {
+      "reference": "EthLib Execution/Proofs/Trie/RangeBinding.lean: verifyRange_sound_secured",
+      "relationship": "Proves accepted entries equal the trie's values between the ends, with a collision-search alternative, but explicitly does not claim a key exists after the range when more is true. Here that existence is proved, or a Keccak-256 collision pair is exhibited."
+    },
+    {
+      "reference": "EthLib Execution/Proofs/Trie/RangeComplete.lean: verifyRange_complete and verifyRange_complete_nil",
+      "relationship": "Proves the honest range, with a proof holding both end proofs, answers more exactly when a key follows. Here an arbitrary adversarial proof answering more is shown to force the same existence, by appending the honest end proofs without changing the check's answer."
+    },
+    {
+      "reference": "EthLib Execution/Proofs/Network/SnapRangeBinding.lean: verifyAccountRange_sound",
+      "relationship": "Lifts range soundness to the snap AccountRange answer with the same caveat: a more answer is not shown to mean a further account exists. Here the RangeAnswer.more consequence is carried in the root statement at keccak256."
+    },
+    {
+      "reference": "keccak-proving PR #3393: Merkle Patricia branch node inline payload bands",
+      "relationship": "Characterizes branch-node inline thresholds and permutation counts by payload size. It states no range-proof semantics; here the range check's continuation flag itself is proved sound against an honest secured-trie root."
+    }
+  ],
+  "research_direction": "keccak: snap range proof, verifyRange more-flag soundness, RangeAnswer continuation, trie range binding",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/devp2p/blob/277ceb399c15df86efb17d51eb58200c26879784/caps/snap.md",
+        "title": "devp2p snap capability: AccountRange and StorageRanges",
+        "authors": [
+          "Ethereum devp2p specification contributors"
+        ],
+        "relationship": "Defines the snap range messages whose proof shows consecutive trie keys and whether more keys follow; here the more signal of the EthLib check is proved sound, so a client cannot be kept fetching past the end without a collision.",
+        "priority_evidence": "Published in the ethereum/devp2p repository as caps/snap.md, sections AccountRange (0x01) and StorageRanges (0x03)."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600] and keccak256, the pinned node hash of the secured trie and range proof at which more-flag soundness is stated.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Upstream range soundness assumes, when more is true, that each queried key lies at or below the last entry, and its doc comment states the theorem does not say the trie holds a key after the range; completeness covers only the honest proof. The bridge is append-invariance: lookupNode returns the first proof node with a reference's hash, so checkSubtree's answer is unchanged when extra nodes are appended to a successful proof. If no key lay after the last entry, soundness would identify the sent entries with the honest range (or yield a collision), completeness on the sent proof extended with the honest start and last-key proofs would answer false, and append-invariance says the extended check still answers true: contradiction, unless a cross collision between sent and honest nodes occurs. The empty-entries case uses completeness of the empty range the same way. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-range-more-flag-soundness.json",
+    "reproduce": "pnp check research/submissions/keccak-range-more-flag-soundness.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, soundness derivation, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is the EthLib Trie.verifyRange check at keccak256 against an honest secured trie with distinct keys, which is the state and storage trie setting of snap AccountRange and StorageRanges. The conclusion is existence of a key after the last entry sent, or a Keccak-256 collision pair; no collision-resistance assumption is made or discharged, and no bound on the number or position of further keys is claimed. The dual fake-toEnd direction is upstream soundness between the ends and is not restated. Hypotheses are satisfiable by the honest snap answer: completeness gives an accepted range answering more exactly when a further key exists, up to the same collision alternative."
+}
