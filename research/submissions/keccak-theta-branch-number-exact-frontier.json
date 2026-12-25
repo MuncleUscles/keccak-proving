@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact branch number of EthLib Keccak theta: 4, attained, minimizers classified",
+  "claim": "For the pinned EthLib KeccakBits model (EthLib@212d502f), let wtS a be the Hamming weight of a 1600-bit Keccak state a and theta the theta layer. The branch number of theta is exactly 4: (1) every nonzero state a satisfies wtS a + wtS (theta a) >= 4; (2) the bound 4 is attained; (3) wtS a + wtS (theta a) = 4 holds if and only if a has exactly two 1-bits in a single column (the same x and z, at two distinct y positions). The proof is structural, not a census: writing C for the column parity and D[x][z] = C[x-1][z] xor C[x+1][z-1] for the theta correction, the total weight decomposes as a sum over columns of (5 if D then else 2*w), and D vanishes everywhere exactly when C is constant (all false or all true) -- a parity-kernel argument by iterating the shift (u,z) -> (u+2,z-1), which has order 320. A single bit gives total 12, so the minimum 4 comes from a two-bit column, which theta fixes.",
+  "novelty": "First branch-number result for the theta layer: the only prior branch-number result in the keccak-proving ledger is the chi branch number (merged #4276, value 2, nonlinear S-box analysis). Theta's branch number is a different value (4), a different layer (linear diffusion, not the nonlinear layer), and a completely different proof (linear parity/kernel analysis, not S-box analysis). The minimizer classification is exact: the 3200 two-bit single-column states (320 columns x C(5,2)) are exactly the minimizers. The parity-kernel lemma (the D-map on 320 parity positions has kernel {0, all-ones}) is a structural argument proved by shift iteration, not a decide census.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving merged #4276 Exact branch-number frontier of EthLib Keccak chi layer (differential and linear branch number 2, spectra, minimizers)",
+      "relationship": "The only prior branch-number result in the ledger, and it is for chi, not theta: different layer, different value (2 vs 4), different proof (nonlinear S-box analysis vs linear parity/kernel analysis). The theta branch number, its minimizer classification, and the parity-kernel argument are not stated or implied there."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving merged #4325 Joint fixed sector of theta and lambda",
+      "relationship": "Characterizes the joint fixed sector of theta+lambda; its docstring/claim mentions that theta alone fixes a 1281-dimensional space (a dimension, not in the proved theorem). This submission does not characterize fixed points: it proves theta's branch number is 4 with the minimizer classification. The parity-kernel step (D=0 iff column parity constant) is a different statement from a fixed-point dimension."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open #4354 Theta correction image and fiber (5-bit slice)",
+      "relationship": "Studies the image and fiber of the theta correction on a 5-bit slice. Different object: no branch number, no minimizer classification, no full-state weight bound."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open #4159 Chi-theta joint fixed sector (dimension 257)",
+      "relationship": "Joint fixed sector of chi and theta. Different object: a fixed-sector dimension, not a branch number or minimizer classification."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving open #4358 Theta period spectrum",
+      "relationship": "Period spectrum of theta. Different quantity: iteration periods, not the branch number or its minimizers."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving merged #4188 DDT of chi^2, #4233 LAT of chi^2, #4212 LDCT of chi, #4050 DDLCT, #3942, #1952 DLCT of chi^1; closed-unmerged #4322 DLCT of chi^2 (merit-rejected 2026-12-25)",
+      "relationship": "The per-table chi/chi^2 classification family: finite 32x32 decide censuses of chi tables. This submission is not a table classification: it is a structural linear-layer result (branch number of theta) proved by a parity-kernel argument, with no decide-closed table check at its core. None of these states theta's branch number or its minimizers."
+    }
+  ],
+  "research_direction": "Keccak proving: exact branch number of the theta layer",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits State, theta, rho, pi, chi, iota, round",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned definitions characterized here; no @[simp] on these declarations upstream.",
+        "priority_evidence": "Upstream definitions pinned and claimed only as the object characterized; no priority for EthLib itself is claimed."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202 SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative Keccak-f[1600] round step (theta layer).",
+        "priority_evidence": "Normative reference only."
+      }
+    ],
+    "discovery_basis": "Branch number of theta, found by surveying the merged ledger (83 merged of 300 closed) and open PRs (100) of MuncleUscles/keccak-proving on 2026-12-25: the only branch-number result is chi's (#4276); no theta branch number exists anywhere in merged/open. The mathematics was verified by hand and by Python before formalizing: the weight decomposition, the D-map kernel (rank 319, kernel {0, all-ones}), the minimizer count (3200 two-bit single-column states), and the single-bit total 12. Local Lean mock compiles exit 0 with axioms exactly propext/Classical.choice/Quot.sound; triviality probes 0/4 closed by each of simp, simp_all, aesop (lower bound, attainment, minimizer iff, whole). Canonical theorem + reachable definitions measured 5,017 bytes with a local Lean mirror of the checker's own S-expression rendering (export.py semantics; method and v1 calibration in REPORT.md), well under the 32768-byte pilot limit. Slug has no submission/artifact match on research (404 verified 2026-12-25)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-branch-number-exact-frontier.json",
+    "reproduce": "Run pnp check on the submission with pinned Policy v7 tools; locally the same source checks under Lean against a faithful pinned-signature stub with axioms only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x705108e983BD4b598FF734a6CECb61500BC0E448",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Keccak slot hunter 2026-12-25: target survey, math verification, formalization, canonical measurement, packaging."
+  },
+  "limitations": "Theta layer only: no rho/pi/chi/iota interaction, no multi-round or full-permutation branch number, no sponge or trail claim. The minimizer classification is for the full 1600-bit state of the pinned EthLib model."
+}
