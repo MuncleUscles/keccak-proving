@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Two squeezes expose a zero final sponge block: the longer padding repeats its first output as the shorter second",
+  "claim": "Contribution.result isolates what goes wrong when a padded sponge message ends in the all-zero rate block and the construction is squeezed twice. Write pad for an arbitrary map from byte strings to lists of Keccak-256 rate blocks (BitVec 256 x BitVec 832), absorb pad msg from the zero state under a permutation of the EthLib Keccak state (absorbAll, spongeEquiv, digestEquiv), read off a 256-bit output, apply the permutation once more, and read off a second output. Whenever pad m = pad m' ++ [(0,0)], the two messages differ, yet the first output for m coincides with the second output for m' under every permutation, because absorbing the zero block leaves the rate untouched and contributes exactly one extra permutation step. A two-query test of that cross-output coincidence therefore succeeds with probability 1 in the real construction and with probability exactly 2^-256 for a random oracle, whose two answers are independent uniform output pairs. Consequently every EthLib Indifferentiable bound epsilon for this two-output construction, under any cost function, obeys 1 <= 2^-256 + epsilon (cost m + cost m'). Bertoni et al. require the final padded block to be nonzero and EthLib's Padding documentation says that requirement serves squeezing several blocks while a single squeeze does without it; pad10*1 meets it, and the theorem shows it cannot be dropped once a second output is taken.",
+  "novelty": "The new content is the cross-output phenomenon and its quantitative consequence. Earlier credited results give a tight upper bound for the standard pad10*1 sponge (#411) and show that colliding paddings already break a single-output sponge (#4086); neither says anything about a final zero block, about taking a second output, or about one message's first output repeating as another message's second output. Here injectivity of pad is allowed throughout, and the obstruction is invisible until the squeeze phase is extended by one step. EthLib's Padding documentation explicitly leaves the necessity of the nonzero-final-block requirement unproved. Anonymous searches over open, closed and merged PRs for zero last block sponge indifferentiable, last block zero squeeze, two-squeeze sponge padding and zero block padding indifferentiability returned no result with this mechanism.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #4086: non-injective sponge padding cannot be indifferentiable",
+      "relationship": "Proves injectivity of padding is necessary for one squeeze via a same-position equality distinguisher on a padding collision. Here the padding may be injective and one squeeze is safe; the defect is a trailing zero block, exposed only by a cross-squeeze equality between two squeezes of two messages."
+    },
+    {
+      "reference": "keccak-proving PR #411: tight Keccak-256 sponge indifferentiability bound",
+      "relationship": "Proves the positive indifferentiability upper bound for the injective pad10*1 sponge whose last block is nonzero. Here the converse for the last-block condition is proved: dropping it makes every two-squeeze bound at least 1 - 2^-256 at the two-query cost."
+    },
+    {
+      "reference": "EthLib Proofs/Sponge/Basic.lean: Padding structure docstring; Proofs/Hash/Keccak/Indifferentiability.lean",
+      "relationship": "States Bertoni et al. ask that the last block is not zero, that this serves the squeeze of several blocks, and that one squeeze does without it, without proving necessity. Here that necessity is proved inside EthLib's Indifferentiable definition for the two-squeeze Keccak-256 sponge."
+    },
+    {
+      "reference": "keccak-proving PR #3839: Keccak-256 sponge paths prefix criterion",
+      "relationship": "Files padded messages into sponge paths and recovers messages after appending zero blocks at the filing level. Here appending a zero block is shown to shift the squeeze sequence, forcing an indifferentiability lower bound; no filing or prefix statement gives that security consequence."
+    }
+  ],
+  "research_direction": "keccak: sponge indifferentiability, zero last block necessity, two-squeeze cross equality lower bound",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "title": "Sponge-Based Pseudo-Random Numbers and Indifferentiability",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Requires an injective padding whose last block is not zero in its Section 3.3; here the nonzero-last-block requirement is proved necessary for two squeezes with an exact advantage lower bound in the EthLib formalization.",
+        "priority_evidence": "Published by the Keccak team as the sponge indifferentiability reference, Eurocrypt 2008."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines Keccak-f[1600], the sponge construction and pad10*1, whose last padded block is never zero; that property is shown load-bearing for multi-block squeezing here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      }
+    ],
+    "discovery_basis": "Absorbing a zero block XORs nothing into the rate, so absorbAll of a block list with a trailing zero block is one extra permutation call after the shorter absorption. Hence the first squeeze of a message padding to beta ++ [(0,0)] equals the second squeeze of a message padding to beta, under every permutation. The two-query cross-squeeze equality game therefore succeeds with probability 1 in the real world and with probability exactly 2^-256 against a random oracle, by counting the diagonal in the space of two independent uniform digest pairs. EthLib Indifferentiable.prEvent_le_add then forces 1 <= 2^-256 + epsilon (cost m + cost m') for every cost function and bound epsilon. No sorry or native_decide, no credited dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-zero-last-block-two-squeeze-necessity.json",
+    "reproduce": "pnp check research/submissions/keccak-zero-last-block-two-squeeze-necessity.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: collision scan, necessity lower-bound derivation, Lean formalization, submission drafting."
+  },
+  "limitations": "The statement is specific to the Keccak-256 geometry (rate blocks BitVec 256 x BitVec 832, 512-bit capacity, two 256-bit outputs) over a uniform permutation, assuming one padding extends another by a trailing zero block; other rates, capacities, longer output streams beyond the exhibited cross-output pair, and the concrete Keccak-f[1600] permutation are outside the scope. The epsilon floor is evaluated at the combined cost of the two queried messages."
+}
