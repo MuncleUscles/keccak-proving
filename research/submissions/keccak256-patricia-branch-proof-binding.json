@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 Patricia branch-node proofs bind the account value at a fixed nibble key: forgery at most birthday(t+2H+2) plus indifferentiability(N+8H+8) (formal)",
+  "claim": "Keccak-256 Patricia branch-node proofs bind the account value at a fixed nibble key, with an explicit forgery bound. An adversary making at most t hash queries of total keccak256Cost at most N that outputs two distinct account values below 408 bytes with same-key openings of at most H sixteen-child branch nodes folding to the same state root, where Keccak-256 is the pad10*1 sponge over a uniform permutation of the 1600-bit state, leaf preimages carry tag byte 0 and branch preimages carry tag byte 1 followed by the sixteen child digests concatenated (513 bytes, four rate blocks), succeeds with probability at most ((t+2H+2)(t+2H+1))/(2*2^256) plus spongeIndiffBound (2^1600) (2^512) (N+8H+8). The proof extracts, by induction on the opening, two distinct queried preimages with equal digests from any winning pair of transcripts, using injectivity of the tagged sixteen-digest branch encoding, then applies the 256-bit birthday bound in the random-oracle model and transfers back through the tight sponge indifferentiability bound. The downstream consumer is an Ethereum light-client or state-proof verifier accepting Patricia account openings against a state root: each nibble level enters the soundness budget at four cost units per transcript, at most four cost units per account value.",
+  "novelty": "This closes the trie-proof-semantics gap that the credited Merkle Patricia branch-node result explicitly left out of scope: that result prices permutation counts for referencing one branch node by RLP payload band, with limitations stating it does not formalize trie insertion or proof semantics. Here the object is opening forgery itself: sixteen-child branch nodes at arbitrary nibble depth H, same-key transcripts with distinct account values, and an explicit (t,H,N) advantage bound combining the birthday term with the tight sponge indifferentiability term. The independent marginal work is the opening-induction collision extraction with tag-separated leaf and branch preimage classes and injectivity of the sixteen-digest branch encoding, so leaf/branch domain confusion is captured rather than assumed away. It is not the credited binary depth-2 Merkle path binding over 32-byte leaf digests, and not the closed hex-prefix encoding injectivity result, neither of which gives a Patricia opening forgery bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3393",
+      "relationship": "Merged and credited: Merkle Patricia branch node inline-versus-hashed permutation pricing by exact RLP payload bands; limitations state it does not formalize RLP byte content or trie proof semantics. This result prices exactly that excluded object: Patricia opening forgery advantage at arbitrary nibble depth."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3614",
+      "relationship": "Merged and credited: depth-2 binary Merkle authentication path binds leaf position over 32-byte leaf digests. Different arity, key structure and regime: sixteen-child Patricia branch nodes, nibble keys, account values below 408 bytes here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3454",
+      "relationship": "Merged and credited: depth-2 binary Merkle root binds four leaf digests. No Patricia branch nodes, nibble keys or opening forgery bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4043",
+      "relationship": "Closed unmerged: hex-prefix path encoding injectivity for leaf and extension nodes. Encoding recovery only; no branch-node opening forgery probability bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3856",
+      "relationship": "Merged and credited: one-rerun soundness for Kilian and interactive BCS with Keccak-256 Merkle openings, assuming perfect binding. It does not estimate Patricia state-proof forgery advantage; this result supplies that bound."
+    }
+  ],
+  "research_direction": "Keccak-256 Patricia trie security: same-key branch-node opening binding for account values with explicit depth-dependent forgery budget.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Sponge.lean",
+        "title": "EthLib Keccak-256 sponge indifferentiability",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Proves keccak256_indifferentiable and the keccak256Cost query-cost model that the root statement anchors at; leaf and branch hashing is EthLib Keccak-256 over a uniform permutation.",
+        "priority_evidence": "Pinned EthLib revision named in the track policy."
+      }
+    ],
+    "discovery_basis": "Exact characterization of pinned upstream definitions, checked against credited and open corpus."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-patricia-branch-proof-binding.json",
+    "reproduce": "lake env lean on the artifact source with the pinned stack; #print axioms shows only standard axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and proof authored for this submission.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Same-key binding only: the two openings must have identical nibble keys and equal length at most H. The model is tagged branch-node openings: RLP byte content, extension and leaf hex-prefix encoding, and inline nodes below the 32-byte hash threshold are not formalized, so this is not a byte-exact Ethereum state-proof verifier. Account values are below 408 bytes (at most three rate blocks). The bound is an explicit upper bound, not a tightness claim. The model is Keccak-256 over a uniform permutation transferred through sponge indifferentiability, not the concrete Keccak-f[1600] permutation."
+}
