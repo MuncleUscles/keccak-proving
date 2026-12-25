@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact sequential composition and saturation frontier of EthLib Keccak rounds and Keccak-p (formal)",
+  "claim": "Contribution.result proves in Lean 4.36.0, anchored to pinned EthLib (212d502f) EthLib.Cryptography.Hash.Keccak rounds, keccakP, round, ROUNDS and keccakF, the exact sequential frontier of consecutive Keccak-f[1600] round runs. (1) Composition at every split: for all start, m, n and states A, rounds (start+m) n (rounds start m A) = rounds start (m+n) A, with no hypotheses. (2) Saturation: rounds start n A = rounds start (min n (ROUNDS-start)) A, so a run stops exactly at round 23; if ROUNDS <= start the run is the identity, and rounds start 0 A = A. (3) One-step extension: if start+n < ROUNDS then rounds start (n+1) A = round (start+n) (rounds start n A), the next round appended last. (4) Keccak-p split: for nr : Fin (ROUNDS+1) and m <= nr, keccakP nr A = rounds (ROUNDS-m) m (rounds (ROUNDS-nr) (nr-m) A), i.e. the first nr-m rounds of Keccak-p[1600,nr] followed by its last m rounds, at every split point. (5) Endpoints: keccakP 0 A = A and keccakP ROUNDS A = rounds 0 ROUNDS A = keccakF A, identifying the 24-round run with EthLib keccakF itself.",
+  "novelty": "Exact composition, saturation, one-step extension and every-split Keccak-p decomposition of the pinned EthLib rounds/keccakP functions in one anchored statement (duplicate check 2026-12-26: canonical credited 887 submission slugs contain no keccakp or rounds-composition slug; repo code search for keccakP and rounds-composition both 0; local bricks titles contain no keccakP/rounds-composition result; open+closed PR title searches for keccakP rounds composition and rounds start truncation composition both 0). Nearest prior work is distinguished in prior_art: closed round commutation/slide results concern when two single rounds commute, and xorLane sequential composition concerns lane XORs, neither stating run composition, saturation at round 23, or the Keccak-p split and keccakF endpoint identification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2886",
+      "relationship": "Closed commutation/slide frontier: single rounds commute iff equal, duplicate round constants. Commutation of individual rounds; here composition and saturation of consecutive round runs and the Keccak-p split at every point."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2730",
+      "relationship": "Closed State.xorLane sequential composition: same-lane merge, distinct-lane commute. Lane-XOR composition; here composition of full Keccak rounds via rounds/keccakP."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/kp-hasher256-streaming-multiblock-gkr-128bit.json",
+      "relationship": "Credited Hasher256 streaming multiblock GKR result. Streaming absorption cost; here the round-run algebra of rounds/keccakP and its keccakF endpoint, no absorption or GKR statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/628",
+      "relationship": "Closed unpad exact characterization, checked and set aside as already covered territory before choosing this target. Padding inversion; here consecutive-round composition and saturation."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] round scheduling: exact composition, saturation and Keccak-p split laws for consecutive EthLib rounds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard (Keccak-p[1600,nr], Algorithm 7; Keccak-f[1600] section 3.4)",
+        "relationship": "Defines Keccak-p as rounds 12+2l-nr to 12+2l-1 in order and Keccak-f[1600] as the 24-round case, the runs whose composition, saturation and split laws are proved here.",
+        "priority_evidence": "Specification defines the round order only; no composition or saturation laws.",
+        "authors": [
+          "NIST"
+        ]
+      }
+    ],
+    "discovery_basis": "Duplicate check 2026-12-26: canonical credited 887 slugs (no keccakp/rounds-composition), repo code search keccakP/rounds-composition 0, local bricks titles no hit, open+closed PR title searches 0 for this composition frontier; unpad and squeeze directions were checked first and set aside for closed/open near-neighbour PRs (#628/#1729/#3474 unpad, #2289 open squeeze512)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rounds-keccakp-sequential-composition-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-rounds-keccakp-sequential-composition-exact-frontier.json --lean. Imports EthLib.Cryptography.Hash.Keccak.Rounds (pinned EthLib 212d502f rounds/keccakP/round/ROUNDS/keccakF). Locally verified lean --trust=0 exit 0 with the import prepended; axioms [propext, Classical.choice, Quot.sound]; no sorry/native_decide/bv_decide; namespace Contribution closed with end."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E7A105ECFF46912E9f2eDB947c0d16fDe86C54F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the rounds/keccakP sequential target after the duplicate check set aside unpad and squeeze, proved composition, saturation, one-step extension, the every-split Keccak-p decomposition and the keccakF endpoint identification, and locally verified the Lean proof anchored to pinned EthLib rounds/keccakP/keccakF."
+  },
+  "limitations": "Round-run algebra only: no statement about AND-gate cost, differential or linear cryptanalysis, round commutation, absorption/squeeze dynamics, or digest values; saturation is the definitional stop at round 23 of EthLib rounds, and the keccakF identification is for the full 24-round run"
+}
