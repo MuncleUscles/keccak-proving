@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact forward-inverse joint law for EthLib lazy permutation: inverse answer uniform, hit-back dichotomy",
+  "claim": "Exact joint law of one forward query followed by one inverse query to the pinned EthLib lazy permutation (EthLib.Cryptography.LazyPermutation.lazyPermOracle, the Fersch-Kiltz-Poettering lazy sampling behind Keccak sponge indifferentiability), from the empty cache, for every finite state type A and every forward query a and inverse query b, with no extra hypotheses. Write (y,z) for the two answers. (1) The inverse answer is exactly uniform: Pr[z = x] = 1/|A| for every x, whatever a and b. (2) The joint mass function is pinned exactly in all four regimes: Pr[(y,z) = (b,a)] = 1/|A| and Pr[(y,z) = (b',a)] = 0 for every b' != b, so the inverse query returns the forward point only through the exact forward hit; and for a' != a, Pr[(y,z) = (b,a')] = 0 while Pr[(y,z) = (b',a')] = 1/(|A|*(|A|-1)) for every b' != b. Upstream proves only the single-query marginals from the empty cache (prEvent_lazyPermOracle_forward_nil, prEvent_lazyPermOracle_inverse_nil); the two-query mixed-direction joint law is new.",
+  "novelty": "Upstream EthLib states the law of a single first query in each direction and the general lazy-sampling equivalence with a uniform permutation, but no two-query mixed-direction law. Deleting those, the frontier remains independent content: conditioning on the uniform forward answer, the inverse answer is forced to a exactly on the hit y = b and is uniform outside {a} off the hit, and summing the two regimes gives exact uniformity of z, the hit-back dichotomy (1/|A| through the hit, 0 around it), and the pinned off-point joint values 0 and 1/(|A|*(|A|-1)). This is the exact two-query pattern a sponge simulator faces when an inverse query follows a forward query: the inverse answer leaks nothing marginally, yet its joint law with the forward answer is completely rigid. It is not a restatement of the credited uniformOutside fresh-answer law (a single draw), the fixed-pair collision law (two forward answers through an output map), or the cache-extension consistency frontier (existence of agreeing permutations).",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.LazyPermutation: lazyPermOracle, lazyPermOracle_inl_run/inr_run, uniformOutside, prEvent_lazyPermOracle_forward_nil, prEvent_lazyPermOracle_inverse_nil (pinned EthLib 212d502f)",
+      "relationship": "Upstream defines the lazy oracle and proves each first query alone is uniform from the empty cache. This bundle proves the joint law of a forward query followed by an inverse query: exact uniformity of the second answer, the hit-back dichotomy, and the off-point joint values, none of which upstream states."
+    },
+    {
+      "reference": "Our credited PR #4253 keccak-uniform-outside-fresh-answer-exact-frontier (325 points), #4286 keccak-one-call-fixed-pair-collision-exact-frontier (475), #4122 keccak-lazy-cache-extension-consistency-frontier-exact (650), #4044 bad-on-growth product survival (225), #3955 programmed-permutation conflict (150)",
+      "relationship": "Different families: a single fresh-answer draw, two forward answers of the one-call hash, existence of agreeing permutations for a cache, product survival of the bad-on-growth bound, and programmed overlay conflict. This bundle is the mixed-direction two-query joint law of the lazy oracle itself; no single-draw, collision, extension, survival or overlay value is claimed."
+    },
+    {
+      "reference": "Closed PR #2926 and #2784 in MuncleUscles/keccak-proving (one-block Keccak-256 second-preimage frontier, lazyPermOracle keyword hits) and credited slug keccak-chi-joint-forward-inverse-exact-ten-per-row",
+      "relationship": "Keyword neighbours only: #2926/#2784 are second-preimage query bounds for the one-block hash, and the credited slug is chi/chi-inverse circuit cost per row. Neither states a lazy-oracle two-query law. This bundle classifies exactly that joint law."
+    }
+  ],
+  "research_direction": "EthLib lazy permutation forward-then-inverse two-query exact joint law frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; lazyPermOracle, lazyPermOracle_inl_run, lazyPermOracle_inr_run, uniformOutside and prEvent_uniformFrom_eq_of_mem are present at the keccak pin (EthLib 212d502f) in Proofs.LazyPermutation, reached through the credited OneCallPermutation import closure.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the lazy permutation oracle whose forward-then-inverse joint law this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs LazyPermutation (pinned stack)"
+      },
+      {
+        "authors": [
+          "Fersch",
+          "Kiltz",
+          "Poettering"
+        ],
+        "priority_evidence": "Public paper predates this contribution.",
+        "reference": "https://doi.org/10.1145/2976749.2978413",
+        "relationship": "Source of the lazy permutation sampling (bijective random oracle) that the pinned EthLib oracle formalizes, behind sponge indifferentiability.",
+        "title": "On the indifferentiability of the sponge construction (Fersch, Kiltz, Poettering)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-25 19:2x CST. (1) Credited keccak slugs (423 in state/credited-keccak-slugs.txt): forward-inverse/joint-law only keccak-chi-joint-forward-inverse-exact-ten-per-row (chi circuit cost, disclosed); lazyPermOracle 0. (2) Bricks index (pnp-tools-da044c0 public/open/bricks.json): lazyPermOracle 0 hits. (3) GitHub PR search in MuncleUscles/keccak-proving: lazyPermOracle 2 hits, both closed second-preimage (#2926/#2784, disclosed); uniformExtension 1 hit, our credited #4122; forward-inverse joint hits are chi circuit work; slug exact search 0. Cap/streak: credited track, last own keccak verdict #4286 merged/credited 475 points today clears the penalty streak to 0/8, cap at least 2 by the credited formula, own open keccak PRs live-checked 0, no intake pause. Local verification: lean --trust=0 in assembled verifier form (imports + namespace wrap) passes, axioms propext/Classical.choice/Quot.sound, source zero import lines, namespace Contribution explicitly closed, triviality strong probe (aesop/simp_all/omega/decide/rfl/trivial/simp on the marginal part) all fail to close, proof-term scan shows no match splitter constant (only lazyPermOracle.match_1, as in credited #4286)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-forward-inverse-joint-law-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-forward-inverse-joint-law-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact forward-then-inverse joint law for the EthLib lazy permutation: inverse answer exactly uniform for every forward/inverse query pair, hit-back dichotomy (1/|A| through the forward hit, 0 around it), and pinned off-point joint values 0 and 1/(|A|*(|A|-1)), anchored directly to lazyPermOracle."
+  },
+  "limitations": "The joint law is for exactly one forward query then one inverse query from the empty cache, over a finite state type; longer mixed query sequences, a nonempty starting cache, and adaptive query choice based on the first answer are not claimed. No new indifferentiability bound value is claimed."
+}
