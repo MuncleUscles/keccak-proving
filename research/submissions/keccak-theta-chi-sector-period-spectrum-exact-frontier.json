@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact period spectrum of EthLib Keccak theta on z-periodic sectors and chi-theta on the row-constant sector (formal)",
+  "claim": "Contribution.result proves in Lean 4.36.0, anchored bit-for-bit to pinned EthLib (212d502f) EthLib.Cryptography.Hash.Keccak theta, chi, State.bit and bitIndex, the exact period spectrum of the theta step mapping on every dyadic z-periodic sector and of chi-after-theta on the row-constant sector, with 0 hypotheses. (1) For every n <= 6 and every k, theta^[k] fixes every state A whose bits are 2^n-periodic in the slice coordinate z (A.bit (bitIndex x y (z + 2^n)) = A.bit (bitIndex x y z) for all x, y, z) if and only if 3 * 2^n divides k. So the exact period of theta on the 2^n-periodic sector is 3 * 2^n: 192 on the full state (n = 6), 96, 48, 24, 12, 6, and 3 on lane-constant states (n = 0), each value sharp, not merely a period. (2) For every k, (chi o theta)^[k] fixes every row-constant state A (bit independent of the row coordinate x) if and only if 64 divides k: on this sector chi collapses to the identity and theta cycles the column parity through all 64 slices, so the exact period is 64. The proof works through the column-parity plane: theta acts on parities by c(C)[x,z] = C[x,z] xor C[x-1,z] xor C[x+1,z-1], the accumulated correction after k steps telescopes, Frobenius in characteristic two gives c^[2^n] as a three-tap operator whose cube is the identity on 2^n-periodic parities, and explicit witness states (all-lane 2^n-periodic pattern, single all-ones lane, row-constant delta) show no smaller exponent works.",
+  "novelty": "First exact period spectrum of theta across all dyadic z-periodic sectors together with the exact chi-theta period on the row-constant sector in this track (duplicate check 2026-12-25: canonical credited 882 submission slugs contain no sector-period, period-spectrum, z-periodic or theta-chi-sector slug, the only row-constant slug being a differential-linear mask frontier; repo code search for keccak-theta-chi-sector-period-spectrum and sector_period both 0; local bricks titles contain no sector or period-spectrum result; open+closed PR title searches for theta z-periodic sector period and chi-theta row-constant period return only unrelated commutation and joint fixed-point results). Credited keccak-theta-order-192-frontier gives the single full-state order 192; here the full dyadic spectrum 3, 6, 12, 24, 48, 96, 192 with iff sharpness at every level, plus the row-constant chi-theta period 64 where the nonlinear layer collapses. Credited keccak-slice-period-sector-and-exact-frontier classifies sector invariance under the iota-free round and chi AND products on sectors; it does not compute the period of theta or chi-theta restricted to a sector.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-theta-order-192-frontier.json",
+      "relationship": "Credited exact order 192 of theta on the full state. The n = 6 endpoint of the spectrum here; the present result gives every dyadic sector period 3 * 2^n with iff sharpness and the row-constant chi-theta period 64."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-slice-period-sector-and-exact-frontier.json",
+      "relationship": "Credited slice-period sector classification: iota-free round preserves every slice sector, iota exit iff, 25d chi AND products sharp on the sector. Sector invariance and gate count; here the exact dynamical period of theta and of chi-after-theta restricted to sectors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/theta-fixed-subspace.json",
+      "relationship": "Credited fixed-point subspace of theta (dimension 1281, column parities 0 or all-ones). Fixed points of one theta step; here periods of theta iterates on periodic sectors and of chi-theta iterates on the row-constant sector."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4261",
+      "relationship": "Closed exact fixed sector of every theta power via 2^s-periodic column parities. Fixed states of theta^[k] on the full state; here the period spectrum on z-periodic sectors (iff divisibility 3 * 2^n | k) and the chi-theta row-constant period, a different dynamical quantity."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] theta and chi-theta dynamics on invariant sectors: exact period spectrum on dyadic z-periodic sectors and the row-constant sector",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard (theta and chi step mappings, Keccak-f[1600] state coordinates)",
+        "relationship": "Defines theta via column parities C[x,z] and D[x,z] = C[x-1,z] xor C[x+1,z-1], and chi row-wise, the step mappings whose sector periods are computed here. No sector period result is stated there.",
+        "priority_evidence": "Specification defines the step mappings and coordinates only; no period spectrum.",
+        "authors": [
+          "NIST"
+        ]
+      }
+    ],
+    "discovery_basis": "Duplicate check 2026-12-25: canonical credited 882 slugs (no sector-period/period-spectrum/z-periodic/theta-chi-sector), repo code search keccak-theta-chi-sector-period-spectrum/sector_period 0, local bricks titles no sector hit, open+closed PR title searches nearest theta-order-192 and slice-period-sector credited results distinguished in prior_art. Period values derived from the column-parity operator c and its Frobenius powers, sharpness witnesses verified in Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-chi-sector-period-spectrum-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-theta-chi-sector-period-spectrum-exact-frontier.json --lean. Imports EthLib.Cryptography.Hash.Keccak.State (pinned EthLib 212d502f theta/chi/State.bit/bitIndex), Mathlib.Tactic.FinCases, Mathlib.Tactic.IntervalCases, Mathlib.Tactic.Ring, Mathlib.Algebra.Group.Basic, Mathlib.Data.Fintype.Basic. Locally verified lean --trust=0 exit 0 with imports prepended; axioms [propext, Classical.choice, Quot.sound]; no sorry/native_decide/bv_decide; namespace Contribution closed with end; no simp/unfold of State.getD (gd0..gd24 rfl helpers)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E7A105ECFF46912E9f2eDB947c0d16fDe86C54F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the theta sector period-spectrum target after the duplicate check, derived the column-parity operator dynamics and Frobenius three-tap collapse, found the sharpness witness states for every dyadic level and the row-constant sector, and wrote and locally verified the Lean proof anchored to pinned EthLib theta/chi."
+  },
+  "limitations": "Periods of theta alone on dyadic z-periodic sectors and of chi-after-theta on the row-constant sector only: rho, pi and iota are absent, so this is not a period statement about full Keccak rounds, the 24-round permutation, or sponge absorb/squeeze; sector periods are for the restricted dynamics on invariant sectors, and the row-constant period uses the collapse of chi to the identity on that sector"
+}
