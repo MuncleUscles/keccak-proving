@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "KECCAK256 word-entrypoint census of EthLib Evm.keccak/U256: BE byte formula, toBeBytes roundtrip, fiber and sign iff (formal)",
+  "claim": "Twelve universal parts classify the EVM KECCAK256 word entrypoint EthLib.Execution.Evm.keccak, the digest read as a big-endian U256 word, against the byte and lane entrypoints. Writing the word back big-endian returns the digest: U256.toBeBytes (keccak data) = keccak256 data for every message, and also equals the Lanes4 bytes of keccak256ToLanes. The byte-word codec is a two-sided inverse: toBeBytes (fromBeBytes v) = v for every 32-byte vector and fromBeBytes (toBeBytes w) = w for every word, so fromBeBytes is injective as an iff, and two messages give the same KECCAK256 word iff they give the same keccak256 digest. The exact digit law holds: byte i of the digest is ((keccak data).toNat / 256^(31-i)) % 256 for every i < 32. Signed reading is exact: fromSigned (toSigned w) = w, toSigned w lies in [-2^255, 2^255), and it is negative iff 2^255 <= w.toNat. U256.ofNat? rejects exactly n >= 2^256 and otherwise returns the word with toNat n, so ofNat? of a KECCAK256 word's toNat returns that word. Finally the word is zero iff every digest byte is zero.",
+  "novelty": "Three-gate dedup re-swept 2026-12-25 claim day: GitHub org:MuncleUscles open+closed+merged PR search theorem name 0, slug 0, Evm.keccak 0; fromBeBytes hits are other tracks (pq-evm open#2836 block-access-list, pqsig closed#4319/#4150 U256 codec for signature hash words, pq-evm closed#5070 U256/address composition) - none states the KECCAK256 word entrypoint; code search theorem name 0 (fromBeBytes+keccak hits only README/AGENTS in pq-evm-blueprints and verified-ethereum); local credited ledger, brick subjects and candidate-bank/scoreboard grep 0 outside this candidate. Adjacent lane-input entrypoint, Lanes codec and Exports work does not state the EVM word entrypoint classification: BE digit formula, toBeBytes/fromBeBytes two-sided inverse composed with keccak256, word fiber iff digest equality, sign iff, or ofNat? acceptance for the KECCAK256 word as one census.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1881",
+      "relationship": "Closed Keccak-256 lane-input entrypoint law (keccak256Lanes/keccak256ToLanes). This candidate classifies the EVM word entrypoint Evm.keccak into U256: big-endian digit formula, codec inverse, fiber and sign iffs, which the lane entrypoint work does not state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1170",
+      "relationship": "Closed Lanes frontier: toLEBytes/ofLEBytes little-endian lane codec bijection. This candidate is the big-endian 32-byte word codec U256.fromBeBytes/toBeBytes composed with keccak256, plus signed reading and ofNat? acceptance, not the little-endian lane codec."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1790",
+      "relationship": "Closed Exports keccakF1600 frontier: 200-byte state-string success iff and digest output lengths. This candidate does not touch the export wrapper; it classifies the EVM KECCAK256 instruction word against the digest and lane entrypoints."
+    }
+  ],
+  "research_direction": "EthLib EVM KECCAK256 word entrypoint: big-endian digit law, codec inverse, fiber and sign classification",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak/U256/EVM instruction (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-25 all-repo GitHub PR search (open+closed+merged) as in novelty; local candidate-bank/scoreboard grep; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Execution.Evm.keccak (U256.fromBeBytes (keccak256 data)), Base.U256 fromBeBytes/toBeBytes/toSigned/fromSigned/ofNat?, and Base.ByteOrder ofBE/toBE with its horner characterization. Observed ofBE is base-256 Horner evaluation, giving an exact digit extraction law by induction on the byte list; fixed-length ofBE injectivity follows from digits, and toBE/ofBE are two-sided inverses at length 32 since 256^32 = 2^256, so the KECCAK256 word determines and is determined by the digest bytes, with sign read off the top bit. Formalized in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-keccak256-word-entrypoint-census.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Base.ByteOrder', 'EthLib.Base.U256', 'EthLib.Execution.Evm.Instructions.Keccak'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext and Quot.sound (verified 2026-12-25 against exact pinned replica of ByteOrder/Bytes/Keccak/State/Steps/Rounds/U256/Evm-Instructions-Keccak fetched at the pin with module headers stripped, core Lean only, no Mathlib, empty stderr, pp.all root type 7355B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Formal statement over the pinned EthLib declarations only; it classifies the KECCAK256 word entrypoint against the digest and lane entrypoints and does not claim collision resistance or gas/memory semantics of the EVM instruction. Claim-day 2026-12-25: replica modules verified byte-identical to pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 (ByteOrder/U256/Evm-Instructions-Keccak/Hash-Keccak contents API), assembled Lean 4.36.0 --trust=0 exit 0 stderr 0B, axioms propext/Quot.sound, canonical pp.all root type 7355B, source 12814B."
+}
