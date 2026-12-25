@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock"
+  ],
+  "theorem": "result",
+  "dependencies": [],
+  "source": "open OracleComp OracleSpec ENNReal EthLib.Cryptography.Hash.Keccak EthLib.Cryptography.LazyPermutation\n\n/-- Exact monotonicity in query budget, zero-capacity domain cardinality, injectivity, and\npreimage-search bound composition for one-block Keccak-256 (`msg.size < RATE_256`) over a uniform\nrandom permutation. -/\ntheorem result :\n    (∀ (m₁ m₂ : ShortMessage), oneBlockState m₁.1 = oneBlockState m₂.1 → m₁ = m₂) ∧\n    (zeroCapacity.card ≤ 2 ^ 1088) ∧\n    (∀ (T : State),\n      (Finset.univ.filter fun S => Internal.squeeze256 S = Internal.squeeze256 T).card ≤\n        2 ^ 1344) ∧\n    (∀ (adversary : Vector UInt8 DIGEST_LEN_256 → PermComp State ShortMessage)\n      (d : Vector UInt8 DIGEST_LEN_256) {q₁ q₂ : ℕ},\n      IsQueryBoundP (adversary d) (·.isRight = true) q₁ →\n      q₁ ≤ q₂ →\n      preimageAdvantage (fun m : ShortMessage => oneBlockState m.1) Internal.squeeze256\n          adversary d ≤\n        (((q₂ + 1) * (2 ^ 1344 + 2 ^ 1088) : ℕ) : ℝ≥0∞) / ((2 ^ 1600 - (q₂ + 1) : ℕ) : ℝ≥0∞)) := by\n  refine ⟨fun m₁ m₂ h => Subtype.ext (oneBlockState_injective m₁.2 m₂.2 h),\n    card_zeroCapacity_le, card_squeeze256_fiber_le, ?_⟩\n  intro adversary d q₁ q₂ hq hle\n  refine (keccak256_preimageAdvantage_le adversary d hq).trans ?_\n  have hnum : ((q₁ + 1) * (2 ^ 1344 + 2 ^ 1088) : ℕ) ≤ (q₂ + 1) * (2 ^ 1344 + 2 ^ 1088) :=\n    Nat.mul_le_mul_right _ (Nat.add_le_add_right hle 1)\n  have hden : (2 ^ 1600 - (q₂ + 1) : ℕ) ≤ 2 ^ 1600 - (q₁ + 1) :=\n    Nat.sub_le_sub_left (Nat.add_le_add_right hle 1) _\n  by_cases hzero : 2 ^ 1600 - (q₂ + 1) = 0\n  · rw [hzero, Nat.cast_zero, ENNReal.div_zero]\n    · exact le_top\n    · intro h0\n      exact absurd h0 (Nat.cast_ne_zero.mpr (by positivity))\n  · exact ENNReal.div_le_div (Nat.cast_le.mpr hnum) (Nat.cast_le.mpr hden)\n"
+}
