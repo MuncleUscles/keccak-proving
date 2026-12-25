@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Models.KeccakBits"
+  ],
+  "source": "namespace Contribution\n\nopen EthLib.Cryptography.Models.KeccakBits\n\ndef bit (m i : Nat) : Bool := ((m >>> i) &&& 1) == 1\n\ndef stateOf (c : Nat) : State := fun x _ _ => bit c x.val\n\ndef thetaMask (c : Nat) : Nat :=\n  (if theta (stateOf c) 0 0 0 then 1 else 0) + (if theta (stateOf c) 1 0 0 then 2 else 0) +\n  (if theta (stateOf c) 2 0 0 then 4 else 0) + (if theta (stateOf c) 3 0 0 then 8 else 0) +\n  (if theta (stateOf c) 4 0 0 then 16 else 0)\n\ndef corrMask (c : Nat) : Nat := Nat.xor (thetaMask c) c\n\ndef wt (x : Nat) : Nat :=\n  (if bit x 0 then 1 else 0) + (if bit x 1 then 1 else 0) + (if bit x 2 then 1 else 0) +\n  (if bit x 3 then 1 else 0) + (if bit x 4 then 1 else 0)\n\ndef fiber (d : Nat) : Nat :=\n  (List.range 32).foldl (fun acc c => if corrMask c = d then acc + 1 else acc) 0\n\ntheorem result : ∀ d : Nat, d < 32 → fiber d = (if wt d % 2 = 0 then 2 else 0) := by\n  decide\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
