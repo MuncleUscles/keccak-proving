@@ -1,0 +1,67 @@
+{
+  "attribution": {
+    "contributions": "Statement and Lean proof: full functional influence of the first three EthLib Keccak rounds via 19 lane-constant witness patterns, a Nat-lane round bridged to EthLib round, and chunked kernel decide coverage over all 25 input lanes.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc"
+  },
+  "claim": "For the first three EthLib Keccak-f[1600] rounds (rounds 0, 1, 2, i.e. EthLib rounds 0 3), every input bit functionally influences every output bit: for every i j : Fin 1600 there is a state A such that flipping input bit i of A flips output bit j after three rounds. Hence no input bit can be pruned for any output bit after three rounds, and capacity/rate isolation is functionally impossible at three rounds. This closes the limitation stated verbatim in credited PR #3907 (exact three-round cone threshold): cone membership is wiring dependence, and per-bit functional influence at three rounds was explicitly not claimed there; here the Boolean derivative is shown nonzero somewhere for all 1600 x 1600 input/output pairs. The certificate is 19 lane-constant witness patterns whose output differences OR to all-ones for every input bit, checked by chunked kernel decide over the 25 input lanes, with a fast Nat-lane round bridged lane-by-lane to EthLib theta/rho/pi/chi/iotaWith.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/three-round-full-influence-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/three-round-full-influence-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "kind": "lemma",
+  "limitations": "Rounds are the first three EthLib rounds (indices 0,1,2 with their fixed iota constants), not arbitrary consecutive round triples and not the full 24-round permutation; z-rotation symmetry is broken by iota, so the witness patterns are specific to these constants. Influence is existence of a flipping state per input/output pair, not a lower bound on influence probability or sensitivity at a single witness. Two-round insufficiency in the functional sense is not claimed here (the cone threshold in #3907 is the sharpness companion).",
+  "novelty": "Credited #3907 proves the exact three-round dependence-cone threshold (cone = all 1600 bits, two rounds never suffice) and explicitly leaves per-bit functional influence unclaimed: cone membership does not imply the Boolean derivative is ever nonzero, since cancellations could a priori kill every flipping state. This submission proves exactly that missing functional statement for rounds 0,1,2: all 1600x1600 derivatives are nonzero somewhere, so the diffusion threshold is exact in the functional sense as well, with the pruning consequence inside the statement. Open #717 gives sensitivity at least 720 at one explicit witness in its own whole-state model (not EthLib, not all pairs); open #897 is the one-round influence spectrum; closed #4101 is plane-level cone saturation and explicitly not per-bit influence; closed #921 proves structural support diffusion and explicitly states structural support is not functional influence. None proves all-pairs functional influence over EthLib rounds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3907",
+      "relationship": "Credited exact three-round cone threshold over EthLib; limitations verbatim state per-bit functional influence at three rounds is not claimed. This submission closes that limitation for rounds 0,1,2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/717",
+      "relationship": "Open: sensitivity/certificate/decision-tree depth at least 720 at one explicit witness for the first three rounds in an own whole-state model, not EthLib and not all 1600x1600 pairs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/897",
+      "relationship": "Open: exact influence spectrum/noise stability of one Keccak round bit; one round only, average-case counts, no three-round all-pairs existence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4101",
+      "relationship": "Closed unmerged: exact two-round plane saturation (274-bit plane cone, seven bits read full state); dependence-cone coverage, explicitly not per-bit influence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/921",
+      "relationship": "Closed unmerged (verification stopped, not merit-judged): structural support diffusion threshold for arbitrary round constants, explicitly stating structural support is not functional influence. This submission proves the functional statement itself over EthLib rounds 0,1,2."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Random-state probing showed missing influence pairs halving per state and vanishing after about 25 states at three rounds; lane-constant patterns were then searched greedily (seeded) and 19 patterns cover all input/output pairs for rounds 0,1,2 in a Python EthLib round model, after correcting that z-rotation reduction is invalid for fixed iota constants. The Lean proof bridges a Nat-lane round to EthLib theta/rho/pi/chi/iotaWith and kernel-checks coverage lane by lane.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak.Rounds at the keccak-proving track pin",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the EthLib rounds/round functions the root theorem is stated over; no functional-influence theorem is stated there.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 is the Policy v7 EthLib revision for the keccak-proving track; corpus search 2026-12-25 found functional influence only in credited #3907 limitations as not claimed."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3907",
+        "title": "Exact three-round cone threshold of EthLib Keccak (credited predecessor)",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Credited cone-threshold result whose limitations verbatim leave per-bit functional influence at three rounds unclaimed; this submission closes that gap for rounds 0,1,2.",
+        "priority_evidence": "Merged on keccak-proving research 2026-12-24; limitations read in full text on the research branch 2026-12-25."
+      }
+    ]
+  },
+  "research_direction": "Keccak-f[1600] three-round diffusion: full functional influence of every input bit on every output bit, closing the #3907 cone-threshold limitation",
+  "schema_version": 3,
+  "title": "Three EthLib Keccak rounds have full functional influence: every input bit flips every output bit somewhere (formal)"
+}
