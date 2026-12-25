@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Unsigned-transaction signature gate frontier for EthLib: fixed points, parity and low-s iffs, sender rejection, Keccak signing hash (formal)",
+  "claim": "Ten universal parts classify EthLib's unsigned transaction form and the signature gates it meets. Zeroing the signature preserves the transaction type, its introducing fork and its blob versioned hashes, makes both signature scalars zero, and is idempotent; for each of the five transaction kinds the unsigned form is a fixed point exactly when the recovery value (v for legacy, yParity for typed) and both scalars are already zero. Sender recovery rejects every unsigned transaction at every fork with invalidSignature. The typed parity gate accepts exactly yParity 0 and 1, with those recovery ids, and rejects every yParity of 2 or more. The s gate is exact in both fork regimes: from Homestead validS holds exactly for 0 < s at most half the group order, before Homestead exactly for 0 < s below the group order, and s = 0 never passes; for 0 < s below the order exactly one of s and its complement is low. An unsigned legacy transaction has no chain id and no signing input at any fork, both failing with invalidSignature. Finally the signing hashes are exact Keccak-256 digests: hashItems succeeds exactly with the Keccak-256 of the RLP encoding of the item list, and hashTypedItems exactly with the Keccak-256 of the type byte followed by that encoding.",
+  "novelty": "Three-gate dedup 2026-12-25: GitHub org:MuncleUscles open+closed+merged PR search theorem name 0, Transaction.unsigned 0, parityRecovery 0; code search theorem 0, Transaction.unsigned 0, parityRecovery 0; local credited ledger/bricks/candidate-bank INDEX/scoreboard/strategy grep 0, open+merged PR search included above. Adjacent legacyRecovery exact frontier (closed #4429), validS low-s malleability (closed #3704), signingInput frontier (closed #4662), recoverSender first-failure taxonomy (open #5684) and checkSender unsigned-sender masking (closed #1020) each classify one gate or one entry point; none classifies the unsigned form itself: its preservation laws, five fixed-point iffs, idempotence, sender rejection at every fork, the parity gate trichotomy, and the exact Keccak signing-hash success conditions in one statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4429",
+      "relationship": "Closed EIP-155 legacyRecovery exact frontier (error and chain/id regimes for legacy v). This candidate does not reclassify legacy v; it classifies the unsigned transaction form across all five kinds, its fixed points and sender rejection, the typed parity gate, and the Keccak signing-hash success iffs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4662",
+      "relationship": "Closed signingInput frontier (legacy recovery masks encoding, typed error order). This candidate only uses signingInput of an unsigned legacy transaction, which always fails with invalidSignature, as one conjunct of the unsigned-form classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1020",
+      "relationship": "Closed checkSender classification mentioning unsigned sender masking in eth_call simulation. This candidate is about Transaction.unsigned itself: preservation, idempotence, five fixed-point iffs and recoverSender rejection, not checkSender error order."
+    }
+  ],
+  "research_direction": "EthLib unsigned transaction form and signature gates: fixed points, parity/low-s exact iffs, sender rejection, Keccak signing hash",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Transactions.Signature/Types/Envelope, Hash.Keccak, Rlp.Encode (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-25 all-repo GitHub PR search (open+closed+merged) as in novelty; code search; local candidate-bank/scoreboard grep; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Execution.Transactions.Types Transaction.unsigned/type/fork/blobHashes and Transactions.Signature parityRecovery/validS/recoverSender/signingInput/chainId/hashItems/hashTypedItems. Observed unsigned zeroes only v/yParity and r/s, so type/fork/blobHashes are preserved, the form is idempotent, and each kind is a fixed point exactly at zero signature; recoverSender's r range gate then rejects every unsigned transaction; parityRecovery is a three-way gate on yParity 0/1/>=2 with no other acceptance; validS splits at Homestead between the low-s bound and the full range; an unsigned legacy v=0 fails legacyRecovery at every fork, so chainId and signingInput both fail; hashItems/hashTypedItems succeed exactly with the Keccak-256 digest of the RLP encoding, with the type byte for typed transactions. Formalized in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-unsigned-transaction-gate-frontier.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Execution.Transactions.Signature', 'EthLib.Execution.Transactions.Types', 'EthLib.Cryptography.Hash.Keccak', 'EthLib.Serialization.Rlp.Encode'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext, Classical.choice and Quot.sound (verified 2026-12-25 against exact pinned replica of the 43-module transitive closure of Transactions.Signature/Types and Hash.Keccak fetched via GitHub contents at the pin with module headers stripped only, core Lean only, no Mathlib, empty stderr, pp.all root type 12761B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Formal statement over the pinned EthLib declarations only; it classifies the unsigned form and signature gates and does not claim sender recovery correctness for signed transactions or RLP encoding injectivity. Replica compile only at bank time; claim day requires three-gate re-sweep and hosted true-pin recompile. Canonical pp.all root type 12761B and source 9837B are both low; the FixedTx abbrev expands to five fixed-point iffs."
+}
