@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Gemini univariate-to-multilinear split-and-fold polynomial commitment soundness for Keccak-256",
+  "claim": "For every field F and dimension m with N = 2^m, the theorem proves four linked results for the Gemini univariate-to-multilinear polynomial commitment reduction composed with an adaptive degree-3 sumcheck over an explicit bit-level multi-block EthLib Keccak-256 circuit.\n\n1. For every coefficient vector f0 : Fin N -> F and point r in F^m, there is a unique sequence of m + 1 univariate polynomials fv_0, ..., fv_m over F starting at sum_{k < N} f0(k) X^k, obeying deg(fv_j) < 2^(m - j), ending at the constant tensor evaluation tEval(f0, r) = sum_{k < N} f0(k) prod_{j < m} (if bit_j(k) then r_j else 1), and satisfying at every step j < m the split fv_j(X) = fE(X^2) + X fO(X^2), the fold fv_{j+1}(X) = fE(X) + r_j fO(X), and 2 X fv_{j+1}(X^2) - (X + r_j) fv_j(X) - (X - r_j) fv_j(-X) = 0.\n\n2. Whenever F is finite of cardinality q = |F| with 2 != 0 in F and N < q, for every f0, r, false value v != tEval(f0, r), and degree-bounded chain fv anchored at f0 and v, some round j < m has a folding residual polynomial of degree < 2^(m - j) with a rejecting challenge beta in F (hence nonzero). For every adaptive opening prover and acceptance predicate whose opening-cheating rate over uniform beta in F is at most eps, the probability over uniform beta that all m Gemini fold checks and the commitment check accept is at most (N - 1)/q + eps.\n\n3. Under 2 != 0, N < q, and every block count B >= 1 with 310464 * B + 258 <= N, the theorem exposes an explicit message-independent sparse quadratic bit-level circuit over Fin N (310464 * B + 2 wire equations and 256 digest-bit equations encoding pad10*1 absorption and all 24 Keccak-f[1600] rounds directly against EthLib.Cryptography.Hash.Keccak.keccak256). For every B-block message msg and 32-byte digest dig: dig = keccak256(msg) iff there exist f0 whose Boolean-cube evaluations satisfy all N equations and an adaptive degree-3 sumcheck prover accepted on every (tau, r) in F^m x F^m. Whenever dig != keccak256(msg), for every f0 and adaptive sumcheck prover, the accepting fraction over uniform (tau, r) against tEval(f0, r) is at most 4m/q, and for every adaptive claimed-value strategy, anchored degree-bounded Gemini chain, opening prover, and predicate with opening-cheating rate at most eps over uniform (tau, r, beta), the joint false-acceptance rate is at most (4m + N - 1)/q + eps.\n\n4. There exists a finite field K of prime characteristic 2130706433 and order q = 2130706433^5 with (4 * 26 + 2^26 - 1) * 2^128 < q and 310464 * B + 258 <= 2^26 iff B <= 216.",
+  "novelty": "This submission formalizes the full Gemini split-and-fold univariate-to-multilinear reduction and composes it end to end with an adaptive degree-3 sumcheck over an explicit message-independent bit-level multi-block Keccak-256 circuit, without introducing any existential constraint or verifier oracle. The proof uses an inductive Mobius transform to convert Boolean-cube wire traces into multilinear tensor coefficient tables in arbitrary characteristic different from 2, proves exact uniqueness of the split-and-fold chain in all characteristics and the tight degree bound deg(gRes_j) < 2^(m - j) by leading-term parity cancellation, and combines multilinear Schwartz-Zippel zerocheck, adaptive degree-3 sumcheck soundness, and per-transcript Gemini residual root counting into the explicit upper bound (4m + 2^m - 1)/|F| + eps. The concrete field witness certifies primality of 2130706433 via a Lucas witness and establishes the exact 216-block capacity bound at m = 26 over KoalaBear^5.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2022/420",
+      "relationship": "Bootle, Chiesa, Hu, and Orru introduce the Gemini elastic SNARK and its univariate-to-multilinear split-and-fold tensor check in EUROCRYPT 2022. This work formalizes the exact split-and-fold chain, residual degree bound and root-counting soundness upper bound, and composition with a bit-level multi-block Keccak-256 sumcheck."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "Defines the Keccak-f[1600] round functions (theta, rho, pi, chi, iota) and pad10*1 sponge construction matched gate by gate by the explicit circuit wiring."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/BitsSponge.lean",
+      "relationship": "Pinned EthLib bit-level sponge model proving equivalence between KeccakBits and EthLib.Cryptography.Hash.Keccak.keccak256. Our circuit completeness and soundness reduce directly to this specification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/8b7a83286e695c6f461984690c2e1a327e92c461/research/submissions/keccak256-basefold-foldable-code-pcs-soundness.json",
+      "relationship": "Proves interactive BaseFold foldable-code soundness over typed round-state records for multi-block Keccak-256. Here the statement exposes an explicit bit-level field circuit and proves adaptive degree-3 sumcheck plus Gemini univariate-to-multilinear split-and-fold soundness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/87f0619910ce54e5b6d90d8c4325ec67e809bd5d/research/submissions/keccak256-protogalaxy-multi-instance-folding-soundness.json",
+      "relationship": "Proves adaptive ProtoGalaxy multi-instance folding over a bit-level EthLib Keccak-256 circuit. This work instead formalizes interactive multi-block degree-3 sumcheck composed with Gemini univariate-to-multilinear commitment reduction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/19da65c33063e1565b06f4ec012695c3af1e05cf/research/submissions/keccak256-spartan-spark-sparse-r1cs-soundness.json",
+      "relationship": "Proves Spartan outer sumcheck and Spark sparse R1CS memory-checking soundness over multi-block EthLib Keccak-256. This work instead formalizes the Gemini split-and-fold univariate-to-multilinear polynomial commitment reduction and composes its adaptive (2^m - 1)/|F| folding soundness upper bound with degree-3 sumcheck."
+    }
+  ],
+  "research_direction": "Adaptive interactive soundness for Gemini univariate-to-multilinear polynomial commitment reductions on multi-block bit-level Keccak-256 circuits",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the explicit flat-indexed bit-level multi-block Keccak-256 quadratic circuit wiring, inductive Mobius correspondence, exact Gemini split-and-fold uniqueness and residual degree bound, and composed adaptive sumcheck soundness bound directly against pinned EthLib without importing external submission bundles."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-gemini-elastic-tensor-sumcheck-soundness.json",
+    "reproduce": "pnp check research/submissions/keccak256-gemini-elastic-tensor-sumcheck-soundness.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized the explicit bit-level multi-block Keccak-256 circuit, Gemini split-and-fold completeness and adaptive soundness, degree-3 sumcheck composition, and KoalaBear^5 instantiation with AI assistance."
+  },
+  "limitations": "This theorem models an interactive random-challenge verifier over a finite field of characteristic different from 2 with 2^m < |F| and 310464 * B + 258 <= 2^m. It does not model Fiat-Shamir non-interactive compilation, the random oracle model, or quantum random oracle security. The underlying univariate polynomial commitment scheme is parameterized abstractly by an opening-cheating probability bound eps rather than instantiated with a specific cryptographic commitment such as KZG, IPA, or FRI. Prover runtime, streaming memory elasticity, and zero-knowledge hiding are outside the formal scope. At m = 26 over KoalaBear^5, the exact proven capacity bound is B <= 216 padded 136-byte blocks (messages up to 29,375 bytes), and the strict 128-bit inequality bounds the protocol algebraic error (4 * 26 + 2^26 - 1)/2130706433^5 before adding any concrete commitment opening error eps."
+}
