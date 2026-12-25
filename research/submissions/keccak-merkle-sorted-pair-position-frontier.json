@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sorted-pair Merkle proof binds unordered pairs, not leaf position",
+  "claim": "For the deployed sorted-pair (commutative) Keccak-256 Merkle scheme over the pinned EthLib keccak256, where each internal node hashes the lexicographically sorted 64-byte concatenation of its two 32-byte children and a proof folds sibling hashes into the leaf with no left/right position bits, sorting erases order inside every level and nothing more. The sorted preimage and the node hash are unchanged by swapping the children, the sorted output is always a sorted ordering of the same pair, and the fiber over a sorted preimage is exactly the two orders of one unordered pair, while equal node hashes force the same unordered pair of children or an explicit keccak256 collision. Distinct children give distinct ordered pairs with the same node hash and distinct ordered preimages, and the ordered node hash binds left and right separately up to collision, so the position loss is exactly the sorting; no decoder recovers the ordered children from the sorted preimage or the node hash, and no function recovers the leaf from a root alone. A 64-byte leaf datum equal to a sorted node preimage hashes to that internal node, so an internal node can be presented as a leaf with a proof one level shorter, and at every level the running node and the sibling can exchange roles without changing the root. Consequently a sorted-pair proof does not bind the leaf index or any left/right position bit: an application that needs the index must bind it inside the leaf. The leaf-length frontier is sharp: leaf data of any length other than 64 bytes, a pre-hashed 32-byte leaf, or a domain-separated 0x00-prefixed leaf can equal a node hash only through an explicit collision, and the 0x01-prefixed node hash keeps unordered binding up to collision. Along a fixed sibling list the root still binds the leaf up to collision, swapping the two levels of a proof forces equal siblings, degenerate node-hash fixed points or a collision, depth-two roots bind the two unordered leaf pairs up to pair order or collision, and the 64-byte node preimage is a single Keccak-256 sponge block at the 136-byte rate.",
+  "novelty": "The priced quantity is the exact position-binding frontier of the deployed sorted-pair Merkle node, not the cost of computing it and not the ordered-tree binding already credited. The obstacle is that commutativity is only local: sorting destroys left/right order inside each level, yet the proof fold must still bind the leaf along a fixed sibling list, because the unordered alternative at each level forces the running node to equal the sibling. The statement separates these exactly: unordered-pair fiber and binding up to an explicit collision, decoder impossibility for ordered children and for the leaf from the root, role exchange between running node and sibling at every level, and a level-swap frontier showing commutativity does not extend across levels. The 64-byte leaf presentation is proved with its sharp length frontier: every other leaf length, a pre-hashed leaf and a prefixed leaf reach a node hash only through a collision, with the prefixed node retaining unordered binding. Depth-two binding up to pair order and one-block sponge accounting complete the frontier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3614",
+      "relationship": "Merged: an ordered Merkle authentication path binds leaf position at one-block order. The present scheme is the sorted-pair variant that deliberately carries no position bits; it proves position is exactly what is lost, with unordered-pair binding retained up to collision."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3454",
+      "relationship": "Merged: depth-2 ordered Merkle root binds its four leaves with query-complexity security bounds in a permutation model. No sorting, no unordered fiber, no proof-fold position erasure; the present depth-two statement is exact unordered-pair binding up to pair order or an explicit collision."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/178",
+      "relationship": "Credited: DAG-deduplicated Merkle multi-proof permutation bound, attainability and collision soundness for ordered trees. It does not address sorted-pair commutativity, single-proof position loss, decoder impossibility or the leaf-length frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3754",
+      "relationship": "Open: two Merkle membership witnesses for one root must agree on shared subtrees. Witness agreement in an ordered tree; it does not characterise sorted-pair order erasure, per-level role exchange or level-swap behaviour."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3572",
+      "relationship": "Open: odd-leaf duplication padding leaves the root unchanged, a leaf-count forgery in ordered trees. A different ambiguity axis; the present result is about left/right position inside sorted pairs and holds at every level of a fixed proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3298",
+      "relationship": "Closed unmerged: 64-byte node preimage presented as a leaf with empty proof, and prefix separation forcing a collision. The present statement contains the sorted-pair form of that presentation with proof shortening, and adds the unordered fiber iff, decoder impossibility, per-level role exchange, same-sibling binding, level-swap and depth-two frontiers, and the sharp leaf-length and pre-hash alternatives."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/808",
+      "relationship": "Closed unmerged: commutative sorted-pair Keccak-256 comparator and shared-mux circuit cost in AND gates. A circuit-cost statement for the same node function; it does not prove what the node or proof binds, the position frontier, or any collision alternative."
+    }
+  ],
+  "research_direction": "keccak: sorted-pair commutative 64-byte Merkle node and proof position frontier over pad10*1 keccak256.",
+  "provenance": {
+    "discovery_basis": "Sorting a pair is a two-to-one map on ordered child pairs with distinct children, so the sorted preimage fiber is exactly the two orders and the node hash can bind at most the unordered pair. Folding siblings without position bits propagates the same erasure to every proof level, while the unordered alternative along a fixed sibling list still forces leaf agreement. A node preimage is 64 bytes, so exactly that leaf length can present an internal node as a leaf; every other length, a pre-hash, or a domain prefix reaches a node hash only through a collision.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "OpenZeppelin"
+        ],
+        "priority_evidence": "OpenZeppelin Contracts MerkleProof verifies proofs by folding sibling hashes with commutativeKeccak256, which hashes the sorted pair of 32-byte words, so proofs carry no left/right position information; its documentation warns that leaf values must be hashed and that 64-byte leaves enable second-preimage presentation of internal nodes.",
+        "reference": "https://docs.openzeppelin.com/contracts/5.x/api/utils#MerkleProof",
+        "relationship": "Defines the deployed sorted-pair Merkle proof scheme whose position frontier is determined here.",
+        "title": "OpenZeppelin Contracts Documentation: MerkleProof"
+      },
+      {
+        "authors": [
+          "B. Laurie",
+          "A. Langley",
+          "E. Kasper"
+        ],
+        "priority_evidence": "RFC 6962 defines Merkle Tree Hash with a 0x00 prefix for leaf hashes and a 0x01 prefix for internal node hashes, the domain separation whose collision-only leaf/node separation is proved here for the sorted-pair node.",
+        "reference": "https://www.rfc-editor.org/rfc/rfc6962",
+        "relationship": "Defines the prefixed leaf/node repair analysed against the unprefixed sorted-pair scheme.",
+        "title": "Certificate Transparency (RFC 6962)"
+      },
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 defines Keccak-f[1600], the pad10*1 sponge and Keccak-256 at rate 1088 bits, the hash, padding and 136-byte rate of the 64-byte node preimage accounting.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the permutation, padding and rate used here.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Exact sorted-pair Keccak-256 Merkle position frontier over the pinned EthLib keccak256: sorted-preimage fiber exactly the two orders of one unordered pair, node-hash unordered binding up to explicit collision, ordered-hash contrast, decoder impossibility, 64-byte leaf presentation with proof shortening and sharp leaf-length, pre-hash and prefix frontiers, per-level role exchange, same-sibling leaf binding, level-swap frontier, depth-two unordered-pair binding, and one-block accounting.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope is the sorted-pair node hash and sibling-fold proof over 32-byte child hashes: it does not model multi-proofs, odd-leaf padding rules, tree-shape or leaf-count commitments, or applications that bind the index inside the leaf, which is exactly the repair the position result points to. Binding alternatives are stated up to an explicit keccak256 collision witness and do not bound collision advantage or query complexity. The lexicographic order is the byte-list order of the deployed comparator; a different total order on 32-byte words gives the same unordered fiber by the same argument but is not formalised here.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-merkle-sorted-pair-position-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
