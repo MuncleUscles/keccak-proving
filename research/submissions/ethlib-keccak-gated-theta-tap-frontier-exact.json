@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact gated-theta tap frontier of EthLib Keccak: correction taps keep theta a permutation iff the five-bit tap matrix kernel is trivial",
+  "claim": "GatedTheta.main, Lean 4.36, imports EthLib.Cryptography.Hash.Keccak, EthLib.Cryptography.Proofs.Hash.Keccak.Basic and EthLib.Cryptography.Proofs.Hash.Keccak.State (EthLib@212d502f). For per-column gate switches p q : Fin 5 -> Bool and any rotation amount s : Fin 64, the gated theta layer sending lane (x,y) to A[x,y] ^ ((p x ? C[x-1] : 0) ^ (q x ? rotl(C[x+1],s) : 0)), where C is the pinned EthLib column parity, is injective on the 1600-bit state iff the five-bit tap system c x ^ (p x & c (x-1)) ^ (q x & c (x+1)) = false for all x has only the zero solution c. No hypotheses. Exactly 442 of the 1024 switch pairs (p,q) qualify, for every s: the rotation amount is irrelevant to whether gated theta remains a permutation, only the five-bit tap matrix matters. Sufficiency: at s = 0 the column-parity map is bit-slice-wise the tap system, hence injective; for general s the defect from s = 0 is (rotl^s - I) composed with a fixed operator, and (rotl^s - I)^64 = rotl^(64s) - I = 0 in characteristic two, so the defect operator is nilpotent and injectivity lifts from s = 0. Necessity is sharp: a nonzero kernel vector c gives two distinct states, the zero state and the state whose lanes in column x are all-ones iff c x, with the same gated-theta image. The pinned theta itself is the case p = q = const true, s = 1, stated in the root. So a theta implementation that drops correction taps per column (gate-level fault, truncated correction wiring) stays a permutation exactly for the 442 tap patterns whose five-bit matrix is nonsingular; every other pattern has an explicit two-state collision.",
+  "novelty": "GitHub issue search on MuncleUscles/keccak-proving (2026-12-24, all states): 'gated theta taps injective' 0 hits, 'dropping theta correction tap' 0, 'theta tap gate column' 3 unrelated (wiring regularity, sparse addition, Boolean-table Frobenius), 'generalized theta injective' nearest closed #2990 (uniform tap pair and rotation always injective: both taps present in every column, no per-column gating). Local novelty index: 'gated theta', 'theta tap', 'column tap' all 0. Nearest neighbours: closed generalized-theta tap frontier #2990, closed theta correction image/rank #1026/#1107 (image of the standard correction, not gated variants), open chi tap-pair classification #2125 (chi taps, not theta correction gates), closed theta-pi commutator #3440. None gates theta's two correction taps per column or classifies the resulting injectivity by the five-bit tap kernel, and none observes that the rotation amount drops out of the classification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream: defines State, theta and rotl, the step mapping whose correction taps are gated here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean",
+      "relationship": "Pinned upstream: defines State.lane, State.ofLanes and State.column and proves theta_eq, the lane formula used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2990",
+      "relationship": "Closed neighbour: every uniform column-tap pair and rotation is injective, both taps present in every column. Present result gates each tap per column and classifies exactly which of the 1024 switch pairs stay injective."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1026",
+      "relationship": "Closed neighbour: image of the standard theta correction. Present result varies the correction itself by per-column gates and classifies injectivity of the whole layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2125",
+      "relationship": "Open neighbour: chi tap-pair offset classification. Present result fixes theta's standard taps and varies per-column on/off gates."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 section 3.2.1: the theta step mapping A[x,y] ^ C[x-1] ^ rot(C[x+1],1) whose two correction taps are gated."
+    }
+  ],
+  "research_direction": "Keccak-f[1600] theta layer under per-column correction-tap gating: exact switch patterns keeping theta a permutation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-25 before resubmission after intake-pause expiry: GitHub all-state search gated theta / tap matrix kernel / theta injective tap; only own cap-closed #4002 same slug, open #2595/#2586 chi-theta gate-sharing and #2125 chi tap-pair distinguished in prior_art. Pinned source: https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-gated-theta-tap-frontier-exact.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccak-gated-theta-tap-frontier-exact.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Proofs.Hash.Keccak.Basic', 'EthLib.Cryptography.Proofs.Hash.Keccak.State', 'Mathlib.Data.UInt', 'Mathlib.Tactic.FinCases', 'Mathlib.Data.Fintype.Pi']) compiles with lean --trust=0 and #print axioms GatedTheta.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS 2026-12-24)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved gated theta with per-column tap switches p, q and arbitrary rotation s is injective iff the five-bit tap system has trivial kernel, by bit-slice reduction at s = 0 plus a characteristic-two nilpotency lift ((rotl^s - I)^64 = 0) for general s, and by an explicit constant-column collision from any nonzero kernel vector. Identified pinned theta as the all-switches-on, s = 1 case in the root; 442 of 1024 switch pairs qualify."
+  },
+  "limitations": "Only the two standard correction taps C[x-1] and rotl(C[x+1],s) are gated, uniformly across each column; per-lane gating, other tap offsets, and the remaining step mappings are not classified. Injectivity is stated rather than bijectivity, though on the finite state the two coincide."
+}
