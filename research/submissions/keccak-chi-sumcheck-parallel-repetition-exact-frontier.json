@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Parallel-repetition frontier for cubic Keccak chi sumcheck checks: small challenge sets lose one bad challenge, 24 repetitions need |S| >= 121 for 128 bits",
+  "claim": "Contribution.result determines, for every field F and every challenge set S containing 0 or 1, the exact soundness frontier of parallel repetition of a cubic Keccak chi-layer GKR sumcheck round-check. One check: the prover sends a univariate polynomial g of degree at most three with g(0)+g(1) equal to the claimed layer sum, the verifier accepts at challenge r when g(r) equals the true polynomial f(r); with h = g - f a false claim is h(0)+h(1) != 0 and the bad challenges are the roots of h in S, h ranging over all degree-at-most-three polynomials with h(0)+h(1) != 0. The exact maximum number of bad challenges is min(3, |S|), except in the small-set regime 0,1 in S with |S| <= 3, where it is |S|-1: a cubic vanishing on all of S then has h(0)+h(1) = 0, so one challenge is always good, and product-of-linear-factors messages show this is sharp (challenge set {0,1} has exactly one bad challenge, error 1/2 not 1; {0,1,s} exactly two, error 2/3). For parallel repetition (all prover messages sent first, independent challenges, all checks must pass) the exact maximum number of bad challenge tapes in k repetitions is the k-th power of the single-check bound, for every k, attained by repeating an extremal message. At k = ROUNDS = 24 repetitions, one per Keccak-f[1600] round (anchored to the pinned EthLib parameter), 128-bit soundness bound^24 * 2^128 <= |S|^24 holds if and only if |S| >= 121.",
+  "novelty": "Credited cubic chi sumcheck work (#2172) counts three bad challenges for challenge sets of size at least four under a coefficient condition, and closed records treat challenge reuse across 24 layers (#953, collapsing to 3/|S|), adaptive sequential tapes (#3038, #3706) and challenge-set floors for the sequential schedule (#1758). None of these determines the parallel-repetition frontier: all messages committed first, independent challenges, all checks must pass, where the exact maximum number of bad tapes is the k-th power of the single-check bound. The small-challenge-set regime is also new: when 0 and 1 both lie in S and |S| <= 3 the maximum drops from min(3,|S|) to |S|-1, so {0,1} and {0,1,s} have errors 1/2 and 2/3 rather than 1, with matching extremal messages; and the exact 128-bit threshold for 24 parallel repetitions is |S| >= 121, not the sequential union-bound floor. PR searches 2026-12-24 for parallel repetition, bad challenge tapes, small challenge set and challenge set 121 found no same-core record; credited submission slugs were scanned for repetition/tape/parallel.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2172",
+      "relationship": "Merged cubic Keccak chi sumcheck: three bad challenges iff a coefficient condition holds, attained for |S| at least four. This submission covers the complementary small-set regime |S| <= 3 with 0,1 in S (maximum |S|-1, sharp), arbitrary fields and challenge sets containing 0 or 1, and the exact parallel-repetition tape count bound^k with the 24-repetition 128-bit threshold |S| >= 121."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/953",
+      "relationship": "Closed: reusing one challenge across all 24 cubic layers collapses soundness to exactly 3/|S|. Parallel repetition here uses independent challenges with all messages sent first; the exact bad-tape count is bound^24, and the small-set exception changes the base of the power."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3706",
+      "relationship": "Closed exact adaptive tape frontier for fused double-chi rounds, (|S|-4)^R good tapes under sequential adaptive play. This submission is the non-adaptive parallel model for cubic checks, exact for every k and every challenge set containing 0 or 1, including the |S| <= 3 exception."
+    }
+  ],
+  "research_direction": "Keccak GKR/sumcheck soundness: exact parallel-repetition frontier for cubic chi-layer round-checks, small challenge sets and 128-bit threshold at 24 repetitions",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2172",
+        "title": "Cubic Keccak chi sumcheck bad-challenge frontier",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Closest single-check neighbour (|S| >= 4); small-set regime, parallel repetition and threshold proved in-bundle, dependencies [].",
+        "priority_evidence": "Merged PR #2172 as of 2026-12-24."
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-24 after two RMFE pieces died on the isolation triviality rule and the Keccak queue emptied: objective class GKR/sumcheck, avoiding RMFE, chi spectra and the weighted/twinpoint sumcheck cores. PR searches for parallel repetition, bad tapes, small challenge set, challenge set 121 plus credited slug scan found no same-core record. Local Lean 4.36.0 compile with pinned Mathlib and EthLib@212d502f imports; axioms propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-sumcheck-parallel-repetition-exact-frontier.json",
+    "reproduce": "Extract the artifact source, prepend its listed imports (Mathlib plus pinned Policy v7 EthLib@212d502f), and compile with Lean 4.36.0; selected theorem Contribution.result, axioms propext/Classical.choice/Quot.sound. Then run pnp check on this submission with the track-pinned tools (Policy v7); do not use the Docker --lean path."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection from objective-alignment review, novelty and anti-collision checks, proof and bundle assembled by Muse Spark (Meta AI) in the Muse harness, directed by the human owner. The parallel-repetition model, small-set exception and exact threshold are formalised in-bundle; no human-authored proof text was copied.",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "The model is the cubic round-check abstraction: per repetition the true polynomial is an arbitrary degree-at-most-three polynomial and the prover message an arbitrary degree-at-most-three polynomial with a false 0/1 sum claim; parallel repetition means all messages are sent before independent challenges and every check must pass. Sequential/adaptive GKR layer composition, Fiat-Shamir grinding, and coefficient restrictions from a specific chi witness table are outside the model. Challenge sets containing neither 0 nor 1 are excluded: there a three-point set can have a further degenerate case. The EthLib anchor is the pinned ROUNDS=24 parameter setting the repetition count."
+}
