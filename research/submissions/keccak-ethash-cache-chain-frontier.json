@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Ethash cache chain and Gauss-Seidel round classification for EthLib: initial Keccak-512 chain, in-place round step, fixed points, epoch seed (formal)",
+  "claim": "Eight parts classify EthLib's Ethash cache construction. The initial cache is a Keccak-512 chain: its first item is the hash item of the seed, every later item is the hash item of the bytes of the item before it, item i is exactly the i-fold iterate of that hash step from the seed hash, and two initial caches of the same length agree exactly when the length is zero or the seed hash items agree. A RandMemoHash round preserves size, fixes the empty cache, and sends a singleton cache to the hash item of the zero item. In general a round is Gauss-Seidel, not Jacobi: item i of the result is the Keccak-512 hash item of the XOR of the already-updated previous item (the old last item for i = 0) with the item selected by the first word of the old item i modulo the cache size, read after the update exactly when its index is below i and before the update otherwise. A cache is a fixed point of a round exactly when every item satisfies that equation with all reads taken from the cache itself. Finally the epoch seed is 32 zero bytes before the first epoch boundary, has size 32 at every block, and advancing one epoch applies Keccak-256 to the previous seed.",
+  "novelty": "Three-gate dedup 2026-12-25: GitHub org:MuncleUscles open+closed+merged PR search theorem name 0, cacheRound 2 (closed pq-evm-blueprints #5415 item byte-word bijection, closed keccak-proving #3039 Ethash light verifier; both incidental mentions, neither states the round step law), initialCache 2 (same two), Ethash.seed 0, Ethash.compress 0, hashItem 3 (closed pq-evm #5243/#5593 EIP-7702 signing hash, closed pq-evm #5415), bytesOfWords 1 (closed pq-evm #5415); code search theorem 0, cacheRound 0, initialCache 0; local credited ledger/bricks/candidate-bank INDEX/scoreboard grep cacheRound/initialCache/slug 0, open+merged PR search included above. Adjacent closed pq-evm #5415 is the item byte/word bijection, closed keccak #4222 is FNV/compress fibers and datasetItem period/empty-cache form, and closed pq-evm #4442/#4809 are cache/dataset prime sizes; none states the initial-cache chain recurrence with its closed form and seed fiber, the Gauss-Seidel in-place read semantics of cacheRound, or its fixed-point iff.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5415",
+      "relationship": "Closed pq-evm Ethash item byte-word bijection (itemOfBytes/bytesOfWords inverse). This candidate does not restate the bijection; it classifies the initial-cache Keccak-512 chain, the in-place Gauss-Seidel read semantics of cacheRound, its fixed points, and the epoch seed recurrence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4222",
+      "relationship": "Closed keccak Ethash proof-of-work frontier: FNV and compress fibers, datasetItem index period and empty-cache form. This candidate is about cache construction (initialCache/cacheRound/seed), not datasetItem or hashimoto output fibers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4442",
+      "relationship": "Closed pq-evm Ethash cache/dataset prime-count sizes. This candidate states no size primality; it gives the item-level chain and round laws at every cache size."
+    }
+  ],
+  "research_direction": "EthLib Ethash cache construction: initial Keccak-512 chain, Gauss-Seidel RandMemoHash round, fixed points, epoch seed",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Cryptography.Ethash.Cache/Sizes, Cryptography.Hash.Keccak (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-25 all-repo GitHub PR search (open+closed+merged) as in novelty; code search; local candidate-bank INDEX/scoreboard grep; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Cryptography.Ethash.Cache initialCache/cacheRound/seed/hashItem and Sizes epoch/EPOCH_LENGTH. Observed initialCache is a foldl push chain whose item i is the i-fold Keccak-512 hash iterate from the seed hash, so two seeds give the same initial cache exactly in the empty case or when their seed hash items agree. cacheRound is a foldl over indices in increasing order with setIfInBounds, so its reads are Gauss-Seidel: the previous item is already new (except the cyclic read of the old last item at i = 0) and the first-word-selected item is new exactly when its index is below i, old otherwise; this yields an exact step law and a fixed-point iff. The seed is Nat.repeat of Keccak-256 over 32 zero bytes by epoch, giving the epoch-step, size and genesis laws. Formalized in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-ethash-cache-chain-frontier.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Cryptography.Ethash.Cache', 'EthLib.Cryptography.Hash.Keccak'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext and Quot.sound (verified 2026-12-25 against exact pinned replica of the 5-module transitive closure of Ethash.Cache and Hash.Keccak fetched via GitHub contents at the pin with module headers stripped only, core Lean only, no Mathlib, empty stderr, pp.all root type 13557B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Formal statement over the pinned EthLib declarations only; it classifies the initial-cache chain, one RandMemoHash round and the epoch seed, and does not claim datasetItem/hashimoto correctness or cache-size primality. Replica compile only at bank time; claim day requires three-gate re-sweep and hosted true-pin recompile. Canonical pp.all root type 13557B and source 15947B are both low."
+}
