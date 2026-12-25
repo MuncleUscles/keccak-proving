@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "AND-depth exactly two for Keccak-256 inverse-round capacity recovery: no depth-one form, two layers suffice",
+  "claim": "Exact AND-depth separation for recovering the input capacity of one Keccak-256 round from a known output rate, in the pinned EthLib KeccakBits model. Fix a known rate assignment R (lanes x + 5y < 17) and any round index ir. The round output B agrees with R on rate lanes and has secret capacity lanes; the output is the complete 512-bit capacity vector (lanes x + 5y >= 17) of the inverse-round state G ir B (the chosen preimage of B under round ir, identified in the proof with an explicit construction via finite-type injectivity of the surjective round), and the root theorem first proves round ir (G ir B) = B for every B, so this is exact sponge state recovery / inverse duplex capacity recovery, not a self-defined transform. A depth-one representation with m gates assigns each recovered capacity bit an affine form plus an xor of selected gates, each gate the AND of two affine forms over the 1600 output bits (affine in the finite-difference sense over xor of states), with equality on the known-output-rate coset. Then no depth-one representation exists for any m, any ir and any R: the recovered input capacity vector is not a quadratic function of the secret output capacity, at any gate count. But a two-layer representation always exists: 3200 first-layer AND gates (all row pair products of the inverse-chi input rows) and 1600 second-layer AND gates (one inverse-chi triple monomial per D-bit, each the AND of an affine form with a single first-layer gate), with per-output affine combinations. So the AND depth of inverse-round capacity recovery is exactly two: one layer is impossible at any width, two layers suffice at width 3200 + 1600. The impossibility is a third finite difference along explicit capacity unit directions (1,4,0), (3,4,0), (4,4,0) at recovered capacity bit (2,3,0), nonzero for the recovery function but vanishing for every affine plus depth-one AND combination; the explicit construction in the proof inverts iota, chi, pi/rho and theta, with the theta column-parity inverse priced through the same two layers.",
+  "novelty": "Crowding check 2026-12-25: PR searches for inverse round capacity, state recovery AND depth, inverse chi depth, inverse capacity known rate, sponge capacity state recovery and inverse round depth two capacity find no credited or open entry pricing the AND depth of the complete input-capacity vector recovered from a known round-output rate. The credited forward capacity frontier prices one round in the forward direction; here the consumer is inverse sponge state recovery, the inverse chi layer is cubic, and the recovered 512-bit vector leaves the quadratic class entirely, so the priced quantity is depth, not width: impossible at depth one for every width, exact at depth two. The open full inverse round entry prices masked components of the whole 1600-bit inverse state with no known-rate coset; it does not price this 512-bit capacity subvector on the known-output-rate coset, where depth-one impossibility needs the explicit coset witness above.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4146",
+      "relationship": "Credited exact frontier 512 depth-one AND gates for the capacity vector of one full round in the forward direction under a known rate assignment. Here the direction is inverted: the output rate is known, the output capacity is secret, and the complete input capacity vector is recovered; it has no depth-one representation at any width and exact AND depth two."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4203",
+      "relationship": "Credited AND-depth exactly two for the duplex retained capacity vector in the forward direction. Here a single round is inverted for sponge state recovery from a known output rate; the priced function, witness directions and two-layer construction (inverse-chi pair and triple monomials) are different."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3726",
+      "relationship": "Credited inverse-chi row mask component AND cost classification. That prices a component of the inverse chi layer alone; here the complete 512-bit input-capacity vector of the full inverse round (iota, chi, pi/rho and theta inverted) is priced on the known-output-rate coset, with depth-one impossibility at any width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2676",
+      "relationship": "Open inverse Keccak degree-depth frontier for masked components of the full inverse round state, with no known-rate coset. Here only the 512-bit input-capacity subvector is priced, on the coset where the round-output rate is known; full-state component bounds do not imply the coset subvector depth-one impossibility or the 3200 + 1600 recovery construction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4201",
+      "relationship": "Credited exact frontier 512 for joint capacity vectors of parallel known-rate forks sharing one secret capacity, in the forward direction. Here one round is inverted and the recovered input capacity has exact AND depth two, not a forward width frontier."
+    }
+  ],
+  "research_direction": "AND-depth separation (exactly two) for Keccak-256 inverse-round input-capacity recovery from a known output rate",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: round step mappings and state coordinates",
+        "relationship": "The root theorem is stated directly over EthLib KeccakBits round: its first conjunct proves round ir (G ir B) = B for the explicit inverse G, the coset fixes rate lanes of the round output B to R, the output is the capacity-lane restriction of G ir B, and the root separation predicate packages the depth-one and two-layer AND representation notions separated exactly.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "GF(2) check: inverse chi has cubic ANF in each row; composing inverse iota, inverse chi, inverse pi/rho and the theta column-parity inverse (171-term expansion) gives the recovered input capacity. A third finite difference along capacity unit directions (1,4,0), (3,4,0), (4,4,0) at recovered capacity bit (2,3,0) equals 1, while it vanishes on every affine plus depth-one AND combination, so no quadratic representation exists at any width. Two layers suffice with 3200 row pair products and 1600 inverse-chi triple monomials."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-inverse-round-capacity-recovery-depth-exact-two.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of exact AND-depth separation (two) for Keccak-256 inverse-round input-capacity recovery from a known output rate: explicit inverse round proved against EthLib round, third-finite-difference impossibility at depth one for any width, explicit 3200 + 1600 two-layer construction."
+  },
+  "limitations": "The separation is about AND depth in the stated representation model: depth-one gates are ANDs of affine forms over the round-output bits with per-output affine combination, and the two-layer model allows second-layer gates that are the AND of an affine form with a single first-layer gate. No exact total width at depth two is claimed (3200 + 1600 is an upper bound), and no bound is claimed for more than one inverse round, other sponge parameters, or the keccak256 sponge as a whole. The output rate assignment is known; recovering the full input state or rate vector is a different frontier."
+}
