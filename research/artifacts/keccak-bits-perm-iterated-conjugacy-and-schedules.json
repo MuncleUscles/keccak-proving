@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.BitsPermutation"
+  ],
+  "theorem": "result",
+  "dependencies": [],
+  "source": "open EthLib.Cryptography.Models.KeccakBits EthLib.Cryptography.Hash\n\n/-- Iterated `k`-permutation conjugacy between lane-level `Keccak.keccakF` and bit-model\n`Models.KeccakBits.permutation`, plus equivariance of arbitrary `List`-indexed round schedules and\nfull `Equiv` injectivity between `Keccak.State` and `Models.KeccakBits.State`. -/\ntheorem result :\n    (∀ (s₁ s₂ : Keccak.State), ofLanes s₁ = ofLanes s₂ → s₁ = s₂) ∧\n    (∀ (s₁ s₂ : State), toLanes s₁ = toLanes s₂ → s₁ = s₂) ∧\n    (∀ (rs : List (Fin Keccak.ROUNDS)) (a : Keccak.State),\n      ofLanes (rs.foldl (fun s r => Keccak.round r s) a) =\n        rs.foldl (fun s r => round r.val s) (ofLanes a)) ∧\n    (∀ (k : Nat) (a : Keccak.State),\n      ofLanes (Keccak.keccakF^[k] a) = permutation^[k] (ofLanes a)) ∧\n    (∀ (k : Nat) (a : State),\n      toLanes (permutation^[k] a) = Keccak.keccakF^[k] (toLanes a)) := by\n  have hiter_of : ∀ (k : Nat) (a : Keccak.State),\n      ofLanes (Keccak.keccakF^[k] a) = permutation^[k] (ofLanes a) := by\n    intro k\n    induction k with\n    | zero => intro a; rfl\n    | succ k ih =>\n      intro a\n      simp only [Function.iterate_succ_apply]\n      rw [ih (Keccak.keccakF a), permutation_ofLanes]\n  refine ⟨?_, ?_, ?_, hiter_of, ?_⟩\n  · intro s₁ s₂ h\n    have := congrArg toLanes h\n    rwa [toLanes_ofLanes, toLanes_ofLanes] at this\n  · intro s₁ s₂ h\n    have := congrArg ofLanes h\n    rwa [ofLanes_toLanes, ofLanes_toLanes] at this\n  · intro rs\n    induction rs with\n    | nil => intro a; rfl\n    | cons r rs ih =>\n      intro a\n      simp only [List.foldl_cons]\n      rw [ih (Keccak.round r a), round_ofLanes]\n  · intro k a\n    have h := congrArg toLanes (hiter_of k (toLanes a))\n    simpa only [ofLanes_toLanes, toLanes_ofLanes] using h.symm\n"
+}
