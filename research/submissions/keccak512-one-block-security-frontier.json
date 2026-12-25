@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact one-block Keccak-512 security frontier: collision and preimage bounds at capacity 1024 with sharp query endpoints",
+  "claim": "For messages below RATE_512 = 72 bytes over pinned EthLib (212d502f, protocol pin da044c0f), keccak512 is exactly one permutation call: keccak512 msg = squeeze512 (keccakF (absorbBlock RATE_512 State.zero (laneAt (pad RATE_512 msg)) 0)). Against a uniform random permutation with forward and inverse oracle access, an adversary making at most q queries finds two distinct short messages with one Keccak-512 digest with probability at most ((q+2).choose 2 * 2^1088 + (q+2) * 2^576) / (2^1600 - (q+2)), and finds a short preimage of any given digest with probability at most ((q+1) * (2^1088 + 2^576)) / (2^1600 - (q+1)). Each bound has an exact query frontier: the collision bound is below 1 iff q <= 163754743014928255235102403085959256615014864942486474123643707201513509564969 and at most 2^-256 iff q <= 481231938336009023090067544955250113852; the preimage bound is below 1 iff q <= 13407807929942597099574024998205846127479365820592393377723561443721764030073546976801874298166903427690031858186486050853753882811946569946433649006084094 and at most 2^-256 iff q <= 115792089237316195423570985008687907853269984665640564039457584007913129639934 = 2^256 - 2. Past 2^1600 queries the denominator vanishes and both bounds are infinite, so the iff endpoints are exact for every q with no side condition.",
+  "novelty": "FIPS 202 Table 4 claims 256-bit collision and 512-bit preimage security for SHA3-512/Keccak-512 at capacity 1024, but the pinned EthLib development proves the one-block random-permutation bounds only for Keccak-256 (capacity 512): keccak256_collisionAdvantage_le and keccak256_preimageAdvantage_le, with no Keccak-512 analogue and no exact query endpoints for either bound. This result completes the capacity-1024 side: the encoding is injective on short messages, its image lies in the 2^576 zero-capacity states, each digest fiber has at most 2^1088 states, and the generic one-call permutation bounds then give the exact sponge ratios; monotonicity plus endpoint evaluation gives the sharp iff frontiers, including the 2^256 - 2 preimage endpoint at advantage 2^-256. Dedupe 2026-12-24: 784 research submission slugs contain no 512 collision/preimage slug; PR searches for keccak512 collisionAdvantage, keccak512 preimageAdvantage and keccak-512 one-block collision return no matching bound (closest are the closed unified preimage threshold cards, distinguished in prior_art). Triviality probe on the seven statement parts: rfl/trivial/simp/omega/decide close 0 of 7 parts.",
+  "prior_art": [
+    {
+      "reference": "EthLib pinned keccak256_collisionAdvantage_le / keccak256_preimageAdvantage_le (upstream, OneBlock)",
+      "relationship": "One-block Keccak-256 bounds at capacity 512: numerator (q+2).choose 2 * 2^1344 + (q+2) * 2^1088 over 2^1600 - (q+2). Different rate, capacity, digest length and fiber/zero-capacity counts; no Keccak-512 bound and no exact query endpoints. The present result proves the capacity-1024 analogues and all four sharp endpoints."
+    },
+    {
+      "reference": "keccak-proving PRs #3368/#3608/#3652 unified one-block Keccak-256/512 preimage query thresholds (closed, unmerged)",
+      "relationship": "Threshold arithmetic for preimage bounds stated without proving the Keccak-512 advantage bound itself, and no collision bound or collision endpoints. The present result proves both advantage bounds from the generic one-call permutation theorems and derives the endpoints from the proved bounds, collision side included."
+    },
+    {
+      "reference": "keccak-proving ethlib-oneblock-state-image-exact-classification (credited)",
+      "relationship": "Exact image classification of the Keccak-256 one-block encoding. Keccak-256 only, no adversary advantage bound and no Keccak-512 encoding, fiber or endpoint statement."
+    },
+    {
+      "reference": "keccak-proving sponge-bound-nontrivial / sponge-indiff-bound exact frontier (credited)",
+      "relationship": "Exact nontriviality and 128-bit endpoints for the generic sponge indifferentiability bound at Keccak-256 parameters. Indifferentiability of the full sponge, not the one-block collision/preimage games at capacity 1024, and no advantage bound for short Keccak-512 messages."
+    }
+  ],
+  "research_direction": "Exact one-block Keccak-512 collision and preimage security frontier at capacity 1024",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-24: 784 credited research slugs, open+merged PR title search; nearest cards distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak512-one-block-security-frontier.json",
+    "reproduce": "Bundle imports EthLib.Cryptography.Proofs.Hash.Keccak.OneBlock (EthLib pinned 212d502f), Mathlib.Basic.ENNReal.Inv, Mathlib.Data.Nat.Choose.Basic and Mathlib.Tactic.FinCases (Mathlib pinned fc4f59e5); theorem Contribution.result, seven parts, zero hypotheses. Locally verified Lean 4.36.0 lean --trust=0 exit 0 in mirror form: every upstream signature used (absorbBlock_lane, laneAt_testBit, size_pad, pad_injective, spongeAbsorb_eq, card_filter_lanes_le, card_state, outputByte_eq_squeeze512, outputByte_ofLanes, bytesOfLane_bit, collisionAdvantage_le, preimageAdvantage_le) copied verbatim from the pinned EthLib sources as stubs, State/blockLane/blockCount/byteAtOrZero/keccak512 definitions copied verbatim, proof body identical to the bundle source, against pinned Mathlib fc4f59e5 oleans; each command under maxHeartbeats 20000; triviality probe rfl/trivial/simp/omega/decide closes 0 of 7 parts; no sorry, native_decide or bv_decide in the bundle source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8904c297421c32d38B3035061a5aC55d69a866ca",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact one-block Keccak-512 security frontier: one-call reduction for messages below 72 bytes, collision bound ((q+2).choose 2 * 2^1088 + (q+2) * 2^576)/(2^1600-(q+2)) and preimage bound ((q+1)*(2^1088+2^576))/(2^1600-(q+1)) against a random permutation with inverse access, via injectivity of the padded encoding, 2^576 zero-capacity image and 2^1088 digest fibers, with sharp iff query endpoints for nontriviality and advantage at most 2^-256 on both sides."
+  },
+  "limitations": "Short messages only (below one 72-byte rate block) and the random-permutation model: multi-block Keccak-512, indifferentiability of the full sponge, and any statement about the concrete Keccak-f[1600] permutation beyond the one-call reduction are not claimed. The bounds are the generic one-call sponge ratios, not tight lower bounds on adversary advantage."
+}
