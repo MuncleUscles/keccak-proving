@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Rate-quantization aliasing classification census of EthLib Keccak absorbBlock/blockLane/xorBlockByte: min(rate/8,25) iff, seam witness (formal)",
+  "claim": "Eleven universal parts classify how the pinned EthLib Keccak absorbing entry points quantize an arbitrary Nat rate. Every absorbBlock lane is the state lane XOR Internal.blockLane, and blockLane reads a lane exactly when its index plus one is at most rate/8. Two rates give the same blockLane for every reader, start and index iff rate1/8 = rate2/8. Two rates give the same absorbBlock for every state, reader and start iff min(rate1/8,25) = min(rate2/8,25), and the same capped iff classifies xorBlockByte for every state, byte position and byte: rates that are not multiples of eight silently alias to whole lanes, and rates past 200 bytes alias to the full 25-lane block. AbsorbBlock is the identity for all inputs iff rate < 8; at rate at least 200 every lane absorbs its reader lane; a blockLane index is always zero iff index+1 > rate/8. Multi-block absorbing is reader-shift invariant in any monad, and below rate 8 absorbBlocks equals rate-0 absorbing from start zero. The aliasing breaks at block seams: rates 136 and 137 alias for one block, yet an explicit reader makes two-block absorbBlocks differ, because the second block starts at 136 versus 137. Finally lanes below the smaller rate/8 absorb identically at any two ordered rates, an exact support bound.",
+  "novelty": "Three-gate dedup 2026-12-25: GitHub org:MuncleUscles open+closed+merged PR search theorem name 0, rate-quantization phrase 0, absorbBlock alias rate floor/min phrase 0; code search theorem name 0; local credited ledger, brick subjects and candidate-bank/scoreboard grep 0. Adjacent unchecked-parameter aliasing and rate-domain collapse work does not state the capped min(rate/8,25) iff for absorbBlock and xorBlockByte, the rate<8 identity iff, reader-shift invariance, or the 136-versus-137 two-block seam witness as one classification census.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4064",
+      "relationship": "Closed unchecked-parameter silent aliasing census (rotl/getD/xorLane/overwrite/padding/rounds). This candidate is specifically rate quantization of absorbing: capped min(rate/8,25) iff for absorbBlock/xorBlockByte, identity iff rate<8, and a two-block seam witness where one-block aliasing breaks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3133",
+      "relationship": "Closed rate-domain collapse frontier for the sponge. This candidate classifies aliasing of the absorbing primitives themselves at arbitrary Nat rates, including xorBlockByte and absorbBlocks reader shift, not sponge rate-domain collapse."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/949",
+      "relationship": "Closed absorbBlocks split law. This candidate does not split block counts; it proves reader-shift invariance and rate<8 collapse to rate-0 absorbing, plus the seam witness showing rate aliasing fails across blocks."
+    }
+  ],
+  "research_direction": "EthLib Keccak absorb rate quantization: capped lane-count aliasing iff and block-seam witness",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Keccak (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-25 all-repo GitHub PR search (open+closed+merged) as in novelty; local candidate-bank/scoreboard grep; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Internal.blockLane (lane read iff 8i+8<=rate), absorbBlock (25 lanes XORed with blockLane), xorBlockByte (byte absorbed iff its lane is wholly in the rate) and absorbBlocks (tail recursion advancing start by rate). Observed the one-block condition depends only on rate/8 capped at the 25 state lanes, giving exact aliasing iffs with witnesses at the first differing lane; below 8 the block is identity and at 200 every lane absorbs; absorbBlocks only advances the reader offset, hence reader-shift invariance, but the seam offset is the exact rate, so 136 and 137 alias for one block yet differ over two blocks for a reader supported at byte 136. Formalized in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-absorb-rate-quantization-aliasing-census.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Hash.Keccak.State'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext, Classical.choice and Quot.sound (verified 2026-12-25 against exact pinned replica of Bytes/Keccak/State/Steps/Rounds fetched at the pin with module headers stripped, core Lean only, no Mathlib, empty stderr, pp.all root type 9955B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib Keccak declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Formal statement over the pinned EthLib declarations only, at arbitrary Nat rates; it does not claim the sponge, padding or digest alias at nonstandard rates, and the seam witness shows multi-block absorbing does not alias. Replica compile only at bank time; claim day requires three-gate re-sweep and hosted true-pin recompile. Canonical pp.all root type 9955B is low; source 16634B is above the 12KB soft target but below the 30KB cap."
+}
