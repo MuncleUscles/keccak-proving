@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "contributions": "Statement and Lean proof: polynomial lift of EthLib KeccakBits.round with evaluation agreement, lambda eleven-bit support disjointness giving per-variable degree profile 1,2,4,8 over four fused rounds for arbitrary simultaneously varying coordinates, total degree at most 16, and leading-coefficient attainment of degree eight.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc"
+  },
+  "claim": "Fuse four full EthLib Keccak rounds (theta, rho, pi, chi, iota, any round indices) into one step and restrict the input to an affine subspace A + sum_i t_i e_{p_i} with r distinct simultaneously varying coordinates p_i. Every output bit, as a multivariate polynomial over ZMod 2 in t_1..t_r, has per-variable degree at most 8 and total degree at most 16, and evaluation agrees with EthLib KeccakBits.round. The bound is exact in each variable: at the zero base state with the single varying coordinate (0,0,0) some output has degree exactly 8. The mechanism is that the linear layer lambda = pi o rho o theta has eleven-bit output supports and the two chi operand supports are disjoint, so no varying coordinate enters both chi operands in round one and the per-variable degree profile is 1, 2, 4, 8 rather than 2, 4, 8, 16; iota constants only shift constant terms. Consumer: a fused four-round Keccak GKR/sumcheck step costs per-variable degree eight (soundness numerator eight per variable) even when many input coordinates vary simultaneously, against sixteen from naive degree doubling.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/four-round-affine-degree-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/four-round-affine-degree-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "kind": "lemma",
+  "limitations": "Scope is four fused rounds over ZMod 2 with distinct varying coordinates; the per-variable bound eight is exact, while total degree at most sixteen is the doubling upper bound whose sharpness over all 1600 inputs is credited #1030 and is not re-proved here (for small r the total degree is strictly below sixteen). It does not construct a full GKR protocol, price prover or verifier costs, or bound fused steps of more than four rounds.",
+  "novelty": "Credited #3405 proves exact univariate degree four for three iota-free rounds on single-coordinate lines, and its limitations state iota is not formalized and multi-coordinate restrictions (where degree eight returns) are not classified. This submission closes exactly those gaps and adds a fourth round: four rounds with iota at any round indices, arbitrary r simultaneously varying coordinates, per-variable degree at most eight (not sixteen) with attainment, total degree at most sixteen, and evaluation agreement with EthLib KeccakBits.round. It is not a corollary of #3405: the multivariate statement needs lambda support disjointness applied per coordinate inside MvPolynomial exponents. Credited #1030 (four-round mask ANF total degree sixteen) concerns total degree over all inputs, not per-variable degree on affine restrictions; credited #3499 (row quotient dimension modulo degree-eight wires) is a helper-budget statement, not a degree profile. Open line-degree piece #4113 is a univariate line statement (generic direction degree sixteen at four rounds), not a per-variable multivariate bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3405",
+      "relationship": "Credited exact univariate degree four of three iota-free Keccak rounds on single-coordinate lines; limitations leave iota unformalized and multi-coordinate restrictions unclassified. This submission adds iota, a fourth round, and arbitrary simultaneously varying coordinates with exact per-variable degree eight."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1030",
+      "relationship": "Credited four-round mask ANF total degree sixteen over all input bits. That is total-degree sharpness in 1600 variables; it does not bound per-variable degree on affine restrictions, which is the quantity classified here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3499",
+      "relationship": "Credited four-round row quotient dimension five modulo degree-eight wires, a helper-budget bound. It neither states nor implies the per-variable degree profile 1,2,4,8 on affine restrictions."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Lambda support analysis: the eleven-bit supports of the two chi operands after lambda = pi o rho o theta are disjoint, so a single varying coordinate cannot enter both operands in round one; per-variable degree therefore starts at one and doubles to 2, 4, 8 over rounds two to four, for any number of simultaneously varying coordinates. Attainment by leading-coefficient Bool tracking through the four rounds at the zero base state.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 is the Policy v7 EthLib revision for the keccak-proving track.",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "relationship": "Defines the EthLib KeccakBits round function (theta/rho/pi/chi/iota) whose fourfold composition on affine restrictions is the subject of the root theorem; evaluation agreement with this round is proved in the theorem.",
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits at the keccak-proving track pin"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Merged on keccak-proving research as credited #3405; its limitations explicitly leave multi-coordinate restrictions and iota open.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3405",
+        "relationship": "Credited three-round single-coordinate degree-four predecessor whose stated limitations this work closes, extended by a fourth round.",
+        "title": "Exact univariate degree four of three iota-free Keccak rounds (credited predecessor)"
+      }
+    ]
+  },
+  "research_direction": "Keccak GKR/sumcheck fused-round degree: exact per-variable degree eight for four rounds on affine restrictions",
+  "schema_version": 3,
+  "title": "Exact per-variable degree eight of four fused Keccak rounds on affine restrictions: arbitrary varying coordinates, iota included"
+}
