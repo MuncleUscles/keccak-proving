@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Transaction encoding and Keccak hash frontier for EthLib: head-byte type recovery, body item, payload gate (formal)",
+  "claim": "Ten universal parts classify EthLib's transaction encoding and its Keccak-256 hash. The transaction hash succeeds exactly with the Keccak-256 digest of the encoded transaction bytes and fails exactly with the encoding error. Every successful encoding has a head byte: at least 0xc0 for a legacy transaction, whose encoding is an RLP list, and exactly the type byte for a typed transaction, with encoding size at least one byte for legacy and at least two for typed. Two transactions with the same encoding have the same type, so the head byte recovers the type. The typed envelope constructor adds exactly one byte and is injective in both the type byte and the payload. The body item of a legacy transaction is its RLP item, and two transactions with the same body item have the same type. The payload decoder reports an unsupported type exactly for type bytes outside 1, 2, 3 and 4. A known encoding determines the hash exactly as its Keccak-256 digest, typed body-item failures propagate the encoding error unchanged, and every transaction type is one of 0 through 4.",
+  "novelty": "Three-gate dedup 2026-12-25: GitHub org:MuncleUscles open+closed+merged PR search theorem name 0 and slug tokens only unrelated entries; transactionHash hits are incidental RPC, txpool and pool-lookup entries, encodeTransaction and bodyItem hits are debug raw-getter and frame body entries, decodePayload hits are gossip payload entries, and typedBytes hits are frame-transaction hash entries. Code search theorem 0, encodeTransaction 0, bodyItem 0, transactionHash only JavaScript and README files, typedBytes only README files. Local credited ledger, candidate-bank INDEX, scoreboard and strategy grep 0. The nearest prior result, closed #4014, classifies a self-defined abstract typed/legacy envelope with rate thresholds; it does not classify EthLib's actual encodeTransaction, transactionHash, bodyItem or decodePayload, their error propagation, or type recovery from an actual encoding or body item. Checked against the credited账本, the bricks index and open+merged PR search.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4014",
+      "relationship": "Closed abstract EIP-2718 typed-transaction envelope frontier over self-defined typed and legacy preimages with sponge rate thresholds. This candidate instead classifies the pinned EthLib functions encodeTransaction, transactionHash, bodyItem and decodePayload: hash success and error iffs, head-byte and body-item type recovery, typedBytes injectivity and the unsupported-type iff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3785",
+      "relationship": "Closed transaction envelope decoding first-failure taxonomy for decodeTransaction. This candidate does not reclassify decoding failures; it only uses the decodePayload unsupported-type gate as one conjunct of the encoding and hash classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2339",
+      "relationship": "Closed debug raw getters classification mentioning encodeTransaction and bodyItem as getters. This candidate proves the encoding head-byte bound, type recovery, hash iffs and body-item type recovery, none of which is a raw-getter statement."
+    }
+  ],
+  "research_direction": "EthLib transaction encoding and Keccak-256 hash: head-byte type recovery, body item, payload gate",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Transactions.Envelope/Types, Hash.Keccak, Rlp.Encode (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-25 all-repo GitHub PR search (open+closed+merged) as in novelty; code search; local candidate-bank/scoreboard grep; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Execution.Transactions.Envelope encodeTransaction, typedBytes, bodyItem, decodePayload and transactionHash, Transactions.Types Transaction.type, and Serialization.Rlp.Encode lengthPrefix and encode. Observed a legacy encoding is the RLP encoding of a list item, whose length prefix head byte is at least 0xc0 in both the short form and the long form below 2^64 (the big-endian length has at most eight bytes), while a typed encoding starts with its type byte 1-4 over a nonempty list payload; hence the head byte recovers the type from any successful encoding and from any body item, since legacy body items are lists and typed body items are byte strings of the encoding. transactionHash is the Keccak-256 of the encoding with the encoding error propagated unchanged, typedBytes is injective with size payload plus one, and decodePayload falls through to unsupportedType exactly outside types 1-4. Formalized in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-transaction-encoding-hash-frontier.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Execution.Transactions.Envelope', 'EthLib.Cryptography.Hash.Keccak', 'EthLib.Serialization.Rlp.Encode', 'EthLib.Execution.Transactions.Types'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext and Quot.sound (verified 2026-12-25 against exact pinned replica of the 43-module transitive closure fetched via GitHub contents at the pin with module headers stripped only, Envelope byte-identical to pinned contents, core Lean only, no Mathlib, empty stderr, pp.all root type 9960B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Formal statement over the pinned EthLib declarations only; it classifies the transaction encoding, hash, body item and payload type gate and does not claim encoding injectivity within a type, decoding round-trips, or sender recovery. Replica compile only at bank time; claim day requires three-gate re-sweep and hosted true-pin recompile."
+}
