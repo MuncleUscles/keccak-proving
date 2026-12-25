@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "ERE history merge and accumulator root frontier for EthLib: difficulty split, part counts, Keccak header root (formal)",
+  "claim": "Ten universal parts classify EthLib's ere history merge gate and pre-Merge accumulator root. checkMerge started after the Merge accepts exactly the block lists whose difficulties are all zero; checkMerge over an appended list accepts exactly when both halves accept, the second started at the offset index with the merged flag raised exactly when the first half contains a zero-difficulty block; and checkMerge from before the Merge accepts exactly the lists with a split point before which every difficulty is nonzero and from which every difficulty is zero. checkPart accepts exactly when a part run is empty or has one record per block. componentTypes has length two plus one for each present optional part, is contained in the eight ere record types, and has no repeated type. ProofType.ofNat? accepts exactly the numbers 0 to 4, each naming the type whose number it is, and every proof type round-trips through its number. preMergeRoot fails with tooManyBlocks carrying the exact count exactly when more than MAX_ERA1_BLOCKS blocks have nonzero difficulty, and appending zero-difficulty blocks never changes the root, which commits to the Keccak-256 hash of each pre-Merge block header. Finally a successfully read DynamicBlockIndex has at least 24 bytes, between two and five components, exact size 24 plus eight bytes per offset, and every offset row has exactly the component count.",
+  "novelty": "Three-gate dedup 2026-12-25: GitHub org:MuncleUscles open+closed+merged PR search theorem name 0, preMergeRoot 0, checkMerge 2 (closed pq-evm-blueprints #1745 ere history classification, open pq-evm-blueprints #5645 archive chains), componentTypes 1 (closed pq-evm #1745), readDynamicIndex 2 (closed pq-evm #4566 dynamic index reads, closed pq-evm #1745); code search theorem 0, checkMerge 0, preMergeRoot 0; local credited ledger/bricks/candidate-bank INDEX/scoreboard/strategy grep 0, open+merged PR search included above. Adjacent closed pq-evm #1745 classifies ere history files on another track and closed pq-evm #4566 shows successful dynamic index reads determine every input byte; neither states the joint keccak-track frontier here: the exact difficulty split characterization of checkMerge with its append law, part-count acceptance, component type length/containment/no-repeat laws, proof type number iff, and the preMergeRoot tooManyBlocks iff with zero-difficulty append invariance of the Keccak header accumulator root.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1745",
+      "relationship": "Closed pq-evm exact classification of EthLib ere history files (other track). This candidate does not reclassify ere file decoding; it states the merge-gate difficulty split and append laws, part-count and component-type laws, proof-type number iff, and preMergeRoot error iff plus zero-difficulty append invariance in one keccak-track statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4566",
+      "relationship": "Closed pq-evm successful ERE dynamic index reads determine every input byte. This candidate only uses the size/component-count/offset-row consequences of a successful readDynamicIndex as one conjunct, not byte determination."
+    }
+  ],
+  "research_direction": "EthLib ere history merge gate and pre-Merge Keccak accumulator root: exact difficulty split, part counts, component types, proof types",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Execution.History.Ere/Era1, Cryptography.Hash.Keccak (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-25 all-repo GitHub PR search (open+closed+merged) as in novelty; code search; local candidate-bank/scoreboard grep; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Execution.History.Ere checkMerge/checkPart/componentTypes/ProofType/preMergeRoot/readDynamicIndex and Era1 MAX_ERA1_BLOCKS/headerRecordsRoot. Observed checkMerge is a two-state scan whose merged flag flips exactly at the first zero difficulty, so acceptance from before the Merge is exactly a nonzero prefix followed by a zero suffix, acceptance after the Merge is exactly all-zero, and the scan composes over appends with the flag raised by any zero in the first half; checkPart accepts exactly empty or full part runs; componentTypes adds one type per present optional part inside the eight ere types with distinct values; ProofType numbers are exactly 0 to 4; preMergeRoot filters to nonzero-difficulty blocks, hashes each header with Keccak-256, and errors tooManyBlocks with the filtered count exactly past MAX_ERA1_BLOCKS, so zero-difficulty suffixes are invisible to the root; a successful DynamicBlockIndex read forces the 24-byte frame, two to five components and exact offset table shape. Formalized in core Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-ere-history-merge-root-frontier.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Execution.History.Ere', 'EthLib.Cryptography.Hash.Keccak'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext, Classical.choice and Quot.sound (verified 2026-12-25 against exact pinned replica of the 46-module transitive closure of Execution.History.Ere and Hash.Keccak fetched via GitHub contents at the pin with module headers stripped only, core Lean only, no Mathlib, empty stderr, pp.all root type 13327B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Formal statement over the pinned EthLib declarations only; it classifies the merge gate, part counts, component types, proof types and the pre-Merge root error/invariance laws and does not claim ere file decoding correctness or SSZ root computation. Replica compile only at bank time; claim day requires three-gate re-sweep and hosted true-pin recompile. Canonical pp.all root type 13327B and source 11040B are both low."
+}
