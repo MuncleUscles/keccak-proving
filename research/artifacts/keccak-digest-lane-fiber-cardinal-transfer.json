@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Lanes",
+    "Mathlib.SetTheory.Cardinal.Basic"
+  ],
+  "source": "namespace Contribution\n\n/-- Keccak-256 digest-lane fiber transfer at fixed message length:\nfor every four-lane digest value `d` and every length `n`, the\nlength-`n` messages whose lane-form digest\n`EthLib.Cryptography.Hash.Keccak.keccak256ToLanes` equals `d` are in\nexact bijection with the length-`n` messages whose byte-form digest\n`EthLib.Cryptography.Hash.Keccak.keccak256` equals the byte\nserialization `d.bytes` of those lanes, so the two bounded preimage\nfibers have the same cardinal.  Circuit and GKR witness tables carry\nthe digest as four lanes while sponge query, collision and preimage\ncounting is stated over byte digests at a fixed message length; this\ntransfer lets bounded fiber counts proved for one representation be\nconsumed verbatim for the other, with no message lost or\ndouble-counted in either direction. -/\ntheorem result : ∀ (d : EthLib.Cryptography.Hash.Keccak.Lanes4) (n : Nat),\n    Cardinal.mk {msg : ByteArray // msg.size = n ∧\n        EthLib.Cryptography.Hash.Keccak.keccak256ToLanes msg = d}\n      = Cardinal.mk {msg : ByteArray // msg.size = n ∧\n        EthLib.Cryptography.Hash.Keccak.keccak256 msg = d.bytes} := by\n  intro d n\n  apply Cardinal.mk_congr\n  refine Equiv.subtypeEquivRight fun msg => ?_\n  constructor\n  · rintro ⟨hsize, h⟩\n    refine ⟨hsize, ?_⟩\n    rw [← EthLib.Cryptography.Hash.Keccak.bytes_keccak256ToLanes msg, h]\n  · rintro ⟨hsize, h⟩\n    refine ⟨hsize, ?_⟩\n    apply EthLib.Cryptography.Hash.Keccak.Lanes4.bytes_injective\n    rw [EthLib.Cryptography.Hash.Keccak.bytes_keccak256ToLanes msg, h]\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
