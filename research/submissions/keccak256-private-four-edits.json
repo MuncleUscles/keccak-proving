@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "construction",
+  "title": "A shared 139,256,786-AND circuit for 4,096 full Keccak-256 digests with four private edits",
+  "claim": "Take a private 96-byte template followed by four private arrays of eight bytes each. A request (i,j,k,l) copies the corresponding array entries to byte offsets 8,88,48,0 respectively. For any public subset D of the 8 × 8 × 8 × 8 requests, Four.result constructs one chronological binary multiplicative circuit whose outputs include the complete 32-byte EthLib Keccak-256 digest of every requested message, for every assignment of the 128 private bytes. With q = |D|, it uses at most min(36,992 q, 844,754 + 33,792 q) products over ZMod 2. XOR, constants, public wiring and fanout are free. The complete grid costs at most 139,256,786 ANDs. The shared schedule spends 844,754 products in the first two rounds across the grid and finishes the other 22 rounds for each selected digest. This includes padding and all 24 rounds.",
+  "novelty": "The two-axis forest of #4595 transfers products along paths. Here a cell can depend on several incomparable subsets of four indices. Each factor has an XOR decomposition by public coordinate labels. Linear operations preserve labels and multiplication takes unions. Projecting a job sets all indices outside one label to zero. The proof recursively combines projections so that each previously covered term is retained and each new term is reconstructed. This yields a public donor list before seeing any private values. Every donor reads a paid product. Packed lane masks count products by the set of nonzero index positions, with one choice at an anchored coordinate and seven at a nonzero coordinate. The kernel checks the mask propagation, the byte population table and the exact first-two-round count. The theorem takes no schedule certificates as inputs.",
+  "limitations": "The offsets, lengths, indices and requested subset are public. Each of the four arrays is private and arbitrary, including repeated values. This is a one-block batch construction. It does not bound wall time, EVM gas, XOR counts or an unrestricted optimum. For partial grids the shared branch still prepares both early rounds for the whole grid. The alternative branch avoids this fixed overhead for small batches. Comparing specific earlier schedules is separate from the stated circuit theorem.",
+  "research_direction": "Reducing AND gates in full Ethereum Keccak-256 circuits for batches of private byte edits.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4595",
+        "title": "Sharing early products along a forest of requested pairs in a full Keccak-256 circuit",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #4595 opened on 2026-12-26.",
+        "relationship": "The two-axis request forest uses a public graph and rectangle identities. This extension tracks all subsets of four independent indices and composes projections to recover early products. The packed lane and continuation helpers are adapted locally."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+        "title": "One EthLib Keccak-256 circuit for variable-length batches with shared prefixes and masked sibling blocks",
+        "authors": [
+          "JoshMelton"
+        ],
+        "priority_evidence": "Public PR #2571 opened on 2026-12-19.",
+        "relationship": "Supplies the competing affine batch bound for sparse sets and the lemmas that append complete rounds while preserving all existing wires."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+        "title": "EthLib Keccak-256 at every byte length: 38,400 B minus 1,408 ANDs with a short-input refinement",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "priority_evidence": "Public PR #784 opened on 2026-12-13.",
+        "relationship": "Supplies the chronological AND circuit model and the truncated final state sufficient for the full 32-byte output through #2571."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/428",
+        "title": "Kernel-checked joint Keccak256 for two variable final bytes (72,619 ANDs)",
+        "authors": [
+          "mieayam9"
+        ],
+        "priority_evidence": "Public PR #428 opened on 2026-12-09.",
+        "relationship": "Shares unchanged products for a pair of private final-byte variants. Here products can vary with multiple independent edits and still be recovered from earlier products by XOR."
+      }
+    ],
+    "discovery_basis": "Extended the private-edit request forest in #4595 by decomposing each early product into functions of public coordinate subsets. Checked the new public schedules against an executable implementation, then proved a direct construction for all four-coordinate requests."
+  },
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4595",
+      "relationship": "The two-axis request forest uses a public graph and rectangle identities. This extension tracks all subsets of four independent indices and composes projections to recover early products. The packed lane and continuation helpers are adapted locally."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2571",
+      "relationship": "Supplies the competing affine batch bound for sparse sets and the lemmas that append complete rounds while preserving all existing wires."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/784",
+      "relationship": "Supplies the chronological AND circuit model and the truncated final state sufficient for the full 32-byte output through #2571."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/428",
+      "relationship": "Shares unchanged products for a pair of private final-byte variants. Here products can vary with multiple independent edits and still be recovered from earlier products by XOR."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/194",
+      "relationship": "Shares work by enumerating a public suffix. Here the replacement bytes themselves are private. The projection identities hold pointwise for arbitrary values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/229",
+      "relationship": "Batches hashes with public storage slots. Here varying positions read four independent private arrays rather than public constants."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3910",
+      "relationship": "Studies rectangle parity within one state. The projection labels here describe how a product varies across distinct full digest jobs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/542",
+      "relationship": "For one public suffix, #542 interpolates early products from per-wire tag supports. Here public coordinates select arbitrary private array entries. XOR reconstruction uses projections onto subsets of the four coordinates and their intersections."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-private-four-edits.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-private-four-edits.json --lean with the pinned Keccak Proving v7 toolchain and dependencies. Specialize Four.result to the complete 8^4 grid. Four.total computes the joint early cost. For 4096 jobs, 844754 + 4096 * 33792 = 139256786. The index sets and all four offsets are explicit in the statement."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2571-01d24d158803-19f0b7281aa6",
+      "use": "Apply SharedSponge.result to the affine byte-gather encodings on the lower-cost sparse branch. Use retainRound and retainTail on the second branch after scheduling the two shared layers.",
+      "importance": "This supplies the first term of the minimum and preserves earlier products and completed digest outputs as later jobs finish."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex developed the four-axis projection method, the chronological schedule, the packed gate count, the byte-level proof, and the executable checks. The earlier request forest #4595 supplied supporting code. The proof directly uses #2571 and transitively #784."
+  }
+}
