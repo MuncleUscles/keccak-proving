@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak absorbBlocks split frontier: block checkpoint composition and rate read-window, lane 16 sharp (formal)",
+  "claim": "Contribution.result over pinned EthLib Keccak Internal.absorbBlocks/absorbBlock, keccakF and RATE_256=136: for every lawful monad, permutation computation f, rate, lane reader and block counts a b, absorbBlocks f rate read (a+b) start S equals absorbBlocks f rate read a start S followed by absorbBlocks f rate read b (start+a*rate), so a sponge proof or checkpoint splits at any whole-block boundary with no seam block and no repeated permutation; at rate 136 the result depends only on reader values below start+n*136, exactly the n rate blocks; the Keccak-256 block count len/136+1 splits as len/136 whole blocks plus the final block at offset (len/136)*136; sharpness: the lane read at offset 128, the last rate lane, is exactly absorbed lane 16.",
+  "novelty": "Live dedup 2026-12-26 in keccak-proving: 'absorbBlocks split composition' 0 hits, 'absorbBlocks permutation count order' 0 hits; 0 hits earn no novelty credit. Formula delta vs nearest prior: permutation-call frontier #2882 counts blockCount calls and checkpoint boundary #3673 prices whole-rate-block resume, batch fork #4479 shares a prefix across branches, absorbBlock fiber #510 counts min(25,rate/8) lanes read; none states the general split equation absorbBlocks (a+b) = absorbBlocks a >>= absorbBlocks b at offset start+a*rate for every lawful monad and rate, nor the exact read window p<start+n*136 at RATE_256 with lane-16 sharpness at offset 128. The split offset formula is the checkpoint arithmetic a GKR/sumcheck layer decomposition or shared-prefix prover must use; a wrong offset re-reads or skips a rate block.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2882",
+      "relationship": "Closed unmerged spongeAbsorb permutation-call count blockCount; counts calls, no absorbBlocks split equation or read window."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3673",
+      "relationship": "Closed unmerged checkpoint-resume whole-rate-block boundary; resume condition, no general monad split at offset start+a*rate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4479",
+      "relationship": "Closed unmerged shared-prefix checkpoint batch fork; branch sharing, no split/read-window frontier for absorbBlocks itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/510",
+      "relationship": "Closed unmerged absorbBlock fiber min(25,rate/8) lanes read; one-block fiber, no multi-block composition or n-block read window."
+    }
+  ],
+  "research_direction": "Keccak sponge/GKR layer decomposition: absorbBlocks checkpoint split and rate read-window exact frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202 SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative sponge Algorithm 8 step 6 absorbing loop and Keccak-256 rate 1088 bits, whose block decomposition and read window are formalized for pinned absorbBlocks.",
+        "priority_evidence": "FIPS 202 published 2015; pinned EthLib Keccak.lean cites Algorithm 8 step 6 for absorbBlocks."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak at pinned commit 212d502f",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Pinned subject declarations Internal.absorbBlocks/absorbBlock, keccakF, RATE_256 imported by the bundle; no theorem text reused.",
+        "priority_evidence": "keccak-proving Policy v7 pins EthLib 212d502f4cdecf59985e427a7c31e5a623be5416, verified live 2026-12-26."
+      }
+    ],
+    "discovery_basis": "Scouted keccak-proving empty slot 2026-12-26 after 258 prior slugs; chi fixed-point occupied open #394, Hasher256 digest defect #514 merit-rejected same frontier, rounds composition #4413/#1113 merit-rejected. absorbBlocks split searches returned 0 hits. absorbBlocks is the pinned Algorithm 8 step 6 loop used by spongeAbsorb and Hasher256.absorb; its split equation and exact reader window are the checkpoint arithmetic for layer-decomposed Keccak proving, formalized by induction on block count with lawful-monad bind associativity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-absorbblocks-split-read-window-exact-frontier.json",
+    "reproduce": "Artifact bundle version 2, imports [EthLib.Cryptography.Hash.Keccak], dependencies [], theorem Contribution.result. Compile with pinned Lean 4.36.0 against EthLib@212d502f oleans: passes --trust=0 -DwarningAsError=true, axioms [propext, Quot.sound], no sorry/native_decide/bv_decide, zero self-defs in statement. Definitive check is hosted Lean after signed claim."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD026558CEE0e60137D5873868df8f0bdA1D3F2b4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "PR author account: ridhitaakhtee-collab. Own work: Lean formalization of absorbBlocks split composition for every lawful monad, exact rate-136 reader window, Keccak-256 final-block checkpoint split, and lane-16 sharpness. Neighbouring records cited, not imported. Assisted by an AI agent under the account owner's direction."
+  },
+  "limitations": "Composition/read-window law for the pinned absorbBlocks loop only: no AND-gate bound, RMFE width, GKR soundness, permutation-call count or digest-value claim; split needs LawfulMonad (Id and query monads in use are lawful, spongeAbsorb itself only assumes Monad). Reader window is stated at RATE_256=136; general-rate window follows the same lane argument but is not claimed. A jury may price this as checkpoint infrastructure beside the track circuit-bound objective."
+}
