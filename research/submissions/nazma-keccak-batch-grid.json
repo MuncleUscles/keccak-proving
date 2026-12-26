@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact width and depth for mixed-length EthLib Keccak-256 round grids with single-use neighbor links",
+  "claim": "For any batch of byte strings, Lean proves exactly which digest vectors a rectangular grid of EthLib Keccak rounds can realize. Give each message 24 rounds per padded block. A width W, depth T grid exists exactly when each chain fits in T layers, total rounds fit in W times T cells, and every claimed digest equals EthLib keccak256. The same vectors are achievable using a fixed layout in which consecutive states either stay in the next layer of the same slot or cross left to an adjacent slot. Each link carries at most one state over the entire computation. Every occupied cell checks the actual EthLib round with the correct round constant. Block injection, final pad10*1 including the shared padding byte, and squeezing are part of the proof.",
+  "novelty": "McNaughton's scheduling bound is classical. The contribution is an exact characterization of the local Keccak witness equations under that layout, including arbitrary intermediate grid values and a proof of single-use neighbor routing. The cut may occur inside a permutation. With three one-block messages and two slots, one state crosses after round 12. The grid needs 36 layers and 72 allocated cells. Requiring each permutation to stay intact needs 48 layers and 96 allocated cells. The number of active rounds stays 72.",
+  "prior_art": [
+    {
+      "reference": "https://ideas.repec.org/a/inm/ormnsc/v6y1959i1p1-12.html",
+      "relationship": "McNaughton's wrap-around rule supplies the scheduling construction and load bounds. The proof instantiates jobs as full chains of Keccak rounds and checks the state held across each cut."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "The imported round, block reader, padding operations, native permutation and byte digest define the semantics. The proof relates a one-round recurrence to the native eight-round chunks and tail-recursive absorption loop."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1201",
+      "relationship": "This proposal schedules independent permutations on stages dedicated to round numbers. The present grid has interchangeable round cells and handles dependent padded blocks within each message."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/223",
+      "relationship": "The gather and scatter theorem treats a batch of independent full permutations. The grid allows different round indices in a single layer and transfers a partial permutation state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3228",
+      "relationship": "The mixed-length sumcheck theorem studies soundness at a common block height. The grid theorem characterizes deterministic trace feasibility for a prescribed width and depth."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+      "relationship": "Prefix caching reduces the count of distinct absorptions. The grid keeps repeated messages separate and minimizes depth at fixed width without sharing prefixes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4576",
+      "relationship": "My earlier theorem studies replay from retained checkpoints on a single permutation. Here every round occurs once per chain and the question is simultaneous placement and correctness across multiple digests."
+    }
+  ],
+  "research_direction": "Keccak-256 witness layout and exact depth for a width-constrained array of full Keccak-f[1600] round cells.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://ideas.repec.org/a/inm/ormnsc/v6y1959i1p1-12.html",
+        "title": "Scheduling with Deadlines and Loss Functions",
+        "authors": ["Robert McNaughton"],
+        "relationship": "The placement uses the classical preemptive scheduling construction. I adapted it to ordered stateful Keccak rounds and proved end-to-end digest equivalence in Lean.",
+        "priority_evidence": "Management Science 6(1), 1959, pages 1-12. The wrap-around rule and its upper bound on preemptions are also described at https://people.csail.mit.edu/karger/Papers/scheduling.pdf."
+      }
+    ],
+    "discovery_basis": "Searched the Keccak archive and repository PRs for pipeline, round scheduling, SIMD batches, mixed lengths, wrap-around and preemption. Compared closest scheduling, caching and verification results. The contribution is the joint Lean theorem for exact digest vectors, physical grid capacity and local state handoffs. The search cannot exclude unpublished or differently indexed results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/nazma-keccak-batch-grid.json",
+    "reproduce": "Run pnp check research/submissions/nazma-keccak-batch-grid.json --lean with the pinned Keccak Optimization Policy v7 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4031a9a45aB4759e6A4Ce80A754c77A658bDd532",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {"harness": "Codex"},
+    "contributions": "Nazma Akter (nazma87786) with Codex assistance in prior-work review, selecting the round grid model, writing the Lean proof and running local checks."
+  },
+  "limitations": "Each occupied cell applies one full EthLib round with a public round index. Message lengths and routes are public. Each chain advances at most once per layer. A link can hold a state until its consumer runs. Unused cells are unconstrained. The depth bound applies to this grid model. It excludes prefix reuse, recomputation, wiring and storage cost, unrestricted XOR-AND circuits, cryptographic soundness, compiled hardware and elapsed time."
+}
