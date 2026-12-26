@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact invariant and truncation frontier of EthLib Hasher256 sponge state (formal)",
+  "claim": "Contribution.result proves in Lean 4.36.0, anchored to pinned EthLib (212d502f) EthLib.Cryptography.Hash.Keccak Hasher256.absorb, Hasher256.digest, RATE_256, padding and Internal.laneAt, the exact invariant and truncation frontier of the incremental Keccak-256 sponge hasher, for arbitrary hasher values with no validity hypothesis. (1) Empty-absorb dichotomy: h.absorb ByteArray.empty = h if and only if h.pending.size < RATE_256, so the pending-length invariant is exactly the fixed-point condition of absorbing nothing; a hasher violating it is changed by an empty absorb, its pending collapsing to pending.size mod RATE_256. (2) Absorb normalizes: for every hasher h and data, (h.absorb data).pending.size < RATE_256 and absorbing empty afterwards is the identity, so one absorb of any data, through however many whole-block Keccak-f calls, restores the invariant. (3) Digest dependence window: for a fixed state S, Hasher256.digest of pending p and of pending q agree whenever the padded last blocks p ++ padding RATE_256 p.size and q ++ padding RATE_256 q.size agree on the 17 rate lanes laneAt (8*i), i < 17: the digest reads no other pending byte. (4) Digest truncation: if RATE_256 <= p.size then Hasher256.digest of pending p equals the digest of pending p.extract 0 RATE_256: an over-long pending is silently truncated to its first rate block and its pad10*1 padding never reaches the final permutation, so the pending invariant is load-bearing for digest correctness, not merely a size convention.",
+  "novelty": "Exact invariant/truncation frontier of pinned EthLib Hasher256 in one anchored statement (duplicate check 2026-12-27: canonical credited 955 submission slugs contain no common-suffix, suffix-persistence, hasher-digest or pending-truncation slug and no hasher slug at all; local bricks titles contain no hasher result; repo code search for Hasher256.digest, hasher-digest, digest_truncation and pending_truncation all 0; open+closed PR title searches for Hasher256 digest pending truncation, hasher digest dependence window and Hasher256 absorb digest arbitrary state all 0). Nearest prior work is distinguished in prior_art: the pinned EthLib hasher correctness theorems, which assume hashers reached from empty and prove digest equals keccak256, and the credited streaming hasher result; neither states the empty-absorb fixed-point dichotomy, the digest dependence window, or truncation of an over-long pending.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Hasher.lean",
+      "relationship": "Pinned EthLib proves size_pending_absorb, size_pending_lt for hashers reached from empty, absorb_absorb and digest_absorb_empty/digest_absorb_absorb: a hasher built from empty digests to keccak256 of the absorbed message. Those results assume the reachable invariant; here arbitrary hasher values are classified exactly: empty absorb is the identity iff pending.size < RATE_256, one absorb always normalizes, and digest of an over-long pending truncates to the first rate block with padding unread."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned EthLib defines Hasher256, absorb (whole blocks through Internal.absorbBlocks with keccakF, remainder pending) and digest (pending plus pad10*1 padding absorbed as one last block, then squeeze256). This result adds the exact invariant dichotomy, normalization, digest dependence window and truncation laws for those pinned declarations."
+    }
+  ],
+  "research_direction": "Keccak-256 incremental sponge hasher: exact pending invariant, normalization and digest truncation frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard (sponge construction, section 4, Algorithm 8; pad10*1, section 5.1)",
+        "relationship": "Algorithm 8 absorbs each padded rate block by XOR into the rate part of the state before the permutation; an incremental hasher keeps whole blocks absorbed and fewer than rate bytes pending. The exact frontier proved here is for that pending invariant in pinned EthLib Hasher256, including what digest does when the invariant is violated.",
+        "priority_evidence": "Specification defines the sponge absorbing phase only; no incremental hasher invariant dichotomy, normalization or over-long pending truncation statement.",
+        "authors": [
+          "NIST"
+        ]
+      }
+    ],
+    "discovery_basis": "Duplicate check 2026-12-27: canonical credited 955 slugs (no hasher/common-suffix/pending-truncation slug), bricks titles no hasher hit, repo code search Hasher256.digest/hasher-digest/digest_truncation/pending_truncation 0, PR title searches for Hasher256 digest pending truncation and dependence window 0; a common-suffix difference-persistence candidate was set aside after closed PR #2563 was found to cover state-injective absorption and single-byte separation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-hasher256-invariant-truncation-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-hasher256-invariant-truncation-exact-frontier.json --lean. Imports EthLib.Cryptography.Hash.Keccak, EthLib.Cryptography.Hash.Keccak.State, EthLib.Cryptography.Proofs.Hash.Keccak.State, EthLib.Cryptography.Proofs.Hash.Keccak.Basic, EthLib.Base.Proofs.Bytes, Mathlib.Tactic.IntervalCases (pinned EthLib 212d502f Hasher256.absorb/digest, RATE_256, padding, Internal.laneAt). Locally verified lean --trust=0 exit 0 with imports prepended; axioms [propext, Classical.choice, Quot.sound]; no sorry/native_decide/bv_decide; namespace Contribution closed with end."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E7A105ECFF46912E9f2eDB947c0d16fDe86C54F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the Hasher256 invariant/truncation target after the duplicate check set aside common-suffix difference persistence (closed PR #2563 covers state-injective absorption), proved the empty-absorb fixed-point dichotomy, absorb normalization, digest dependence window and over-long pending truncation, and locally verified the Lean proof anchored to pinned EthLib Hasher256.absorb/digest."
+  },
+  "limitations": "Hasher state semantics only: no statement about digest collisions, preimage resistance, difference propagation through Keccak-f rounds, chi AND cost or squeeze output beyond the dependence window; the truncation law describes digest of a hasher violating the pending invariant, which reachable hashers never do after an absorb."
+}
