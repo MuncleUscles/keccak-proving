@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.Ring",
+    "EthLib.Cryptography.Proofs.Models.KeccakBits"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n\nopen EthLib.Cryptography.Models.KeccakBits\n\nnamespace KecStateBitExactPeriod0907\ntheorem result : ∀ d : Nat,\n    (∀ (a : State) (i : Nat), stateBit a (i + d) = stateBit a i) ↔ 1600 ∣ d := by\n  have hper : ∀ (a : State) (i : Nat), stateBit a (i + 1600) = stateBit a i := by\n    intro a i\n    unfold stateBit\n    have hx : xy (((i + 1600) / 64) % 5) = xy ((i / 64) % 5) := by\n      apply Fin.ext; simp only [xy]; omega\n    have hy : xy (((i + 1600) / 64) / 5) = xy ((i / 64) / 5) := by\n      apply Fin.ext; simp only [xy]; omega\n    have hz : zcoord (i + 1600) = zcoord i := by\n      apply Fin.ext; simp only [zcoord]; omega\n    rw [hx, hy, hz]\n  intro d\n  constructor\n  · intro hd\n    by_contra hdvd\n    have hmod : d % 1600 ≠ 0 := by\n      intro hm; exact hdvd (Nat.dvd_of_mod_eq_zero hm)\n    set a : State := fun x y z =>\n      decide (x = xy ((d / 64) % 5) ∧ y = xy ((d / 64) / 5) ∧ z = zcoord d) with ha\n    have h := hd a 0\n    simp only [Nat.zero_add] at h\n    have hdtrue : stateBit a d = true := by\n      unfold stateBit; simp [ha]\n    rw [hdtrue] at h\n    unfold stateBit at h\n    simp only [Nat.zero_div, Nat.zero_mod] at h\n    have hcoords : xy 0 = xy ((d / 64) % 5) ∧ xy 0 = xy ((d / 64) / 5) ∧\n        zcoord 0 = zcoord d := by\n      by_contra hne\n      simp [ha, hne] at h\n    obtain ⟨hx, hy, hz⟩ := hcoords\n    have e1 : ((d / 64) % 5) % 5 = 0 := by\n      have := congrArg Fin.val hx; simpa [xy] using this.symm\n    have e2 : ((d / 64) / 5) % 5 = 0 := by\n      have := congrArg Fin.val hy; simpa [xy] using this.symm\n    have e3 : d % 64 = 0 := by\n      have := congrArg Fin.val hz; simpa [zcoord] using this.symm\n    exact hmod (by omega)\n  · rintro ⟨m, rfl⟩ a i\n    induction m generalizing i with\n    | zero => simp\n    | succ m ih =>\n      have e : i + 1600 * (m + 1) = (i + 1600) + 1600 * m := by ring\n      rw [e, ih, hper]\nend KecStateBitExactPeriod0907\n",
+  "theorem": "KecStateBitExactPeriod0907.result",
+  "dependencies": []
+}
