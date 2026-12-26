@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One Keccak-256 circuit for all order-preserving byte deletions with a private keep mask",
+  "claim": "For N = 2^d input bytes with N independent keep bits, one straight-line circuit returns all 32 bytes of pinned EthLib keccak256 on exactly the marked bytes in input order. Put L = floor(N / 136). The proved construction uses L + 1 full EthLib keccakF calls and 8N + 9 floor(N / 2) d + 256L additional one-bit ANDs. The two resources are separate. Each permutation input uses fixed-position XOR absorption and padding. No length, rank or routing advice is supplied. KeccakFilter.filteredHash quantifies over one plan for the entire input domain. Its proof includes executable digest equivalence and a chronological wire derivation. It covers zero kept bytes, arbitrary discarded payloads, embedded zeros, the shared 0x81 byte and exact rate multiples.",
+  "novelty": "A private mask can move every retained byte. A prefix or contiguous slice does not express this selection on the original register. The circuit splits adjacent pairs by parity of the earlier keep count. The control for exchanging two nine-bit records is that parity XOR the complement of the first keep bit. One product per bit supplies both destinations. Recursing on the even and odd ranks yields a unary occupancy stream and a zero-extended payload. Differences of occupancy wires put both pad10*1 bits directly into the EthLib absorption states and drive the digest selectors. There is no separate binary population count or comparison circuit. At N = 512 this costs 25,600 external ANDs and four permutations. For comparison, a direct triangular adjacent stable partition with one AND for the comparison and nine for each swap, followed by the same masking and digest stages, budgets 1,313,024 external ANDs and four permutations. This comparison is illustrative. The Lean theorem certifies the new construction.",
+  "prior_art": [
+    {
+      "reference": "https://cypherpunks.ca/~iang/pubs/oblivshuffle-ccs22.pdf",
+      "relationship": "ORCompact gives order-preserving oblivious compaction with recursive offsets. This proof uses an adjacent-pair parity split and fixed interleaving and consumes the output flags inside the Keccak circuit. No priority claim for stable compaction or its asymptotic complexity."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "The permutation, absorption, padding-bit injection and digest functions give the semantics for the construction and its independent byte-string specification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3284",
+      "relationship": "A private prefix length determines the endpoint in this earlier circuit. Here an arbitrary mask determines both the payload and the endpoint. The same principle of selecting a 256-bit digest is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3544",
+      "relationship": "The window circuit uses shared address selection for contiguous slices. This circuit compacts disjoint retained positions without a supplied start or length."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4536",
+      "relationship": "The joint padding bound treats a length code and prefixes. The occupancy flags here are outputs of the routing network and costed together with its payload."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4608",
+      "relationship": "The four-edit construction replaces bytes at public positions in a fixed-length template. Deletion changes the ranks of subsequent bytes and can change the number of absorbed blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4576",
+      "relationship": "My earlier result counts replay for ordered witness reads. No replay or checkpoint argument is used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4606",
+      "relationship": "My earlier grid theorem schedules public-length messages. This circuit keeps the shape fixed while the private selection changes."
+    }
+  ],
+  "research_direction": "XOR-AND cost of private byte selection, pad10*1 absorption and digest selection for multi-block EthLib Keccak-256.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://cypherpunks.ca/~iang/pubs/oblivshuffle-ccs22.pdf",
+        "title": "Fast Fully Oblivious Compaction and Shuffling",
+        "authors": ["Sajin Sasy", "Aaron Johnson", "Ian Goldberg"],
+        "relationship": "This is prior work on tight order-preserving compaction. The new Lean proof derives explicit bit products for parity-based splitting and connects them to Keccak block and digest selection.",
+        "priority_evidence": "The authors' CCS 2022 paper describes ORCompact and the offset-based recursive algorithm in Section 3."
+      }
+    ],
+    "discovery_basis": "Compared the track archive and repository searches for private lengths, windows, compaction, subsequences, masks and edits. Checked external oblivious compaction literature. No matching proof of this combined mask-to-EthLib circuit and gate budget surfaced. Search coverage and indexing are incomplete. The construction uses no prior submission as a Lean dependency."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/nazma-keccak-filter.json",
+    "reproduce": "Run pnp check research/submissions/nazma-keccak-filter.json --lean with the pinned Keccak Optimization Policy v7 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4031a9a45aB4759e6A4Ce80A754c77A658bDd532",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {"harness": "Codex"},
+    "contributions": "Nazma Akter (nazma87786) with Codex assistance in prior-work review, circuit design, Lean formalization and local verification."
+  },
+  "limitations": "The budget is an upper bound for a mixed circuit model. XOR, complements, fixed wiring and fanout are free. Each full 24-round EthLib permutation is charged as one call. The theorem does not expand those calls into Boolean gates or claim an improvement inside the permutation. Public capacity is a power of two. Private describes input wires only. No optimality, side-channel protection, zero-knowledge protocol, security bound, compiled implementation or runtime result is claimed."
+}
