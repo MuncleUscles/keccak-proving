@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi row parity checksum catches the all-ones fault always, every other nonzero fault escapes on exactly half the inputs",
+  "claim": "For one Keccak chi row (the five-lane row of EthLib Keccak.chi, lanes a20..a24, whose lane equations are embedded in the same existential), let Par be the parity (xor of the five output bits) and consider an input fault a added to the row input x before chi. First the output parity has the exact closed form Par(chi(x)) = sum_i x_i*x_{i+1} over GF(2): the linear terms cancel in pairs and only the cyclic adjacent-product quadratic form remains. The fault-detection frontier of this single parity checksum bit is then exact: for every nonzero fault a, either a is the all-ones fault and Par(chi(x+a)) differs from Par(chi(x)) for every input x, so the checksum always catches it, or a is not all-ones and the checksum is unchanged for exactly 16 of the 32 row inputs, so the fault escapes detection on exactly half the inputs. Equivalently, a fault is caught on every input if and only if it is the all-ones fault; no other nonzero fault is ever caught with probability above one half under uniform row inputs, and none is caught with probability below one half either. The mechanism is that the parity derivative is the affine form lin_a(x)+quad(a) with lin_a(x)=sum_i (x_i*a_{i+1}+a_i*x_{i+1}); lin_a is the zero form exactly for constant a, and for nonconstant a some coordinate direction flips lin_a, pairing the 32 inputs into detected/undetected pairs. Downstream use: concurrent error detection for Keccak-f hardware or masked/fault-hardened implementations that protect each chi row with one parity bit gets an exact guarantee and an exact limit: complement (all-ones) row faults are always caught, but every other row fault needs additional checksum bits, since one parity bit provably misses it on half the inputs; with a parity bit per row over the 320 rows, a fault containing an all-ones row is always caught in that row, while a fault with t active non-all-ones rows escapes all row parities on exactly a 2^{-t} fraction of uniform inputs by the row dichotomy.",
+  "novelty": "New exact fault-detection frontier for the parity checksum of one Keccak chi row: output parity equals the cyclic adjacent-product form sum_i x_i*x_{i+1}, the all-ones input fault is caught on every input, and every other nonzero fault escapes on exactly 16 of 32 inputs, with the always-caught iff characterization. This is not complement-symmetry defect classification (how complementing the state propagates through chi and the step mappings, not checksum detection counts over all faults), not linear structures of masked chi components (constancy of derivatives of mask-selected component parities, not the undetected-input count of the full row parity checksum for every fault), not sensitivity/certificate complexity of chi components, and not Hamming-weight or transparency leakage spectra. No parity-checksum fault-detection result for chi was found in the three-gate search (bricks and PR searches for parity checksum fault, fault detection parity and undetectable fault all matched zero).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3792",
+      "relationship": "Complementing a Keccak state breaks exactly at chi, with neighbour-xor defect. Here the object is a parity checksum over one chi row and the exact detected/undetected input count for every nonzero input fault, not propagation of a complemented state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1558",
+      "relationship": "Linear-structure frontier of Keccak chi: derivative constancy counts for masked components. Here only the full row parity checksum is used, but the conclusion is the exact escape count 16 of 32 for every non-all-ones fault and always-detection exactly for the all-ones fault."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4505",
+      "relationship": "Own prior submission: one chi row evaluation AND-channel packing capacity two under affine preprocessing, checker-limit invalid terminal 2026-12-26T09:22:19Z with merit unjudged, closed without re-claim and the family blacklisted. Here the quantity is parity-checksum fault detection, a different mechanism (parity derivative affine form and input pairing)."
+    }
+  ],
+  "research_direction": "Exact parity-checksum fault-detection frontier of one Keccak chi row: all-ones fault always caught, others escape on half the inputs.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3792",
+        "title": "Complementing a Keccak state breaks exactly at chi: defect is neighbour xor, zero only if row-constant",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Complement fault propagation through chi; extended here to the exact parity-checksum detection count for every nonzero row fault.",
+        "priority_evidence": "Prior track submission predating this submission."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-26: pnp bricks live queries (877 indexed) for parity checksum fault chi, fault detection chi parity, undetectable fault keccak and symbol ChiParity.frontier all matched 0; GitHub PR searches: parity checksum fault chi 0, fault detection keccak chi parity undetectable 0, differential fault analysis chi keccak row 0; nearest axes distinguished: complement symmetry #3792/#4328, linear structures #1558, sensitivity/certificate, transparency/Hamming-weight leakage, masking/threshold implementation and pi-rho commutation #4365/#4324/#4052 (the initially prepared pi-rho candidate was abandoned as occupied). Own open keccak PRs before closing #4505 (checker-limit invalid terminal decided 2026-12-26T09:22:19Z, merit unjudged, family blacklisted): 2 (#4505 + #2063 fallback not claimed). Cap: credited6, decided about 31, limit=min(50,2+round(36/31))=3, open2, headroom1; after closing #4505 open1, headroom2."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-row-parity-checksum-fault-detection-exact.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak, Mathlib.Algebra.Field.ZMod, Mathlib.Data.Fintype.Card, Mathlib.Algebra.BigOperators.Fin, Mathlib.Tactic.Ring], lean --trust=0; axioms propext, Classical.choice, Quot.sound only. The parity identity and derivative formula are sum manipulations over the five row coordinates; the escape count 16 is an explicit input-pairing bijection along a coordinate direction flipping the parity derivative linear form; no decide over function spaces is used (only small ZMod 2 value cases and the explicit witness)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A0Bb66E18685edd000d5116A39DcDd7af48D388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact parity-checksum fault-detection dichotomy of one Keccak chi row: output parity closed form, all-ones fault always caught, every other nonzero fault escaping on exactly half the inputs via a derivative-flipping input pairing, anchored to the EthLib Keccak chi row lane equations."
+  },
+  "limitations": "One five-lane Keccak chi row with a single parity checksum bit and an input fault added before chi; escape counts are over uniform row inputs. Output faults, faults in theta/rho/pi/iota, correlated multi-row faults beyond the stated per-row parity corollary, and checksums with more than one bit per row are not classified here."
+}
