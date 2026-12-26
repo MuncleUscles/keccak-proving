@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "algorithm",
+  "title": "Sharp two- and three-word gather bounds for Keccak GKR witnesses with a shared reference",
+  "claim": "Tile.result covers n positive tiles of 64 Keccak instances. Slot 63 in each carries the same input. Assume the remaining 63n inputs are pairwise bit-distinct and distinct from the reference. Store n−k groups of 64-bit words, one word per group for each of 25 layers and 1600 positions. Every occurrence selects a fixed group and bit across all these planes. Tables are arbitrary, and replication is allowed. Output bits must agree with the EthLib input and each pre-chi layer.\n\nCharge one source A per tile for the reference and one unit for each secondary selector B,C unequal to A. An unused or duplicate selector can be set to A. For 0 ≤ k ≤ n and extra budget b on each plane, two sources per tile (C=A) suffice iff 126k ≤ n and 126k ≤ b. Three suffice iff 64k < n and 126k ≤ b. Thus a third source permits the unrestricted group minimum without increasing the optimal aggregate source cost for a fixed saving. For 256 tiles, two sources can save two groups at 252 extra slots, three can save three at 378. Each saved group removes 40000 retained witness words before routing costs.\n\nThe two-source construction includes an explicit BitVec 64 shift and mask decoder with bounded source indices. It reproduces every input and pre-chi word even when nonreference inputs repeat. The three-source construction certifies address selection only.",
+  "novelty": "The usual distinct-input count misses a local constraint. A group holding 64 selected private addresses cannot host any selected reference. It therefore charges at least two tiles' secondary selectors. Summing twice the private load against 126 plus charges in each group yields the same lower bound for both widths. Attainment with two sources pairs 126 tiles into 63 private groups and 62 groups with replicated references. Their complementary slices permit constant shifts and masks. At width three, 64 tiles fill 63 private groups with contiguous slices, using the anchor of one remaining tile. Only 62 tiles per block cross an internal word boundary, giving the same 126 charges.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "leanEthereum contributors — Defines the eight words per position of a block, input layer and 24 pre-chi layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3728",
+      "relationship": "kimpers — Provides the shared-address model, input recovery argument and unconstrained group optimum. This work imposes a per-word source cap and minimizes aggregate extra sources even with replication."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2946",
+      "relationship": "alaminvyn — My previous result concerns one forward traversal. The new theorem concerns routing across many tiles, independent of the traversal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/322",
+      "relationship": "wallechj — Connects native positions with EthLib. The present theorem uses EthLib round and bit definitions directly."
+    },
+    {
+      "reference": "https://arxiv.org/abs/1302.4168",
+      "relationship": "K. Ashwin Kumar, Amol Deshpande, Samir Khuller — Develops the replicated placement and query-span viewpoint. Here a common input and private instances permit a closed-form joint optimum."
+    },
+    {
+      "reference": "https://csaws.cs.technion.ac.il/~hadas/PUB/frag.pdf",
+      "relationship": "Hadas Shachnai, Tami Tamir, Omer Yehezkel — Fragmentation provides context for contiguous splits. The shared input must remain readable within each tile's source allowance."
+    }
+  ],
+  "research_direction": "Keccak GKR witness storage versus maximum and aggregate packed word sources",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "Stable Keccak GKR witness",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the eight words per position of a block, input layer and 24 pre-chi layers.",
+        "priority_evidence": "Public work available before this contribution on 26 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3728",
+        "title": "Minimum shared witness groups and exact 64-bit readout",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Provides the shared-address model, input recovery argument and unconstrained group optimum. This work imposes a per-word source cap and minimizes aggregate extra sources even with replication.",
+        "priority_evidence": "Public work available before this contribution on 26 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2946",
+        "title": "Fused Keccak commitment and witness scan",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "My previous result concerns one forward traversal. The new theorem concerns routing across many tiles, independent of the traversal.",
+        "priority_evidence": "Public work available before this contribution on 26 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/322",
+        "title": "Keccak position semantics and EthLib",
+        "authors": [
+          "wallechj"
+        ],
+        "relationship": "Connects native positions with EthLib. The present theorem uses EthLib round and bit definitions directly.",
+        "priority_evidence": "Public work available before this contribution on 26 December 2026."
+      }
+    ],
+    "discovery_basis": "Compared the pinned witness, credited and rejected layout proofs, published packing work, pending PRs, the Lab archive and V2 reservations. Separate from my polynomial accumulation #3197, ChordTable #4618 and BitPass position weights. Unindexed work remains possible."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-tile-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-tile-frontier.json --lean with policy v7, protocol da044c0f and Lean 4.36.0. Select Tile.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin directed the research. Codex developed the bound, layouts and Lean proof with separate correctness and merit reviews. Sources of the model and related techniques are credited above.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Native witness review, Lean development and independent reviews"
+    },
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD"
+  },
+  "limitations": "The shared-reference pattern is an assumption on batches, not a property of all padding. The theorem counts declared source slots per plane under fixed bit selection. It excludes cache reuse, table construction, routing metadata, runtime, arbitrary coded decoders, and end-to-end Rust or commitment correctness. It makes no new soundness or general Keccak circuit claim."
+}
