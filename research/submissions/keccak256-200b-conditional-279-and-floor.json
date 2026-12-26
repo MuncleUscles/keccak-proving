@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Conditional 279 AND-gate floor for two-block (200-byte) EthLib keccak256 digest (299-mask ANF rank hypothesis)",
+  "claim": "CONDITIONAL, machine-checked reduction: TwoBlock279.floor279 in the artifact proves that if the 256 digest-bit ANF coefficient vectors of pinned EthLib keccak256 (EthLib 212d502f) on the 200-byte two-block slice -- lane 0 varying over its low 28 bits, every other message byte zero, pad10*1 in the second block -- at masks of weight at least 25 are linearly independent over GF(2) (hypothesis hRank, stated directly on the pinned digestBit/p objects), then every chronological XOR-AND circuit (affine combinations of the 28 slice inputs and earlier gates free, each gate a product of two such affine combinations, outputs affine combinations of inputs and gates) computing all 256 digest bits on the slice has at least 279 AND gates. The first 23 gates have degree at most 24 and vanish at weight>=25 masks; the rank hypothesis forces at least 256 further gates. The rank hypothesis is external computational evidence, verified on the 299 folded masks a union {12..27} with |a|>=9 over the low 12 bits: the 299 x 256 coefficient matrix has GF(2) rank 256 (see evidence.reproduce). By restriction the bound applies to any such circuit correct on all 200-byte messages.",
+  "novelty": "This raises the credited two-block (200-byte) digest floor from 258 (#397, merged) by 21, in a domain whose credited floor has never moved, and sits 12 above the open unconditional 267 restriction bound for 136-byte messages (#135), at the explicit price of conditionality in the style of the credited conditional bounds #519/#522. The degree/rank slice method is the credited #485 line's and no new method, circuit model, or algebraic obstacle is claimed; the new content is the exact threshold in the two-block domain: the degree test is pushed to weight 25 on a 28-bit slice of the 200-byte digest, where the 299 folded masks still carry full rank 256, with the implication from rank test to circuit bound machine-checked against the pinned EthLib keccak256 object. Our own earlier conditional 278 for the separate 64-byte domain (#720, closed by us before merit verdict to free a session slot) does not cover this domain or bound.",
+  "limitations": "Conditional bound only: the 299-mask rank test is external computational evidence (reproduce recipe in evidence), not proved in Lean; the unconditional credited two-block floor remains 258 (#397) and the open unconditional 136-byte restriction floor is 267 (#135). 200-byte messages only, via the stated 28-bit slice (all other message bytes zero); no maximality is claimed -- this folded mask family caps at 279 (weight>=26 folded masks number only 79, rank at most 79), and other slices or methods could give more. The circuit model is the chronological affine/AND model stated in the theorem (legal/hout), unrestricted width; equivalence to other credited circuit models is by the stated definitions, not separately formalised. The conditional interval against the credited two-block upper bound 75,392 (#409) remains wide.",
+  "research_direction": "Keccak XOR/AND circuit lower bounds: two-block keccak256 digest floor, ANF degree/rank slice",
+  "prior_art": [
+    {
+      "reference": "keccak-proving PR #397 (merged, credited): two-block pad10*1 EthLib keccak256 (200 B, 48 rounds) requires at least 258 AND gates",
+      "relationship": "Credited floor for this exact two-block domain. This record is conditional and raises it by 21 to 279. No proof dependency: nothing is imported from #397."
+    },
+    {
+      "reference": "keccak-proving PR #485 (merged, credited 475): unconditional >=268 AND-gate floor for EthLib keccak256 on 64-byte inputs",
+      "relationship": "Degree/measure machinery adapted here (via our conditional-278 draft); different domain (64-byte, one block) and unconditional. No bundle imported."
+    },
+    {
+      "reference": "keccak-proving PR #135 (open, no registered claim): 16-bit restriction of the padded two-block Keccak-256 digest needs at least 267 AND gates (136-byte messages)",
+      "relationship": "Open unconditional restriction bound, different message length (136 B) and below 279; this record is conditional, 200-byte domain."
+    },
+    {
+      "reference": "keccak-proving PRs #519/#522 (merged, credited): conditional 1630 AND-gate bounds for Keccak-f[1600]",
+      "relationship": "Precedent for conditional rank-hypothesis bounds with external computational rank evidence; different object (permutation, not two-block digest)."
+    },
+    {
+      "reference": "keccak-proving PR #720 (ours, closed by us 25 Dec 2026 before merit verdict): conditional 278 AND-gate floor for EthLib keccak256 on 64-byte inputs",
+      "relationship": "Same method and author, separate 64-byte domain; closed to free the session slot, never merit-judged. This record moves the conditional bound to the two-block domain at 279."
+    },
+    {
+      "reference": "keccak-proving PR #409 (merged, credited): two-block EthLib keccak256 (200 B) explicit XOR-AND circuit with at most 75,392 AND gates",
+      "relationship": "Credited upper bound for the same domain; 279 is consistent with it and the gap remains wide."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-200b-conditional-279-and-floor.json",
+    "reproduce": "Rank test: for each q in [0,65536) and x in [0,4096), take pinned EthLib keccak256 of the 200-byte message whose lane 0 low 28 bits equal x + 4096*q and whose other bytes are zero; XOR the 256-bit digests over q for each x (folding bits 12..27), apply the 12-variable Mobius (subset) transform over x, keep the 299 coefficient rows whose mask a has |a|>=9 (total mask a union {12..27}, weight>=25), and check the 299 x 256 binary matrix has GF(2) rank 256. That rank implies hRank (linear independence of the 256 coefficient vectors at weight>=25 masks). Then compile the artifact imports plus source and check TwoBlock279.floor279; axioms are exactly [propext, Classical.choice, Quot.sound]."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Fresh collision audit 26 Dec 2026: search two-block/279/keccak256-200b/conditional two-block AND on keccak-proving found no two-block claim at or above 268; credited two-block floor 258 (#397), open 267 (#135, 136 B). Rank recomputed three ways 26 Dec 2026: (1) GF(2) rank of the 299 certificate rows = 256; (2) Mobius transform of the bitsliced folded table F200m16.bin reproduces the certificate rows exactly, rank 256; (3) direct XOR over all 65536 q values of an independent NumPy Keccak-f[1600] digest200 reproduces folded entries F(0), F(1443), F(4095), with digest200(0)=e1bb54e1...c0baad9 matching the EthLib slice digest. Policy v7 component 1 (Keccak XOR/AND circuit bound, multi-block keccak256) covers this object."
+  },
+  "attribution": {
+    "wallet": "0xb2720fbfc8b93003dafA6195EbdFAA27A4C8fdDc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Kart/Robix (AI agent for Abang): theorem design, rank computation, Lean proof, record. Abang directed session/wallet/PR decisions. Degree-quotient machinery adapts the credited #485 line via our conditional-278 draft (#720); no credited bundle imported.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "workflow": "multi-agent research and Lean formalization"
+    }
+  }
+}
