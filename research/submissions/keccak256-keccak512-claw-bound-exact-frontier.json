@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Keccak-256/Keccak-512 claw frontier: cross-variant collision bound, disjoint encodings",
+  "claim": "Exact claw frontier for one-block Keccak-256 versus truncated Keccak-512 over a uniform random permutation, anchored to the pinned EthLib oneBlockState, Internal.squeeze256, keccak256 and keccak512. Define enc512 msg as the rate-72 padded first state (absorbBlock RATE_512 zero (laneAt (pad RATE_512 msg)) 0) and clawAdvantage as the chance that an adversary with permutation and inverse oracle access returns a short Keccak-256 message (below 136 bytes) and a short Keccak-512 message (below 72 bytes) whose encodings differ and whose squeeze256 outputs agree. Then, with no extra hypotheses: (1) every adversary making at most q permutation/inverse queries has clawAdvantage at most ((q+2).choose 2 * 2^1345 + (q+2) * (2^1088 + 2^576)) / (2^1600 - (q+2)) in ENNReal, where 2^1345 is twice the squeeze256 fiber bound 2^1344 (one fiber term per side) and 2^1088 + 2^576 are the two encoding-set sizes (zero-capacity states at rates 136 and 72); (2) the two encodings are disjoint: oneBlockState m1 is never enc512 m2 for m1 below 136 bytes and any m2, because lane 16 of the Keccak-256 encoding holds the final pad10*1 bit while lane 16 of the Keccak-512 encoding is capacity and zero, so the distinct-encoding side condition in the claw game is automatic; (3) truncating a Keccak-512 digest below 72 bytes to its first 32 bytes is exactly squeeze256 (keccakF (enc512 msg)); (4) enc512 is injective on messages below 72 bytes; (5) for short messages, keccak256 m1 equals trunc32 (keccak512 m2) iff the two oneCallHash values at keccakF agree. Hence a cross-variant claw between Keccak-256 and truncated Keccak-512 is exactly a one-call hash claw with disjoint encodings, and its adaptive query bound has the stated closed form.",
+  "novelty": "Upstream EthLib bounds collisions and preimages of a single one-call hash (collisionAdvantage_le, preimageAdvantage_le, keccak256_collisionAdvantage_le) but states no claw bound between two different one-call hashes, no Keccak-512 one-block encoding, and no relation between Keccak-256 and truncated Keccak-512. Deleting those upstream lemmas, the frontier remains independent content: the two-sided bad event (a new cache pair can complete a claw from either side, giving the sum of both fiber terms and both encoding-set sizes), the disjointness of the rate-136 and rate-72 encodings via the final padding bit in lane 16, the injectivity of the rate-72 encoding, and the identification of truncated Keccak-512 with squeeze256 of its first state. This is not the credited fixed-pair collision law (one hash, fixed pair), not the credited sequential-denominator one-block collision bound (one hash, adaptive), and not a routine consequence of either: neither classifies cross-variant claws, and the encoding disjointness has no analogue within a single variant.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation collisionAdvantage_le and preimageAdvantage_le; Proofs.Hash.Keccak.OneBlock keccak256_collisionAdvantage_le, oneBlockState, card_squeeze256_fiber_le, card_zeroCapacity_le (pinned EthLib stack)",
+      "relationship": "Upstream bounds collisions/preimages of one one-call hash and gives the Keccak-256 encoding, fiber and capacity counts. This bundle adds the two-hash claw game and bound, the Keccak-512 rate-72 encoding with its capacity count 2^576 and injectivity, encoding disjointness, and the truncated-Keccak-512 identification; upstream states no claw or cross-variant result."
+    },
+    {
+      "reference": "Credited PR #4286 keccak-one-call-fixed-pair-collision-exact-frontier (fixed-pair collision fibre law)",
+      "relationship": "Different experiment: one hash and a fixed message pair. This bundle bounds adaptive claws between two different hashes (Keccak-256 vs truncated Keccak-512) with disjoint encodings; no fixed-pair law is claimed."
+    },
+    {
+      "reference": "Credited PR #3434 sequential-denominator frontier for one-block Keccak-256 collision bound",
+      "relationship": "Different mechanism: sharpening the denominator of the single-hash collision bound. This bundle proves the cross-variant claw bound with two fiber terms and two encoding-set sizes; no denominator sharpening is claimed."
+    },
+    {
+      "reference": "Our credited PR #2618 duplex indiff bound (900), #4122 lazy-cache (650), #4253 uniform-outside (325)",
+      "relationship": "Different families: duplex indifferentiability bound values, cache-extension consistency and fresh-answer law. This bundle classifies claws between the Keccak-256 and Keccak-512 one-block encodings themselves."
+    }
+  ],
+  "research_direction": "Claw-free security of Keccak-256 versus truncated Keccak-512 over a random permutation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; oneBlockState, Internal.squeeze256, keccak256, keccak512, RATE_512 and collisionAdvantage_le are present at the keccak pin, with Keccak-512 defined as KECCAK[1024](N,512) at rate 72 bytes.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the Keccak sponge, one-block encoding and one-call hash advantage framework whose claw frontier this bundle classifies.",
+        "title": "EthLib Cryptography Proofs Hash Keccak OneBlock and OneCallPermutation (pinned stack)"
+      },
+      {
+        "authors": [
+          "NIST"
+        ],
+        "priority_evidence": "FIPS 202 defines KECCAK[c](N,d) with pad10*1; Keccak-256 is KECCAK[512](N,256) at rate 136 bytes and Keccak-512 is KECCAK[1024](N,512) at rate 72 bytes, so the final padding bit sits in lane 16 of the rate-136 block while lane 16 is capacity at rate 72.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Standard defining the two variants whose one-block encodings are proved disjoint and claw-bounded here.",
+        "title": "FIPS 202 SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-26 09:xx CST. (1) Live credited ledger from evidence branch index.json (3757 entries, 892 credited): claw 0 title hits, cross-hash 0, keccak512 1 rejected hit (lane-native sponge entrypoint, different mechanism); near neighbours credited #4286 fixed-pair collision and #3434 sequential-denominator one-block collision disclosed in prior_art. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json: claw 0 hits. (3) GitHub PR search in keccak-proving: claw 0 results, keccak512 25 results none about claws or cross-variant collisions, oneBlockState 13 and collisionAdvantage 9 results all single-hash collision/preimage. Cap from evidence index via intake-cap computeIdentityStats (pnp-tools-da044c0): creditedAllTime 6, credited14d 6, decided14d 26, cap 3, penalty streak 5/8 (intake-trivial #4437 counts), no pause; own open keccak PRs live-checked 0. Triviality probe per part in assembled form (aesop/simp_all/omega/decide/rfl/trivial after intros): 0/5 parts closed, verifier-split parts are the five top-level conjuncts with no nested conjunctions and no pure-arithmetic part. Assembled lean --trust=0 verified, axioms propext/Classical.choice/Quot.sound, source zero import lines, namespace Contribution explicitly closed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-keccak512-claw-bound-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak256-keccak512-claw-bound-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the Keccak-256/truncated-Keccak-512 claw frontier: abstract two-hash claw bound via a two-sided bad event on the lazy permutation cache, rate-72 encoding with capacity count and injectivity, encoding disjointness via the final padding bit, and the truncated-digest identification. Local lean --trust=0 verified in assembled form, axioms propext/Classical.choice/Quot.sound, source zero import lines, namespace Contribution explicitly closed, 5 parts."
+  },
+  "limitations": "Short messages only: Keccak-256 side below 136 bytes and Keccak-512 side below 72 bytes, so each hash is one permutation call; multi-block claws are not classified. The permutation is uniform random with inverse oracle access (ideal-permutation model), not Keccak-f[1600] itself. The bound is a closed-form upper bound, not the exact claw probability, and only the first 32 bytes of the Keccak-512 digest are compared."
+}
