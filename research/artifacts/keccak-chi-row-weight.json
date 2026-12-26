@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "imports": [],
+  "source": "namespace KkChi\n\n/-- Bit `i` of a five bit Keccak chi row, encoded as a mask. -/\ndef bit (m i : Nat) : Bool :=\n  (m >>> i) &&& 1 == 1\n\n/-- The Keccak chi map on one five bit row.\nOutput bit x is input x xor ((not input (x+1)) and input (x+2)),\nwith indices modulo five. -/\ndef chiMask (m : Nat) : Nat :=\n  (List.range 5).foldl\n    (fun acc x =>\n      let b := bit m x\n      let c := bit m ((x + 1) % 5)\n      let d := bit m ((x + 2) % 5)\n      if xor b ((!c) && d) then acc + 2 ^ x else acc)\n    0\n\n/-- Hamming weight of a five bit row. -/\ndef wt5 (m : Nat) : Nat :=\n  (List.range 5).foldl (fun acc i => if bit m i then acc + 1 else acc) 0\n\n/-- Exact low and high weight transition law for one chi row.\nThis is the row local input to multi round trail weight accounting:\nrho and pi only permute state bits, so the next chi layer sees row\nweights governed by this exact table rather than a loose bound. -/\ntheorem chi_row_weight_transition :\n    ∀ m : Nat, m < 32 →\n      (wt5 (chiMask m) = 0 ↔ m = 0) ∧\n      (wt5 m = 1 → wt5 (chiMask m) = 2) ∧\n      (wt5 m = 4 → wt5 (chiMask m) = 3) ∧\n      (wt5 (chiMask m) = 5 ↔ m = 31) ∧\n      (m ≠ 0 → 1 ≤ wt5 (chiMask m)) := by\n  decide\n\nend KkChi\n",
+  "theorem": "KkChi.chi_row_weight_transition",
+  "dependencies": []
+}
