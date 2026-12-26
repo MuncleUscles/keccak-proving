@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 of lanes equals Keccak-256 of their little-endian bytes, for every permutation computation and monad",
+  "claim": "Proves Keccak256LanesBytesDigest.keccak256LanesWith_eq_keccak256ToLanesWith_lanesBytes: for every monad m, every permutation computation f : State -> m State, and every array of 64-bit lanes, EthLib keccak256LanesWith f lanes equals keccak256ToLanesWith f applied to the little-endian byte serialization of the lanes (lanesBytes). The lane-native sponge reader laneOfArray and the byte reader laneAt of the serialized bytes agree at every lane-aligned offset (upstream laneAt_lanesBytes), the serialized length is exactly 8 * lanes.size, and the absorbing phase including the final padded block at the 136-byte rate is therefore identical, so the squeezed four-lane digests coincide. Word-oriented consumers that hold messages as UInt64 lanes (zkVM guests, prover circuits) can hash lanes in place and cite byte-string Keccak-256 results with no serialization gap.",
+  "novelty": "Checked 2026-12-26 against the credited and open corpus for this track plus gh closed/open double-check with multiple phrasings (keccak256LanesWith/lanesBytes, lanes digest vs bytes digest, hashBlocks threshold): no hits. Upstream EthLib proves only the pointwise reader identity laneAt_lanesBytes and lanesBytes injectivity; it states no digest equivalence between keccak256LanesWith and keccak256ToLanesWith. Credited #4439 and open #4378 concern query/charge budgets for keccak256With, a different object; open #805 is streaming Hasher256 exactness for byte chunks. None identifies the lane-native digest with the byte-string digest of the serialization.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Proofs.Hash.Keccak.Lanes (laneAt_lanesBytes, lanesBytes_injective, length_lanesBytes)",
+      "relationship": "Upstream proves the pointwise lane-reader identity at lane boundaries and serialization injectivity/length; it does not state any digest equality. This submission lifts the reader identity through the sponge absorbing phase to the full digest equivalence."
+    },
+    {
+      "reference": "credited #4439 (Keccak-256 query budget tightness)",
+      "relationship": "Prices permutation queries for keccak256With; different object and conclusion, no lane/byte digest identification."
+    },
+    {
+      "reference": "open #805 (Hasher256 streaming exactness)",
+      "relationship": "Byte-chunk streaming absorb/digest exactness; does not address lane-native hashing or serialization."
+    }
+  ],
+  "research_direction": "Keccak-256 lane-native hashing: exact equivalence with byte-string hashing of the little-endian serialization.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Lanes.lean",
+        "title": "EthLib Keccak lane serialization proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines lanesBytes and proves laneAt_lanesBytes at the pinned revision named in the track policy; this submission proves the digest equivalence built on it.",
+        "priority_evidence": "Pinned EthLib revision named in the track policy (212d502f4cdecf59985e427a7c31e5a623be5416)."
+      }
+    ],
+    "discovery_basis": "Exact characterization of pinned upstream definitions, checked against credited and open corpus."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-lanes-bytes-digest.json",
+    "reproduce": "lake env lean on the artifact source with the pinned stack; #print axioms shows only standard axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and proof authored for this submission.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "The equivalence is for whole-lane messages: byte strings whose length is not a multiple of 8 have no lane serialization and are not covered. It identifies digests for the same permutation computation f in the same monad; it says nothing about collision resistance or about Keccak-512."
+}
