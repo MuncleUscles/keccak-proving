@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Joint Keccak chi row and input-masked chi row costs exactly ten AND gates per row, no sharing",
+  "claim": "For one Keccak chi row (bit 0 of lanes 0 to 4 of a pinned EthLib@212d502f Keccak state, chiR i = x i xor ((not x (i+1)) and x (i+2))) jointly with its input-masked row maskR i = x i and chiR i x, the exact XOR-AND cost is ten AND gates per row: every circuit whose gates are ANDs of affine combinations of the row bits and earlier gates, with affine/XOR readout, fanout, arbitrary depth and arbitrary sharing free, needs at least ten gates to expose both rows, and five adjacent-monomial gates x i and x (i+1) plus five masked-output gates x i and chiR i x compute both rows. The lower bound is by quadratic and cubic ANF coefficients: coefficients at the five adjacent pairs send the chi outputs to the first five unit vectors and vanish on the masked outputs, coefficients at the five consecutive triples send the masked outputs to the last five unit vectors and vanish on the chi outputs, so the 1024 output combinations have distinct coefficient vectors inside the span of the gate coefficient vectors. Masking the chi output by its own input therefore doubles the row cost with no sharing savings.",
+  "novelty": "Exact joint AND frontier for the self-masked chi row, a system not previously priced: the masked outputs are cubic with private consecutive-triple monomials x i x (i+1) x (i+2) and no adjacent-pair quadratic monomials, exactly complementary to the chi outputs, which forces the joint cost to be the sum of the two row costs. The proof is a coefficient-span dimension argument over quadratic and cubic finite differences, valid at arbitrary depth with arbitrary sharing, and the construction shares the five monomial gates between the chi readout and the masked gates.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited joint forward-inverse chi row exact ten per row, and joint chi and second-iterate chi2 readout exact ten per row (PR1014)",
+      "relationship": "Those price chi jointly with its inverse or its second iterate, both cubic systems whose private monomials are distance-two triples. Here the second system is the input-masked row x i and chiR i x, whose private monomials are consecutive triples and whose quadratic part avoids every adjacent pair; different output system, different coefficient pattern, same total by a complementary mechanism."
+    },
+    {
+      "reference": "keccak-proving credited joint chi and global-complement chi exact nine per row",
+      "relationship": "Complementing the whole row saves one gate. Input-masking each output bit by its own input bit saves nothing: the joint cost is ten, and the masked outputs carry cubic monomials the complement system does not have."
+    },
+    {
+      "reference": "keccak-proving PR1828 chi AND-combiner: chi(x), chi(y) and chi(x) and chi(y) jointly cost fifteen per row; PR980 triple readout of chi, control-gated chi and inverse chi costs fifteen per row",
+      "relationship": "Those are two-input combiner and gated-readout systems on ten input bits. This is a one-input self-masking system on five input bits: maskR i = x i and chiR i x, priced exactly at ten jointly with chi, with no second input row and no control bit."
+    },
+    {
+      "reference": "keccak-proving credited adjacent-output-products joint AND frontier, and open PR2822 all pairwise chi output products",
+      "relationship": "Those price products of two chi outputs. Here each masked output is the product of an input bit with a chi output; its cubic monomial is a consecutive input triple, not a product of output monomials, and the joint system includes the chi row itself."
+    },
+    {
+      "reference": "keccak-proving open PR3726 exact AND-gate cost of every inverse chi row component, and PR1227 masked second-iterate and inverse chi readouts",
+      "relationship": "Those price inverse-chi components and masked inverse/second-iterate readouts. This prices the forward chi row jointly with its own input-masked row; no inverse chi and no second iterate appear."
+    },
+    {
+      "reference": "keccak-proving PR3609 joint forward and mirror chi row exact five per row, merit-rejected 2026-12-23",
+      "relationship": "The mirror direction was free because its quadratic parts already lie in the forward span. The input-masked row is not free: its cubic consecutive-triple coefficients lie outside the chi coefficient span, forcing five further gates. Different system and opposite sharing behaviour."
+    }
+  ],
+  "research_direction": "Multiplicative (XOR-AND) circuit complexity of Keccak chi layers and joint readout systems",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib Keccak State module at pinned commit 212d502f",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream source defining State.get and, through its public import of EthLib.Cryptography.Hash.Keccak, the chi step with lanes a0 xor ((not a1) and a2) and cyclic shifts; the chi row is bit 0 of lanes 0 to 4, proved equal to chiR on the row bits.",
+        "priority_evidence": "Pinned at commit 212d502f4cdecf59985e427a7c31e5a623be5416 in the keccak-proving Policy v7 library list; chi declaration and lane formula read verbatim from the pinned modules on 2026-12-23."
+      }
+    ],
+    "discovery_basis": "Three-gate sweep 2026-12-23: research-branch ledger 726 credited submission slugs (joint forward-inverse ten, chi+chi2 ten, complement nine, adjacent-output-products and AND-combiner fifteen distinguished in prior_art; self-masked joint zero hits); 329 open PR titles (nearest inverse-component PR3726 and masked-readout PR1227); same-day closed neighbors scanned including merit-rejected mirror PR3609, distinguished. Root statement references pinned EthLib chi at https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Hash/Keccak/State.lean (verbatim checked)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-self-masked-joint-exact-and-ten-per-row.json",
+    "reproduce": "Compile the bundle source with Lean 4.36.0 against pinned EthLib@212d502f (import EthLib.Cryptography.Hash.Keccak.State, --trust=0): exit 0, axioms exactly propext, Classical.choice, Quot.sound, no sorry/native_decide/bv_decide. Or run pnp check on the submission record."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF89E30D5A51254d3074a76079Ebf89E951527696",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the self-masked chi joint target after three-gate anti-collision sweeps, computed the quadratic/cubic coefficient pattern of the chi and masked outputs, proved the ten-gate lower bound by coefficient-span counting and the matching construction, anchored the chi row to pinned EthLib chi, wrote and kernel-checked the Lean proof, and prepared this submission."
+  },
+  "limitations": "Cost is per five-bit chi row in the XOR-AND model with affine readout free; the full 320-row layer cost follows by row independence but is not separately formalized. No claim is made for masked inverse or second-iterate readouts, or for gate bases other than AND with free affine combinations."
+}
