@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Swarm BMT chunk address exact frontier: span and 128 segments bind up to keccak256 collision, 40-byte one-block preimage",
+  "claim": "Selected theorem SwarmBmt.result, over the pinned EthLib declarations keccak256 and RATE_256 (EthLib.Cryptography.Hash.Keccak, EthLib@212d502f). A Swarm chunk is a perfect binary Merkle tree (BMT) of depth 7 over 32-byte segments, internal nodes hashing the 64-byte concatenation of child roots, and its address is keccak256 of the 8-byte little-endian span concatenated with the BMT root. The theorem proves: every internal node hashes an exactly 64-byte preimage; the address preimage is exactly 40 bytes, strictly inside one 136-byte rate block (40 < RATE_256); and for spans at most 4096, equal chunk addresses either exhibit an explicit keccak256 collision between distinct preimages or force equal spans and equal segment trees. In particular the span separates a zero-padded short chunk from a longer chunk with the same padded segments, and no segment can be substituted, reordered or truncated without a keccak256 collision.",
+  "novelty": "Checked 2026-12-26, three gates. Bricks/novelty index (5713 bricks): 'swarm binary merkle tree chunk span address' returns no Swarm/BMT brick (nearest are generic Merkle tree bricks on other tracks and SSZ single-proof verification). GitHub fresh search on keccak-proving: 'Swarm BMT chunk hash' 0, 'Swarm chunk address' 0, 'BMT root keccak segment' 0, 'binary Merkle tree chunk span' only an unrelated performance PR. No open or closed same-topic cluster. The nearest keccak-track Merkle work is the closed leaf/node ambiguity pair (64-byte node preimage reinterpreted as a leaf) and credited Merkle multi-proof verification; neither treats the Swarm span field, the depth-7/128-segment BMT shape, or span-versus-padding separation. Upstream EthLib gives keccak256 and RATE_256 but no BMT, span encoding or chunk-address binding; the exact dichotomy is new here.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Hash.Keccak keccak256 and RATE_256 (pinned EthLib@212d502f)",
+      "relationship": "Upstream gives the Keccak-256 sponge hash and its 136-byte rate. It has no binary Merkle tree, span field or chunk address, and proves no binding dichotomy for them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3848",
+      "relationship": "Closed Merkle leaf/node ambiguity: a 64-byte node preimage is a leaf with empty proof, prefix separation forces a collision. It does not treat Swarm BMT depth 7, the 8-byte span, or separation of zero-padded short chunks from longer chunks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4305",
+      "relationship": "Credited inner-collision exact frontier for the sponge capacity split. It counts permutations by capacity distinctness; it does not bind Merkle segments or a span field in a chunk address."
+    }
+  ],
+  "research_direction": "Keccak-256 protocol security: Swarm BMT chunk-address binding and span separation exact frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Pinned EthLib gives keccak256 and RATE_256. Modelling the Swarm chunk as a depth-7 perfect binary Merkle tree over 32-byte segments and the address as keccak256(span8LE ++ root), induction on tree depth gives binding up to an explicit collision, and the two low span bytes determine every span up to 4096. Three-gate dedup 2026-12-26 as in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-swarm-bmt-chunk-address-exact-frontier.json",
+    "reproduce": "At pinned EthLib@212d502f root: flock state/lean.lock lake env lean --trust=0 -DwarningAsError=true on bundle imports plus namespace B_test wrapper plus artifact source; theorem SwarmBmt.result, no sorry/native_decide/bv_decide, axioms exactly propext/Classical.choice/Quot.sound. Then pnp format both JSON files and pnp check the submission with OPEN_MATH_PROBLEM_DIR=tools/config-keccak-proving."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF7BfAEcfFAF7414236231a2701Df8c192311900A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Target selection after credited-ledger, bricks full-text and open/closed PR deduplication, statement design, Lean proof and submission text by the contributor's agent (Muse Spark, Meta AI)."
+  },
+  "limitations": "This binds the span and the 128 padded segments of a single depth-7 Swarm chunk up to an explicit keccak256 collision; it does not treat intermediate (non-leaf) Swarm chunks with span above 4096, erasure coding, postage stamps, or the network retrieval protocol, and it does not improve any sponge advantage bound."
+}
