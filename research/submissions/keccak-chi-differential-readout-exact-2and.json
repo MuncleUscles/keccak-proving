@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi differential readout exact AND frontier: chi(x) xor chi(x xor d) at disjoint-neighbour positions costs exactly two AND gates per position",
+  "claim": "In the free-depth XOR-AND model (XOR, NOT, constants and fanout free; AND gates counted, each gate the AND of two wires in the XOR-span of the affine input wires and earlier gates), let T be a list of Keccak chi positions (p,b,c) with pairwise disjoint neighbour pairs {b,c} (for example one position in each of the 320 rows of Keccak-f[1600]). With inputs interleaved as x_i = z(2i), d_i = z(2i+1), both the state x and the difference d unknown, the bundle proves Computes (T.map diff) m iff 2*|T| <= m, where diff at (p,b,c) is chi(x)_p xor chi(x xor d)_p for the FIPS 202 chi bit chi(x)_p = x_p xor ((not x_b) and x_c) (proved as diff_eq_chi). So the differential readout costs exactly two AND gates per position: twice the single-state masked readout cost and exactly the joint two-state readout cost; the difference alone saves nothing. The lower bound is gate elimination: the xor of all outputs is quadratic with polar form nondegenerate on 4|T| coordinates, and restricting a circuit to the hyperplane where its first gate input vanishes drops nondegeneracy by at most two and gate count by one. The root theorem also identifies diff with the pinned EthLib chi layer (EthLib@212d502f, EthLib.Cryptography.Hash.Keccak.State): for all upstream states s t and positions (x,y,z), (chi s).bit (bitIndex x y z) xor (chi t).bit (bitIndex x y z) equals diff at the corresponding neighbour triple under the interleaved encoding of s and t. Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak.State], no sorry/native_decide/bv_decide; axioms exactly propext, Classical.choice, Quot.sound.",
+  "novelty": "New structural family for this track: the differential (two-state difference-only) chi readout exact AND frontier. Credited masked readout gives |L| for one masked state and the credited affine-family frontier gives 2|L| for joint readout of both states; neither classifies the difference-only readout, and the exact value is not a corollary of either (a priori it could have been |L|). GitHub search on MuncleUscles/keccak-proving (2026-12-14, rechecked before pushing): 'differential readout' returns one open PR (#969, algebraic degree of the second chi iterate, unrelated); differential-uniformity/DDT/boomerang work classifies output-difference distributions, not AND-gate cost of computing the difference; the joint forward-and-derivative frontier (#844, ten AND gates per row) computes both chi(x) and its derivative, a strictly larger output. No credited slug in the local research corpus contains differential/derivative/Jacobian readout. The proof technique (polar nondegeneracy 4|T| plus hyperplane gate elimination) is also new to the corpus, whose exact-frontier cards use polar-span independence, which here only yields |T|.",
+  "prior_art": [
+    {
+      "reference": "masked-keccak-chi-readout-exact-gates (credited, keccak-proving research corpus)",
+      "relationship": "Single-state masked chi readout costs exactly |L| AND gates; the present result is the two-state difference-only readout and costs exactly twice that, so differencing saves nothing over joint readout."
+    },
+    {
+      "reference": "keccak-chi-affine-family-exact-and-frontier (credited, keccak-proving research corpus)",
+      "relationship": "Joint readout of chi over an affine family, at k=1 the pair (chi(x), chi(x xor d)), costs exactly 2|L|; the present output is only their xor, a priori possibly cheaper, and the theorem shows it is not."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #844 (open): joint forward-and-derivative chi layer, ten AND gates per row",
+      "relationship": "Computes chi(x) together with its derivative (larger output, per-row accounting); the present result isolates the difference-only readout at arbitrary disjoint-neighbour positions with exact per-position cost."
+    },
+    {
+      "reference": "NIST FIPS 202, Keccak-f[1600] chi layer",
+      "relationship": "Source of the chi bit definition chi(x)_p = x_p xor ((not x_b) and x_c); no circuit bound is stated there."
+    }
+  ],
+  "research_direction": "Keccak circuit AND-gate bounds: exact frontier of the chi differential readout at disjoint-neighbour positions",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202), Keccak-f[1600] chi layer",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the chi layer chi(x)_p = x_p xor ((not x_b) and x_c) whose readout cost is classified here; the circuit model, target family and proof are new.",
+        "priority_evidence": "FIPS 202 is the public standard defining Keccak-f[1600]; no code was transcribed from any repository for this result."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "Pinned EthLib Keccak chi layer and state bit indexing",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The root theorem references the pinned upstream chi/State.bit/bitIndex declarations and proves the differential readout equals the xor of upstream chi output bits; the circuit model, exact frontier and proof are new.",
+        "priority_evidence": "Pinned by the keccak-proving Policy v7 library stack (EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416)."
+      }
+    ],
+    "discovery_basis": "Triple deduplication 2026-12-14: no credited slug in the local keccak-proving research corpus contains differential/derivative/Jacobian readout; GitHub search API on MuncleUscles/keccak-proving: 'differential readout' 1 open PR (#969, second-iterate algebraic degree, unrelated), 'Jacobian AND' 0, 'derivative AND gates' hits are multi-round lower bounds and the joint forward-and-derivative frontier #844 (larger output). Rechecked immediately before pushing with the same queries, same outcome."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-differential-readout-exact-2and.json",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Cryptography.Hash.Keccak.State] (pinned EthLib@212d502f): extract the artifact source, prepend that import, run lean --trust=0 (exit 0); #print axioms KeccakChiDiff.result gives exactly propext, Classical.choice, Quot.sound. No sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0C16DfddD415353E6e2545Abdc624df035f80da6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by Muse (AI agent) working for the wallet owner: target selection against the credited corpus and open PRs, circuit-model design, gate-elimination proof, and local verification. No human-authored proof text was copied.",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Only positions with pairwise disjoint neighbour pairs {b,c} are classified (up to 320 positions, e.g. one per row, exact cost 640); the full 1600-bit differential readout exact value is not claimed, and overlapping neighbour pairs can share gates. Both x and d are unknown inputs; for known d the readout collapses to affine/single-state cost and is not the subject. The model is free-depth XOR-AND with fanout free; depth, XOR count and other gate bases are not bounded."
+}
