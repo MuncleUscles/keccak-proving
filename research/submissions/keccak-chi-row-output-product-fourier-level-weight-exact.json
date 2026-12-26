@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Fourier level-weight and noise-stability frontier of Keccak chi row output products: total influence at most two, equality only for single components",
+  "claim": "For one Keccak chi row (the five-lane row of EthLib Keccak.chi, lanes a20..a24, whose lane equations are embedded in the same existential) and a mask v, let f_v be the plus/minus-one encoding of the AND of the chi output bits selected by v, let W(v,u) be its Walsh transform over the 32 row inputs, and let L(v,k) be the level-k Fourier weight numerator sum over weight-k u of W(v,u)^2, so the level-k Fourier weight is L(v,k)/1024 and the noise-stability polynomial is sum_k (L(v,k)/1024) rho^k. The exact classification by mask geometry is: v=0 gives level vector (1024,0,0,0,0,0); a single component gives (0,256,512,256,0,0); an adjacent pair gives (256,320,192,192,64,0); a separated pair at cyclic distance two gives (256,80,320,288,64,16); an adjacent triple gives (576,144,128,96,64,16); a triple of shape {i,i+1,i+3} gives (576,80,128,160,64,16); any four-mask gives (784,48,64,64,48,16); the full mask gives (900,20,40,40,20,4). Parseval holds exactly (level numerators sum to 1024 for every mask), and the total influence numerator sum_k k L(v,k) is respectively 0, 2048, 1536, 1920, 1024, 1152, 640, 320 in the cases above; in particular total influence is at most 2 for every output product, with equality if and only if v selects a single chi component, and the separated pair at 1.875 is the strict runner-up. Downstream use: noise sensitivity and influence bounds for Keccak chi output products used as distinguishers or in Fourier-analytic cryptanalysis are exact rather than estimated: no AND-combination of chi row outputs is more noise-sensitive than a single component, products of three or more outputs have total influence at most 1.125, and the full fivefold product is the most noise-stable nontrivial product with total influence 0.3125 and level-one weight only 20/1024.",
+  "novelty": "New exact Fourier level-weight classification for AND-products of Keccak chi row outputs over all 32 masks, grouped by mask geometry (adjacent versus separated pairs and triples), giving the full noise-stability polynomial of every output product and the sharp total-influence bound 2 attained exactly by single components, with the separated pair as strict runner-up at 1.875. Prior chi Fourier work on this track treats linear approximations of single components or parity readouts (support and correlation), multilinear-extension L1 norms, or sensitivity counts; none computes level weights, noise stability, or total influence of output AND-products. The geometry split is essential: adjacent and separated pairs have different level vectors and influences 1.5 versus 1.875, so weight alone does not determine the spectrum.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3898",
+      "relationship": "Chi row linear approximations: Walsh support 4 or 16 and correlation 1/2 or 1/4 for component readouts. Here the objects are AND-products of outputs under plus/minus-one encoding, and the result is the full level-weight vector, noise-stability polynomial and total influence by mask geometry, not support/correlation of a single readout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3900",
+      "relationship": "Chi row component multilinear extension degree, support and L1 norm by mask type. That is the real multilinear extension of components; here it is the Fourier spectrum over the Boolean cube of output AND-products, with level weights and influence, a different transform and different quantities."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2958",
+      "relationship": "Exact ANF classification of chi triple, quadruple and full output products (monomial counts 3/5/3/1). Same output products but algebraic normal form over GF(2); here the Fourier/Walsh level weights over the reals, noise stability and total influence, which the ANF counts do not determine."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4560",
+      "relationship": "Own prior submission: parity-checksum fault detection of one chi row, jury-rejected; that family is abandoned. The present result is Fourier-analytic (level weights, influence, noise stability of output products) with no checksum or fault model."
+    }
+  ],
+  "research_direction": "Exact Fourier level weights, noise stability and total influence of Keccak chi row output AND-products by mask geometry.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3898",
+        "title": "Chi row linear approximations: support 4 or 16, correlation 1/2 or 1/4",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Linear-approximation Walsh support/correlation for chi readouts; extended here to full Fourier level weights of output AND-products.",
+        "priority_evidence": "Prior track submission predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2958",
+        "title": "Exact ANF classification of Keccak chi triple, quadruple and full output products: 3/5/3/1",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "ANF monomial counts of chi output products; extended here to their Fourier level weights, noise stability and total influence.",
+        "priority_evidence": "Prior track submission predating this submission."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-26: pnp bricks live queries (887 indexed) for Fourier level weight chi output product, ChiFour frontier, noise stability total influence chi product mask all matched 0; GitHub PR searches for Fourier level weight chi output product exact, noise stability polynomial chi component product mask, total influence chi output product mask classification, and earlier total influence Fourier level weight chi component mask all returned 0. Slug contents lookups on research for submissions and artifacts both 404. Nearest prior cards #3898, #3900, #2958 and own rejected #4560 are distinguished in prior_art. Candidate families abandoned at the quality gate this round after dedup collisions: output-product ANF monomial counts (#2958/#2957), Hamming weight transition (#621 open/#1046), signed-permutation automorphism group (#1195/#3411)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-row-output-product-fourier-level-weight-exact.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak, Mathlib.Algebra.Field.ZMod, Mathlib.Data.Fintype.Card, Mathlib.Algebra.BigOperators.Fin, Mathlib.Data.Fin.VecNotation], lean --trust=0; axioms propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A0Bb66E18685edd000d5116A39DcDd7af48D388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact Fourier level-weight classification of Keccak chi row output AND-products over all masks, with Parseval, noise-stability polynomials and the sharp total-influence bound."
+  },
+  "limitations": "One five-lane Keccak chi row and AND-products of its output bits under plus/minus-one encoding, uniform row inputs. Multi-row products, theta/rho/pi/iota composition, and biased-input Fourier analysis are not claimed; level weights are stated as exact numerators over 1024."
+}
