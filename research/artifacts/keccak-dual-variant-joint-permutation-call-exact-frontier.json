@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Indifferentiability",
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Basic"
+  ],
+  "source": "\nnamespace Contribution\n\nopen EthLib.Cryptography.Hash.Keccak\n\n/-- Exact joint permutation-call frontier for hashing one message with both\npinned EthLib Keccak-256 (rate 136) and Keccak-512 (rate 72): the two\npadded block counts, their exact sum, the first three joint-budget\nthresholds, and the padded lengths realizing the counts. This is the\npermutation-query budget a dual-hash / cross-variant claw deployment must\ncharge in the sponge indifferentiability model, where each padded block\ncosts one permutation call. -/\ntheorem keccak_dual_variant_joint_permutation_call_frontier :\n    ∀ msg : ByteArray,\n      keccak256Cost msg = msg.size / 136 + 1 ∧\n      blockCount RATE_512 msg.size = msg.size / 72 + 1 ∧\n      keccak256Cost msg + blockCount RATE_512 msg.size =\n        msg.size / 136 + msg.size / 72 + 2 ∧\n      (keccak256Cost msg + blockCount RATE_512 msg.size = 2 ↔\n        msg.size < 72) ∧\n      (keccak256Cost msg + blockCount RATE_512 msg.size = 3 ↔\n        72 ≤ msg.size ∧ msg.size < 136) ∧\n      (keccak256Cost msg + blockCount RATE_512 msg.size = 4 ↔\n        136 ≤ msg.size ∧ msg.size < 144) ∧\n      (pad RATE_256 msg).size = 136 * keccak256Cost msg ∧\n      (pad RATE_512 msg).size = 72 * blockCount RATE_512 msg.size := by\n  intro msg\n  have h256 : keccak256Cost msg = msg.size / 136 + 1 := rfl\n  have h512 : blockCount RATE_512 msg.size = msg.size / 72 + 1 := rfl\n  refine ⟨h256, h512, by omega, by omega, by omega, by omega, ?_, ?_⟩\n  · rw [size_pad (by decide : 0 < RATE_256) msg]\n    simp [keccak256Cost, blockCount, RATE_256]\n  · rw [size_pad (by decide : 0 < RATE_512) msg]\n    simp [blockCount, RATE_512]\n\nend Contribution",
+  "theorem": "Contribution.keccak_dual_variant_joint_permutation_call_frontier",
+  "dependencies": []
+}
