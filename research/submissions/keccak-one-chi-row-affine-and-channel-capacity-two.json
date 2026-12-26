@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One Keccak chi row evaluation packs exactly two AND channels under affine preprocessing, five under arbitrary preprocessing",
+  "claim": "Feed one Keccak chi row (the five-lane row of EthLib Keccak.chi, lanes a20..a24, whose lane equations are embedded in the same existential) with five input bits that are affine forms in the two channel vectors x,y in GF(2)^k jointly: input_i = c_i + sum_s A_i,s x_s + sum_s B_i,s y_s for coefficient tables A,B and offset c. An arbitrary decoder reads only the five chi output bits and must recover every diagonal AND channel x_t*y_t. Then k<=2, and k=2 is attainable, so the exact affine-preprocessing capacity of one chi row evaluation is two AND channels. The mechanism is rigidity: any kernel direction (u,v) of the joint linear part A x + B y would leave the chi input, hence its output, unchanged under the shift (x,y)->(x+u,y+v), forcing (x_t+u_t)(y_t+v_t)=x_t*y_t for all x,y,t, which forces u=v=0; so the joint affine input map is injective and counting 2^(2k)<=32 gives 2k<=5. By contrast, with arbitrary (nonlinear) preprocessing L(x,y) into the five chi input bits, the exact capacity is five: counting bounds k<=5 since the decoder sees five bits, and k=5 is attained by feeding the AND channels themselves and decoding through the explicit cubic inverse-chi polynomial, which also gives the sharp affine construction at k=2. Downstream use: a Keccak GKR/sumcheck or masked-arithmetic gadget that wires AND channels into one chi row evaluation through affine input wiring (the wiring linear layers actually provide) can pack at most two AND channels per row evaluation, not five; packing k channels this way needs row evaluations whose total input width is at least 2k, and the five-channel figure is only available to nonlinear preprocessing that already computes the ANDs.",
+  "novelty": "New exact capacity dichotomy for packing AND channels into one Keccak chi row evaluation itself: affine preprocessing (joint affine forms in both channel vectors, arbitrary decoder) packs exactly two channels via a kernel-rigidity/injectivity argument, while arbitrary preprocessing packs exactly five by counting plus explicit inverse-chi decoding. This is not RMFE polynomial/algebra packing (decoder reads a product in an algebra, not a chi evaluation; e.g. one-sided and two-sided M2(F2) capacities two and three), not affine-encoder pointwise-product RMFE width m+1 (#1451: encoder into GF(2)^m with coordinatewise product readout, no chi evaluation), not base-field evaluation readout packing (#3239: readouts of a polynomial product), and not chi bijectivity or inverse-degree results alone (the inverse polynomial is only the sharpness witness; the frontier is the affine-versus-arbitrary preprocessing gap two versus five). No chi-evaluation/chi-oracle AND-channel packing result was found in the three-gate search.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1451",
+      "relationship": "Affine-function (RM(1,m)) GF(2) encoder packing exact width m+1 for one pointwise ZMod 2 product. Here there is no pointwise product: the five affine forms feed one Keccak chi row evaluation and the decoder reads only the chi output; capacity is exactly two, with arbitrary-preprocessing contrast five."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3239",
+      "relationship": "Exact base-field evaluation-readout frontier for Keccak chi AND channels: two readouts pack a bounded number of channels from a polynomial product. Here the readout is a single chi row evaluation of affine input forms, not evaluations of a convolution product."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4460",
+      "relationship": "Own prior submission: two-sided M2(F2) RMFE capacity exactly three, checker-limit invalid terminal 2026-12-26T04:19:26Z with merit unjudged, closed without re-claim. Here the packing object is one chi row evaluation under affine preprocessing, capacity exactly two, a different mechanism (kernel rigidity of the joint linear part)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2806",
+      "relationship": "Exact algebraic-immunity frontier of Keccak chi components: every nonzero mask has immunity two, no affine annihilator. That concerns annihilators of component functions; here affine forms are the preprocessing into a chi evaluation and the quantity is AND-channel packing capacity, two affine versus five arbitrary."
+    }
+  ],
+  "research_direction": "Exact one-chi-row AND-channel packing capacity: two under affine preprocessing, five under arbitrary preprocessing.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1451",
+        "title": "Affine-function (RM(1,m)) GF(2) encoder packing exact width m+1: one pointwise ZMod 2 product",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Affine encoders for pointwise-product packing; extended here to affine preprocessing into one Keccak chi row evaluation, where capacity drops to exactly two and arbitrary preprocessing gives five.",
+        "priority_evidence": "Prior track submission predating this submission."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-26: pnp bricks live queries (857 indexed) for chi row evaluation affine preprocessing packing AND channels and affine input forms chi oracle packing both matched 0, symbol ChiOracle.frontier 0; GitHub PR searches: affine preprocessing chi AND 0, chi evaluation packing AND channels 6 (nearest #3980 same-encoder multiply-add, #3239 base-field evaluation readout, #1451 affine RM encoder pointwise product, all distinguished), chi row oracle capacity 1 irrelevant, algebraic immunity/annihilator, OBDD, Macaulay/XL, Gowers U3, extension complexity, sign rank, approximate degree axes checked and occupied or not used; slug keccak-one-chi-row-affine-and-channel-capacity-two contents submissions+artifacts both 404. Own open keccak PRs before closing #4460 (checker-limit invalid terminal decided 2026-12-26T04:19:26Z, merit unjudged): 2 (#4460 + #2063 fallback not claimed). Cap: credited6, decided about 29, limit=min(50,2+round(36/29))=3, open2, headroom1; after closing #4460 open1, headroom2. Re-claim 2026-12-26 after checker-limit invalid on head 6562ac20 (decided 2026-12-26T08:43:45Z, merit unjudged, 0 penalty): slim rewrite dropping Mathlib LinearAlgebra dimension imports, Matrix/mulVec types and finrank, replaced by coefficient-table sums and cardinality counting; same slug, same exact frontier statement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-chi-row-affine-and-channel-capacity-two.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak, Mathlib.Algebra.Field.ZMod, Mathlib.Data.Fintype.Card, Mathlib.Algebra.BigOperators.Fin, Mathlib.Tactic.LinearCombination], lean --trust=0; axioms propext, Classical.choice, Quot.sound only. Affine impossibility is kernel rigidity of the joint affine input map plus a cardinality count 2^(2k)<=32 (no finrank/dimension theory, no Matrix types); sharpness and the arbitrary-preprocessing bound use the explicit inverse-chi polynomial and a surjectivity count; no decide over function spaces is used."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A0Bb66E18685edd000d5116A39DcDd7af48D388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact one-chi-row AND-channel packing dichotomy: kernel rigidity forces the joint affine input map injective (counting bound), giving capacity two under affine preprocessing, with explicit inverse-chi sharpness and the arbitrary-preprocessing capacity five, anchored to the EthLib Keccak chi row lane equations."
+  },
+  "limitations": "One five-lane Keccak chi row evaluation over GF(2) with decoder reading only the five output bits; multiple row evaluations, full 1600-bit chi layer packing, and preprocessing with access to extra side information are not classified here beyond the width consequence stated in the claim. Channels are diagonal ANDs x_t*y_t."
+}
