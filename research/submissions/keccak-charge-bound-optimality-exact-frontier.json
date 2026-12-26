@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Keccak-256 charge frontier: permutation-call charge bound is optimal, iff threshold",
+  "claim": "Exact optimality frontier for the pinned EthLib Keccak-256 permutation-call charge bound (keccak256With, keccak256LanesWith, blockCount, hashBlocks, IsChargeBound). For every per-call charge B, message msg and lanes, with no extra hypotheses: (1) a tick oracle charging exactly B per permutation call satisfies IsChargeBound (keccak256With tick msg) (fun _ => B) B' iff B * blockCount RATE_256 msg.size ≤ B', so the upstream bound B per padded block is the exact minimum, not merely an upper bound; (2) the same iff for lanes with B * hashBlocks lanes.size; (3) for every oracle spec, charge function c and permutation computation f charging at most B per call, keccak256With f msg charges at most B * blockCount RATE_256 msg.size; (4) the same upper bound for keccak256LanesWith with hashBlocks; (5) blockCount RATE_256 msg.size = 1 iff msg.size < 136, blockCount at 136*n is n+1, and hashBlocks at 17*n is n+1, so the charge jumps exactly at rate boundaries; (6) for B > 0 no bound one below B * blockCount RATE_256 msg.size works for the tick oracle. Hence the Keccak-256 charge budget is sharp at every message length, in bytes and in lanes.",
+  "novelty": "Upstream EthLib QueryBound proves only the upper bound: a permutation computation charging at most B per call makes keccak256With charge at most B * blockCount, and keccak256LanesWith at most B * hashBlocks. It states no lower bound, no attaining oracle, and no iff. Deleting those upstream lemmas, the frontier remains independent content: the tick oracle charging exactly B per call attains the bound at every length, any smaller budget fails when B > 0, and the exact budget jumps precisely at 136-byte / 17-lane rate boundaries. This is not the credited #4378 additive-monoid generalization of the upper bound, not a query-count tightness restatement (the charge is weighted by B and the iff is over all budgets B'), and not a routine consequence of the credited duplex, bad-on-growth, lazy-cache or fixed-pair results, none of which classifies charge optimality.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.Hash.Keccak.QueryBound isChargeBound_keccak256With, isChargeBound_keccak256LanesWith, hashBlocks (pinned EthLib stack)",
+      "relationship": "Upstream proves the upper bound B per padded block for bytes and lanes. This bundle adds the attaining tick oracle, the iff over all budgets B', rate-boundary thresholds and no-smaller-bound sharpness; upstream states no optimality classification."
+    },
+    {
+      "reference": "Credited PR #4378 keccak-querybound-addcommmonoid-charge-generalization (additive-monoid charge generalization and zero-query invariance)",
+      "relationship": "Different mechanism: #4378 generalizes the upper bound to additive-monoid charges. This bundle proves the Nat constant-charge bound is exact and cannot be lowered, with an attaining oracle; no monoid generalization is claimed."
+    },
+    {
+      "reference": "Our credited PR #2618 duplex indiff bound (900), #4044 bad-on-growth (225), #4122 lazy-cache (650), #4286 fixed-pair collision (475)",
+      "relationship": "Different families: duplex bound values, bad-on-growth survival, cache-extension consistency and fixed-pair collision law. This bundle classifies permutation-call charge optimality of keccak256With/keccak256LanesWith itself."
+    }
+  ],
+  "research_direction": "EthLib Keccak-256 permutation-call charge bound optimality for sponge query budgets",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; keccak256With, blockCount, hashBlocks and isChargeBound_keccak256With are present at the keccak pin in Proofs.Hash.Keccak.QueryBound, charging one permutation call per padded block.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the Keccak-256 sponge and its charge bound whose optimality this bundle classifies.",
+        "title": "EthLib Cryptography Proofs Hash Keccak QueryBound (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-26 08:xx CST. (1) Live credited ledger from evidence branch index.json (3746 entries, 891 credited): IsChargeBound/hashBlocks 0 credited title hits; charge hits are credited #4378 QueryBound additive-monoid generalization (different mechanism, disclosed) and unrelated sponge overcharge. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json: IsChargeBound/hashBlocks/chargeBound 0 hits. (3) GitHub PR search in keccak-proving: IsChargeBound keccak256With 0, querybound charge only credited #4378, charge optimal/sharp no charge-bound result. Cap from evidence index via intake-cap computeIdentityStats (pnp-tools-da044c0): creditedAllTime 6, credited14d 6, decided14d 25, cap 3, penalty streak 4/8, no pause; own open keccak PRs live-checked 0. Triviality strong probe aesop/simp_all/omega/decide 0/6 per part; direct dependency scan 52 constants, no match/splitter/private constants."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-charge-bound-optimality-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-charge-bound-optimality-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact optimality frontier for the EthLib Keccak-256 charge bound: tick-oracle iff at B * blockCount (bytes) and B * hashBlocks (lanes), the general per-call upper bounds, rate-boundary thresholds, and no smaller bound for B > 0. Local lean --trust=0 verified in assembled form, axioms propext/Classical.choice/Quot.sound, source zero import lines, namespace Contribution explicitly closed, 6 parts."
+  },
+  "limitations": "Optimality is for a constant per-call charge B and the tick oracle that charges exactly B at every permutation call; non-constant charge functions, additive-monoid charges beyond Nat, and charges for squeezing or duplex calls are not classified. No new indifferentiability bound value is claimed."
+}
