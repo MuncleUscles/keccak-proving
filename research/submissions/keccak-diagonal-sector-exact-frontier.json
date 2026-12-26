@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact diagonal-sector frontier of EthLib Keccak: theta/chi preserve both diagonals, pi/rho/iota iff classified (formal)",
+  "claim": "One theorem, Contribution.keccakDiagonalSector_exact, classifies how every step mapping of the pinned EthLib Keccak-f[1600] acts on the two diagonal sectors: diagState f, whose lane (x,y) is f (x+y), and antiState f, whose lane (x,y) is f (x-y), for f : Fin 5 -> UInt64. Theta preserves both sectors for every f, because every column parity of a diagonal or anti-diagonal state is the same XOR f 0 xor f 1 xor f 2 xor f 3 xor f 4, so the theta correction is one constant lane XORed into every lane. Chi preserves both sectors for every f, because the chi neighbours of lane (x,y) lie on the adjacent diagonals x+y+1, x+y+2 (resp. x-y+1, x-y+2). Pi preserves either sector if and only if f is constant: for the diagonal, lane (-s,s) of pi reads f s while landing on diagonal 0, forcing f s = f 0; for the anti-diagonal, lane (2s,2s) does the same. Rho preserves either sector if and only if every f s is a boolean lane, 0 or all-ones: each diagonal contains two lanes whose rho offsets differ by a shift invertible modulo 64 (differences 15,35,5,13,9 on the diagonal and 1,17,41,39,9 on the anti-diagonal), so preservation forces each f s to be invariant under an invertible rotation, hence constant-bit; boolean lanes are fixed by every rotation. Iota at round ir preserves either sector if and only if RC[ir] = 0, since a second lane on diagonal 0 besides lane (0,0) pins the unshifted value. Together: the diagonal sectors are exact theta/chi-invariant families that pi, rho and iota expel except for the classified constant, boolean-valued and zero-constant cases.",
+  "novelty": "GitHub PR title searches in MuncleUscles/keccak-proving: 'diagonal sector', 'anti-diagonal' and 'diagonal-constant states' return nothing, and 'keccakDiagonalSector' returns nothing. Closest prior: #2301 classifies the column-constant sector (a different geometry: lanes depending on x alone, where rho already fails unless boolean and theta/chi preservation is for a different reason); #3793 is diagonal-parity lumpability of a parity readout, not preservation of the diagonal state sector itself; #2634 is shear conjugation making theta a diagonal-parity map, not the diagonal sector. Here the object is the pair of 320-bit diagonal/anti-diagonal state families and the exact preservation frontier of all five step mappings on them, with the rho case decided by invertible offset differences along each diagonal.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2301",
+      "relationship": "Column-constant sector frontier: theta/chi preserve, rho iff Boolean lanes, pi iff all equal. Different sector geometry (x alone); diagonal sectors collapse column parities to one XOR and chi shifts along the diagonal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3793",
+      "relationship": "Diagonal-parity lumpability frontier: a parity readout lumps under theta. Not preservation of the diagonal/anti-diagonal state sectors by the five steps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2634",
+      "relationship": "Shear conjugation of theta-chi-iota to a slope-t diagonal-parity theta. A conjugacy statement, not the exact sector-preservation classification here."
+    }
+  ],
+  "research_direction": "Exact preservation frontier of the diagonal and anti-diagonal state sectors under all five EthLib Keccak step mappings.",
+  "provenance": {
+    "discovery_basis": "GitHub PR title searches for diagonal sector / anti-diagonal / diagonal-constant states returned no hits; closest #2301 is the column-constant sector. Mechanism: column parities of a diagonal state all equal the XOR of the five f values, chi neighbours shift the diagonal index by 1 and 2, pi reads f s onto diagonal 0, and each diagonal carries two rho offsets whose difference is invertible mod 64, forcing boolean lanes.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "NIST"
+        ],
+        "priority_evidence": "FIPS 202 section 3.2.1-3.2.5 defines theta by column parities, rho by per-lane rotation offsets, pi by lane permutation, chi by row-wise AND/XOR, and iota by round-constant XOR into lane (0,0).",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Section 3.2 defines the five step mappings theta, rho, pi, chi, iota whose action on the diagonal sectors is classified here; no such classification there.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-diagonal-sector-exact-frontier.json",
+    "reproduce": "Lean 4.36.0; compile bundle with listed imports in ethlib-root, lake env lean --trust=0 exit 0, #print axioms exactly propext/Classical.choice/Quot.sound; source 12990 bytes; pnp check (pnp-tools da044c0f, keccak-proving-config) syntax-pass, estimatedStatementBytes 4850, one verifier-timeout-risk warning (local compile about 9s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0d6979c704E3DAC45dd459dF5Dc56ab6c18c1Ed2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Searched PR titles in MuncleUscles/keccak-proving for diagonal-sector results (no hits), selected the diagonal/anti-diagonal preservation frontier, proved theta/chi preservation from the collapsed column parity and diagonal chi shifts, classified pi, rho and iota preservation exactly (constant f, boolean-valued f, zero round constant), and verified locally."
+  },
+  "limitations": "Diagonal and anti-diagonal sectors parametrized by f : Fin 5 -> UInt64 against the five individual step mappings. No claim about lambda, full rounds, or other sector geometries such as column- or row-constant states."
+}
