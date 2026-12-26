@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "RMFE decoder even-support read frontier: k AND channels force k even product-coefficient reads, sharp",
+  "claim": "For binary polynomial RMFE packing of k Keccak AND channels, with cv p q n the n-th GF(2) convolution coefficient, one theorem proves the exact decoder read-set parity frontier against arbitrary (not assumed linear) encoders and decoders e,p : (Nat -> Bool) -> Nat -> Bool. If p recovers every coordinatewise AND as p (cv (e u) (e v)) i = (u i && v i) for i < k and p depends only on product coefficients at exponents in a finite list L, then k is at most the number of even exponents in L; in particular an odd-only decoder recovers zero channels, and a decoder reading exactly k coefficients must read only even ones. The bound is sharp at every k: monomials x^(2^i) with decoder reading coefficients 2^(i+1) attain a nodup length-k all-even read set. Hence odd product coefficients can never substitute for even ones in any RMFE decoder, at any width and in any encoder/decoder model. The statement is anchored to pinned EthLib (keccak policy EthLib@212d502f, EthLib.Cryptography.Hash.Keccak): its final component instantiates the bound at the EthLib Keccak lane width W = 64, so a decoder recovering AND on one full lane of channels must read at least 64 even product coefficients; the general component likewise gives at least 1600 even reads at the full Keccak-f[1600] state width.",
+  "novelty": "Credited RMFE work prices encoder width d*(k), monomial AP-free exponents, diagonal same-operand width and single-coefficient scalar readouts, but no credited result prices the parity composition of a full vector decoder's read set. This is the first exact frontier for that object: the even part of any decoder support has size at least k, equality in total support forces an all-even read set, and the bound is attained for every k. It is a structural constraint on every width-optimal RMFE decoder (for example the k=32, width 50-52 regime): at least 32 of the coefficients any decoder reads must be even, however nonlinear the encoder or decoder. It is not a width advance, a single-k slice, or a readout combination.",
+  "limitations": "The decoder support is modelled as dependence only on coefficients in a finite nodup exponent list L; adaptive or value-dependent coefficient choice is not modelled. Sharpness uses powers-of-two monomial exponents, so the theorem prices decoder read parity, not encoder width, and does not improve d*(k). Verified locally in verifier assembled form (import Init + EthLib.Cryptography.Hash.Keccak at pinned EthLib@212d502f + bundle source, which itself declares namespace Contribution): lean --trust=0 (Lean 4.36.0) exits 0, axioms propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide and no decide at all. The EthLib anchor is the lane-width instantiation W = 64 in the root statement; the general frontier is proved for arbitrary k, and the sharpness list is nodup of length k (all-even then follows from the bound and its equality clause).",
+  "research_direction": "Exact RMFE decoder structure: which product coefficients any AND-recovering decoder must read, and at what parity cost.",
+  "prior_art": [
+    {
+      "reference": "credited diagonal-rmfe-exact-width-k (keccak-proving research)",
+      "relationship": "Same-operand square recovery u from emb u * emb u has exact width k against arbitrary encoder/decoder. Here the object is the full two-operand AND decoder's read set: even reads at least k, odd-only impossible, total-support equality all-even, sharp at every k. Width is not priced."
+    },
+    {
+      "reference": "credited keccak-monomial-encoder-rmfe-apfree-classification (keccak-proving research)",
+      "relationship": "Monomial encoders admit a linear decoder iff exponents are AP-free; powers of two give width 2^(k-1)+1. That classification supplies the sharpness family here, but the lower bound applies to arbitrary encoders and decoders and constrains decoder read parity, which the AP-free classification does not state."
+    },
+    {
+      "reference": "credited keccak-single-coefficient-scalar-rmfe-parity-width and keccak-nonlinear-encoder-scalar-rmfe-parity-width",
+      "relationship": "One selected product coefficient recovering a scalar dot product has exact parity width k or k+1. Here all k AND outputs are recovered and the whole decoder read set is priced by parity; no single coefficient or scalar readout is involved."
+    },
+    {
+      "reference": "keccak-proving PR #2448 self-dual RMFE exact widths (open, checked 2026-12-20) and PR #1230 RMFE burst-read lower bound (closed unmerged)",
+      "relationship": "#2448 forces decoder = encoder transpose and prices self-dual width (squares supported on even positions); #1230 prices contiguous coefficient bursts of length at least 2k-1. Neither prices the parity composition of an arbitrary decoder read set: here encoder and decoder are arbitrary and unrelated, the read list is any finite list, even reads are at least k, odd-only reads recover nothing, total-support equality forces all-even, sharp at every k."
+    },
+    {
+      "reference": "keccak-proving PR #2061 single-coefficient-flip detection RMFE width floor (merged 2026-12-18)",
+      "relationship": "Error detection under one flipped product coefficient forces width at least k+1. Distinct property: exact read-set parity composition of an error-free full AND decoder, with sharpness at every k."
+    },
+    {
+      "reference": "keccak-proving PR #2032 binary polynomial RMFE total encoder-decoder sparsity exactly 2k (closed unmerged, checked 2026-12-19)",
+      "relationship": "Linear decoder coefficient weights below width 2d-1 have sparsity at least k, equality singleton weights at 2*s_i for AP-free monomial encoders. Here the decoder is arbitrary nonlinear and priced only by its read set: at least k read exponents are even, odd-only reads recover nothing, total-support equality forces all-even, sharp at every k and anchored at EthLib lane width W. No linearity, width bound, or encoder sparsity is assumed or priced."
+    },
+    {
+      "reference": "credited keccak-rmfe-bounded-accumulation-decoder and nonlin-decoder-rmfe-frontier (keccak-proving research, read 2026-12-19)",
+      "relationship": "Bounded accumulation characterizes when an additive decoder exists for a fixed additive encoder; the nonlinear-decoder frontier prices encoder width/multiplier rigidity without decoder linearity. Neither prices the parity composition of a full decoder read set: here even reads are at least k, odd-only reads recover nothing, total-support equality forces all-even, sharp at every k, for arbitrary encoder and decoder."
+    },
+    {
+      "reference": "keccak-proving PR #2159 and #2371 decoder even-support frontier (own prior submissions, closed invalid 2026-12-19/20, tracker 7860232080 and 7878951303)",
+      "relationship": "Same theorem, never reached merit. #2159 was rejected at static intake for a local notation type alias. #2371 removed it but its bundle source omitted the namespace Contribution wrapper while the theorem field named Contribution.result, so the isolated exporter panicked: B_88a999153bd8546f93c470fa011638b5cd5d64f321d8be4264ba0c6d7a53c257.Contribution.result not found in environment. This resubmission puts namespace Contribution and end Contribution inside the source itself (as in merged #2363/#2383) and writes result as a tactic proof; statement, imports and EthLib W anchor are unchanged."
+    }
+  ],
+  "dependencies": [],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/8073ac4cde598903751291342316d17e39ba5613/research/submissions/diagonal-rmfe-exact-width-k.json",
+        "title": "Exact diagonal RMFE width is k at every channel count",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Credited diagonal same-operand width law distinguished in prior_art; not used as a proof dependency.",
+        "priority_evidence": "keccak-proving research commit 8073ac4cde598903751291342316d17e39ba5613"
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/8073ac4cde598903751291342316d17e39ba5613/research/submissions/keccak-monomial-encoder-rmfe-apfree-classification.json",
+        "title": "Monomial-encoder binary polynomial RMFE packing is exactly AP-free exponent classification",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Credited AP-free monomial classification distinguished in prior_art; powers-of-two sharpness family only, no proof dependency.",
+        "priority_evidence": "keccak-proving research commit 8073ac4cde598903751291342316d17e39ba5613"
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-f[1600] definitions (LANES, L, W, ROUNDS, keccakF, keccak256)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned keccak-track library declaration anchor: root statement imports EthLib.Cryptography.Hash.Keccak and instantiates the decoder even-support bound at the EthLib lane width W = 64. No EthLib proof dependency.",
+        "priority_evidence": "EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416 (keccak-proving open-policy.json libraries)"
+      }
+    ],
+    "discovery_basis": "Three-gate rescan 2026-12-20 (resubmission of #2159/#2371, both invalid before merit; #2371 exporter panic traced to the bundle source omitting namespace Contribution while theorem=Contribution.result, now wrapped inside the source): credited research tree at research head 19453ff7c085e9790c16dfd0ff03a279c3063961, 1068 entries untruncated, 529 submission slugs; even-support/parity-support/odd-coefficient/even-coefficient/sparse-decoder/support-frontier/coefficient-support/decoder-parity/read-set/even-read zero slug hits (decoder hits only credited keccak-rmfe-bounded-accumulation-decoder and nonlin-decoder-rmfe-frontier, distinguished in prior_art). Bricks index ethpq.org/bricks.json generated 2026-12-20T02:18:48.876Z, 3708 bricks: even-support/parity-support/decoder-even/odd-only-decoder/read-set parity zero hits. GitHub PR search (open+merged+closed): read-set parity hits only own closed #2159/#2371; decoder even-support hits own two plus unrelated width/frontier PRs; near neighbours #2448 (open self-dual width) and #1230 (closed burst-read) read and distinguished in prior_art; #2061 merged, #2032 closed unmerged. New slug not in research tree. Author open PRs on keccak-proving: 0 (cap 1 before first credited). Search limitation: keyword and slug searches cannot exclude a differently-worded equivalent statement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-rmfe-decoder-even-support-read-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-rmfe-decoder-even-support-read-frontier.json; locally assemble import Init + import EthLib.Cryptography.Hash.Keccak (EthLib@212d502f4cdecf59985e427a7c31e5a623be5416) + artifact source (source itself declares namespace Contribution) and lean --trust=0 (Lean 4.36.0) exits 0, #print axioms Contribution.result gives propext, Classical.choice, Quot.sound."
+  },
+  "attribution": {
+    "wallet": "0xD5FF8152f3B7A878007EDe74F71862338C233698",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact RMFE decoder even-support frontier theorem, sharpness construction, and core-Lean proof."
+  }
+}
