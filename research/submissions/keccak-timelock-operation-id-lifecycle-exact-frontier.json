@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Timelock operation-id exact frontier: ABI framing binds salt and predecessor up to keccak256 collision, lifecycle gates replay",
+  "claim": "Selected theorem T.result, over the pinned EthLib declarations keccak256 and RATE_256 (EthLib.Cryptography.Hash.Keccak, EthLib@212d502f). It models OpenZeppelin TimelockController hashOperation(target, value, data, predecessor, salt) as keccak256 of abi.encode(target, value, data, predecessor, salt): five head words with the 20-byte address left-padded and offset 160, then the data length word, data and zero padding to a 32-byte multiple. The theorem proves the encoding is injective on valid operations (20-byte target, 32-byte value/predecessor/salt, data length below 256^32) with length always above the 136-byte RATE_256 (192-byte head and length word plus padded data); equal operation ids therefore exhibit an explicit keccak256 collision or identical target, value, data, predecessor and salt, so changing the salt or predecessor cannot reuse an id without a collision. It also proves the exact lifecycle frontier of the stored-timestamp map: scheduling at a time other than the 0/1 sentinels is ready exactly at or after that time (status code 3, with 0 unset, 1 done and 2 waiting), execution is gated exactly by readiness plus a zero or done predecessor, executing marks the id done and blocks replay and rescheduling, and cancelling returns it to unset and non-executable.",
+  "novelty": "Checked 2026-12-26, three gates. Bricks/novelty index (5713 bricks): 'timelock operation hashOperation predecessor salt' returns no timelock brick (nearest are keystore and CREATE2 salt bricks on other tracks). GitHub fresh search on keccak-proving: 'Timelock' 0, 'hashOperation' 0, 'operation predecessor salt' 0, 'Governor proposal' 0; no open or closed same-topic cluster. The nearest keccak-track application work is the credited inner-collision frontier and the Swarm BMT chunk-address binding (closed merit-rejected 2026-12-26); neither treats ABI dynamic-bytes framing with length word and padding, salt/predecessor separation in a timelock operation id, or the unset/waiting/ready/done timestamp lifecycle with predecessor gating and replay blocking. Upstream EthLib gives keccak256 and RATE_256 but no timelock operation encoding or lifecycle; the exact dichotomy and lifecycle classification are new here.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Hash.Keccak keccak256 and RATE_256 (pinned EthLib@212d502f)",
+      "relationship": "Upstream gives the Keccak-256 sponge hash and its 136-byte rate. It has no timelock operation encoding, salt/predecessor separation or timestamp lifecycle, and proves no binding dichotomy for them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4305",
+      "relationship": "Credited inner-collision exact frontier for the sponge capacity split. It counts permutations by capacity distinctness; it does not frame ABI-encoded operation fields or classify a schedule/execute/cancel lifecycle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4459",
+      "relationship": "Closed merit-rejected Swarm BMT chunk-address binding up to a keccak256 collision. It binds Merkle segments and a span field; it does not treat dynamic-bytes ABI padding, timelock salt/predecessor separation, or predecessor-gated execution."
+    }
+  ],
+  "research_direction": "Keccak-256 protocol security: timelock operation-id binding, salt/predecessor separation and lifecycle exact frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Pinned EthLib gives keccak256 and RATE_256. Modelling hashOperation as keccak256 of the five-word ABI head plus length word, data and zero padding, fixed-width splitting plus big-endian length-word injectivity gives framing injectivity, and the stored-timestamp status function gives the waiting/ready/done/unset lifecycle with predecessor gating. Three-gate dedup 2026-12-26 as in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-timelock-operation-id-lifecycle-exact-frontier.json",
+    "reproduce": "At pinned EthLib@212d502f root: flock state/lean.lock lake env lean --trust=0 -DwarningAsError=true on bundle imports plus namespace B_test wrapper plus artifact source; theorem T.result, no sorry/native_decide/bv_decide, axioms exactly propext/Classical.choice/Quot.sound. Then pnp format both JSON files and pnp check the submission with OPEN_MATH_PROBLEM_DIR=tools/config-keccak-proving."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF7BfAEcfFAF7414236231a2701Df8c192311900A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Target selection after credited-ledger, bricks full-text and open/closed PR deduplication, statement design, Lean proof and submission text by the contributor's agent (Muse Spark, Meta AI)."
+  },
+  "limitations": "This models a single timelock operation id and its stored-timestamp lifecycle with an abstract predecessor id; it does not treat batch operations, role-based access control, minimum-delay administration, the actual EVM call execution, or Governor proposal queueing, and it does not improve any sponge advantage bound."
+}
