@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Encoding-set saturation frontier: one-call collision bound linear in queries past encoding size",
+  "claim": "Exact encoding-set saturation frontier for the pinned EthLib one-call hash collision event (EthLib.Cryptography.LazyPermutation.CollidesIn, lazyPermImpl and prEvent_bad_lazy_le in Proofs.OneCallPermutation, the cache event behind one-block Keccak-256 collision security with A the 1600-bit state, output squeeze256 of fibre size 2^1344 and encoding set Z of size at most K, at most 2^1088). For every encoding set Z with |Z| at most K, every output o whose fibres have at most F points, and every adversary g making at most q permutation calls, with no extra hypotheses, let v be the chance the lazy run ever caches two encoding points with one output. Then v is at most ((sum over i < q of min i K) * F + q * K) / (|A| - q): at step i the shared-output set is capped by min i K * F, not i * F, because at most K encoding points can ever be cached in a partial-bijection cache, so the encoding set saturates. Hence v is at most q * (K * F + K) / (|A| - q), linear in the query budget for fixed encoding size; for F positive and 2K + 1 < q this linear numerator is strictly below the upstream birthday numerator choose(q,2) * F + q * K; at q = 0 the chance is exactly 0, and at K = 0 the chance is exactly 0. The collision game is covered by taking q to be the adversary budget plus the two calls that hash the returned messages.",
+  "novelty": "Upstream EthLib proves collisionAdvantage_le with numerator choose(Q,2) * F + Q * K by capping the shared-output set of a cache of length i at i * F, as if every cached pair were an encoding pair. Deleting that bound, the frontier remains independent content: a collision is completed only against a cached encoding pair, at most K encoding points can be cached at all, and the cache is a partial bijection, so the step-i cap is min i K * F and the numerator saturates to linear in q once q passes K, strictly below the birthday numerator for 2K + 1 < q. This is not the target-set mechanism, which caps by a fixed digest set, nor k-collision multiplicity, which caps heavy digests, nor multi-target preimage; here the cap is on distinct encoding queries in the cache and it improves the upstream collision bound itself in the many-queries small-encoding regime, for example short-message encodings queried far beyond their count.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation collisionAdvantage_le, CollidesIn, sharedOutputs, card_sharedOutputs_le, prEvent_bad_lazy_le (pinned EthLib 212d502f)",
+      "relationship": "Upstream bounds one-call collisions by (choose(Q,2) * F + Q * K) / (|A| - Q), capping shared outputs at length * F. This bundle caps them at min(length, K) * F by encoding-set saturation, giving the saturation-sum bound, the linear cap Q * (K * F + K) / (|A| - Q), strict improvement for 2K < q + 1 and the exact transition identity; upstream states none of these."
+    },
+    {
+      "reference": "Credited PR #3434 Sequential-denominator frontier for one-block Keccak-256 collision bound in MuncleUscles/keccak-proving",
+      "relationship": "That credited work sharpens the denominator of the one-block collision bound. This bundle sharpens the numerator by encoding-set saturation of the shared-output set; the two improvements are on opposite sides of the fraction and neither implies the other."
+    },
+    {
+      "reference": "Our credited PR #4540 keccak-one-call-target-set-collision-bound-exact-frontier (150 points), #4578 keccak-one-call-k-collision-multiplicity-bound-exact-frontier (325 points) and #4492 keccak-one-call-multi-target-preimage-bound-exact-frontier (150 points)",
+      "relationship": "Different families: pair collisions with digest in a target set capped by |T| * F, k distinct encodings sharing a digest capped by heavy-digest multiplicity, and one returned message hitting a target set. This bundle bounds plain pair collisions by capping distinct cached encoding points at K; no target set, multiplicity or preimage event is involved."
+    },
+    {
+      "reference": "Our credited PR #4286 keccak-one-call-fixed-pair-collision-exact-frontier (475 points)",
+      "relationship": "That bundle gives the exact fibre-pair law for one fixed pair of encodings, including its saturation at output-constant encodings. This bundle bounds an adaptive adversary over the whole encoding set and saturates in the query budget once it passes the encoding-set size; different event, mechanism and regime."
+    }
+  ],
+  "research_direction": "EthLib one-call collision bound by encoding-set saturation of the lazy cache",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; collisionAdvantage, CollidesIn, sharedOutputs and prEvent_bad_lazy_le are present at the keccak pin (EthLib 212d502f) in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call hash lazy permutation game and birthday collision bound that this bundle sharpens by encoding-set saturation.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-26 CST. (1) Live credited ledger: research branch tree of MuncleUscles/keccak-proving, 934 submissions, encoding-set 0 slugs, CollidesIn 0, saturation only byte-bank/pi-lane/sponge packing pieces; collision slugs only duplex hash/cap collision, our fixed-pair, k-collision and target-set collisions, adaptive squeeze256 transcripts, inner collision and two-block bound, none caps shared outputs by encoding-set size. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json: CollidesIn 0, collisionAdvantage 0, sharedOutputs 0, saturation 0. (3) GitHub PR search in keccak-proving: saturation+collision 4 closed hits (our fixed-pair #4286 fibre saturation, indifferentiability and AND-gate pieces), encoding set collision 7 closed unrelated, CollidesIn only our credited #4578, sharedOutputs 0, collisionAdvantage 10 closed including credited #3434 sequential-denominator bound, disclosed in prior_art. Cap from evidence branch index.json: creditedAllTime 9, credited14d 9, decided14d 30, cap 5, penalty streak 0/8 after credited #4578, own open keccak PRs 0, no intake pause. Source zero import, namespace/end balanced, assembled lean --trust=0 axioms propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-encoding-saturation-collision-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-encoding-saturation-collision-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the encoding-set saturation collision frontier: the saturated shared-output set (fibres of cached answers of encoding points only) with cardinality at most min(length, K) * F, the creation lemma for a new pair completing a collision in a partial-bijection cache, the exact saturation-sum bound, its linear-in-q cap, the strict-improvement regime 2K + 1 < q against the birthday numerator, and the exact zero at q = 0."
+  },
+  "limitations": "The saturation gain needs the query budget to pass the encoding-set size: for q at most K + 1 the saturation sum equals the birthday term and there is no improvement. The bound is for the lazy-cache collision event with encoding set of size at most K and fibre cap F; the collision game is covered only after charging the two evaluation calls to q. For q at least |A| the denominator is zero and the bound is trivial. No tightness or lower bound is claimed."
+}
