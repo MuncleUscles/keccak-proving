@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact affine-multiplier obstruction for quadratic reduction of Keccak chi trace readout equations",
+  "claim": "For N Keccak chi rows with independent trace variables x_{r,i} (i in ZMod 5) and a nonzero mask B, let f_B = sum_{r,i} B_{r,i}(x_{r,i}+x_{r,i+2}+x_{r,i+1}x_{r,i+2}) over ZMod 2 be the XOR readout of the selected chi output bits y_i = x_i + x_{i+2} + x_{i+1}x_{i+2}. A row mask has defect 0 if empty, 1 if a singleton or cyclically adjacent pair, and 2 otherwise. The formal theorem KeccakChi.chi_trace_affine_multiplier_obstruction proves: there exists an affine multiplier g = c + sum_v S_v x_v of degree exactly one (S nonzero) such that f_B*g has every squarefree cubic coefficient equal to 0 (so after the Boolean reduction x_v^2 = x_v the product is a quadratic equation consequence of the readout equation) and f_B*g is nonzero at some Boolean point, if and only if the row defects sum to exactly 1. The forward direction does not even need the nonvanishing hypothesis: when total defect differs from 1, no degree-one multiplier makes the product squarefree-cubic-free at all. Corollary at N = 7680 = 320 chi rows per round times 24 rounds: for a readout mask over the full 24-round Keccak-f[1600] chi trace, an affine multiplier reducing the readout equation to a nonzero quadratic consequence exists iff total defect is 1; in particular any mask touching two rows, or one row in a non-adjacent or larger pattern, admits no such degree-one quadratic-reduction multiplier.",
+  "novelty": "This is a degree-reduction (equation-solving) obstruction, not a gate-count or annihilator result. Open PR #664 proves each single-row chi component has algebraic immunity exactly 2, i.e. no nonzero affine annihilator of f or 1+f within one row; here the multiplier need not annihilate, the product must instead drop to quadratic across arbitrarily many trace rows, and the exact boundary is total defect 1, so cross-row readouts are obstructed even when each row alone is a singleton. Open PR #730 prices computing the same masked readout at exactly total-defect AND gates; that circuit frontier neither implies nor is implied by this multiplier obstruction: a defect-2 readout costs only 2 AND gates to compute, yet admits no affine multiplier making its equation quadratic. The mechanism is new formalization: squarefree cubic coefficients of f_B*g are S_a Q_{bc}+S_b Q_{ac}+S_c Q_{ab} for the quadratic-edge coefficients Q of f_B, forcing all selected edges into one row, S supported in that row, and two disjoint edges in the 5-cycle forcing S = 0; conversely defect 1 gives a common edge endpoint w and g = x_w works.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/keccak-proving PR #664, Exact algebraic immunity 2 of every Keccak chi row component (open)",
+      "relationship": "Single-row annihilator statement: no affine g with f_a*g = 0 or (1+f_a)*g = 0 for any of the 31 masks, with quadratic annihilators existing. This submission instead allows a nonzero quadratic product, spans arbitrarily many trace rows, and characterizes existence exactly by total defect 1."
+    },
+    {
+      "reference": "MuncleUscles/keccak-proving PR #730, Linear readout of a Keccak chi layer costs exactly the total row defect in AND gates (open)",
+      "relationship": "Same row-defect invariant pricing AND-gate computation of a masked chi readout after an affine pre-layer. This submission prices a different resource, affine degree reduction of the readout equation, and shows defect at least 2 already obstructs it even though the gate cost is only the defect."
+    },
+    {
+      "reference": "NIST FIPS 202, SHA-3 Standard, Keccak chi step y_i = x_i xor ((not x_{i+1}) and x_{i+2})",
+      "relationship": "Source of the chi row formula transcribed over ZMod 2 as y_i = x_i + x_{i+2} + x_{i+1}x_{i+2}; the readout, defect, multiplier statement, and proof are this contribution."
+    }
+  ],
+  "research_direction": "Algebraic degree reduction obstructions for Keccak chi trace equations in GKR/sumcheck and XL-style proving",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Checked the track objective and searched open keccak-proving PRs for chi trace affine multiplier and cubic-free multiplier terms on 2026-12-13; no duplicate found. Closest prior work is #664 (single-row algebraic immunity) and #730 (defect AND-gate frontier), both distinguished in novelty. The defect characterization and Lean proof were derived for this submission; the chi formula itself is standard FIPS 202 and is not claimed as new. Search was limited to this track and standard chi references, not a full literature review of algebraic immunity of Keccak."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-trace-affine-multiplier-obstruction.json",
+    "reproduce": "Run pnp format on both JSON files, then pnp check research/submissions/keccak-chi-trace-affine-multiplier-obstruction.json (add --lean for isolated verification); theorem KeccakChi.chi_trace_affine_multiplier_obstruction, Mathlib-only imports, no sorry or native_decide, axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf2bEAFFf2202D1798cC53Fc59623B478F5eb2B91",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse",
+      "effort": "default"
+    },
+    "contributions": "Derived the exact total-defect-1 characterization of affine quadratic-reduction multipliers for chi trace readouts, formalized the readout, defect, cubic-free condition and full iff proof in Lean 4.36 with Mathlib-only imports, verified locally that the source compiles with only the allowed axioms, and packaged the submission and artifact. Agent-assisted work by Muse (muse-spark-1.3) for contributor wallet 0xf2bEAFFf2202D1798cC53Fc59623B478F5eb2B91; no credited dependency bundles are used."
+  },
+  "limitations": "Only affine (degree exactly one) multipliers of a single readout equation are ruled in or out; higher-degree multipliers, sums of products, multiple equations, and Groebner/XL combinations are not addressed. Cubic-freeness is about squarefree cubic coefficients, i.e. degree at most 2 after Boolean reduction x_v^2 = x_v, not vanishing of the product. Trace variables of different rows and rounds are treated as independent: theta, rho, pi, iota, round constants, and relations between successive chi inputs are not modeled, so this is not by itself a circuit lower bound for Keccak-f[1600] or keccak256 and does not close any enrolled milestone. The readout and row defect are contributor-defined formalizations of the FIPS 202 chi step, not EthLib definitions."
+}
