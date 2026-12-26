@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Tight checkpoint and permutation budgets for bounded-fanout EthLib Keccak-256 replay",
+  "claim": "Fix a binary tree of byte chunks and an initial EthLib Hasher256 checkpoint obtained from any byte prefix. Each internal node processes its chunk separately on each input copy and may feed at most F consumers per result, for a local limit F ≥ 1. Each leaf takes one copy, processes its tail and finalizes. Child inputs use an injective assignment to parent copies and port numbers. Every such run returns the ordered one-shot keccak256 digests. A run under simultaneous copy and permutation limits exists iff both computed thresholds fit.",
+  "novelty": "A prefix cannot always be replayed just once, even with two subtrees. Their own replication needs propagate upward. The incoming demand is one at a leaf and ceil((left demand + right demand)/F) at a fork. Each copy pays floor((pending bytes + chunk size)/136) recorded permutation calls and passes the remainder to the next level. Each leaf adds its final call. A single routing attains both minima. The proof charges lengths of concrete traces constructed with EthLib's block routine and carries the selected Hasher256, including pending bytes, along each wire.",
+  "research_direction": "Sharing a byte-prefix tree with a limited number of consumers per checkpoint",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4479",
+      "relationship": "Already proves correctness and savings for a one-level checkpoint fork. We handle nested forks with explicit consumption limits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2304",
+      "relationship": "Addresses keyed replay without recomputation and a fixed trace. We allow replication in a specified tree and charge all repeated transitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/163",
+      "relationship": "Prior reuse of distinct padded prefixes. Our topology can require processing the same prefix multiple times."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3620",
+      "relationship": "Optimizes storage prices under a depth constraint. The resource here is the number of outgoing ports per individual produced copy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3320",
+      "relationship": "Covers copy-enabled shared schedules and proof costs. We price an explicit finite routing discipline at byte granularity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3617",
+      "relationship": "Prefix forests with cut-depth openings. Our target is functional replay and the number of calls, including partial-rate transitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/296",
+      "relationship": "Optimizes replay of a padded trie with one working state and a bound on simultaneously retained ancestor checkpoints. Our limits apply to consumers of each output copy, with no bound on retained copies."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/497",
+      "relationship": "Earlier accounting of shared prefixes and grouped dispatch. We count logical block calls in the specified finite-port execution."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-256 and incremental handler",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses Internal.absorbBlock, Internal.absorbBlocks, keccakF, Hasher256 and keccak256.",
+        "priority_evidence": "Public revision 212d502f4cdecf59985e427a7c31e5a623be5416 pinned in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Hasher.lean",
+        "title": "Pinned streaming equivalence",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses absorb_absorb, size_pending_absorb and digest_absorb_empty for byte-unaligned checkpoint replay.",
+        "priority_evidence": "Public revision 212d502f4cdecf59985e427a7c31e5a623be5416 pinned in the track policy."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation and public research related to Sharing a byte-prefix tree with a limited number of consumers per checkpoint. No priority is claimed for the underlying mathematical tools. The prior-art search is limited by public indexing and terminology."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-prefix-bounded-fanout-replay.json",
+    "reproduce": "Run pnp check research/submissions/keccak-prefix-bounded-fanout-replay.json --lean with the pinned policy. Select PrefixPorts.exact."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex drafted the theorem and proof. Separate Codex sessions performed technical reproduction and a prior-art assessment."
+  },
+  "limitations": "The copy budget counts only input copies of the root checkpoint. Work counts logical permutation invocations in Run. The topology, chunk boundaries and per-node fanout are supplied to the model. A port is a single use of a produced state. Repeating a transition consumes another input. Arbitrary free duplication, fusion across nodes, content-based reuse between siblings and changing the tree are outside this model. The prefix is already processed. The costs exclude checkpoints' initial creation, storage, wiring, and runtime overhead. No hardware speedup or security claim is made. The Lean recursors specify the quantities mathematically. No executable planner is supplied."
+}
