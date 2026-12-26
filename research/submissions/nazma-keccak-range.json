@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A fixed Keccak-256 circuit for consecutive Merkle leaves at a private offset with a sharp node budget",
+  "claim": "For any height h and public 1 ≤ k ≤ 2^h, KeccakRange.rangeCircuit constructs one straight-line plan on k ordered leaf digests, h private offset bits and two candidate boundary digests per level. For every valid start and complete binary tree, the plan returns the full tree root when the k leaves and required boundary children agree with the tree. Unused inputs are arbitrary. Every node is pinned EthLib keccak256 of the ordered 64-byte concatenation. Starting at b = k, with j levels remaining above the next row, set w = min(2^j, floor(b/2)+1) and replace b by w. Write H for the sum of w. The plan uses H node calls and at most 512H + 257h external one-bit ANDs. Lean proves H + 1 ≤ k + 2h and proves that H equals the maximum, over legal offsets, of the total number of internal positions touched by the range. This is a sharp footprint statement, without a lower bound on arbitrary circuits.",
+  "novelty": "A public deduplication trace can change with the offset. Here even the hash locations and routing budget are fixed before the offset bits arrive. The live width is always b or b−1. A parity-dependent AND or OR updates one occupancy bit, except where the tree cap forces a full row. One 256-bit select resolves the uncertain tail. One select per child then aligns the row for all w Keccak calls. No ancestor list, length code per level or merge flags are provided. The tightness proof lifts a maximizing parent interval to an odd start unless the tree cap forces a full row, attaining all level maxima together for arbitrary k. At h = 16 and k = 64 this gives 88 node calls and at most 49,168 routing ANDs. Evaluating 64 individual private paths with one shared-product conditional swap per level uses 1,024 node calls and 262,144 routing ANDs. This comparison counts identical node primitives separately from routing and makes no claim of beating every multiproof construction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/178",
+      "relationship": "The earlier arbitrary-index DAG trace deduplicates common ancestors. This theorem implements the interval case as a uniform private-offset circuit, counts routing products and attains its exact worst footprint for every legal width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/807",
+      "relationship": "One private inclusion path uses a shared-product conditional swap. Repeating that construction is the comparison baseline. The interval circuit maintains overlapping groups and an unobserved live width and keeps node costs separate."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2002.07648",
+      "relationship": "Compact Merkle Multiproofs compresses position metadata for sparse openings. Here only the input range start and public width determine routing, with an explicit gate budget and full-tree equality."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "The imported Ethereum Keccak-256 fixes byte order, padding and node semantics. Each ordered pair of 32-byte vectors is passed directly to this function."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4168",
+      "relationship": "The previous index-range result concerns the semantics of path indices. Here legality is an explicit precondition on the entire interval and the result prices its fixed circuit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4576",
+      "relationship": "My N08 counts recomputation during ordered GKR witness reads. This construction uses no checkpoints or replay."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4606",
+      "relationship": "My N12 considers grids of public message lengths and round links. Here the full circuit topology is fixed across secret offsets in one tree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4614",
+      "relationship": "My N13 compacts selected bytes before hashing a variable-length message. Here each message is always 64 bytes and the problem is how many internal hashes to build and how to connect them."
+    }
+  ],
+  "research_direction": "Fixed-topology XOR-AND routing and precise 64-byte EthLib Keccak-256 node counts for consecutive Merkle openings.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/178",
+        "title": "Exact DAG-deduplicated Keccak-256 Merkle multi-proof permutation bound, attainability, and collision soundness",
+        "authors": ["ikwuoz"],
+        "relationship": "Prior sharp counting of distinct ancestors for arbitrary batches. The new result derives a tighter interval-specific footprint and builds one offset-independent wire plan achieving it.",
+        "priority_evidence": "The earlier track PR and credited ledger entry describe the ancestor trace and extremal bound for arbitrary indices."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/807",
+        "title": "Merkle inclusion path with private path bits: exact shared-mux Keccak-256 circuit, 37,312 ANDs per level",
+        "authors": ["gqzy999"],
+        "relationship": "Prior private-direction construction and 256-product swap baseline. The new construction needs no independent path per leaf.",
+        "priority_evidence": "PR 807 describes the two-output conditional swap and the separate cost of one path level."
+      },
+      {
+        "reference": "https://arxiv.org/abs/2002.07648",
+        "title": "Compact Merkle Multiproofs",
+        "authors": ["Lum Ramabaja", "Arber Avdullahu"],
+        "relationship": "Prior use of leaf positions to avoid separate proof indices. This contribution focuses on fixed wiring and counted computation for an interval.",
+        "priority_evidence": "The February 2020 preprint describes multiproof verification using the k leaf indices."
+      }
+    ],
+    "discovery_basis": "Compared archived Keccak track summaries, indexed track PRs for Merkle DAGs, paths, ranges, private indices, consecutive leaves and multiproofs, and external literature. No matching joint theorem surfaced. Search indexing and archive coverage limit priority conclusions. No previous artifact is a Lean dependency."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/nazma-keccak-range.json",
+    "reproduce": "Run pnp check research/submissions/nazma-keccak-range.json --lean with the Keccak Optimization Policy v7 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4031a9a45aB4759e6A4Ce80A754c77A658bDd532",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {"harness": "Codex"},
+    "contributions": "Nazma Akter (nazma87786) with Codex assistance for prior-work review, circuit design, Lean formalization and local verification."
+  },
+  "limitations": "The model charges one complete EthLib Keccak-256 per 64-byte node and counts one-bit ANDs outside those calls, with XOR, fanout and fixed wiring free. The node implementation is unchanged. Correctness assumes a legal start and consistent live leaves and boundary children. The circuit does not check the range, validate witnesses or prove membership soundness. Private means variable input wires. No zero-knowledge, side-channel, security, optimal gate complexity, runtime or milestone claim."
+}
