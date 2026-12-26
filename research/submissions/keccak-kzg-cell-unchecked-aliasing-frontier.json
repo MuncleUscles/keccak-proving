@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "KZG cell unchecked aliasing frontier for EthLib: coset encoding truncates and zero-pads, checked gates exact (formal)",
+  "claim": "Twelve parts classify the unchecked length behaviour of EthLib's KZG cell encoding against its checked neighbours. cosetEvalsToCell depends only on the first 64 slots read with zero default: arrays agreeing there encode to the same cell, every array encodes as its 64-slot extract, appending any number of zero values never changes the cell, and once 64 values are present an arbitrary appended tail is ignored; a witness pair below and above the checked length 64 encodes identically. cellsOfExtendedEvaluations always returns 128 cells whatever the input length, equals the cells of the first 8192 values, and ignores an appended tail once 8192 values are present. By contrast cosetForCell fails with cellIndexOutOfBounds exactly from index 128 and succeeds below it with a 64-point coset, interpolateCosetEvals fails with the ys length mismatch exactly when the value count is not 64, and a successful cellToCosetEvals decode always yields exactly 64 values.",
+  "novelty": "Three-gate dedup 2026-12-25: GitHub org:MuncleUscles open+closed+merged PR search theorem name 0, cosetEvalsToCell 0, cellsOfExtendedEvaluations 3 (closed #1801 exact KZG cells classification, closed #1739/#1545 Reed-Solomon inactivation), cosetForCell 1, interpolateCosetEvals 1 and cellToCosetEvals 1 (all closed #1801); code search theorem 0, cosetEvalsToCell 0; local credited ledger/bricks/candidate-bank INDEX/scoreboard grep 0, open+merged PR search included above. Adjacent closed #1801 classifies KZG cells but no hit names cosetEvalsToCell; this candidate states the unchecked truncation/zero-pad aliasing fiber of the cell encoder and of cellsOfExtendedEvaluations jointly with the exact checked-gate boundaries, a different statement family from census/sponge/absorb/sector and from the just-submitted unsigned-transaction/transaction-encoding/ere-history candidates.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1801",
+      "relationship": "Closed exact classification of EthLib KZG cells; it is the sole hit for cosetForCell/interpolateCosetEvals/cellToCosetEvals and one of three for cellsOfExtendedEvaluations, but cosetEvalsToCell has zero hits. This candidate does not reclassify cell verification; it states the unchecked aliasing fiber of cosetEvalsToCell/cellsOfExtendedEvaluations (truncate, zero-pad, tail-ignored, crossing witness) against the exact checked gates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1739",
+      "relationship": "Closed Reed-Solomon inactivation-decoding frontier mentioning cellsOfExtendedEvaluations. This candidate makes no decoding or recovery claim; it only classifies encoder length behaviour and gate boundaries."
+    }
+  ],
+  "research_direction": "EthLib KZG Cells unchecked encoder aliasing versus checked coset/interpolation/decode gates",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib pinned Cryptography.Kzg.Cells (212d502f)",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream declarations imported as listed; statement and proof are new.",
+        "priority_evidence": "Three-gate dedup 2026-12-25 all-repo GitHub PR search (open+closed+merged) as in novelty; code search; local candidate-bank/scoreboard grep; re-sweep on claim day."
+      }
+    ],
+    "discovery_basis": "Read pinned EthLib Cryptography.Kzg.Cells cosetEvalsToCell/cellsOfExtendedEvaluations/cosetForCell/interpolateCosetEvals/cellToCosetEvals. Observed the encoder reads slot i only for i below 64 with a zero default and never checks the array length, so truncation, zero-padding and tail-append aliasing hold for every length, while the neighbouring coset, interpolation and decode entry points check their lengths exactly; cellsOfExtendedEvaluations likewise cuts any input into 128 cells reading only the first 8192 values."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-kzg-cell-unchecked-aliasing-frontier.json",
+    "reproduce": "Assemble Init plus imports ['EthLib.Cryptography.Kzg.Cells'] plus the artifact source and check with Lean 4.36.0 --trust=0 against pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416; root depends only on propext, Classical.choice and Quot.sound (verified 2026-12-25 against exact pinned replica of the 51-module transitive closure of Cryptography.Kzg.Cells fetched via GitHub contents at the pin with module headers stripped only and Std TreeMap/TreeSet imports restored, core Lean only, no Mathlib, empty stderr, pp.all root type 7925B)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored exact statement and Lean proof over the pinned upstream EthLib declarations named in the claim; no upstream code was modified."
+  },
+  "limitations": "Formal statement over the pinned EthLib declarations only; it classifies encoder length aliasing and checked-gate boundaries and does not claim cell proof verification, recovery, or injectivity of the field-element byte encoding (the fiber is stated as agreement on the first 64 zero-default slots implying equal cells, with an explicit crossing witness). Replica compile only at bank time; claim day requires three-gate re-sweep and hosted true-pin recompile. Canonical pp.all root type 7925B and source 9117B are both low."
+}
