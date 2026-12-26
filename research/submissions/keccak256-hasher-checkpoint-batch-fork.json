@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 checkpoint batch fork: one shared-prefix hasher gives every branch digest, saving the prefix full blocks per extra branch",
+  "claim": "Proves Keccak256HasherCheckpointBatchFork.checkpoint_batch_fork: for every shared prefix p and every list of suffixes, forking the single EthLib checkpoint hasher Hasher256.empty.absorb p into each suffix and taking the digest gives exactly the one-shot keccak256 (p ++ suffix) digest on every branch, and the naive total padded-block count over all branches, the sum of blockCount RATE_256 (p ++ suffix).size, equals the branch count times p.size / RATE_256 plus the sum over branches of blockCount RATE_256 (p.size % RATE_256 + suffix.size) at the real 136-byte rate. Checkpointing therefore saves exactly (branches - 1) * (p.size / 136) permutation calls against rehashing the prefix per branch, with no digest change. Batch provers and incremental hashers sharing a prefix can budget permutations by this identity.",
+  "novelty": "Checked 2026-12-26 against the credited and open corpus for this track plus gh closed/open double-check with multiple phrasings (Hasher256 fork, checkpoint batch, shared prefix savings, absorb associativity): no batch-fork statement. Upstream EthLib proves absorb associativity and single-message digest equality only. Open #805 states streaming exactness and the one-shot permutation count for a single split; credited #4355 batches independent private lengths in a circuit checkpoint model; closed #3673 is the checkpoint-resume boundary. None gives the fork digest list over an arbitrary suffix list together with the exact shared-prefix savings identity.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Proofs.Hash.Keccak.Hasher (absorb_absorb, digest_absorb_empty, size_pending_absorb)",
+      "relationship": "Upstream proves absorb associativity and that one absorbed message digests to its keccak256; it states no batch fork over a suffix list and no total-cost savings identity."
+    },
+    {
+      "reference": "open #805 (Hasher256 streaming exactness)",
+      "relationship": "Single-split streaming exactness and one-shot permutation count; does not fork one checkpoint into many branches or price the shared-prefix saving."
+    },
+    {
+      "reference": "credited #4355 (private-length batches via checkpoints)",
+      "relationship": "Circuit-model batching with private lengths; different object, no Hasher256 fork digest list or blockCount savings identity."
+    }
+  ],
+  "research_direction": "Keccak-256 checkpoint batching: exact shared-prefix permutation savings with digest-identical branches.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Hasher.lean",
+        "title": "EthLib incremental Keccak-256 hasher proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines Hasher256 absorb/digest and proves absorb associativity at the pinned revision named in the track policy; this submission proves the batch fork and savings identity built on it.",
+        "priority_evidence": "Pinned EthLib revision named in the track policy (212d502f4cdecf59985e427a7c31e5a623be5416)."
+      }
+    ],
+    "discovery_basis": "Exact characterization of pinned upstream definitions, checked against credited and open corpus."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-hasher-checkpoint-batch-fork.json",
+    "reproduce": "lake env lean on the artifact source with the pinned stack; #print axioms shows only standard axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and proof authored for this submission.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "The saving counts padded permutation blocks at the 136-byte rate for branches sharing one exact prefix; it does not price memory for holding the checkpoint, branches with different prefixes, or Keccak-512. Digest equality is for the same suffix list order."
+}
