@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Shared-operand RMFE width frontier: m instances sharing one k-channel operand need width at least m*k, exact for k=2 at every batch size",
+  "claim": "Shared-operand (broadcast) binary polynomial RMFE: m instances x^(1),...,x^(m), each with k AND channels over GF(2), share one common operand y with k channels. Additive encoders A and B map the stacked instances and the shared operand to width-d coefficient vectors, one convolution product conv(Ax,By) is formed, and an arbitrary decoder must recover every x^(j)_t*y_t from that single product. The width frontier proved here is: (1) for every m, k and d, such a pack exists only if m*k <= d, with no hypotheses; the stacked-instance encoder A is always injective (set y to the all-ones vector), and at equality d = m*k the encoder A is bijective and, whenever an instance index exists, the shared-operand encoder B is injective as well. (2) For a two-channel shared operand the bound is exact at every batch size: a pack with k = 2 exists if and only if 2*m <= d. The sharp construction is the transpose segment packing A x = (x^(1)_0,...,x^(m)_0,x^(1)_1,...,x^(m)_1,0,...), B y supported at positions 0 and m with values y_0 and y_1, so coefficient j of the product is x^(j)_0*y_0 and coefficient 2m+j is x^(j)_1*y_1. The EthLib Keccak chi lane equations for lanes a20..a24 are embedded in the same existential as the sharpness statement. Downstream use: in GKR/RMFE witness packing where one operand is reused across m Keccak AND-channel instances (for example a shared chi operand across rows or batch instances), operand reuse cannot beat the stacked channel count m*k in width, and for two-channel operands this floor is attainable at every batch size, so batching gains come only from sharing the operand encoding, never from compressing the stacked side below m*k.",
+  "novelty": "General shared-operand (broadcast) RMFE width frontier for arbitrary batch size m and channel count k: the universal floor m*k with equality rigidity (stacked encoder bijective, shared encoder injective), and the exact two-channel frontier 2m at every batch size via transpose segment packing. The nearest prior card treats two AND vectors sharing a left operand at fixed small size; here the batch size and channel count are universally quantified, the floor and rigidity hold for all m and k, and sharpness is proved for k=2 for all m and all larger widths, not a single numeric case. This bounds the RMFE width d* for the operand-reuse regime used when one Keccak operand is shared across many AND-channel instances in GKR witness packing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2322",
+      "relationship": "Shared-operand batching RMFE at fixed size: two AND vectors sharing a left operand iff width at least 4. The present result universally quantifies the batch size m and channel count k, proves the m*k floor and equality rigidity in general, and proves exactness for k=2 at every m and every width d>=2m; the fixed width-4 case is the m=k=2 instance of the frontier, not the statement proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3313",
+      "relationship": "Arbitrary-decoder RMFE width frontier for a single pair of k-channel operands: width k+1 needed for k>=4. Here one operand is shared across m instances and the target is all m*k products x^(j)_t*y_t; the floor is the stacked count m*k and the exact regime proved is the two-channel shared operand at arbitrary batch size, a different width quantity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4635",
+      "relationship": "Own prior submission, Keccak chi row modulus bijectivity frontier, terminal jury-rejection 2026-12-26 and closed unmerged; that family is abandoned. The present result is the shared-operand RMFE width frontier, with the chi lane equations only as the pinned anchor in the sharpness existential."
+    }
+  ],
+  "research_direction": "Exact shared-operand (broadcast) RMFE width frontier for operand reuse across Keccak AND-channel instances.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2322",
+        "title": "Shared-operand batching RMFE exact frontier: two AND vectors sharing a left operand iff width at least 4",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Fixed-size shared-operand case; extended here to arbitrary batch size and channel count with the general m*k floor, equality rigidity, and exact two-channel frontier at every batch size.",
+        "priority_evidence": "Prior track submission predating this submission."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-27: pnp bricks live queries (910 indexed) for shared operand broadcast RMFE width frontier and batch instances shared second operand AND packing matched 0; GitHub PR searches for shared operand RMFE broadcast width and broadcast packing AND channels shared returned only the joint AND/XOR finite-field card #1269, operand reuse RMFE batch instances returned 0, and the slug search surfaced the fixed-size shared-operand card #2322, distinguished in prior_art; slug contents 404/404. Nearest families checked and avoided as occupied: pi orbit #1935, algebraic immunity #2806, affine RMFE #2410, systematic RMFE #1098, dependency diffusion #2324, linear structures #2380, iota span #4546, erasure RMFE #4054, cyclic convolution #1243, rotational equivariance #1378. Cap: credited 6, decided about 35, limit min(50,2+round(36/35))=3; own open before opening is 1 (#2063 fallback unclaimed, #4635 terminal jury-rejection verified closed unmerged), headroom 2."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-shared-operand-rmfe-width-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak, Mathlib.Algebra.Field.ZMod, Mathlib.Data.Fintype.Card, Mathlib.Tactic.Ring], lean --trust=0 (also wrapped namespace B_test form); axioms propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A0Bb66E18685edd000d5116A39DcDd7af48D388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the shared-operand RMFE width frontier: universal m*k floor with equality rigidity for arbitrary batch size and channel count, and the exact two-channel frontier 2m at every batch size via transpose segment packing."
+  },
+  "limitations": "Additive encoders over GF(2) with one convolution product and arbitrary decoder; sharpness is proved for a two-channel shared operand at every batch size, while for general k only the m*k floor and equality rigidity are claimed, not attainability. Nonlinear encoders, multiple products, and error/erasure tolerance are not claimed."
+}
