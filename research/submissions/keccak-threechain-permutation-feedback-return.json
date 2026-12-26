@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three chained permutation calls return with chance 2/|A|: fixed-point and three-cycle branches split evenly (formal)",
+  "claim": "Exact three-chain feedback return law for the pinned EthLib lazy permutation (EthLib.Cryptography.LazyPermutation.lazyPermImpl and forward in Proofs.OneCallPermutation, the permutation oracle behind multi-block Keccak-256 sponge and duplex chaining, where each answer feeds the next call). For every finite type A with at least three points and every start a, run three chained forward calls from the empty cache, each query being the previous answer: y is the first answer, z the second, w the third. Then w returns to a with chance exactly 2/|A|; the fixed-point branch y = a and w = a has chance exactly 1/|A|; the three-cycle branch y != a, z != a and w = a also has chance exactly 1/|A|, so the return chance splits evenly between the two branches; the second answer z already returns to a with chance exactly 2/|A|; the two-cycle branch y != a, z = a and w = y (the bounce back to the first answer) has chance exactly 1/|A|; and w equals the first answer y with chance exactly 2/|A|. For the Keccak state A has 2^1600 points, so three chained permutation calls return to their start with chance exactly 2^-1599.",
+  "novelty": "Merged #4653 proves the two-chain feedback return law 2/|A| from the empty cache; its limitations state the law is for two chained forward calls only, with a nonempty cache or intervening absorb changing the branch chances, and it does not claim the three-chain law. The third call is not a routine iteration: at |A| = 2 the formula 2/|A| = 1 fails for three chains (return chance is 1/2, since the two-cycle branch bounces to y != a), so the hypothesis |A| >= 3 is essential, unlike the two-chain certainty at |A| = 2. The mechanism also differs: two-chain return splits between a fixed point and a two-cycle, while three-chain return splits between a fixed point and a genuine three-cycle y != a, z != a, w = a, with the two-cycle branch contributing nothing to return and instead bouncing deterministically to y with chance 1/|A|. Closest #4648 prices one inverse query and #4283 the AND-depth of absorb-squeeze feedback capacity; neither states a chained-call return law. Searches for three chained permutation feedback, feedback return, three-cycle lazy permutation and mixed forward inverse lazy on 2026-12-27 found no three-chain piece (only #4653 for feedback return).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4653",
+      "relationship": "Two chained forward calls from the empty cache return with chance 2/|A|, split between fixed-point and two-cycle branches; limitations restrict to two calls and do not claim the three-chain law proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4648",
+      "relationship": "One inverse query extracts a preimage with exact success and adaptivity gap; single inverse call, no chained forward feedback law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4283",
+      "relationship": "AND-depth exactly two for Keccak-256 absorb-squeeze feedback retained capacity; circuit depth of the feedback capacity, not the return distribution of chained lazy permutation calls."
+    }
+  ],
+  "research_direction": "Exact return law for three chained forward calls to the EthLib lazy permutation from the empty cache, with fixed-point, three-cycle and two-cycle bounce branch split",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4653",
+        "title": "Permutation feedback return frontier: two chained calls return with chance 2/|A| (formal)",
+        "authors": [
+          "contributors"
+        ],
+        "relationship": "Limitations explicitly restrict the law to two chained forward calls from the empty cache; the three-chain law is not claimed there.",
+        "priority_evidence": "Limitations read live 2026-12-27; closed/open searches for three-chain feedback return found no competing piece."
+      }
+    ],
+    "discovery_basis": "Companion question: does the two-chain 2/|A| return law survive a third chained call? At |A| = 2 it fails (return 1/2, not 1), because the two-cycle branch bounces to y; for |A| >= 3 a new three-cycle branch contributes exactly 1/|A| and restores 2/|A|, with the bounce branch priced separately at 1/|A|."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-threechain-permutation-feedback-return.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-threechain-permutation-feedback-return.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: limitations mining, collision scan, branch-split argument, Lean formalization, submission drafting."
+  },
+  "limitations": "The law is for exactly three chained forward calls from the empty cache, each query equal to the previous answer, on a finite type with at least three points; at |A| = 2 the return chance is 1/2, not 2/|A|. It prices the feedback pattern itself, not a full multi-block sponge transcript with absorb XORs between calls; with a nonempty cache or an intervening absorb the branch chances change. Four or more chained calls and the off-diagonal third-answer law are not priced here."
+}
