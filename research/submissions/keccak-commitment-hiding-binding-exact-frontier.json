@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Hash commitment frontier: perfect hiding, compression forces equivocation",
+  "claim": "Exact hiding-binding frontier for a hash commitment built from the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.forward, lazyPermImpl and PermComp, the one-permutation-call abstraction behind one-block Keccak-256). Commit to a message m by publishing o (pi (e m)) for an encoding e into a finite type A of size N>=2 and output o : A -> D with K = |D|, F d the output fibre size of digest d and S = sum_d F d * F d. Hiding is perfect for every output map o, even constant: for every guesser G : D -> M, sum over messages m of Pr[G (o (pi (e m))) = m] = 1 exactly, so average guessing success equals blind guessing with zero advantage. Binding is governed by compression: a one-forward-query, zero-inverse-query equivocator querying e m1 and outputting a pair (m1,m2) with distinct encodings opens the same commitment with exact probability v = (S-N)/(N*(N-1)); compression forces N*N <= K*S with equality iff every fibre is regular, K * F d = N for all d; v = 0 iff o is injective; K < N forces v > 0; and constant o gives v = 1 while hiding stays perfect.",
+  "novelty": "Upstream EthLib bounds collisionAdvantage and preimageAdvantage but has no commitment game. Deleting the closest credited formula (the fixed-pair collision value (S-N)/(N*(N-1)), disclosed here as the binding component), independent mechanism remains: permutation symmetry makes the commitment perfectly hiding for arbitrary o (the guesser identity sum_m Pr[G(o(pi(e m)))=m] = 1 holds for every G and every o, including constant o, which no collision/preimage formula expresses), while pigeonhole compression K < N forces equivocation v > 0 with the sharp fibre-regularity equality classification K*S = N*N iff K*F d = N for all d. The obstacle is the hiding/binding tension itself: hiding is unconditional, binding failure is forced exactly by digest-space compression and vanishes iff o is injective. Different mechanism from related-digest malleability, correlation-relation overlap, one-bit leakage/advice, combiners, average-target, mixed-query, self-feedback, two-query search and one-call extraction/collision.",
+  "prior_art": [
+    {
+      "reference": "Keccak chi commitment tradeoff PR #2290 (closed, not credited)",
+      "relationship": "Commitment tradeoff for EthLib Keccak chi channels: perfect hiding forces equivocation in the chi round-function channel model. Here the commitment is the one-call permutation hash o(pi(e m)); hiding is perfect for every o by permutation symmetry, and binding is governed by output-fibre compression K*S >= N*N with regularity equality, a different model and governing quantity."
+    },
+    {
+      "reference": "Our credited related-digest malleability frontier (PR #4768, 1200 pts) and one-call fixed-pair collision (#4286)",
+      "relationship": "Digest-equality/related-digest success of a queried pair, governed by fibre autocorrelation S. The binding probability here coincides with the fixed-pair value and is disclosed; the new content is the commitment game: perfect hiding identity for every guesser, compression lower bound with fibre-regularity equality, injectivity iff for v=0, K<N forcing v>0, and constant-o extreme v=1 with hiding intact."
+    },
+    {
+      "reference": "Our credited correlation-relation overlap frontier (PR #4766, 650 pts)",
+      "relationship": "Arbitrary Boolean relation R on message and digest with fallback. No guesser, no hiding identity, no compression/regularity classification; the commitment frontier here is not a relation-overlap value."
+    },
+    {
+      "reference": "Upstream EthLib OneCallPermutation collisionAdvantage_le and preimageAdvantage_le",
+      "relationship": "Upper bounds for collision and fixed-target preimage advantage; no commitment hiding/binding game, no exact values, no compression regularity classification."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation hash commitment hiding binding compression frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; forward, lazyPermImpl, PermComp and IsQueryBoundP are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call permutation game whose hash-commitment hiding-binding frontier this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Credited ledger state/credited-keccak-slugs.txt (423 lines): commitment 0, hiding 0, binding 0, equivocat 0. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json (1136 bricks): hiding 0, equivocat 0, perfect hiding 0; commitment 15 and binding 35 hits are other tracks (sumcheck/WHIR/GKR), none a one-call hash commitment. (3) GitHub MuncleUscles/keccak-proving search API: commitment hiding 7 (chi commitment tradeoff #2290 disclosed in prior_art, Virgo/Gemini/GKR masking), perfect hiding 4 (chi masking incl. #2290), equivocation commitment 1 (#2290), one-call commitment 5 (list bound/circuit/perf, none a commitment game); no one-call hash-commitment hiding-binding frontier. Reserve lane only: no PR opened, no Check, no claim, no submit. Verification: estimateBundleRisks (pnp-tools-da044c0) estimatedStatementBytes 590, rawSpecBytes 118, sourceBytes 20652 zero import lines, bundleBytes 21250, estimatedEvidenceBytes 24340, reachableDefinitions []. Statement 10 conjuncts (12 parts with iff splitting); aesop/simp_all/omega/decide/trivial/rfl/tauto/simp probe fails on the whole statement (triviality 0). lean --trust=0 verified in ethlib lake env in assembled form (pinned import + source), axioms propext/Classical.choice/Quot.sound, namespace Contribution explicitly closed with end Contribution. Claim lane: rescan cap/streak/open PRs before signing; not claimed, no PR opened by this reserve lane."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-commitment-hiding-binding-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-commitment-hiding-binding-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact hash-commitment hiding-binding frontier for the pinned one-call hash: perfect hiding identity sum_m Pr[G(o(pi(e m)))=m] = 1 for every guesser G and output map o, exact equivocation probability (S-N)/(N(N-1)) with query bounds (1 forward, 0 inverse), compression bound N*N <= K*S with equality iff fibre regularity K*F d = N, v=0 iff o injective, K<N forcing v>0, and constant-o extreme v=1."
+  },
+  "limitations": "The frontier is for the stated one-call permutation commitment with N>=2 and distinct encodings: hiding is the exact guesser identity for a single commitment with no auxiliary input or leakage; binding is the exact success of the stated one-forward-query pair equivocator, not an upper bound over all equivocation strategies, and does not treat inverse queries, adaptive second-message choice from a candidate family, multi-commitment composition, or multi-block Keccak-256 beyond the one-call abstraction. The binding value coincides with the known fixed-pair collision value."
+}
