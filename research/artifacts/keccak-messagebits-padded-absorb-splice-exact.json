@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Models.KeccakBits"
+  ],
+  "source": "namespace Contribution\n\nopen EthLib.Cryptography.Models.KeccakBits\n\ntheorem messageBits_append (a b : ByteArray) :\n    messageBits (a ++ b) =\n      messageBits a ++\n        messageBits b := by\n  simp [messageBits]\n\ntheorem messageBits_length (msg : ByteArray) :\n    (messageBits msg).length = 8 * msg.size := by\n  have h : ∀ l : List UInt8,\n      (l.flatMap byteBits).length = 8 * l.length := by\n    intro l\n    induction l with\n    | nil => rfl\n    | cons _ l ih =>\n      simp [byteBits, ih]\n      omega\n  simp only [messageBits, h,\n    Array.length_toList, ByteArray.size]\n\ntheorem absorb_xor {r : Nat} (s : State)\n    (u v : Block r) :\n    absorb\n        (absorb s u) v =\n      absorb s\n        (Vector.ofFn fun j => Bool.xor (u[j.val]'j.isLt) (v[j.val]'j.isLt)) := by\n  funext x y z\n  by_cases h : index x y z < r\n  · simp [absorb, h]\n  · simp [absorb, h]\n\ntheorem absorb_zero {r : Nat} (s : State) :\n    absorb s\n        (Vector.ofFn fun _ : Fin r => false) = s := by\n  funext x y z\n  by_cases h : index x y z < r\n  · simp [absorb, h]\n  · simp [absorb, h]\n\ntheorem result (r : Nat) (a b : ByteArray)\n    (s : State)\n    (u v : Block r) :\n    padded r (a ++ b) =\n        messageBits a ++\n          (messageBits b ++\n            padding r (8 * (a.size + b.size))) ∧\n      absorb\n          (absorb s u) v =\n        absorb s\n          (Vector.ofFn fun j => Bool.xor (u[j.val]'j.isLt) (v[j.val]'j.isLt)) := by\n  refine ⟨?_, absorb_xor s u v⟩\n  simp only [padded, messageBits_append,\n    List.length_append, messageBits_length, List.append_assoc, ← Nat.mul_add]\n\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

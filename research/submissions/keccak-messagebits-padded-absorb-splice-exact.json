@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact messageBits/padded/absorb splice of pinned EthLib Keccak: segmented bits concatenate, double absorb collapses to XOR block (formal)",
+  "claim": "For the pinned EthLib KeccakBits sponge (EthLib@212d502f), message segmentation and block absorption splice exactly, with no bit dropped, duplicated, reordered or permuted at the seam. Precisely, for every rate r, messages a and b, state s and rate blocks u and v: (1) padded r (a ++ b) is messageBits a followed by messageBits b followed by padding r (8 * (a.size + b.size)), so the pad10*1 tail of a segmented message depends only on the total byte length, not on the split point; (2) absorbing u then v into s equals absorbing the pointwise XOR block u xor v once, so two absorptions with no permutation between them collapse to one, the seam form used when a segmented sponge input is reassembled before the permutation call. Zero hypotheses: every rate, split point, state and block. This is the input-side splice algebra underlying segmented and multi-block sponge arguments over the pinned model.",
+  "novelty": "First unconditional input-side splice algebra for the pinned KeccakBits sponge combining all three seams at once: messageBits concatenation over ByteArray append, the padded form of a segmented message with pad length depending only on total bytes, and collapse of two permutation-free absorptions to the single pointwise-XOR block. Pad-codec records classify the padding string, absorb commutation records measure theta/chi defects, and the paddedBlock partition record splices output blocks; none states this segmentation splice.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2276",
+      "relationship": "Closed EthLib KeccakBits pad10*1 exact frontier (injective byte-bit codec, shortest padding with true bits at both ends): classifies the padding and codec, does not state messageBits concatenation over append, the segmented padded form, or absorb collapse."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4130",
+      "relationship": "Own paddedBlock partition splice, merit-rejected 0 points 2026-12-25; disclosed: that record splices extracted paddedBlock blocks and the absorbAll fold, this record is the distinct input-side messageBits/padded/absorb splice chosen after the paddedBlock face closed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2335",
+      "relationship": "Closed KeccakBits theta-absorb commutation frontier (defect is mask column-parity taps): measures when absorb commutes through theta, not the collapse of two absorptions into one XOR block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2505",
+      "relationship": "Closed KeccakBits chi-absorb derivative frontier (quadratic defect formula): absorb interaction with chi, not message segmentation or double-absorb collapse."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2393",
+      "relationship": "Closed EthLib KeccakBits state-serialization frontier (ofString fibers, stateBit roundtrip): state readout face, distinct from this input splice algebra."
+    }
+  ],
+  "research_direction": "Keccak sponge input structure: exact messageBits/padded segmentation splice and double-absorb XOR collapse for segmented and multi-block sponge arguments.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib Cryptography.Proofs.Models.KeccakBits at the track pin",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "messageBits, padded, padding, absorb, permutation and Block definitions proved over directly by import; no transcription.",
+        "priority_evidence": "EthLib pin and FIPS 202 long predate this submission; the splice theorem and proof are original to this record."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+        "title": "FIPS 202 SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative source of the Keccak sponge and pad10*1 padding.",
+        "priority_evidence": "Published standard predates this submission."
+      }
+    ],
+    "discovery_basis": "Collision scans 2026-12-25 after own #4130 paddedBlock merit rejection (keccak 6 consecutive merit rejections): credited ledger 423 submissions, messageBits/byteBits in title/claim only private-length-selector-validity-defect (selector defect, no splice); bricks snapshot messageBits 0, byteBits 0; GitHub repo search messageBits 5 closed neighbours (#4130/#3884 own paddedBlock, #2276 pad codec, #2988 final-block, #2393 serialization) all disclosed, messageBits splice only own paddedBlock pair, absorb algebra 2 unrelated, absorb commute only theta/chi defect pair #2335/#2505 disclosed. Rotation face rejected as saturated (closed #1346 theta rotation commutation, #3256 bit-reversed lanes, theta parity-rotation family); Hasher256/keccak256With faces saturated (open #805/#4172, closed monad-naturality #2775). Closed-face check: not lane-support, squeeze, chi single-layer, plane-parity, paddedBlock partition, readout or inclusion."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-messagebits-padded-absorb-splice-exact.json",
+    "reproduce": "pnp check research/submissions/keccak-messagebits-padded-absorb-splice-exact.json with the pinned keccak-proving config; artifact source compiles under Lean 4.36.0 --trust=0 with the listed EthLib import, no sorry, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE45819947B9888B023696C915321B9370bc695e2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the messageBits/padded/absorb input splice after credited/bricks/open collision scans on 2026-12-25, avoiding the merit-rejected lane-support/squeeze/chi/plane-parity/paddedBlock families and the saturated rotation, Hasher256 and monad-entrypoint faces; proved the segmented padded form and double-absorb XOR collapse in Lean against the pinned EthLib KeccakBits declarations, root statement over pinned declarations only (namespace opened, ns_gate real-stack verified)."
+  },
+  "limitations": "Input-side splice algebra for the pinned KeccakBits sponge only. It does not bound circuit size, classify padding strings, extract paddedBlock blocks, or state digest-level properties of keccak256/keccak512."
+}
