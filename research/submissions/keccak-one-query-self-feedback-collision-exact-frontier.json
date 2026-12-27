@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One-query self-feedback collision: exact advantage and fixed-point defect",
+  "claim": "Exact one-query self-feedback collision frontier for the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.collisionAdvantage, the one-permutation-call abstraction behind one-block Keccak-256 collision security). For an encoding e : M -> A with a section s : A -> M (e (s x) = x for all x), any output o : A -> D, any point a0 of the finite type A of size N >= 2, writing S for the ordered fibre-pair count sum_y (|output fibre of y| - 1) and t for the output fibre size of a0, there is an adversary making exactly one forward query and zero inverse queries - query the encoding of s a0 and return s a0 together with the section message of the answer itself, so the second message encodes the first answer - whose collisionAdvantage is exactly (S - (t - 1)) / (N (N - 1)): the zero-query fixed-pair value S / (N (N - 1)) minus the fixed-point defect (t - 1) / (N (N - 1)), with equality to the fixed-pair value iff t = 1, vanishing iff S = t - 1, at least (t - 1)^2 / (N (N - 1)) with equality iff S = t (t - 1), and at most (N - 1) / N with equality iff t = N.",
+  "novelty": "Upstream EthLib bounds collisionAdvantage above but gives no exact value for any feedback adversary. Deleting the upstream bound and the credited fixed-pair value, independent content remains: the self-feedback mechanism (the second returned message encodes the first permutation answer, so its hash is the permutation applied to that answer, cached exactly on the fixed-point branch where the pair collapses), the exact value (S - (t - 1)) / (N (N - 1)) with its fixed-point defect against the zero-query value, the equality-to-fixed-pair iff t = 1, the vanishing iff S = t - 1, the (t - 1)^2 lower frontier with equality iff S = t (t - 1), and the (N - 1) / N cap with equality iff t = N. One forward query spent this way never beats the zero-query fixed pair, and the loss is exactly quantified.",
+  "prior_art": [
+    {
+      "reference": "Our credited PR #4286 keccak-one-call-fixed-pair-collision-exact-frontier",
+      "relationship": "Zero-query fixed pair with exact value S / (N (N - 1)) for the same fibre-pair count S. This bundle spends one forward query on self-feedback and proves the value drops by exactly the fixed-point defect (t - 1) / (N (N - 1)), with equality iff the queried fibre is a singleton; different adversary, query count and formula."
+    },
+    {
+      "reference": "Our credited PR #4653 keccak-permutation-feedback-return-exact-frontier (475 points)",
+      "relationship": "Two chained forward calls, second query equal to the first answer, return-to-start chance 2 / N for the lazy permutation itself. This bundle makes one query, returns section messages, and computes a collisionAdvantage in the output fibres with defect, vanishing and cap classifications; no return event is measured."
+    },
+    {
+      "reference": "Our credited PR #4671 keccak-one-call-collision-extraction-exact-frontier (225 points)",
+      "relationship": "Collision extraction recovers a fibre mate by an inverse query on a chosen mate of the forward answer. This bundle makes no inverse query and chooses no mate: the second message encodes the answer itself, and the value is governed by the queried fibre size t and the defect term."
+    },
+    {
+      "reference": "Our credited PR #4690 keccak-two-query-birthday-collision-search-exact-frontier (475 points) and #4702 keccak-two-query-preimage-search-exact-frontier (900 points)",
+      "relationship": "Two forward queries to fixed encodings with an unqueried fallback message, for collision and preimage search. This bundle makes one query, has no fallback message, and the second returned message depends on the answer through the section; different mechanism, denominator and thresholds."
+    },
+    {
+      "reference": "Credited PR #4706 keccak-two-query-collision-optimum-exact-frontier",
+      "relationship": "Optimum over two-query adaptive strategies querying encodings of three fixed messages and returning one of their pairs. This bundle is a one-query section-feedback adversary whose second message encodes the answer point itself, outside any fixed message triple, with an exact defect formula rather than an optimum bound."
+    },
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation collisionAdvantage_le (pinned EthLib stack)",
+      "relationship": "Upstream gives only an upper bound for arbitrary adversaries. This bundle gives the exact advantage of a specific one-query self-feedback adversary and its defect, vanishing, lower-bound and cap classifications."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation one-query self-feedback collision exact frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; collisionAdvantage, PermComp and IsQueryBoundP are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call hash collision game whose one-query self-feedback advantage this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Credited ledger/research tree of MuncleUscles/keccak-proving: 964 submissions, candidate slug 0, self-feedback 0, section 0, one-query 0, feedback 2 (absorb-squeeze capacity, our permutation feedback return #4653), collision 11 and one-call 6 including fixed-pair #4286, collision extraction #4671, two-query birthday #4690 and two-query optimum #4706, all disclosed in prior art; no one-query section-feedback collision adversary. (2) Bricks index pnp-tools-da044c0 (1136 bricks): self-feedback 0, collisionAdvantage 0, feedback-return 0, fixed-pair 0. (3) GitHub PRs keccak-proving: self-feedback 3 all closed chi-circuit results, collisionAdvantage 13 all closed including #4286/#4671/#4690/#4706, feedback+collision only #4653, section+collision 4 closed unrelated, open collision PRs 4 unrelated, candidate slug 0, no open same-mechanism competitor; own open keccak PRs 0. pnp check (pnp-tools-da044c0, assembled bundle in /tmp) syntax-pass: estimatedStatementBytes 635, rawSpecBytes 127, sourceBytes 17390 zero import lines, bundleBytes 17966, estimatedEvidenceBytes 21101. Statement 11 parts (verifier conjunction splitting); aesop/simp_all/omega probes fail on the whole statement, parts are exact collisionAdvantage formula, query bounds, defect, iff and bound classifications in S and t. lean --trust=0 verified, axioms propext/Classical.choice/Quot.sound. Cap evidence: creditedOnTrack 14, decided 37, cap 7, streak 0/8, own open 0, no intake pause."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-query-self-feedback-collision-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-one-query-self-feedback-collision-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the one-query self-feedback collision frontier: a one-forward-query, zero-inverse-query adversary returning the section message of its own answer, its exact collisionAdvantage (S - (t - 1)) / (N (N - 1)) in the fibre-pair count S and the queried fibre size t, the decomposition into the zero-query fixed-pair value minus the fixed-point defect (t - 1) / (N (N - 1)) lost exactly on the branch where the answer repeats the query point and the returned pair collapses, equality to the fixed-pair value iff t = 1, vanishing iff S = t - 1, the lower bound (t - 1)^2 / (N (N - 1)) with equality iff S = t (t - 1), and the cap (N - 1) / N with equality iff t = N."
+  },
+  "limitations": "The exact value is for the stated one-query self-feedback adversary in the one-call permutation abstraction under a section of the encoding; it is not an upper bound over all one-query adversaries and does not treat multi-block Keccak-256 beyond the one-call abstraction. The defect term is the mass lost on the fixed-point branch, where the returned pair is not distinct."
+}
