@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Standard padded duplexing is not domain-separated from Keccak-256, and flipping the final pad bit is what separates it (formal)",
+  "claim": "EthLib's duplex indifferentiability results cover caller-given blocks with rate-last bit 0, and its documentation states Bertoni's standard duplex, which pads its input with the hash padding and returns at most the rate, is outside those results. For every state map and every one-block message, one standard pad10*1 duplex call from the zero state equals the Keccak-256 digest (keccak256Over) and its absorbed block has rateLastBit true; truncated to any ell <= 256 bits the duplex output equals the spongeHash digest bits, while two independent uniform ell-bit oracle answers agree with probability 2^(-ell), so the independent-oracle model for hash plus standard duplex fails with advantage at least 1 - 2^(-ell) for a two-query distinguisher. The final pad bit is the dividing line: a first duplex call absorbing B is admissible in the rateLastBit = false discipline iff that bit is 0, keccakPadding satisfies LastBlockNotIn for that discipline, a framed block with bit 0 is admissible from any predecessor in the history, and flipping only that bit (pad10*0 framing, other rate bits unchanged) always exists. A Fiat-Shamir/STROBE-style implementer running Keccak-256 beside a duplex transcript must frame duplex inputs with final bit 0 to use the proved duplex bound.",
+  "novelty": "Closed #1582 proves a 17-lane overwrite call can simulate the one-block hash and stopped at verification; it has no standard padded-duplex object (padded input plus truncated output), no independent-oracle advantage statement, and no framed-call admissibility direction. Credited padding-injectivity necessity is hash-versus-hash for a non-injective padding; this is hash-versus-standard-duplex across primitives plus the framing rule that returns calls to the discipline. Credited duplex indifferentiability bounds and EthLib's keccak256 duplex game bound cover only rateLastBit = false calls and state no lower bound outside the discipline; upstream rateLastBit_of_pad and keccakPadding_lastBlockNotIn are block predicates, not the standard-duplex object, its advantage, or call-level admissibility from any history. Open #4469 gives composition laws for LastBlockNotIn only.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1582",
+      "relationship": "17-lane overwrite simulates one-block hash; verification stopped. No standard duplex object, advantage statement, or framing direction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4469",
+      "relationship": "Open: LastBlockNotIn composition laws only; no standard duplex or advantage."
+    }
+  ],
+  "research_direction": "Domain separation between Keccak-256 hashing and standard padded duplexing, and the final-bit framing rule",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1582",
+        "title": "Duplex-overwrite pad threshold for EthLib Keccak-256",
+        "authors": [
+          "contributors"
+        ],
+        "relationship": "Overwrite-mode equality only; standard duplex, advantage and framing unpriced.",
+        "priority_evidence": "Claim and state read 2026-12-27 (closed, verification stopped); standard duplex, padded duplex domain separation, duplex hash equality and truncated duplex searches return no occupant."
+      }
+    ],
+    "discovery_basis": "EthLib Sponge/Duplex documentation states Bertoni standard duplexing pads with the hash padding and is outside its duplex results, whose bound needs the rateLastBit = false discipline. Identifying the one-block standard call with keccak256Over prices that gap; the final-bit iff and flip construction give the framing rule back into the discipline."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-standard-duplex-final-bit-separation.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-standard-duplex-final-bit-separation.json --lean; theorem Contribution.result, standard three axioms."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: limitations mining, collision scan, formalisation, local compile and gate checks."
+  },
+  "limitations": "One-block messages (keccakPadding.pad msg = [B], satisfiable e.g. by the empty message, proved in the root) and truncation ell <= 256; multi-block standard duplexing and longer squeezes are not stated. The advantage is stated as the real-world equality plus the independent uniform answers agreement probability 2^(-ell), not as a full game encoding. The framed-call direction proves admissibility in EthLib's rateLastBit = false discipline; the N^2/2^510 game bound itself is upstream's, cited not reproved. State map is arbitrary, not only a permutation."
+}
