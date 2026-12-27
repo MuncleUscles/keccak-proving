@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Independent concatenation squares, cascade and reuse do not: combiner frontier",
+  "claim": "Exact hash-combiner composition frontier for the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.collisionAdvantage and oneCallHash, the one-permutation-call abstraction behind one-block Keccak-256 collision security). For two messages with distinct encodings into a finite type A, let v be the single-instance fixed-pair collisionAdvantage, equal to (sum_x (f_x-1))/(|A|(|A|-1)) for output fibre sizes f_x. Concatenating the digests of two independent instances collides with probability exactly v*v; cascading the two independent permutations in series collides with probability exactly v; and concatenating one instance with itself (no domain separation) also collides with probability exactly v. Hence v*v<=v, with equality iff the output map is injective or constant, and strict improvement iff it is neither. For preimages, the concatenated digest of a fixed message under two independent instances hits any target pair (d1,d2) with probability exactly (f_{d1}/|A|)*(f_{d2}/|A|), while the cascade hits any target d with probability exactly f_d/|A|. Independence in parallel is therefore the only composition resource that amplifies security: serial composition and instance reuse buy exactly nothing.",
+  "novelty": "Upstream EthLib bounds collisionAdvantage for one instance but gives no composition model. Deleting the credited fixed-pair formula, independent content remains: the composition-mode dichotomy itself. Two independent instances concatenated in parallel square the collision probability and multiply preimage fibre chances, while the same two permutations cascaded in series, or one instance concatenated with itself without domain separation, give exactly the single-instance value, because the inner permutation only renames the two distinct encoding points and reuse adds no new event. The gain is strict iff the output map is neither injective (v=0) nor constant (v=1). This is not a query-wiring, direction, advice or bound recombination: there are no adversary queries and no advice; the resource being priced is instance independence and composition shape, and every value is attained exactly with its equality classification.",
+  "prior_art": [
+    {
+      "reference": "Credited fixed-pair one-call collision exact value (collisionAdvantage of a fixed distinct pair)",
+      "relationship": "Single-instance value v and its fibre formula, disclosed and reproved here only as the baseline. This bundle adds the two-instance composition modes (independent concatenation, cascade, reuse), their exact values v*v versus v versus v, the strict-gain classification, and the preimage product law; deleting the fixed-pair formula leaves the composition dichotomy intact."
+    },
+    {
+      "reference": "Our credited PR #4754 keccak-one-bit-advice-collision-third-moment-exact-frontier",
+      "relationship": "One-bit non-uniform advice selecting among message pairs in a single instance. This bundle has no advice and no pair selection; it prices instance independence and composition shape for a fixed pair."
+    },
+    {
+      "reference": "Closed unmerged PR #3238 Double Keccak-256 loses no security order",
+      "relationship": "Query-adversary upper bounds for iterating the concrete one-block Keccak-256 hash on digests. This bundle gives exact fixed-pair/fixed-message values for abstract one-call combiners, including the parallel concatenation squaring and reuse mode that iteration bounds do not treat, with equality classifications."
+    },
+    {
+      "reference": "Closed unmerged PR #3916 One-block Keccak-256 has no Joux cascade",
+      "relationship": "Multicollision query bound for a single permutation call. This bundle is not a multicollision bound; cascade here means serial composition of two independent permutations, whose exact fixed-pair value is shown to equal the single-instance value, contrasted with parallel concatenation."
+    },
+    {
+      "reference": "Closed unmerged PR #4208 Multi-instance Keccak-256 sponge indifferentiability allocation",
+      "relationship": "Query-budget allocation across domain-separated sponge instances sharing one ideal permutation. This bundle uses two independent permutations and computes exact collision/preimage probabilities of the combined digest, not indifferentiability bound accounting."
+    },
+    {
+      "reference": "Rejected PR #4450 Keccak-256/Keccak-512 claw bound (checklist #76)",
+      "relationship": "Cross-variant claw bound for two different hash variants. This bundle combines two instances of the same one-call hash on the same message pair; no claw event between variants and no bound recombination, since all values are exact and classified."
+    },
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation collisionAdvantage_le (pinned EthLib stack)",
+      "relationship": "Upstream gives only a single-instance upper bound for arbitrary adversaries. This bundle gives exact two-instance composition values and when composition strictly helps."
+    }
+  ],
+  "research_direction": "EthLib one-call hash combiner: independent concatenation versus cascade and reuse",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; collisionAdvantage, oneCallHash and PermComp are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call hash whose two-instance combiner frontier this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Bricks index pnp-tools-da044c0 public/open/bricks.json (1136 bricks): concatenation 0, cascade 0, multi-instance 0, independent instance 0; combiner only a keccak chi fold title (#381) and domain separation only other tracks. (2) GitHub PRs MuncleUscles/keccak-proving: merged combiner collision 0, merged cascade 0, merged independent instances collision 0, open combiner 1 (#1912 chi feedback, unrelated), open cascade collision 0; near closed unmerged #3238 double-Keccak bounds, #3916 Joux cascade multicollision bound, #4208 multi-instance sponge indifferentiability allocation and rejected #4450 claw bound disclosed in prior art and mechanistically distinct. (3) Credited ledger by mechanism: fixed-pair, one-bit advice, multi-target, target-set, k-collision, extraction and two-query pieces use a single permutation instance; none composes two instances in parallel versus series or classifies reuse. Claim lane: rescan cap/streak/open PRs before signing; not claimed, no PR opened by this reserve lane. pnp check (pnp-tools-da044c0, assembled bundle in tmp dir) syntax-pass: estimatedStatementBytes 485 with let-shared N/S (non-let expanded estimate 10110, rawSpecBytes 97), sourceBytes 19800 zero import lines, bundleBytes 20384, estimatedEvidenceBytes 23369. Statement 10 conjuncts (12 parts with iff splitting); plain aesop/simp_all/omega/decide/rfl/trivial/tauto/simp probe fails on the whole statement. lean --trust=0 verified in ethlib lake env in assembled form (import Init + pinned import + namespace B_test wrapper), axioms propext/Classical.choice/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-independent-concat-cascade-combiner-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-independent-concat-cascade-combiner-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact combiner composition frontier: single-instance fibre formula for v, independent-concatenation collision probability v*v, cascade and same-instance-reuse collision probabilities v, the equality/strict-improvement classification (injective or constant versus neither), and the matching preimage product law for concatenation versus single-fibre law for cascade."
+  },
+  "limitations": "The frontier is for a fixed message pair (collision) and a fixed message (preimage) in the one-call permutation abstraction with two instances; it does not treat adaptive query adversaries against the combined hash, XOR combiners, more than two instances, or multi-block Keccak-256 beyond the one-call abstraction."
+}
