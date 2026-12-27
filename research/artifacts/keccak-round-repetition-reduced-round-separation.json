@@ -1,0 +1,9 @@
+{
+  "dependencies": [],
+  "imports": [
+    "EthLib.Cryptography.Proofs.Hash.Keccak.Rounds"
+  ],
+  "source": "namespace Contribution\n\nopen EthLib.Cryptography.Hash.Keccak\n\n/- The round function does not determine the round position: the\niota constants repeat, RC[6] = RC[20] and RC[5] = RC[22], so rounds\n6 and 20 are the same function, and likewise rounds 5 and 22. Any\nargument that identifies a round from its round function alone, or\nthat assumes the twenty-four rounds are pairwise distinct, is\ntherefore unsound. By contrast the round count is load-bearing:\nthe twenty-five reduced-round permutations Keccak-p[1600, n_r] for\nn_r = 0, ..., 24 are pairwise distinct as functions, already at the\nzero state, so no reduced-round variant coincides with the full\npermutation or with another reduced-round variant. -/\ntheorem result :\n    (∃ ir jr : Fin ROUNDS, ir ≠ jr ∧\n      EthLib.Cryptography.Hash.Keccak.round ir =\n        EthLib.Cryptography.Hash.Keccak.round jr ∧ RC[ir] = RC[jr]) ∧\n    (∀ m n : Fin (ROUNDS + 1), m ≠ n →\n      EthLib.Cryptography.Hash.Keccak.keccakP m ≠\n        EthLib.Cryptography.Hash.Keccak.keccakP n) := by\n  refine ⟨⟨⟨6, by decide⟩, ⟨20, by decide⟩, by decide, ?_, by decide⟩,\n    fun m n h heq => ?_⟩\n  · funext A\n    rfl\n  · have hP : ∀ m n : Fin (ROUNDS + 1), m ≠ n →\n        keccakP m State.zero ≠ keccakP n State.zero := by\n      decide +kernel\n    exact hP m n h (congrFun heq State.zero)\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "version": 2
+}
