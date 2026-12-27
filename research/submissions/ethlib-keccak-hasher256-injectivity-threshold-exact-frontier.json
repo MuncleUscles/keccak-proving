@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Hasher256 state-injectivity threshold of EthLib Keccak-256: streaming state determines the message iff at most 271 bytes, sharp at 272",
+  "claim": "HasherThreshold.main, Lean 4.36, imports EthLib.Cryptography.Hash.Keccak and its Basic/Hasher/Lanes/Permutation proof modules (EthLib@212d502f). For the pinned EthLib incremental Keccak-256 hasher, the streaming state reached from Hasher256.empty determines the absorbed message exactly up to 271 bytes: any two messages of at most 271 bytes with the same Hasher256.absorb Hasher256.empty value are equal, and the bound is sharp, since two distinct 272-byte messages already reach the same hasher value. No hypotheses. Below one rate block the pending bytes are the message; from 136 to 271 bytes the pending tail plus the single absorbed block, recovered through keccakF injectivity and lane-wise byte readout, determine the message, and the cross-length case is excluded because keccakF of a zero-capacity block state is never the zero state (the unique preimage of zero has all eight capacity lanes nonzero, checked by kernel decision). At 272 bytes the second block can compensate: the 17 rate lanes of the first block map into only 8 capacity lanes after one keccakF, so by pigeonhole two distinct first blocks collide on capacity, and choosing the second block as the xor of the two rate parts equalizes the full pre-permutation state. So a checkpointed or compromised Hasher256 state is information-theoretically message-binding exactly through 271 absorbed bytes and stops being so at the second full block, the precise point where the 512-bit capacity becomes the bottleneck.",
+  "novelty": "GitHub issue search on MuncleUscles/keccak-proving (2026-12-27, all states): 'Hasher256' 16 hits, none stating a message-injectivity threshold for the streaming state (nearest: open #805 streaming exactness, absorb associativity and digest-equals-one-shot; closed #4661 pending-invariant and digest-truncation frontier; closed #1910 pending length mod 136; closed #2576 empty-absorb normalization); '271 hasher' 1 unrelated hit; 'two block collision hasher' 0; 'injectivity threshold sponge' nearest closed #3946, the one-shot padded pre-squeeze state at 135/136 bytes, a different map with a padding-length sharpness argument. Local novelty index: 'hasher256' 0 merged slugs. Present result is about the incremental hasher value itself (state plus pending), threshold 271/272, sharpness by capacity pigeonhole plus second-block xor compensation, not by padding.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream: defines Hasher256, Hasher256.absorb, RATE_256 and keccakF, the streaming sponge whose state injectivity threshold is classified here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Hasher.lean",
+      "relationship": "Pinned upstream: absorb associativity and pending-size lemmas for Hasher256; it does not state message injectivity of the hasher value or any length threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3946",
+      "relationship": "Closed neighbour: one-shot padded pre-squeeze absorbed state is injective through 135 bytes, sharp at 136 by padding to two blocks. Present result concerns the incremental hasher value (state plus pending), threshold 271/272, sharpness by capacity collision compensation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4661",
+      "relationship": "Closed neighbour: Hasher256 pending-invariant dichotomy and digest dependence window. Present result classifies when the hasher value determines the whole absorbed message."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/805",
+      "relationship": "Open neighbour: Hasher256 absorb associativity and digest equals one-shot keccak256 for every split. Present result adds the exact injectivity threshold of the streaming state itself."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 section 4, Algorithm 8: the sponge absorb step S = f(S xor (P_i || 0^c)) at rate 1088 and capacity 512 that Hasher256 implements block by block."
+    }
+  ],
+  "research_direction": "Keccak-256 sponge streaming-state security boundary: exact message length through which the incremental hasher state remains injective",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-27 before submission: local novelty index hasher256 0 merged slugs; GitHub all-state Hasher256 injectivity only closed neighbours, nearest open #805 streaming exactness distinguished in prior_art. Pinned source: https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-hasher256-injectivity-threshold-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccak-hasher256-injectivity-threshold-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Proofs.Hash.Keccak.Basic', 'EthLib.Cryptography.Proofs.Hash.Keccak.Hasher', 'EthLib.Cryptography.Proofs.Hash.Keccak.Lanes', 'EthLib.Cryptography.Proofs.Hash.Keccak.Permutation', 'EthLib.Base.Proofs.Bytes', 'Mathlib.Data.Fintype.Pi', 'Mathlib.Data.Fintype.Card', 'Mathlib.Data.Fintype.Pigeonhole', 'Mathlib.Data.Fintype.BigOperators', 'Mathlib.Tactic.IntervalCases', 'Mathlib.Tactic.FinCases']) compiles with lean --trust=0 and #print axioms HasherThreshold.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS, rerun before submission)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact 271/272-byte injectivity threshold for EthLib Hasher256.absorb from empty: injectivity through 271 bytes by pending-tail plus one-block recovery via keccakF injectivity, byte readout from rate lanes, and the nonzero-capacity preimage of the zero state; sharpness at 272 bytes by pigeonhole on the 8 capacity lanes after the first block and explicit second-block xor compensation equalizing the pre-permutation state."
+  },
+  "limitations": "The statement is about the hasher value reached from Hasher256.empty in one absorb; by upstream absorb associativity the same threshold applies to any chunking of the same total message, but arbitrary starting hasher values with invalid pending are not classified. Sharpness is existential via pigeonhole, no explicit colliding pair is exhibited. The cross-length step uses a kernel-decided concrete preimage of the zero state."
+}
