@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Pad10*1 single-bit flip trichotomy: same, longer, or shorter message exactly by flip position",
+  "claim": "Exact single-bit flip trichotomy for one-block pad10*1 in pinned EthLib (pad, paddingByte, byteAtOrZero). Let r>0, m a message of length j<r, A = pad r m its one-block padding, A' a rate-sized block obtained from A by flipping exactly bit k<8r, bits numbered least-significant-first within each byte. Then: (1) A' is the padding of a message of the same length j iff k<8j, i.e. the flipped bit is a message bit; (2) A' is the padding of a strictly longer message iff k=8j' for some j<j'<r, i.e. the flipped bit is a byte-boundary padding zero, and the longer message then has length j' (the flip extends the message into the padding); (3) A' is the padding of a strictly shorter message iff k=8j, the first padding bit is cleared, and the message ends in a 0x01 byte followed by zero bytes (bit 8j' set and bits (8j',8j) zero for some j'<j), and the shorter message then has length j'. In particular every other single-bit flip destroys paddedness: clearing the final rate bit 8r-1, setting a non-boundary padding zero, or clearing the first padding bit without the 0x01-then-zeros suffix never yields a padded block, so pad10*1 detects exactly those flips and is malleable exactly at message bits, byte-boundary padding zeros, and the suffix-guarded first padding bit.",
+  "novelty": "Upstream EthLib proves unpadding inverts padding and characterizes padded blocks by their pad10*1 bit pattern, but has no single-bit flip / error-detection classification. Deleting the closest credited results (unpad characterization, pad10*1 acceptance gate, final-block padding weight/capacity flip), independent content remains: the exact trichotomy of flip positions by the length of the message the flipped block pads, including the non-obvious byte-boundary extension phenomenon (setting a padding zero at a byte boundary yields a valid longer message) and the suffix-guarded shortening phenomenon (clearing the first padding bit yields a valid shorter message exactly over a 0x01-then-zeros message suffix), with all remaining flips, including the final rate bit, proved to destroy paddedness. Different mechanism from related-digest/correlation/one-bit-leakage/advice/combiner/average-target/mixed-query/self-feedback/two-query/one-call oracle families: this is a padding-layer malleability frontier over the pinned pad/byteAtOrZero declarations, with no oracle queries.",
+  "prior_art": [
+    {
+      "reference": "Upstream EthLib Proofs.Hash.Keccak.Unpad unpad_eq_some_iff and exists_pad_eq_iff_testBit (pinned stack)",
+      "relationship": "Characterizes when a block unpads / is a padded block by the pad10*1 bit pattern. Here that pattern is used to classify single-bit flips of a padded block by same/longer/shorter message length; the flip trichotomy, boundary extension and suffix-guarded shortening are not in the upstream characterization."
+    },
+    {
+      "reference": "Credited keccak unpad characterization and pad10*1 acceptance-gate results in keccak-proving (e.g. PR #628, #3474)",
+      "relationship": "Validity pattern and unique unpadding fiber for a presented block. This bundle instead fixes a valid padded block and classifies exactly which single-bit flips remain padded and how the recovered message length moves; no flip position classification is in those results."
+    },
+    {
+      "reference": "Credited pad10*1 final-block frontier (PR #2988)",
+      "relationship": "Byte-exact final-block padding, weight and capacity flip for Keccak-256. Here the rate r and message length j are general, the flip is any single bit of the block, and the conclusion is the same/longer/shorter trichotomy with exact position and suffix conditions."
+    },
+    {
+      "reference": "Upstream EthLib Proofs.Hash.Keccak.Basic pad_injective, byteAtOrZero_pad_of_le, paddingByte_testBit",
+      "relationship": "Padding injectivity and padding-byte bit facts used as tools; they do not state any flip, malleability or error-detection classification."
+    }
+  ],
+  "research_direction": "EthLib Keccak pad10*1 padding single-bit flip malleability exact frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; pad, paddingByte and byteAtOrZero are present at the keccak pin, with byteAtOrZero_pad_of_le and paddingByte_testBit in Proofs.Hash.Keccak.Basic.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the pad10*1 padding whose single-bit flip trichotomy this bundle proves exactly.",
+        "title": "EthLib Cryptography Hash Keccak padding (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Credited ledger state/credited-keccak-slugs.txt (423 lines): flip 0, bit-flip 0, trichotomy 0, malleab 0. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json (1136 bricks): hasher only on verified-ethereum, straddle 0, absorbBlock 0, spongeAbsorb 0, xorBlockByte 0, faithful rate 0; padding titles are circuit padding-layer lemmas, no pad bit-flip classification. (3) GitHub MuncleUscles/keccak-proving search API: pad10star1 bit flip 3 (final-block weight/capacity flip #2988, ROM/metadata sumcheck, private-length circuit), single bit flip padded block 3 (same), padding flip valid message 1, flip pad byte unpad valid 0, unpad malleability 0, pad10star1 hamming distance 0; none is a single-bit flip same/longer/shorter trichotomy. Adjacent occupied territories checked and avoided: Hasher256 truncation (#4661/#2576/#3724/#805), sponge rate-domain collapse/straddle (#3133/#3821/#3016), theta correction image/fiber (#4354), duplex overwrite threshold, cross-rate padding (#2423/#1729). Reserve lane only: no PR opened, no claim, no submit. Verification: pnp check (pnp-tools-da044c0, assembled bundle in tmp dir) syntax-pass: estimatedStatementBytes 3295, rawSpecBytes 527, sourceBytes 10705 zero import lines, bundleBytes 11149, estimatedEvidenceBytes 16944, reachableDefinitions [] (proof-internal bitOf not in statement). Statement 3 iff conjuncts (6 parts); aesop/simp_all/omega/decide/trivial/rfl/tauto/simp probe fails on all 6 parts (triviality/automation 0/6). lean --trust=0 verified in ethlib lake env in assembled form (imports EthLib.Cryptography.Proofs.Hash.Keccak.Basic + EthLib.Base.Proofs.Bytes, both in credited/transitive closure), axioms propext/Classical.choice/Quot.sound, namespace Contribution explicitly closed with end Contribution. Claim lane: rescan cap/streak/open PRs before signing; not claimed, no PR opened by this reserve lane."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-pad10star1-bit-flip-trichotomy-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-pad10star1-bit-flip-trichotomy-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact pad10*1 single-bit flip trichotomy: same-length padded iff message bit, longer-message padded iff byte-boundary padding zero with exact extended length, shorter-message padded iff first padding bit cleared over a 0x01-then-zeros suffix with exact shortened length, hence all other flips including the final rate bit destroy paddedness."
+  },
+  "limitations": "The trichotomy is for a single-bit flip of a one-block padded message (message length j below the rate r, flipped block of exactly r bytes) at a general positive rate; it does not treat multi-bit flips, flips in earlier blocks of a multi-block padded message, or the effect of a flip on the Keccak digest after absorption and permutation."
+}
