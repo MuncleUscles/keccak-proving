@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Known-rate lambda readout recovers Keccak capacity exactly, with dual 64-bit diagonal blind spots",
+  "claim": "Exact rate/capacity block frontier of the pinned EthLib Keccak linear layer lambda = pi after rho after theta, splitting the 1600-bit state into Keccak-256 rate lanes 0-16 and capacity lanes 17-24. (1) Known-rate capacity recovery: if two states agree on all rate lanes and their lambda images agree on all rate lanes, the states are equal, so the 512-bit capacity is determined exactly by the known rate input and the rate readout of one lambda layer. (2) Capacity readout fiber: if two states agree on rate lanes, their lambda images agree on capacity lanes iff the second state differs from the first exactly by XORing one arbitrary 64-bit word t into lanes 19 and 24 and nowhere else; the capacity readout has an exact 64-bit diagonal blind spot. (3) Rate readout blind spot: a rate-supported state has zero lambda rate readout iff it is the explicit one-word family parametrized by t = lane 15, with lane 8 = rotl t 1, lane 14 = rotl t 3, lane 2 = rotl t 4, lanes 1, 6, 16 = t xor rotl t 5, lane 11 = t xor rotl t 2 xor rotl t 5, and every other lane zero. (4) The rate sector surjects onto the capacity readout: for every prescribed capacity vector there is a rate-supported state whose lambda capacity lanes equal it. (5) Theta contrast: a nonzero capacity-supported state (word 1 on lanes 17 and 22) is invisible to the rate readout of theta alone but visible to the rate readout of lambda, so the rho/pi lane mixing is essential for the recovery in (1).",
+  "novelty": "Upstream EthLib proves lambda is GF(2)-linear (lambda_xor) and gives lane formulas get_lambda/get_theta, but no rate/capacity block behavior. Deleting the closest credited/open results (theta determined-column classification, capacity chi-layer AND frontiers under known rate, paired chi-lambda wiring rank, lambda dependency-support frontier, column-parity fiber), independent content remains: the exact four-block frontier of lambda itself at the Keccak-256 rate/capacity split, namely known-rate capacity recovery from the rate readout (capacity-to-rate block injective), the exact 64-bit capacity-readout fiber supported on lanes 19 and 24, the exact one-word rate-readout blind-spot family, rate-to-capacity surjectivity, and a theta-only invisibility witness showing rho/pi mixing is essential. This is a security-boundary statement about what one linear layer leaks across the sponge rate/capacity boundary, not an oracle-query family: no commitment, one-bit leakage, combiner, correlation, related-digest, average-target, mixed/self-feedback, two-query or one-call mechanism, and not a pad bit-flip classification.",
+  "prior_art": [
+    {
+      "reference": "Upstream EthLib Proofs.Hash.Keccak.Linear lambda_xor and Proofs.Hash.Keccak.Steps get_lambda/get_theta (pinned stack)",
+      "relationship": "Linearity and lane formulas for lambda/theta used as tools. They do not state any rate/capacity block injectivity, readout fiber, blind-spot parametrization, surjectivity, or known-rate capacity recovery."
+    },
+    {
+      "reference": "Keccak theta determined-column classification (PR #4532, merged) and theta capacity-spread frontier (PR #4485/#3818, closed)",
+      "relationship": "Which theta correction columns/lanes are determined by a given number of rate lanes, for theta alone. Here the object is the full lambda layer at the fixed Keccak-256 split, with exact recovery, both diagonal readout fibers, surjectivity, and a witness that theta alone does not recover capacity."
+    },
+    {
+      "reference": "Keccak-256 capacity chi-layer AND frontiers under known rate (PR #4068/#4146, merged) and capacity readout after rounds (PR #4263, closed)",
+      "relationship": "AND-gate depth/width lower bounds for computing capacity bits through chi/full rounds. This bundle proves the exact information frontier of the preceding linear layer lambda: what its rate/capacity readouts determine, with explicit fibers; no circuit gate count is claimed."
+    },
+    {
+      "reference": "Paired chi-lambda wiring rank (PR #4715, merged) and lambda dependency-support frontier (PR #4781/#3139, closed)",
+      "relationship": "Separable wiring rank and per-output-bit dependency supports of lambda. Here the split is the sponge rate/capacity lane partition and the conclusions are block injectivity/surjectivity and exact readout kernels, not dependency sets or separable rank."
+    },
+    {
+      "reference": "EthLib Keccak column-parity map frontier (PR #3431, closed) and lambda transpose (PR #1841 open / #1172 closed)",
+      "relationship": "Column parity map fibers and the adjoint of lambda. The present proof uses column parity as a tool but classifies lambda readouts across the rate/capacity boundary, which neither the parity fiber nor the transpose statement gives."
+    }
+  ],
+  "research_direction": "EthLib Keccak lambda linear layer rate/capacity block frontier and known-rate capacity recovery",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; lambda, theta, piSource, RHO, State.column and get_lambda/get_theta/lambda_xor are present at the keccak pin in Cryptography.Hash.Keccak and Proofs.Hash.Keccak.Steps/Linear.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the Keccak linear layer lambda whose rate/capacity block frontier this bundle proves exactly.",
+        "title": "EthLib Cryptography Hash Keccak linear layer (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-28 CST. (1) Credited ledger state/credited-keccak-slugs.txt (423 lines, stale 2026-12-14): lambda 0, rate-capacity/capacity-rate/known-rate/blind 0. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json (1136 bricks, generated 2026-12-11; 177 keccak-proving): keccak titles lambda 0, kernel 0, blind 0, capacity 1 (ten-query capacity relaxation for chi slice, unrelated), recover 16 (chi/RMFE recovery, none lambda rate/capacity). (3) GitHub MuncleUscles/keccak-proving search API (open+merged, title/body): lambda capacity 13, lambda rate 14, known rate 39 (AND-depth known-rate capacity family), capacity recovery 16, lambda kernel 106 (wiring rank/tensor/LBCT), get_lambda 0, blind spot lambda 0, lambdaSupport 18 (dependency support), State.column lambda 4 (column-parity fiber, lambda transpose), lanes 19 24 lambda 5, theta capacity spread 8; none is the lambda rate/capacity block frontier, known-rate capacity recovery from lambda readout, or either diagonal blind-spot fiber. Search limits: local ledger/bricks are stale as noted, GitHub search is conjunctive keyword search over title/body and can miss variants; nearest prior art disclosed in prior_art. Reserve lane only: no PR opened, no claim, no submit by this lane; claim lane must rescan cap/streak/open PRs before signing. Verification: pnp check (pnp-tools-da044c0, assembled bundle in tmp dir) syntax-pass: estimatedStatementBytes 3770, rawSpecBytes 688, sourceBytes 31663 zero import lines, bundleBytes 32480, estimatedEvidenceBytes 38750, reachableDefinitions [] (proof-internal helpers not in statement). Statement 4 top conjuncts / 7 logical parts (recovery, capacity-fiber iff, rate-blind-spot iff, surjectivity, theta witness);"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lambda-rate-capacity-block-frontier-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-lambda-rate-capacity-block-frontier-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact rate/capacity block frontier of EthLib lambda: known-rate capacity recovery from the lambda rate readout, exact 64-bit capacity-readout fiber on lanes 19 and 24, exact one-word rate-readout blind-spot parametrization, rate-to-capacity surjectivity by explicit construction, and a theta-only invisibility witness showing rho/pi mixing is essential."
+  },
+  "limitations": "One lambda layer only, before chi/iota: this is not a statement about a full Keccak round, the full permutation, or Keccak-256 security. Recovery assumes the rate input lanes are known exactly and the lambda rate readout is observed exactly; the split is the Keccak-256 rate (lanes 0-16) versus capacity (lanes 17-24) split. The blind-spot families are exact for these readouts of lambda alone and do not by themselves give an attack on the sponge, where chi and further rounds intervene."
+}
