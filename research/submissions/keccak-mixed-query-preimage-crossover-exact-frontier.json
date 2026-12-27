@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Mixed-query preimage crossover: exact advantage and image-fibre threshold",
+  "claim": "Exact mixed-query preimage crossover frontier for the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.preimageAdvantage and PermComp, the one-permutation-call abstraction behind one-block Keccak-256 preimage security). For an encoding e into a finite type A of size N>=3, output o, a fibre point y whose output fibre has size f, encoding image size z, and two messages with distinct encodings, there is an adversary making exactly one inverse query and at most one forward query - inverse-query y, return a message encoding the answer if one exists, otherwise forward-query the first message, return it on a target hit and otherwise fall back to the second, unqueried message - whose preimageAdvantage v is exactly (z(N-1)(N-2) + (N-z)(f-1)((N-2)+(N-f))) / (N(N-1)(N-2)). A failed extraction strands y in the cache, so the forward search sees the fibre with y removed. The value decomposes as the one-inverse-query extraction value (z(N-1)+(N-z)(f-1))/(N(N-1)) plus a gain (N-z)(f-1)(N-f)/(N(N-1)(N-2)), strict iff z<N and 1<f<N; v=1 iff z=N or N-1<=f. Against the two-forward-query search value (f(N-1)(N-2)+(N-f)f((N-3)+(N-f)))/(N(N-1)(N-2)), the mixed adversary is strictly better iff f+2<z, strictly worse iff z<f+2 and f<N-1, and exactly equal iff z=f+2 or N-1<=f: the encoding image must exceed the target fibre by more than two for the mixed direction to win.",
+  "novelty": "Upstream EthLib bounds preimageAdvantage above but gives no exact value for any adversary mixing inverse and forward queries. Deleting the credited inverse-extraction formula and the credited two-query search formula, independent content remains: the extraction-failure branch itself, where the inverse answer outside the encoding image strands the fibre point y in the cache and the subsequent forward search therefore sees a fibre of size f-1 over N-1 then N-2 remaining answers; the exact mixed value with both z and f; the gain over extraction (N-z)(f-1)(N-f)/(N(N-1)(N-2)) with its strictness iff; certainty already at f>=N-1; and the crossover threshold z=f+2 against pure forward search, which is a property of the new adversary, not a comparison of two previously credited one-query values. This is not inverse extraction alone (that adversary has no forward query and no search fallback), not two-query search (no inverse query, no extraction branch, fibre not stranded), and not collision extraction (different game, adaptive mate choice).",
+  "prior_art": [
+    {
+      "reference": "Our credited PR #4648 keccak-one-call-inverse-extraction-preimage-exact-frontier",
+      "relationship": "One inverse query, zero forward queries; on extraction failure it returns a fixed fallback message. This bundle adds a forward query on exactly that failure branch, with target-hit selection and an unqueried fallback, and the stranded fibre point changes the search fibre to f-1; the gain over the extraction value and its strictness iff are new."
+    },
+    {
+      "reference": "Our credited PR #4702 keccak-two-query-preimage-search-exact-frontier",
+      "relationship": "Two forward queries, zero inverse queries, value depending only on f. This bundle makes one inverse and one forward query, its value depends on both z and f, and it classifies exactly when the mixed adversary beats, loses to, or ties that search value (threshold z=f+2); the search adversary is not reproved, only its closed form is compared."
+    },
+    {
+      "reference": "Our credited PR #4671 keccak-one-call-collision-extraction-exact-frontier",
+      "relationship": "Collision game: forward query then inverse query on an adaptively chosen fibre mate. This bundle is the preimage game with the inverse query first on a fixed fibre point and a forward search only after extraction failure; different game, order, and mechanism."
+    },
+    {
+      "reference": "Closed unmerged PR #4665 keccak-forward-query-direction-classification",
+      "relationship": "Compared the one-forward-query value against the credited one-inverse-query value (forward wins iff z<=f). This bundle constructs a new two-query mixed adversary and computes its exact value; the crossover threshold z=f+2 is against the two-forward-query search value and comes from the stranded-point branch, not from comparing the two one-query formulas."
+    },
+    {
+      "reference": "EthLib upstream Proofs.OneCallPermutation preimageAdvantage_le (pinned EthLib stack)",
+      "relationship": "Upstream gives only an upper bound for arbitrary adversaries. This bundle gives the exact advantage of a specific mixed-query adversary and its gain, saturation, and crossover classification."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation mixed inverse-forward preimage crossover frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; preimageAdvantage, PermComp and IsQueryBoundP are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call hash preimage game whose mixed-query adversary advantage this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Three duplicate checks 2026-12-27 CST. (1) Credited ledger/research tree of MuncleUscles/keccak-proving: 965 submissions, candidate slug 0, stranded 0, crossover 0, extraction 3 (hyrax row-folding, our collision extraction, our inverse extraction), preimage 3 (inverse extraction, multi-target bound, two-query preimage search); no mixed inverse-forward preimage adversary. (2) Bricks index pnp-tools-da044c0 public/open/bricks.json: preimageAdvantage 0, mixed-query 0, stranded 0, crossover 0. (3) GitHub PRs keccak-proving search: mixed-query preimage 0, stranded preimage 0, extraction search preimage 0, crossover preimage 0, candidate slug 0; inverse forward preimage 11 all closed, nearest #4665 one-forward-query direction classification (closed unmerged, compares one-query values, no mixed adversary). pnp check (pnp-tools-da044c0, assembled bundle in tmp dir) syntax-pass: estimatedStatementBytes 630, rawSpecBytes 126, sourceBytes 29015 zero import lines in artifact source, bundleBytes 29711, estimatedEvidenceBytes 32841. Statement 10 conjuncts (15 parts with iff splitting); plain simp/aesop/omega/decide/rfl/trivial/simp_all probe fails on both query-bound parts and the exact formula part. lean --trust=0 verified in ethlib lake env and in verifier assembled form (import Init + imports + namespace wrapper), axioms propext/Classical.choice/Quot.sound. Claim lane: rescan cap/streak/open PRs before signing; not claimed, no PR opened by this reserve lane."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-mixed-query-preimage-crossover-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-mixed-query-preimage-crossover-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the mixed-query preimage crossover frontier: a one-inverse-query extraction with a one-forward-query search fallback after extraction failure (the stranded fibre point mechanism), its exact preimageAdvantage in the encoding image size z and fibre size f, the decomposition into the extraction value plus gain term with strictness iff, the certainty threshold z=N or f>=N-1, and the exact crossover classification against the two-forward-query search value with threshold z=f+2."
+  },
+  "limitations": "The exact value is for the stated mixed adversary in the one-call permutation abstraction with N>=3, a chosen fibre point y, and two messages with distinct encodings; it is not an upper bound over all mixed-query adversaries and does not treat multi-block Keccak-256 beyond the one-call abstraction. The search value compared against is the two-forward-query fallback search value as a closed form."
+}
