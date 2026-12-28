@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89"
+  },
+  "claim": "Keccak512FinalChi.final_chi_exact gives the exact AND count of the Keccak-512 final chi layer read through the digest. EthLib pins DIGEST_LEN_512 = 64 bytes, i.e. 8 digest lanes, LANES = 25 and W = 64 slices. Per slice the final chi layer only has to produce the 8 digest outputs, row y=0 x=0..4 and row y=1 x=0..2; the other 17 chi outputs per slice are dead. Each digest output has a distinct quadratic monomial, the adjacent pair (x+1,y)(x+2,y), encoded as p*25+q in [27, 53, 79, 100, 1, 157, 183, 209]. In the one-layer bilinear model, m products of GF(2)-linear forms in the 25 slice bits with GF(2)-linear readouts, recorded entrywise by the mixed-difference value on unit inputs p,q (1 exactly for the monomial pair of output k), every program computing all 8 digest outputs uses m >= DIGEST_LEN_512/8 = 8 ANDs per slice and at least 512 = 8*W over all slices, against 1600 for the full final chi layer. The 8 chi ANDs themselves attain the bound, so the final chi layer for Keccak-512 costs exactly 512 ANDs, saving 1088. Proof: if m < 8 the 8-by-m readout matrix has a nonzero left kernel vector u by counting 2^8 > 2^m; entrywise correctness forces every u-weighted monomial entry to vanish, and the unit pair of each digest output isolates u_k = 0, contradiction.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak512-final-chi-exact-8-and.json",
+    "kind": "formal",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak512-final-chi-exact-8-and.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "One-layer bilinear programs per slice: each of the m multiplications is a product of GF(2)-linear forms in the 25 slice bits and each digest output is a GF(2)-linear readout, recorded entrywise by mixed-difference values on unit inputs. It bounds the final chi layer read through the 512-bit digest; it does not bound multi-layer programs that share gates across slices or rounds, or the penultimate round, whose 512-bit readout (5 column parities, 5 diagonal and 5 shifted-diagonal slice functions) is left open.",
+  "novelty": "Checked 2026-12-29 against local contrib-keccak-proving/research/submissions (388 records) by filename and concept terms (512, shake, 224, 384, readout, final chi, last round, DIGEST_LEN_512, keccak-512): no Keccak-512, SHAKE, 224 or 384 digest-readout record. Closest merged work: penultimate-round-slice-24 and penultimate-chi-lower-bound-21 treat the 256-bit digest penultimate slice (diagonal plus column-parity readout, interval [21,24]); address-readout-exact treats a 160-bit address readout; exact-keccak-round-and-complexity proves 1600 ANDs for a full round with all outputs. Here the consumer is the 512-bit digest pinned by DIGEST_LEN_512 and the object is the exact 8-AND-per-slice, 512-AND final chi layer. No hypothesized packing, width-floor variant, equivariance, erasure or structural hypothesis is assumed; the gate matrices a, b, C are arbitrary subject only to entrywise correctness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/penultimate-round-slice-24.json",
+      "relationship": "Merged: last two rounds read through the 256-bit digest cost 1792 ANDs, penultimate slice 24 per slice. Here the 512-bit digest final chi layer costs exactly 8 per slice, 512 in all."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/exact-keccak-round-and-complexity.json",
+      "relationship": "Merged: one full Keccak round with all 1600 outputs needs exactly 1600 ANDs. Here only the 8 digest lanes of the final chi layer are read, exactly 512 ANDs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/address-readout-exact.json",
+      "relationship": "Merged: exact readout count for a 160-bit address. Here the 512-bit Keccak-512 digest readout of the final chi layer."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "The 8 digest outputs per slice have distinct quadratic monomials, so their polar matrices are linearly independent and cannot lie in the span of fewer than 8 rank-one gate matrices. Formalized by counting: an 8-by-m readout matrix with m < 8 has a nonzero left kernel vector u, and unit-input correctness forces every coordinate u_k to vanish.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Record present in local contrib-keccak-proving/research/submissions, checked 2026-12-29.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/penultimate-round-slice-24.json",
+        "relationship": "256-bit digest readout background; here the 512-bit digest final chi layer.",
+        "title": "The round before the last needs 24 AND gates per slice, not 25: the last two rounds read through 256 bits cost 1,792 gates, 64 fewer"
+      },
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Record present in local contrib-keccak-proving/research/submissions, checked 2026-12-29.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/exact-keccak-round-and-complexity.json",
+        "relationship": "Full-round exact AND complexity; here final chi layer read through the digest.",
+        "title": "Prove the exact 1,600-AND complexity of one Keccak round with sparse mixed-difference probes"
+      }
+    ]
+  },
+  "research_direction": "Exact AND count of the Keccak-512 final chi layer read through the 512-bit digest",
+  "schema_version": 3,
+  "title": "Keccak-512 final chi layer read through the 512-bit digest needs exactly 8 ANDs per slice, 512 in all (formal)"
+}
