@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Share four high-slot offsets in the Keccak GKR input opening",
+  "claim": "The stable Keccak GKR verifier accumulates the final input-opening row at slot 25s+l. Split the slot kernel into three low coordinates and the remaining coordinates. Four high-offset rows indexed by the segment residue modulo eight suffice to recover every lane scale. SlotResidue.inputOpening proves pointwise equality of all 64 row weights and the final comparison for every challenge and announced slice vector, with the native bit address and an in-bounds guarantee for the high table.",
+  "novelty": "The low carry selects one of four high offsets, shared across all 25 lanes. Lane 24 has zero low shift and never needs a fifth offset. At 24 segments the counted schedule uses 127 high equality-table scalings, 96 bucket products and 175 low interpolation products. The corresponding full slot kernel and segment-first coefficient stage use 1623 logical field scalings. The separate Lean nativeDepthCosts lemma records all eight native depths.",
+  "research_direction": "Exact contraction of the stable Keccak GKR input-opening slot kernel across segment residues",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L202-L225",
+      "relationship": "leanEthereum contributors. Defines the stride-25 slot address and the dense row used after slot sumcheck."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/550",
+      "relationship": "JspIIV. Factors the segment accumulation from the bit-position row, with the slot equality weights supplied."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/695",
+      "relationship": "PowerVANO. Moves the segment sum outside the slice contraction and charges 25 products per segment after slot setup."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2710",
+      "relationship": "kimpers. Specializes the two-segment guard by moving the later bit contraction through the Keccak adjoint."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2024/1210",
+      "relationship": "Quang Dao, Justin Thaler. Uses split equality factors for efficient sumcheck. The present sharing comes from the native stride and its low-address carry."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/verifier/src/keccak.rs#L202-L225",
+        "title": "Stable Keccak input opening",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the stride-25 slot address and the dense row used after slot sumcheck.",
+        "priority_evidence": "Public prior work reviewed on 28 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/550",
+        "title": "Factor lane weights in the Keccak GKR verifier slot opening",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Factors the segment accumulation from the bit-position row, with the slot equality weights supplied.",
+        "priority_evidence": "Public prior work reviewed on 28 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/695",
+        "title": "Stable Keccak GKR verifier segment-first input opening",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Moves the segment sum outside the slice contraction and charges 25 products per segment after slot setup.",
+        "priority_evidence": "Public prior work reviewed on 28 December 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2710",
+        "title": "Fuse the final GKR input opening in 380 products for two segments",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Specializes the two-segment guard by moving the later bit contraction through the Keccak adjoint.",
+        "priority_evidence": "Public prior work reviewed on 28 December 2026."
+      }
+    ],
+    "discovery_basis": "Compared the pinned verifier slot address with credited segment-first and final-slice methods. Derived the four shared high offsets from the native stride and proved arithmetic equivalence with no imported contribution proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-slot-residue-contraction.json",
+    "reproduce": "Use the frozen version-2 bundle and pinned Keccak Proving Policy v7 (Lean 4.36.0). The official run checks SlotResidue.inputOpening. The companion nativeDepthCosts theorem and separate replay give the operation counts."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin directed research. Codex developed the theorem, Lean transcription and local verification. A separate Codex agent independently reviewed correctness and originality.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Native verifier transcription, Lean proof and independent review"
+    }
+  },
+  "limitations": "The saving is specific to slot setup and lane coefficients at supported depths with four or more segments. At the deployed depth of 12 rounds per segment, the existing two-segment schedule is cheaper. Under the same accounting, this radix schedule uses 190 logical field multiplications and the segment-first baseline uses 113. Accordingly, the depth-1 improvement does not improve the deployed two-segment schedule. The arithmetic count excludes the common final contraction. The evidence consists of Lean equivalence and arithmetic checks."
+}
