@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Private Merkle depth needs log-width input: selector width dichotomy, binary decoder attains it, aliasing unreachable",
+  "claim": "One Lean theorem, Contribution.depth_selector_width_dichotomy (0 self-definitions, pinned EthLib keccak256 node hash). Three parts. (1) Necessity: for capacity D, any encoding enc of the private depth d in Fin (D+1) into m bits and any decoder dec into D active bits with dec (enc d) i = decide (i < d) for all d, i forces D + 1 <= 2^m: below log width two depths share an encoding and hence a selector, so no decoder is correct for both. (2) Attainment: at capacity D = 2^m - 1 the binary encoding enc d j = Nat.testBit d j with the threshold decoder dec p i = decide (i < sum of 2^j over set bits of p) is correct for every depth, and every decoder output pattern is monotone, so non-monotone aliasing selector patterns are unreachable by construction. (3) Composition: climbing the pinned EthLib keccak256 node hash (sibling order by path bit) under the threshold selector for depth d computes exactly the fixed-depth root of the first d layers, for every layer list, depth and leaf.",
+  "novelty": "Credited #4835 proves selector semantics for a variable-depth Merkle circuit but leaves active bits as free inputs: its limitations state deriving them from a binary-encoded private depth with a shared decoder is not formalized or priced, selector validity must be enforced by the surrounding circuit, and non-monotone patterns alias onto subsequence roots. This proves the input-width dichotomy that gap leaves open: log width is necessary for ANY encoding/decoder pair (not just the binary one), the binary encoding with threshold decoder attains it, monotonicity holds for every decoder output so aliasing patterns cannot occur, and the decoded selector composed with the pinned keccak256 climb equals the fixed-depth root. Downstream, a light-client or state-proof circuit accepting variable-depth openings gets the exact minimum private-input width for the depth and validity by construction instead of an external selector check.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4835",
+      "relationship": "Credited closest precedent: variable-depth Merkle path circuit, active-bit selector semantics and subsequence aliasing, AND accounting. Its limitations explicitly leave the binary-encoded private depth decoder unformalized and selector validity external. This proves the width lower bound for arbitrary encoders/decoders, binary attainment with monotone (aliasing-free) outputs, and selector-climb composition; no gate count is claimed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4168",
+      "relationship": "Credited: Merkle path index range is load-bearing with aliasing outside the range in the ideal-permutation model. That aliasing is about the leaf index; here the load-bearing quantity is the private depth input width, at concrete decoder level over the pinned keccak256 node hash."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/807",
+      "relationship": "Closed: Merkle inclusion path with private path bits at fixed depth. Depth there is fixed by circuit shape; here depth is a private input whose encoding width is bounded below and attained."
+    }
+  ],
+  "research_direction": "keccak: private-input width for variable-depth Merkle openings, decoder validity by construction over pinned keccak256",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4835",
+        "title": "Variable-depth Merkle path in one circuit: private depth, subsequence aliasing",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Limitations-stated gap: deriving active bits from a binary-encoded private depth with a shared decoder is not formalized or priced; selector validity must be enforced by the surrounding circuit. This formalizes the width dichotomy and the binary decoder.",
+        "priority_evidence": "Credited #4835 merged 2026-12-28; limitations quoted in the artifact header."
+      }
+    ],
+    "discovery_basis": "Limitations of credited #4835 read in full 2026-12-28; collision double-search (thermometer decoder / binary depth decoder / active bits selector / depth decoder Merkle / monotone selector) zero hits open/closed/merged; pinned EthLib keccak256 inspected in the policy checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-depth-selector-width-dichotomy.json",
+    "reproduce": "Local Lean compile against pinned EthLib via serial throttle (lake env lean KeccakDepthSelector.lean, PASS, zero sorry); claim-gate full suite --track keccak-proving --triviality-percent 25."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and compile check, with AI assistance."
+  },
+  "limitations": "Width is counted in private input bits for the depth value; the decoder's AND-gate cost and routing are not priced, and attainment is stated at capacity D = 2^m - 1 (the necessity bound D + 1 <= 2^m is for every D). The climb composition is over the pinned EthLib keccak256 node hash with sibling order by path bit; commitment/read costs of a surrounding proof system are out of scope."
+}
