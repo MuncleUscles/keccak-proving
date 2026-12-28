@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Adaptive capacity guessing at the Keccak-256 squeeze stage: exact 2^512 query frontier, adaptivity buys nothing",
+  "claim": "Exact query frontier for adaptive capacity guessing against a Keccak-256 sponge inner state at the squeeze stage, in the pinned EthLib KeccakBits model. The rate lanes 0-16 (1088 bits) are known; the capacity lanes 17-24 hold a secret 512-bit word C, and the inner state is the splice of the known rate part with C. A guessing strategy is adaptive: each next capacity guess may depend on the full list of previous guesses, which is exactly the information an all-miss transcript carries, since a permutation query at a guessed inner state is answered by the public permutation and only a hit on the true inner state is new information. The theorem is a dichotomy. First, for every query count q, every adaptive strategy has an evasive secret capacity word that none of its q guesses equals if and only if q < 2^512: adaptivity buys nothing, and the frontier is exact, not asymptotic. Second, at the squeeze stage itself, for every known rate part and every q < 2^512, every adaptive strategy admits a secret capacity word C such that no guessed word G equals C and no guessed inner state splice(R,G) equals the true inner state splice(R,C), so q adaptive permutation queries at guessed inner states never touch the state that produces the next squeeze block. Third, the frontier is attained: the fresh-guess strategy, always guessing a capacity word not guessed before, guesses every capacity word within 2^512 queries, and a hit guess G = C makes the rate lanes of the EthLib KeccakBits permutation of the guessed inner state equal to the next squeeze block, the rate lanes of the permutation of the true inner state. Consumer: sponge indifferentiability simulators and distinguishers at the squeeze stage, where the capacity-guessing term is governed by exactly this count: q adaptive queries can cover at most q of the 2^512 capacity words, with equality attainable, and no adaptive choice of the next guess from previous misses changes the exact threshold.",
+  "novelty": "Crowding check 2026-12-29: PR title searches in keccak-proving for capacity guessing (3 hits), simulator query (21), indifferentiability (110), sponge simulator (20), guessing (24), squeeze simulator (0), adaptive capacity guess (2, both the simulator-query-optimality line), list guessing capacity (0), plus merged sponge/simulator/capacity titles and the credited ledger. The priced object here is the adaptive guessing strategy itself, formalised as a next-guess function of the previous-guess list, with an exact if-and-only-if frontier at q = 2^512 and the squeeze-stage inner-state hit criterion in the EthLib KeccakBits permutation. This is not a bound on simulator oracle queries per completed evaluation, not a time-memory covering product, not a transcript-store or capacity-shadow invariant, and not an AND-gate count for a capacity or squeeze vector: the constraint object is the query count of an adaptive strategy and the consumer is the squeeze-stage simulator/distinguisher, where previous misses are the only feedback.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4518",
+      "relationship": "Closed, not merged: exact simulator query optimality for Keccak-256 indifferentiability, one oracle query per completed evaluation with a 2^(256 min s q) term. Here the counted object is adaptive capacity guesses against one squeeze-stage inner state, with an exact dichotomy at q = 2^512 and no per-evaluation oracle accounting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3871",
+      "relationship": "Closed, not merged: Hellman time-memory dichotomy for Keccak-256 capacity search, covering iff m*t >= 2^512. Here there is no table/chain product; a single adaptive strategy whose next guess depends on all previous guesses is shown to have an evasive secret iff q < 2^512, with the fresh-guess strategy attaining the frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3243",
+      "relationship": "Merged: exact Keccak sponge simulator capacity-shadow frontier, newest rooted chain wins and older paths are unextendable. Here no transcript graph is maintained; the statement is the exact number of adaptive guesses needed to force a hit on the squeeze-stage inner state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4891",
+      "relationship": "Merged: tightened sequential capacity bound for sponge indifferentiability, N^2/|C| in general and N(N+1)/(2|C|) hash-only. Here the frontier is a deterministic exact dichotomy for one inner state: an evasive capacity word exists for every adaptive strategy iff q < 2^512, with attainment by fresh guessing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4251",
+      "relationship": "Credited: depth-one AND frontier of joint squeeze rate vectors over known-rate sponge forks, 1088 gates total. Here no gates are counted; the squeeze stage is the consumer, and the exact frontier is the adaptive query count 2^512 for hitting the inner state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4146",
+      "relationship": "Credited: depth-one AND frontier of the capacity vector after one full round under known rate, 512 gates. Here the capacity word is the secret being guessed adaptively, the known rate part is spliced in, and the exact threshold is on queries, not on AND width."
+    }
+  ],
+  "research_direction": "Adaptive capacity guessing at the Keccak-256 squeeze stage, exact 2^512 query frontier for sponge indifferentiability",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: state coordinates and permutation",
+        "relationship": "The root theorem anchors on EthLib KeccakBits State and permutation: the squeeze-stage inner state splices known rate lanes 0-16 with the secret 512-bit capacity word in lanes 17-24, and a hit guess makes the rate lanes of permutation of the guessed state equal the next squeeze block.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "On an all-miss transcript an adaptive strategy is a deterministic next-guess function of the previous guesses, so its q guesses form one list of length q. The capacity space has exactly 2^512 words, enumerated by recursion on word length with a nodup covering list, so any list of q < 2^512 guesses misses a word, and that word is evasive for the strategy. Splicing is injective in the capacity word, checked lane by lane, so an evasive word also keeps every guessed inner state different from the true squeeze-stage state. Conversely the fresh-guess strategy never repeats while an unguessed word exists, so its first 2^512 guesses are distinct and therefore cover the whole capacity space; a hit then reproduces the next squeeze block through the EthLib permutation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-adaptive-capacity-guessing-squeeze-exact-frontier.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stderr and stdout empty, axioms propext/Classical.choice/Quot.sound, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact adaptive capacity-guessing frontier at the Keccak-256 squeeze stage: evasive secret iff q < 2^512 for every adaptive next-guess strategy, inner-state hit criterion via the EthLib KeccakBits permutation, fresh-guess attainment."
+  },
+  "limitations": "The strategy model is the all-miss transcript: the next guess may depend arbitrarily on previous guesses, which is the feedback a squeeze-stage distinguisher gets from permutation queries at guessed inner states, since those answers are computed from the guessed states by the public permutation. The statement is deterministic and exact for one inner state with known rate part and a uniform secret capacity word; it does not by itself give a distinguishing-advantage bound over many inner states, messages, or squeeze blocks, and it does not count AND gates or simulator oracle queries per evaluation. A missed guess can still produce the same next squeeze block by a rate collision; the hit criterion proved here is equality of inner states, which is what forces the simulator to have programmed that state."
+}
