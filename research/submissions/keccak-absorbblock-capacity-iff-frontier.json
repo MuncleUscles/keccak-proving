@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak absorbBlock capacity iff: lane untouched at every state iff rate below lane end (formal)",
+  "claim": "Contribution.result over pinned EthLib Keccak Internal.absorbBlock/blockLane and State.get: lane i is untouched by absorbing a block at every state, reader and offset iff rate < 8*i+8, i.e. iff the lane does not lie wholly inside the rate. At rate 136 the untouched lanes are exactly 17..24 (capacity), at rate 72 exactly 9..24; a lane inside the rate is genuinely absorbed, since the zero state with a constant-one reader moves it.",
+  "novelty": "Live dedup 2026-12-27 keccak-proving: 'absorbBlock rate capacity lanes unchanged' nearest closed #1012 (rate-72 census), #929 (xorBlockByte byte iff), #1881 (lane-input entrypoint); 'State.xorLane' family closed #3735/#2730. Formula delta: none states the universal iff over all rates and lanes, untouched-for-all-states/readers/offsets iff rate < 8i+8, with the constant-one reader witness for the inside direction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1012",
+      "relationship": "Closed rate-72 pad/absorb census; fixed rate, no all-rate lane iff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/929",
+      "relationship": "Closed xorBlockByte byte-absorbed iff; byte gate, not absorbBlock lane capacity iff."
+    }
+  ],
+  "research_direction": "Exact capacity-lane frontier of pinned EthLib Keccak block absorption",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202 SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative Keccak-p[1600,nr] Algorithm 7 and Keccak-f[1600] as Keccak-p[1600,24] in section 3.4, formalized for pinned rounds/keccakP/keccakF.",
+        "priority_evidence": "FIPS 202 published 2015; pinned EthLib Rounds.lean cites sections 3.3 and 3.4."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean",
+        "title": "EthLib Keccak Rounds at pinned commit 212d502f",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Pinned subject declarations rounds, keccakP and lambda imported by the bundle; no theorem text reused.",
+        "priority_evidence": "keccak-proving Policy v7 pins EthLib@212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Scouted keccak-proving empty slot 2026-12-27 after #4686 triviality and #4679 checker-limit terminals; classic chi/theta/lambda angles all occupied, keccakP full-text search 0 merged 0 open. Rounds.lean defines keccakP as the last nr rounds and keccakF as an eight-round loop in Keccak.lean; their equality at nr=24 and the prefix split are the documented FIPS 202 section 3.4 identities, proved by unfolding the loop to one-round steps and splitting the finRange fold."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-absorbblock-capacity-iff-frontier.json",
+    "reproduce": "Bundle v2, theorem Contribution.result, imports EthLib.Cryptography.Hash.Keccak + Keccak.State + Mathlib fin_cases; Lean 4.36.0 --trust=0 -DwarningAsError=true PASS, axioms propext/Classical.choice/Quot.sound, triviality 0/1."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD026558CEE0e60137D5873868df8f0bdA1D3F2b4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "PR author account: ridhitaakhtee-collab. Own work: Lean formalization of keccakP 24 = keccakF, arbitrary round-run split, and keccakF prefix/keccakP decomposition over pinned EthLib rounds. Neighbouring records cited, not imported. Assisted by an AI agent under the account owner's direction."
+  },
+  "limitations": "One-block absorption lane frontier only: no permutation, sponge composition, digest or security claim. Untouched is quantified over all states/readers/offsets; a specific reader may of course read zero inside the rate."
+}

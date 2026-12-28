@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak",
+    "EthLib.Cryptography.Hash.Keccak.State",
+    "Mathlib.Tactic.FinCases",
+    "Mathlib.Data.Fintype.Basic"
+  ],
+  "source": "open EthLib.Cryptography.Hash.Keccak\nnamespace Contribution\n\ntheorem get_absorbBlock (rate : Nat) (S : State) (read : Nat → UInt64)\n    (start : Nat) (i : Fin 25) :\n    (Internal.absorbBlock rate S read start).get i =\n      S.get i ^^^ Internal.blockLane rate read start i.val := by\n  cases S\n  fin_cases i <;> rfl\n\ntheorem get_zero (i : Fin 25) : State.zero.get i = 0 := by\n  fin_cases i <;> rfl\n\n/-- Exact capacity frontier of the pinned EthLib Keccak block absorption:\nlane `i` is untouched by absorbing a block at every state, reader and\noffset iff the lane does not lie wholly inside the rate, that is iff\n`rate < 8 * i + 8`. At rate 136 this is lanes 17 to 24, the capacity; at\nrate 72, lanes 9 to 24. A lane inside the rate is genuinely absorbed:\nthe zero state with a constant-one reader moves it. -/\ntheorem result :\n    ∀ (rate : Nat) (i : Fin 25),\n      (∀ (S : State) (read : Nat → UInt64) (start : Nat),\n        (Internal.absorbBlock rate S read start).get i = S.get i) ↔\n        rate < 8 * i.val + 8 := by\n  intro rate i\n  constructor\n  · intro untouched\n    by_contra inside\n    have inside : 8 * i.val + 8 ≤ rate := by omega\n    have h := untouched State.zero (fun _ => 1) 0\n    rw [get_absorbBlock, get_zero] at h\n    simp [Internal.blockLane, inside] at h\n  · intro outside S read start\n    rw [get_absorbBlock]\n    simp [Internal.blockLane, show ¬ 8 * i.val + 8 ≤ rate by omega]\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
