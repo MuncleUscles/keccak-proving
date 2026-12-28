@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and compile check, with AI assistance."
+  },
+  "title": "Statement binding separates Keccak eq-check acceptance 1 from 1/q: adaptive forgery at width 1600",
+  "claim": "One Lean theorem, Contribution.adaptive_statement_eqcheck_dichotomy_keccak_round, over any finite field. For the pinned EthLib KeccakBits.round bit vector on 1600 lane positions and the challenge-weighted eq-check sum_p w p*(y p-bit p)=0: (1) adaptive side: for every challenge w there is a false claim y different from the round bits passing the check, so post-challenge statement selection forges with certainty; (2) fixed side: for every false claim y fixed before the challenge, at most q^1599 of the q^1600 challenges accept, acceptance at most 1/q. Binding the statement into challenge derivation is exactly the separating condition.",
+  "novelty": "Credited Annex C packed Keccak GKR soundness (#1930) covers a fixed false statement independent of the Fiat-Shamir oracle and its limitations state adaptive post-challenge statement selection is not covered and false without binding the statement. Credited eq-batching (#2468) prices batching for fixed statements. This proves the exact timing dichotomy neither states: pointwise adaptive forgery for every challenge (acceptance 1) versus a q^1599 counting bound for any fixed false statement (acceptance at most 1/q), at the pinned EthLib round. Downstream leanVM Keccak GKR/batch designs get the load-bearing binding condition with both sides quantified.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1930",
+      "relationship": "Credited closest precedent: Annex C packed Keccak GKR QROM soundness for fixed false statements; limitations explicitly exclude adaptive post-challenge statement selection without statement binding. The adaptive forgery and 1/q dichotomy are not stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2468",
+      "relationship": "Credited eq-polynomial batching frontier for the 1600 Keccak chi equations with statements fixed before the challenge; no adaptive-timing dichotomy."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned KeccakBits State/round definitions for the width-1600 instantiation."
+    }
+  ],
+  "research_direction": "Keccak GKR/sumcheck soundness: statement-binding necessity and exact adaptive-vs-fixed acceptance dichotomy for eq-checks at width 1600",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1930",
+        "title": "Annex C packed Keccak GKR QROM soundness",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Limitations-stated gap: adaptive post-challenge statement selection not covered and false without binding the statement into the oracle key; this formalizes that gap as an exact acceptance dichotomy.",
+        "priority_evidence": "https://github.com/MuncleUscles/keccak-proving/pull/1930"
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits model",
+        "authors": [
+          "upstream"
+        ],
+        "relationship": "Upstream pinned State/round definitions anchoring the lane-position instantiation.",
+        "priority_evidence": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean"
+      }
+    ],
+    "discovery_basis": "Limitations-first from credited #1930 adaptive statement selection gap, distilled to the linear eq-check timing dichotomy; double-search statement-binding/eq-batching forgery found no neighbour stating both sides. No submission proof reused."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-adaptive-statement-eqcheck-dichotomy.json",
+    "reproduce": "Local Lean compile against pinned EthLib via serial throttle (lake env lean KeccakAdaptiveStatement.lean); claim-gate --track keccak-proving --priority writer --triviality-percent 25 on bundle.json."
+  },
+  "limitations": "The dichotomy is for one linear challenge-weighted eq-check on the claimed round-output vector in isolation; a full GKR transcript with sumcheck rounds, PCS openings and Fiat-Shamir grinding is out of scope, as in #1930's fixed-statement model. The fixed-side bound is a counting bound over uniform challenges, not a QROM bound."
+}
