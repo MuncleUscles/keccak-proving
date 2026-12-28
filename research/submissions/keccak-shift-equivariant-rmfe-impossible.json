@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89"
+  },
+  "claim": "KeccakShiftRmfe.shift_equivariant_binary_rmfe_impossible: let the channels be the EthLib.Cryptography.Hash.Keccak.LANES = 25 AND terms of one Keccak chi slice (one per lane at a fixed bit position), indexed cyclically by ZMod LANES with Bool values. Let E pack channel vectors into binary polynomials Polynomial (ZMod 2), D decode binary polynomials back to channel vectors, and p be a fixed binary polynomial; E and D are arbitrary functions, neither assumed linear. If one unreduced polynomial multiplication of two encodings recovers the coordinatewise AND of all channels, D (E x * E y) = fun i => x i && y i for all x y, then E cannot be cyclically shift-equivariant with multiplier p: rotating the channels by one position cannot multiply every encoding by p, E (fun i => x (i - 1)) = p * E x for all x is impossible, at any encoding degree. Proof: basis encodings a i = E (e i) are nonzero, since diagonal ANDs decode to e i while off-diagonal ANDs decode to zero, so a i = 0 would make both decodings equal D 0. Shift-equivariance gives a (i + 1) = p * a i; iterating around the full LANES-cycle returns to channel 0, so p ^ LANES * a 0 = a 0 and cancellation in the integral domain (ZMod 2)[X] gives p ^ LANES = 1. The degree-of-power formula then forces natDegree p = 0, and the only nonzero constant over ZMod 2 is 1, so p = 1. Adjacent basis encodings therefore coincide, a 1 = a 0, and channel 1's diagonal AND decodes to channel 0's basis vector instead of e 1, a contradiction. Hence every symmetric binary-polynomial RMFE packing of the chi slice breaks cyclic shift-equivariance: no fixed polynomial multiplier implements channel rotation on the encoder, however wide the packing.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-shift-equivariant-rmfe-impossible.json",
+    "kind": "formal",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-shift-equivariant-rmfe-impossible.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "Impossibility only for exact cyclic shift-equivariance of a symmetric encoder (same E for both AND operands) with one fixed polynomial multiplier, for the full LANES = 25 channel chi slice, with unreduced binary-polynomial multiplication. It does not rule out asymmetric two-encoder packings with different multipliers, equivariance up to a decoder-side correction, shift-equivariance in a quotient ring such as (ZMod 2)[X]/(X^LANES + 1) where X is a root of unity, or approximate equivariance. Ordinary binary-polynomial RMFE packings are unaffected: they simply cannot reuse one fixed multiplier for channel rotation.",
+  "novelty": "Checked 2026-12-28 against local contrib-keccak-proving/research/submissions (388 records), bricks.json, open-keccak-proving.json, progress-gen.md and next-targets.md: grep shift-equivariant / rotation-equivariant / translation-invariant pack / the slug / the theorem name gives no hits (equivariant hits only a C_5-equivariant Farkas certificate for chi^2 AND complexity, a different mechanism). Closest work differs in the constraint studied: merged two-shift width bound limits the degree of binary linear encodings recovering coordinatewise products, a width floor with no equivariance hypothesis; merged sparse-unit sixteen-channel packing is an explicit construction with a sparse unit, not a symmetry obstruction; merged square-factor descent strips square factors from product packings modulo g^2 h. Here the mechanism is cyclic symmetry versus the integral domain (ZMod 2)[X]: going around the LANES-cycle forces the rotation multiplier to satisfy p ^ LANES = 1, degree forces p = 1, and adjacent basis encodings collapse. No decoder-kernel dimension count and no width bound is used; the obstruction holds at every encoding degree for arbitrary, possibly nonlinear, encoder and decoder.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/two-shift-width-bound.json",
+      "relationship": "Merged: binary linear encodings into polynomials of degree below d recovering k coordinatewise products require 3k <= 2d+3, a width floor. Here no width bound: cyclic shift-equivariance of the encoder is impossible at every degree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/sparse-unit-sixteen-channel-packing.json",
+      "relationship": "Merged: explicit 16-in-24 binary packing whose unit is X^23 + X + 1, one carry-less product per chi position. A construction; here a symmetry obstruction showing no fixed multiplier implements channel rotation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/square-factor-descent.json",
+      "relationship": "Merged: recovering coordinatewise products modulo g^2 h descends modulo h for binary polynomial packings. A modulus-descent result; here unreduced multiplication and the LANES-cycle forces the rotation multiplier to 1."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Basis encodings a i = E (e i) are nonzero: D (a i * a i) = e i but D (a i * a (i+1)) = 0, so a i = 0 would identify both with D 0. Shift-equivariance on basis vectors gives a (i + 1) = p * a i, and iterating LANES times around the cyclic channel index gives p ^ LANES * a 0 = a 0, hence p ^ LANES = 1 by cancellation in (ZMod 2)[X]. natDegree (p ^ LANES) = LANES * natDegree p = 0 forces natDegree p = 0; a constant binary polynomial with LANES-th power 1 is 1, the only nonzero constant over ZMod 2. Then a 1 = a 0 and D (a 1 * a 1) = e 0, contradicting D (a 1 * a 1) = e 1.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Record present in local contrib-keccak-proving/research/submissions, checked 2026-12-28.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/two-shift-width-bound.json",
+        "relationship": "Binary polynomial product-packing width background; here shift-equivariance is ruled out at every degree.",
+        "title": "Settle the eight-channel minimum at 11 even for nonlinear decoders and prove 3k ≤ 2d+3"
+      },
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Record present in local contrib-keccak-proving/research/submissions, checked 2026-12-28.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/sparse-unit-sixteen-channel-packing.json",
+        "relationship": "Explicit binary packing construction background; here a cyclic-symmetry obstruction for such packings.",
+        "title": "A 16-in-24 Keccak packing whose unit is X^23 + X + 1: one carry-less product per chi position in Annex C"
+      }
+    ]
+  },
+  "research_direction": "Shift-equivariant symmetric binary-polynomial RMFE packing of a Keccak chi slice is impossible at any degree",
+  "schema_version": 3,
+  "title": "Shift-equivariant symmetric binary-polynomial RMFE packing of a Keccak chi slice is impossible at any degree (formal)"
+}
