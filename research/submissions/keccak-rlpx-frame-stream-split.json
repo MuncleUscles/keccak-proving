@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "RLPx frame stream splits at every frame boundary: batch concatenation, reader fuel monotonicity and frame size bounds (formal)",
+  "claim": "Contribution.result machine-checks stream composition for EthLib's RLPx frame exports, where each frame in one direction of a devp2p connection carries a Keccak-256 MAC state and an AES-CTR counter forward: if writeFrames succeeds for two consecutive batches of frame data, there is an intermediate direction state and a byte split of the stream such that the first part is exactly the stream written for the first batch from the initial state and the second part is exactly the stream written for the second batch from the intermediate state; the whole stream is at least 32 bytes per frame; every frame data in a successfully written stream is below the 24-bit frame-size limit; and giving readFrames more fuel never changes the frame data it reads from the stream. A devp2p client writing or reading in chunks therefore cannot lose, duplicate or reorder frames at a batch boundary, and can budget stream bytes per frame.",
+  "novelty": "Upstream EthLib defines writeFrames/readFrames and proves the whole-stream round trip, but states no theorem about splitting a stream at a batch boundary, no reader fuel monotonicity, and no per-frame stream size bound. Live searches 2026-12-29 for rlpx, frame stream, writeFrames, readFrames and devp2p in the track returned no prior statement.",
+  "limitations": "Composition is for one direction state and honest writeFrames output: it does not prove MAC unforgeability, does not compare the two directions of a connection, and the 32-byte per-frame bound counts only the two MACs, not header or frame ciphertext.",
+  "research_direction": "RLPx devp2p frame stream composition and chunked reading",
+  "prior_art": [
+    {
+      "reference": "EthLib pinned Networking.Exports.Rlpx writeFrames/readFrames definitions",
+      "relationship": "Defines batch frame writing/reading carrying the Keccak-256 MAC state; no stream split, fuel monotonicity or size bound theorem."
+    },
+    {
+      "reference": "Closed #4909 Engine payload ID binding",
+      "relationship": "Truncated Keccak-256 binding of payload builds, merit-rejected; RLPx stream composition is a different construction and consumer."
+    },
+    {
+      "reference": "Closed #4896 EIP-7928 block access list hash binding",
+      "relationship": "Full-digest RLP hash binding, merit-rejected; frame stream split is not stated."
+    },
+    {
+      "reference": "Open #4925 DNS discovery resolve budget stability",
+      "relationship": "EIP-1459 resolve parameter stability; RLPx batch concatenation with intermediate MAC state is not stated."
+    },
+    {
+      "reference": "Closed #4861 adaptive chain budget split",
+      "relationship": "Adaptive hash-chain call budget, merit-rejected; devp2p frame stream composition is not stated."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-rlpx-frame-stream-split.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-rlpx-frame-stream-split.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving",
+        "title": "Keccak proving track records",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Prior-art records cited in prior_art.",
+        "priority_evidence": "Live GitHub searches 2026-12-29 for rlpx/writeFrames/readFrames returned no prior statement."
+      },
+      {
+        "reference": "https://github.com/ethereum/devp2p/blob/master/rlpx.md",
+        "title": "RLPx framing and MAC specification",
+        "authors": [
+          "devp2p contributors"
+        ],
+        "relationship": "Each direction of a connection has one cipher stream and one Keccak-256 MAC state moved on by each frame.",
+        "priority_evidence": "RLPx specification precedes this formalisation."
+      }
+    ],
+    "discovery_basis": "Keccak writer 2026-12-29: upstream proves only the whole-stream round trip, so batch-boundary split decomposition, reader fuel monotonicity and frame size bounds were formalised by induction over the batch; closest neighbours checked live and disclosed."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}
