@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and compile check, with AI assistance."
+  },
+  "title": "Boolean restriction is load-bearing for square-sum checks: unrestricted forgery at Keccak width 1600",
+  "claim": "One Lean theorem, Contribution.boolean_restriction_load_bearing_for_square_sum, over any field with 2,3,5,7 nonzero. (1) Signed lane bits 2*bit-1 of the pinned EthLib KeccakBits.round have squares summing to exactly 1600 for every round and input state. (2) An unrestricted field assignment on the same 1600 lane positions also has squares summing to exactly 1600, with an entry outside {-1,0,1} (7/5, since (7/5)^2+(1/5)^2=2). (3) The same forgery exists at every width n>=2. Hence square-sum equality alone does not certify Booleanity; the Boolean commitment is exactly what excludes the forgery.",
+  "novelty": "Credited #4836 proves a KoalaBear^5 square sumcheck under a Boolean-entry commitment and its limitations state it does not handle unrestricted field witnesses, trading a Boolean restriction for lower communication. This proves that restriction is necessary: an explicit unrestricted assignment attains the exact acceptance square sum at Keccak width 1600 (and every width at least two) with a non-Boolean entry, so dropping or weakening the Boolean commitment while keeping the square-sum acceptance value is unsound and no threshold adjustment at that value separates the forgery. Downstream Keccak GKR/sumcheck designs get the exact load-bearing condition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4836",
+      "relationship": "Credited closest precedent: Boolean-restricted square sumcheck for 512 Keccak-f calls; limitations explicitly exclude unrestricted field witnesses. Necessity/forgery not stated there."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned KeccakBits State/round definitions for the width-1600 instantiation."
+    }
+  ],
+  "research_direction": "Keccak GKR/sumcheck soundness: Boolean-commitment necessity for square-sum residual checks at width 1600",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4836",
+        "title": "KoalaBear^5 square sumcheck for 512 Keccak-f calls",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Limitations-stated gap: unrestricted field witnesses not handled; Boolean restriction traded for communication.",
+        "priority_evidence": "https://github.com/MuncleUscles/keccak-proving/pull/4836"
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits model",
+        "authors": [
+          "upstream"
+        ],
+        "relationship": "Upstream pinned State/round definitions anchoring the lane-position instantiation.",
+        "priority_evidence": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean"
+      }
+    ],
+    "discovery_basis": "Necessity dichotomy for credited #4836 Boolean restriction; explicit 7/5,1/5 forgery pair. Double-search for Boolean restriction/square-sum forgery found no neighbour. No submission proof reused."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-boolean-restriction-square-sum.json",
+    "reproduce": "Local Lean compile against pinned EthLib via serial throttle (lake env lean KeccakBooleanSquare.lean, PASS, zero sorry, width-2 rational example checked during development); claim-gate --track keccak-proving --priority writer --triviality-percent 25."
+  },
+  "limitations": "The forgery is for the square-sum acceptance value in isolation over fields where 2,3,5,7 are nonzero (including KoalaBear); a full sumcheck transcript with additional constraints (affine reads, Fiat-Shamir, authentication) is out of scope, as in #4836's limitations. No communication lower bound is claimed."
+}
