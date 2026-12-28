@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Variable-depth Merkle path in one circuit: private depth, subsequence aliasing",
+  "claim": "Fix a capacity D and a binary Merkle path over the pinned EthLib keccak256 node hash, with private path bits, private siblings and per-layer active bits as circuit inputs. Active bits derived from a private depth d, namely the first d layers active and the rest carry-through, are monotone, have exactly min(d,D) active layers, and compute exactly the fixed-depth root of the first d layers for every d; depth zero returns the leaf and depth D returns the full root, so one capacity-D circuit covers every depth at most D. The selector is load-bearing in an exact sense: arbitrary active bits compute the fixed-depth root of a subsequence of the layers in order, skipped layers being exactly the inactive ones, so a non-monotone pattern such as inactive-then-active aliases the opening onto the subsequence path that skips the first sibling, and the full-depth root is attained by the all-active pattern. Per layer the AND accounting is one 64-byte node circuit at 36,992 AND gates plus 512 mux AND gates: 256 shared swap products ordering the two halves by the path bit and 256 carry products selecting between the current digest and the node output, each proved at gate level to cost one AND gate per bit with the stated output wires. Total accounting is therefore D*37,504 AND gates, below the quadratic total of separate fixed-depth circuits once D is at least 2. The climb preserves 32-byte digests, gate lists compose by append with additive AND count, and the selector pattern determines min(d,D) exactly.",
+  "novelty": "Fixed-depth Merkle paths with private path bits were priced per level, and index-range aliasing was characterized in an ideal-permutation model. The new private variable here is the depth itself, carried by active bits in a single capacity-D circuit. The contribution is the exact selector semantics at circuit level: depth-derived active bits are monotone and correct for every depth at most D, while arbitrary active bits are characterized completely as subsequence roots, which makes selector validity a proved load-bearing condition rather than an implementation assumption. The mux accounting is grounded in explicit gate lists: the shared swap product orders both halves with one AND per bit, and the carry product selects current-versus-node digest with one AND per bit, giving the 512 AND overhead per layer on top of the node circuit. Downstream, a light-client or state-proof circuit that must accept variable-depth openings gets one circuit shape for all depths up to capacity, an exact per-layer AND budget, and a precise statement of what a malformed selector computes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/807",
+      "relationship": "Closed: Merkle inclusion path with private path bits at fixed depth, exact shared-mux circuit at 37,312 ANDs per level. Depth there is fixed by the circuit shape. The present result makes depth a private input via active bits, proves correctness for every depth up to capacity in one circuit, characterizes non-monotone selector aliasing as subsequence roots, and accounts 512 mux ANDs per layer including the carry selection the fixed-depth circuit does not need."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4168",
+      "relationship": "Credited: Merkle path index range is load-bearing at every height, with aliasing outside the range in the ideal-permutation model. That aliasing is about the leaf index. The present aliasing is about the depth selector at concrete circuit level: inactive layers are skipped, so a malformed active pattern computes exactly a subsequence root."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/404",
+      "relationship": "Credited: explicit XOR/AND circuit for EthLib keccak256 on 64-byte Merkle pair inputs with at most 36,992 AND gates. That node bound is the per-layer accounting input here; the present result adds private depth, selector semantics and the 512 mux AND overhead per layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3697",
+      "relationship": "Credited: layered GKR for a committed Keccak-256 Merkle tree with 48 sumchecks. That is the sumcheck layer over a whole tree; the present result is the circuit layer for a single variable-depth inclusion path and its selector defect characterization."
+    }
+  ],
+  "research_direction": "keccak: one Merkle inclusion circuit of capacity D with private depth, active-bit selector semantics and AND accounting.",
+  "provenance": {
+    "discovery_basis": "Carry-through layers turn fixed-depth Merkle climbing into a selector circuit: monotone active bits encode a private depth, and the same recursion shows arbitrary active bits keep exactly a subsequence of layers. Shared swap products and carry products price the selector at 512 AND gates per layer over the node circuit.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 defines Keccak-f[1600] and the sponge; each Merkle node here is a 64-byte keccak256 evaluation of two 32-byte children under the pinned EthLib implementation.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the Keccak permutation and sponge used for every Merkle node.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Variable-depth Merkle climb semantics over the pinned EthLib keccak256 node hash; depth-derived active bits with monotonicity, exact active count min(d,D), correctness for every private depth d at capacity D, depth-zero and full-depth cases; exact defect characterization: arbitrary active bits compute a subsequence root in layer order, non-monotone skip example and full-depth attainment; gate-level shared swap mux and carry mux at one AND gate per bit with explicit output wires, correctness, append composition and additive AND count; 32-byte digest-length invariant; selector determines min(d,D); per-layer accounting 36,992+512=37,504, total D*37,504 versus separate fixed-depth circuits.",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Active bits are circuit inputs: deriving them from a binary-encoded private depth with a shared decoder is not formalized or priced here, so selector validity must be enforced by the surrounding circuit. The 36,992 node cost is accounting input matching the credited 64-byte node bound, and the full D-layer gate list composition is accounted per layer rather than constructed as one gate list; the swap and carry muxes are proved at gate level per bit. No routing lower bound is claimed.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-variable-depth-merkle-path-circuit.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
