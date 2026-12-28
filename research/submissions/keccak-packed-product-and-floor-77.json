@@ -1,0 +1,59 @@
+{
+  "attribution": {
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89"
+  },
+  "claim": "KeccakPackedAndFloor.packed_product_and_floor bounds the AND cost of one packed Keccak chi product. The optimal binary-polynomial RMFE packing of the EthLib.Cryptography.Hash.Keccak.LANES = 25 Keccak chi AND channels has width LANES+14 = 39 (merged projective family attains ceil((5*25-8)/3) = 39 and 5k <= 3d+8 forces d >= 39), so packed chi evaluation replaces the 25 ANDs of one slice by one product of width-39 binary polynomials. This theorem prices that product itself: any bilinear algorithm computing all 2*(LANES+14)-1 = 77 product coefficients over GF(2), recorded entrywise by gate left/right form coefficients a i p, b i q and readout C t i with correctness sum_i C t i * a i p * b i q = 1 iff p+q = t on unit operands, uses m >= 77 bilinear multiplications. Per slice that is at least 77 ANDs against 25 unpacked; over the 64 bit positions and 24 rounds, slice-wise packed Keccak-f evaluation needs at least 77*64*24 = 118272 bilinear multiplications against 38400 direct ANDs, formalized as 118272 <= 1536*m. Packing buys product count, never AND count: the width-39 product is more than three times as AND-expensive as the 25 chi ANDs it replaces. The bound 2d-1 is the sharp bilinear complexity of binary polynomial multiplication, instantiated at the Keccak consumer width. Proof: if m < 77 the 77-by-m readout matrix has a nonzero left kernel vector u by counting 2^77 > 2^m; then sum_t u_t times the (p,q) Hankel entry vanishes for all unit indices p,q, isolating u_{p+q} = 0 for every p+q < 77, contradiction.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-packed-product-and-floor-77.json",
+    "kind": "formal",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-packed-product-and-floor-77.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "Bilinear algorithms only: each of the m multiplications is a product of GF(2)-linear forms in the two width-39 operands and each product coefficient is a GF(2)-linear readout, recorded entrywise on unit operands. It does not bound algorithms that compute only the 25 decoded AND channels without all 77 product coefficients, share gates across slices or rounds, or use nonlinear preprocessing of the operands.",
+  "novelty": "Checked 2026-12-29 against local contrib-keccak-proving/research/submissions (388 records) by concept terms (bilinear complexity, multiplication tensor, hankel, 2d-1, 77 multiplications): Hankel hits are encoder coefficient-pairing rank bounds inside packing-width proofs, not an AND-cost floor for evaluating the packed product. Closest merged work: packed-keccak-polynomial-products lifts AND circuits gate-for-gate into width-53 products for 32 instances and counts products, without bounding the AND cost of one product; projective-packing-width-family constructs the width-39 packing at 25 channels; unrestricted-binary-packing-rate proves 5k <= 3d+8 so width 39 is optimal there. Here the object is the bilinear AND cost of the single width-(LANES+14) product that packed chi evaluation must compute: at least 77 multiplications per slice and 118272 over 64 slices and 24 rounds. No hypothesized packing, width-floor variant, equivariance, erasure or structural hypothesis is assumed; the algorithm matrices a, b, C are arbitrary subject only to entrywise correctness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/packed-keccak-polynomial-products.json",
+      "relationship": "Merged: a binary packing lifts every AND circuit gate for gate, so 32 Keccak-f[1600] permutations cost 38400 products of width 53. Here one width-39 packed product itself needs at least 77 bilinear multiplications, so packing does not reduce AND count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/projective-packing-width-family.json",
+      "relationship": "Merged: unrestricted binary packing attains width ceil((5k-8)/3) for 8 <= k <= 29, hence width 39 at the 25 LANES chi channels. Here that consumer product is priced at at least 77 ANDs per slice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/unrestricted-binary-packing-rate.json",
+      "relationship": "Merged: 5k <= 3d+8 for every binary polynomial packing, so 25 channels need width at least 39. Here the optimal-width product's bilinear AND cost is bounded below by 2*39-1 = 77."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Hankel coefficient matrices of binary polynomial multiplication are linearly independent, so they cannot lie in the span of fewer than 2d-1 rank-one gate matrices. Formalized by counting: a 77-by-m readout matrix with m < 77 has a nonzero left kernel vector u, and unit-operand correctness then forces every coordinate u_{p+q} to vanish.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Record present in local contrib-keccak-proving/research/submissions, checked 2026-12-29.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/packed-keccak-polynomial-products.json",
+        "relationship": "Packed-product cost-model background; here the AND cost of one packed product.",
+        "title": "Join Cost Models A and B: a binary packing lifts every AND circuit gate for gate, so 32 Keccak-f[1600] permutations cost 38,400 products of width 53"
+      },
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Record present in local contrib-keccak-proving/research/submissions, checked 2026-12-29.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/projective-packing-width-family.json",
+        "relationship": "Width-39 packing construction at 25 channels; here its product AND-cost floor.",
+        "title": "Attain the unrestricted binary packing width lower bound from eight through thirty channels"
+      }
+    ]
+  },
+  "research_direction": "Bilinear AND-cost floor for packed Keccak chi polynomial products",
+  "schema_version": 3,
+  "title": "One width-39 packed Keccak chi product needs at least 77 bilinear multiplications (formal)"
+}
