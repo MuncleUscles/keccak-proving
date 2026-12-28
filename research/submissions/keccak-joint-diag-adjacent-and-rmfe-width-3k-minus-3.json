@@ -1,0 +1,63 @@
+{
+  "attribution": {
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89"
+  },
+  "claim": "KeccakJointDiagAdjacentRmfe.joint_diag_adjacent_and_rmfe_width_ge: let S be a nonempty set of bit positions (lane, bit) of the EthLib Keccak-f[1600] state, S : Finset (Fin EthLib.Cryptography.Hash.Keccak.LANES x Fin EthLib.Cryptography.Hash.Keccak.W), k = |S| >= 3, F a field (GF(2) for Keccak chi AND channels), K a field with F-algebra structure, E1 E2 : (Fin k -> F) -> K arbitrary encoders (not assumed linear or equal), and D : K -> (Fin k -> F x F) an F-linear decoder with D (E1 x * E2 y) i = (x i * y i, x i * y (i+1)) for all x y i: one field multiplication linearly decodes both the k diagonal ANDs and the k cyclic adjacent ANDs, the two operand alignments a Keccak chi row needs since chi multiplies neighbouring bits. Then 3k - 3 <= finrank F K. In particular joint diagonal-plus-adjacent packing of the 64 parallel chi lane channels needs field dimension at least 189, and 32 channels need dimension at least 93, against the diagonal-only floor 2k - 1 for arbitrary encoders: demanding the adjacent block from the same product costs essentially a third copy of the channel space. Proof: D is surjective (diagonal products decode to (e i, 0) at each coordinate, shifted products to (0, e i)), so dim ker D = finrank F K - 2k. The k - 3 products E1 (e s) * (E2 (e 0) + E2 (e 1)) for 2 <= s <= k - 2 lie in ker D because s avoids 0, 1 and s + 1 avoids 0, 1 cyclically, so both blocks vanish; they are independent there: cancel the nonzero factor E2 (e 0) + E2 (e 1) (nonzero by reading against E1 (e (k-1)) in the adjacent block at coordinate k - 1), then read the diagonal block against E2 (e s) at coordinate s to isolate each coefficient. Hence k - 3 <= dim ker D. No encoder linearity is used, and the bound holds over every field F, not only GF(2).",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-joint-diag-adjacent-and-rmfe-width-3k-minus-3.json",
+    "kind": "formal",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-joint-diag-adjacent-and-rmfe-width-3k-minus-3.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "Lower bound only: no matching construction at width 3k - 3 is claimed, and sharpness is open. The model is one field multiplication with arbitrary encoders and an F-linear decoder returning both blocks at every coordinate; it does not bound multi-product packings, nonlinear decoders, or packings that recover the adjacent ANDs with a linear bypass correction from the inputs. The adjacent block is the cyclic shift i -> i + 1 on Fin k.",
+  "novelty": "Checked 2026-12-28 against local contrib-keccak-proving/research/submissions (388 records), bricks.json and open-keccak-proving.json: grep joint_diag_adjacent/diag-adjacent/diagonal-and-adjacent/3k-minus-3 gives no hits in any of them and the slug is absent. Closest work differs in the readout demanded from the single product: merged joint AND-XOR 3k-2 returns the AND and XOR blocks (full-adder readout), not the adjacent AND block; merged asymmetric RMFE 2k-1 returns only the diagonal ANDs; chi one-product thresholds recover only the five adjacent ANDs of one chi row (k = 5, linear operand maps, explicitly not a diagonal RMFE) and say nothing about joint diagonal-plus-adjacent readout at general k with arbitrary encoders; never-vanishing 2k+1 forbids zero encoder values for the diagonal readout only. The new content is the width floor for the joint two-alignment readout itself: surjectivity forces a 2k-dimensional decoder range and k - 3 further independent directions hide in the kernel, indexed by channels 2..k-2 whose cyclic successors also avoid 0, 1 -- the shift geometry that makes the adjacent block cost a third copy of the channel space, giving 3k - 3 at every k >= 3 over every field.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-joint-and-xor-field-rmfe-width-3k-minus-2.json",
+      "relationship": "Merged: joint AND-XOR RMFE width at least 3k-2. Same one-product two-block setting but the second block is XOR (x + y); here it is the cyclic adjacent AND block x i * y (i+1), with different kernel index geometry."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-asymmetric-field-rmfe-width-2k-minus-1.json",
+      "relationship": "Merged: diagonal-only asymmetric RMFE width at least 2k-1. Here the adjacent block is demanded from the same product, raising the floor to 3k-3."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/chi-one-product-field-thresholds.json",
+      "relationship": "Adjacent ANDs of one 5-bit chi row from one product: width 6 with linear bypass, 7 without, linear operand maps. Adjacent-only, k = 5; here joint diagonal-plus-adjacent at general k >= 3 with arbitrary encoders."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-never-vanishing-encoder-width-2k-plus-1.json",
+      "relationship": "Never-vanishing encoders for diagonal readout need width 2k+1. A design constraint on the diagonal readout; here no constraint is imposed and the second alignment block is decoded instead."
+    }
+  ],
+  "problem": "keccak-proving",
+  "provenance": {
+    "discovery_basis": "Diagonal products E1 (e i) * E2 (e i) decode to (e i, 0) and shifted products E1 (e i) * E2 (e (i+1)) to (0, e i) coordinatewise, so D is surjective and dim ker D = finrank F K - 2k. For 2 <= s <= k - 2 the product E1 (e s) * (E2 (e 0) + E2 (e 1)) decodes to zero in both blocks since s and s + 1 both avoid 0, 1 cyclically. E2 (e 0) + E2 (e 1) is nonzero by the adjacent-block readout against E1 (e (k-1)) at coordinate k - 1, so it cancels in the field K; diagonal readout against E2 (e s) at coordinate s then isolates each coefficient, giving k - 3 independent kernel directions and 3k - 3 <= finrank F K.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Record present in local contrib-keccak-proving/research/submissions, checked 2026-12-28.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-joint-and-xor-field-rmfe-width-3k-minus-2.json",
+        "relationship": "Joint two-block readout background (AND+XOR); here the second block is adjacent AND, not XOR.",
+        "title": "Joint AND-XOR binary field RMFE needs width at least 3k-2: one multiplication, arbitrary encoders, linear decoder (formal)"
+      },
+      {
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "priority_evidence": "Record present in local contrib-keccak-proving/research/submissions, checked 2026-12-28.",
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/chi-one-product-field-thresholds.json",
+        "relationship": "Adjacent-AND-only chi row thresholds background; here joint diagonal-plus-adjacent at general k.",
+        "title": "One field product per Keccak chi row needs exactly six bits with a linear bypass, seven without"
+      }
+    ]
+  },
+  "research_direction": "Joint diagonal and adjacent AND RMFE width floor 3k-3 from one field multiplication",
+  "schema_version": 3,
+  "title": "Joint diagonal and adjacent AND RMFE needs width at least 3k-3: one multiplication, arbitrary encoders, linear decoder (formal)"
+}
