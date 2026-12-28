@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Duplex lane bound is necessary: overwriting lane 16 forges Keccak-256 of the empty message",
+  "claim": "One Lean theorem, Contribution.lane16_overwrite_forges_empty_hash (0 self-definitions, pinned EthLib IsDuplexCall256/keccakF/keccak256). A state overwriting only lanes 0 and 16 of the zero state (lanes 17-24 still zero) is not an admissible Keccak-256 duplex call, yet Internal.squeeze256 (keccakF x) = keccak256 of the empty message: the padded empty block is lane 0 = 0x01 with lane 16 top byte 0x80. Relaxing the 16-lane duplex discipline by one lane therefore lets a duplex caller forge a Keccak-256 digest with one permutation query and no hash query.",
+  "novelty": "Merged #2264 classifies and counts the admissible duplex call set (subcubes indexed by kept suffixes) but gives no consequence of relaxing the bound; upstream isDuplexCall256_iff characterizes admissible calls and the duplex indifferentiability theorem assumes DuplexCalls IsDuplexCall256. This is the necessity/forgery witness for the lane bound itself: lane 16 is exactly the last rate lane, and overwriting it absorbs the final padding block. Not a classification, count, or exact frontier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2264",
+      "relationship": "Closest credited precedent: exact classification and cardinality of the admissible IsDuplexCall256 call set. Different mechanism and consequence: this proves the 16-lane bound cannot be relaxed, by an explicit state outside the call set whose one permutation squeeze equals keccak256 of the empty message."
+    }
+  ],
+  "research_direction": "Keccak sponge/duplex indifferentiability: necessity of the overwrite-mode lane discipline",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2264",
+        "title": "Exact classification of the EthLib Keccak-256 duplex call set",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Closest precedent on IsDuplexCall256; this adds the forgery consequence of exceeding its 16-lane bound, which the classification does not state.",
+        "priority_evidence": "Merged #2264 classifies admissible duplex calls by kept suffixes lanes 16-24; upstream Duplex.lean notes keeping lane 16 keeps the last rate bit so no call absorbs the last padding block."
+      }
+    ],
+    "discovery_basis": "Pinned EthLib Duplex.lean IsDuplexCall256 and OneBlock.lean keccak256_of_size_lt inspected 2026-12-28; padded empty block lanes computed from pad10*1."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-duplex-lane16-necessity.json",
+    "reproduce": "Local Lean compile against pinned EthLib via serial throttle (lake env lean KeccakDuplexLane16.lean, PASS, zero sorry); claim-gate full suite --track keccak-proving --triviality-percent 25."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and compile check, with AI assistance."
+  },
+  "limitations": "One explicit witness for the empty message at the first duplex call (empty history); it shows the lane bound is necessary, not a full indifferentiability failure game or a classification of all forgery states."
+}
