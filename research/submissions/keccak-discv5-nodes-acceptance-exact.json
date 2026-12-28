@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Discv5 NODES acceptance is exact and prefix-stable: total and limit caps with verified ENR records at requested distances (formal)",
+  "claim": "Contribution.result machine-checks the discv5 FINDNODE/NODES acceptance system of EthLib, where a node record's identity is its Keccak-256 node ID and its v4 signature is over the Keccak-256 hash of the record content: for every caller limit, request ID, requested logarithmic distances and received message list, every message kept by acceptNodes for the FINDNODE is a NODES message mirroring the request ID and occurring in the received list; the kept count is at most the limit; the kept list is either empty or exactly the first min(total, limit) answers, where total is announced by the first answer, with exact length min(min(total, limit), number of answers); raising the limit only extends the kept list by a suffix; re-accepting the kept list changes nothing; receiving more messages either only extends the kept list by a suffix or, when no answer had arrived, accepts exactly as the new messages alone; and every record of a distance-matching answer list is a verified v4 ENR whose Keccak-256 node ID is at one of the requested logarithmic distances from the recipient, with distance matching splitting exactly over concatenated record lists. A discv5 client collecting NODES answers over time therefore cannot be made to keep more answers than the announced total or its own limit, cannot lose or reorder an answer already kept when its limit or inbox grows, and checks each kept record's verified node ID against the distances it asked for.",
+  "novelty": "Upstream EthLib defines acceptNodes, answersRequest, nodesMatch and recordNodeId and proves that a kept message answers the request and that the kept count respects the limit and the announced total separately, but states no exact kept-list characterisation, no prefix stability in the limit or in the received list, no idempotence, and no statement that a distance-matching record is a verified v4 record at a requested distance. Live searches 2026-12-29 for discv5, acceptNodes, nodesMatch, findnode, FINDNODE and recordNodeId in the track returned no prior statement.",
+  "limitations": "Acceptance is for one FINDNODE request and honest EthLib message values: it does not prove session-key or packet-layer authenticity of the received messages, does not bound Keccak-256 collision cost for node IDs, and distance matching is checked against the recipient and distances supplied by the caller.",
+  "research_direction": "discv5 FINDNODE/NODES response acceptance, caps and ENR distance checking",
+  "prior_art": [
+    {
+      "reference": "EthLib pinned Networking.Discv5.Exchange acceptNodes/nodesMatch definitions and upstream proofs",
+      "relationship": "Defines NODES acceptance capped by first-answer total and caller limit, and proves kept messages answer the request with each cap separately; no exact characterisation, prefix stability, idempotence or verified-record distance statement."
+    },
+    {
+      "reference": "Open #4935 RLPx frame stream split",
+      "relationship": "devp2p RLPx batch concatenation with intermediate Keccak-256 MAC state; discv5 FINDNODE/NODES acceptance caps and ENR distance checking are a different construction and consumer."
+    },
+    {
+      "reference": "Open #4925 DNS discovery resolve budget stability",
+      "relationship": "EIP-1459 resolve parameter stability, held weak; discv5 answer acceptance exactness is not stated."
+    },
+    {
+      "reference": "Closed #4909 Engine payload ID binding",
+      "relationship": "Truncated Keccak-256 binding of payload builds, merit-rejected; NODES acceptance is not stated."
+    },
+    {
+      "reference": "Closed #4896 EIP-7928 block access list hash binding",
+      "relationship": "Full-digest RLP hash binding, merit-rejected; discv5 response caps and prefix stability are not stated."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-discv5-nodes-acceptance-exact.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-discv5-nodes-acceptance-exact.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving",
+        "title": "Keccak proving track records",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Prior-art records cited in prior_art.",
+        "priority_evidence": "Live GitHub searches 2026-12-29 for discv5/acceptNodes/nodesMatch/findnode/recordNodeId returned no prior statement."
+      },
+      {
+        "reference": "https://github.com/ethereum/devp2p/blob/master/discv5/discv5-wire.md",
+        "title": "discv5 wire protocol",
+        "authors": [
+          "devp2p contributors"
+        ],
+        "relationship": "FINDNODE asks for nodes at logarithmic distances; NODES answers carry total and ENR records, and the requester should verify received nodes match the requested distances.",
+        "priority_evidence": "discv5 wire specification precedes this formalisation."
+      }
+    ],
+    "discovery_basis": "Keccak writer 2026-12-29: upstream proves only per-cap bounds for acceptNodes, so the exact kept list, limit/inbox prefix stability, idempotence and verified-record distance consequences were formalised; closest neighbours checked live and disclosed."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}
