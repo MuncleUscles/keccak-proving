@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Answer-gated sponge stages compose by sum, not max: exact budget k(N+1), no pathwise discount",
+  "claim": "One Lean theorem, Contribution.answer_gated_stages_compose_by_sum (0 self-definitions in the root statement), over the pinned EthLib sponge-indifferentiability game (GameSpec, WithinCost). k sequential stages each ask the hash oracle on m once and then ask it N more times exactly when the answer equals a target digest d0. At arbitrary message-dependent hash cost, the composition is within budget B iff k*((N+1)*hashCost m) <= B. At unit hash cost this says budget k*(N+1) is attained and k*(N+1)-1 is impossible for every k>=1: the firing branch is reachable (d0 is a possible oracle answer), so answer-gated stages admit no pathwise discount and their budgets add, unlike coin-gated stages which compose by maximum.",
+  "novelty": "Credited #4840 proves coin-gated stages compose by maximum (k stages of budget N compose to N) and its limitations state it does not give a composition formula for path-dependent costs beyond the shared-coin structure. This proves the opposite side for answer gating: because the firing answer is reachable on every stage, exact budgets add (k*(N+1) at unit cost, tight by attainment plus one-below impossibility), at arbitrary message-dependent hash cost. Mechanism differs from #4840 (reachable-branch necessity vs exclusivity), not a parameter variant: together they give the max-vs-sum dichotomy for sequential sponge-indifferentiability budget accounting. Downstream, distinguisher/simulator budget charges in the pinned EthLib game must charge answer-gated stages by sum; discounting them by exclusivity is unsound in the worst-case cost model.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4840",
+      "relationship": "Credited closest precedent: arbitrary-stage coin-gated pathwise frontier, k budgets N compose to N (maximum). Its limitations exclude path-dependent costs beyond shared-coin structure. Here answer-gated stages compose by sum with exact tight budget; opposite mechanism and conclusion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4770",
+      "relationship": "Credited two-stage coin-gated pathwise frontier (compose to N, not 2N); same exclusivity mechanism as #4840, not answer gating."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4761",
+      "relationship": "Credited single-game romGame query-bound sharpness; no sequential stage composition or gating."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Indifferentiability.lean",
+      "relationship": "Pinned upstream GameSpec, queryCost and WithinCost definitions the theorem is stated over; upstream has no multi-stage composition budget result."
+    }
+  ],
+  "research_direction": "Sponge indifferentiability composition: exact pathwise budget accounting for sequential answer-gated games (sum vs coin-gated max dichotomy)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4840",
+        "title": "Exact pathwise cost frontier for arbitrary-stage sponge-indifferentiability games",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Limitations-stated gap: no composition formula for path-dependent costs beyond shared-coin stage structure; this closes the answer-gated case with the opposite (sum) frontier.",
+        "priority_evidence": "Merged into research (merge commit b594599b, ancestor of base 2cddf4e0); its limitations state it does not give a composition formula for arbitrary games with path-dependent costs beyond the shared-coin stage structure."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Indifferentiability.lean",
+        "title": "EthLib indifferentiability game definitions",
+        "authors": [
+          "upstream"
+        ],
+        "relationship": "Upstream definition anchor: GameSpec, queryCost, WithinCost.",
+        "priority_evidence": "Pinned EthLib blob 212d502f4cdecf59985e427a7c31e5a623be5416 in the keccak-proving policy stack; Indifferentiability.lean defines GameSpec, queryCost and WithinCost, with no multi-stage composition budget result."
+      }
+    ],
+    "discovery_basis": "Derived from credited #4840 limitations (path-dependent costs beyond shared coin) and pinned EthLib GameSpec/WithinCost; reachable-branch necessity gives sum composition. Closed/open double-search found only #4840/#4770 coin-gated neighbours; no answer-gated frontier. No submission proof reused."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-answer-gated-stages-compose-by-sum.json",
+    "reproduce": "Local Lean compile against pinned EthLib via serial throttle (lake env lean KeccakAnswerGated.lean, PASS, zero sorry, satisfiable example k=2,N=3 budget 8 not 7 checked during development); claim-gate full suite --track keccak-proving --priority writer --triviality-percent 25."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and compile check, with AI assistance."
+  },
+  "limitations": "Worst-case WithinCost budget model at a fixed message m and target digest d0; stages ask only the hash oracle (no permutation queries), and the exact frontier is for this answer-gated family, not arbitrary adaptive games whose later messages depend on earlier answers. Expected-cost accounting is out of scope: the impossibility is for the worst-case budget, where the firing answer is reachable."
+}
