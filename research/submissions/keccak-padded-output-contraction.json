@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact Keccak GKR output contraction costs with a padded checkpoint prefix",
+  "claim": "The stable Keccak GKR whole-slot output evaluation has two separate exact multiplication minima over finite fields. Let C be the checkpoint column count, D the caller column count, N the instance capacity, and M the live prefix. The total gate count is C times min(M,N−1) plus D times (N−1). For B high rows of width L, the minimum number of gates whose public multiplier varies over high queries at the first Boolean low position is C times min(ceil(M/L),B−1) plus D times (B−1). Each minimizing schedule returns the original entire output vector on every challenge.",
+  "novelty": "A Boolean reference in a nonempty repeated suffix carries no private checkpoint value and still exposes one value from each dense caller column. A trace of one operand value per charged gate at that point determines output differences even with cross-column sharing. Together with the caller reference values it recovers the independent input entries and yields a matching lower bound. Freezing the first low position retains every active high row, including a partial last row. Anchored interpolation gives attaining schedules.",
+  "limitations": "These are theoretical counts in an honest finite-field word-vector circuit model with fixed preprocessing and public scalar setup outside the cost. The two minima have separate witnesses. Applying the exact instance-prefix bound to the pinned prover requires carrying the exact live count from witness construction to output evaluation and using the writer’s repeated-padding guarantee. The lower bound is over independently variable evaluation-field words. It does not establish a lower bound over reachable traces or arbitrary encodings of F64 words within F128. No production runtime gains have been measured.",
+  "research_direction": "Exact finite-field costs for the stable Keccak GKR padded output opening",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/open.rs#L88-L115",
+      "relationship": "The prover evaluates the whole committed slot vector, including caller columns, before the weighted sum and output opening."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs#L121-L211",
+      "relationship": "The committed checkpoint columns have a repeated suffix produced by all-zero inputs. The remaining slot columns belong to the caller."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3606",
+      "relationship": "Gives exact total and high-dependent products on independent dense columns. The present proof conditions on a common padded reference while keeping dense caller slots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3447",
+      "relationship": "Removes the padding allocation for the experimental input bit-slice evaluator. The output word-vector problem has different consumers and a separate exact product bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/500",
+      "relationship": "Identifies the repeated slot-major checkpoint suffix. It concerns writing the commitment and does not determine output evaluation costs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/663",
+      "relationship": "Establishes why a whole-stack evaluation must account for arbitrary data in the spare columns. This proof keeps those columns dense."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4830",
+      "relationship": "Batch 2 factors verifier input-opening coefficients across slot addresses and preserves the final input-opening comparison. This contribution evaluates the prover’s output words across instance addresses and proves matching multiplication lower bounds."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/open.rs#L88-L115",
+        "title": "Stable Keccak GKR committed output opening",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The prover evaluates the whole committed slot vector, including caller columns, before the weighted sum and output opening.",
+        "priority_evidence": "Public source or contribution prior to the 28 December 2026 screening."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/stable_prover/keccak_gkr/src/witness.rs#L121-L211",
+        "title": "Stable Keccak GKR witness commitment",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The committed checkpoint columns have a repeated suffix produced by all-zero inputs. The remaining slot columns belong to the caller.",
+        "priority_evidence": "Public source or contribution prior to the 28 December 2026 screening."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3606",
+        "title": "Shared output weights and exact dense product counts",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Gives exact total and high-dependent products on independent dense columns. The present proof conditions on a common padded reference while keeping dense caller slots.",
+        "priority_evidence": "Public source or contribution prior to the 28 December 2026 screening."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3447",
+        "title": "Padding shift for input-opening block folds",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Removes the padding allocation for the experimental input bit-slice evaluator. The output word-vector problem has different consumers and a separate exact product bound.",
+        "priority_evidence": "Public source or contribution prior to the 28 December 2026 screening."
+      }
+    ],
+    "discovery_basis": "Compared the native commitment writer and output evaluator to dense operation bounds, padding-shift work, and mixed-column opening results. Derived a reference-variation argument for shared circuits."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-padded-output-contraction.json",
+    "reproduce": "Run the pinned Policy v7 Lean verifier on this formal bundle using Lean 4.36.0. The selected theorem is OutputFold.result."
+  },
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin selected the Keccak Proving research scope. Codex developed the mathematical result, Lean proof, and finite-field replay.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Pinned source review, Lean proof and finite-field replay"
+    }
+  }
+}
