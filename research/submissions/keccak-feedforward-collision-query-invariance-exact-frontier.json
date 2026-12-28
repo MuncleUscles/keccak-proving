@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Feedforward collision query-invariance: exact defect frontier for one-call hash",
+  "claim": "Exact feedforward-collision defect frontier for the pinned EthLib one-call hash abstraction (EthLib.Cryptography.LazyPermutation.oneCallHash and forward, the one-permutation-call abstraction behind one-block Keccak-256). Let h be an injective encoding of messages into a finite additive group A of size N>=3 and let p != q be messages. The plain one-call hash with identity output never collides on p and q: for every permutation pi, oneCallHash h id pi p != oneCallHash h id pi q. Adding the Davies-Meyer/Matyas-Meyer-Oseas style feedforward term destroys this barrier completely: the feedforward digests pi(h q)+h q and pi(h p)+h p collide with probability exactly 1/(N-1) over a uniform permutation pi, and a colliding permutation exists (the reflection x |-> h p - x). Moreover the collision probability is exactly query-invariant: every deterministic strategy that makes one forward query at an arbitrary point x, receives the answer, and then outputs any message r != p depending on the answer has feedforward-collision success against p exactly 1/(N-1), the same as the zero-query fixed pair, so one permutation query buys exactly zero advantage. The feedforward digest itself remains uniform: pi(h p)+h p takes each value with probability exactly 1/N. The obstacle is the feedforward coupling: the permutation value required for a collision is never the already-observed image, in every query position, which forces the same 1/(N-1) in all cases.",
+  "novelty": "Upstream EthLib bounds collisionAdvantage and preimageAdvantage for the plain one-call hash but has no feedforward variant and no query-invariance statement. Deleting the closest credited formulas (one-call collision extraction optimum, fixed-pair collision, two-target simultaneous inversion) leaves an independent obstacle: the feedforward coupling pi(h r)+h r = pi(h p)+h p forces the required permutation value to differ from every already-observed image in all three query positions (queried point equal to the output encoding, equal to the target encoding, or fresh), and in the fresh case exactly one first answer makes the required second value equal the cached image and contributes zero, which is what makes every strategy land on exactly 1/(N-1) rather than merely at most an optimum. The plain hash has an absolute collision barrier at identity output while the feedforward variant collides at exactly 1/(N-1) with a uniform digest, a construction defect boundary rather than a budget, selection, leakage or extraction variant.",
+  "prior_art": [
+    {
+      "reference": "Davies-Meyer compression frontier of pinned EthLib Keccak-f[1600] (PR #4440, closed unmerged)",
+      "relationship": "Deterministic fiber/bijection classification of the concrete Keccak-f Davies-Meyer compression; no probabilistic one-call game, no query strategy and no query-invariance. Disclosed as the nearest construction-family neighbour."
+    },
+    {
+      "reference": "Miyaguchi-Preneel Keccak compression segment AND-depth frontier (PR #4323, open)",
+      "relationship": "Circuit AND-depth of a feedforward compression segment under a secret block; no oracle probability or strategy invariance."
+    },
+    {
+      "reference": "keccak-eight-affine-feedforward (credited)",
+      "relationship": "Circuit AND-count with affine feedforward at every Keccak step; no permutation-oracle collision probability."
+    },
+    {
+      "reference": "Our credited one-call collision extraction / fixed-pair collision / two-target role-switch pieces",
+      "relationship": "Plain one-call hash collision and simultaneous-inversion optima where a query helps and the optimum is attained by a specific strategy; here the feedforward coupling makes every strategy exactly equal to the zero-query value, and the plain identity-output barrier is absolute."
+    },
+    {
+      "reference": "Our credited related-digest malleability frontier (PR #4768)",
+      "relationship": "Success governed by fibre-profile autocorrelation under related digests; no feedforward term and no strategy invariance."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation feedforward collision query-invariance defect frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; oneCallHash, forward, collisionRun, lazyPermImpl and PermComp are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream dependency providing the one-call permutation hash abstraction anchored by the statement.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "lean --trust=0 verified in ethlib lake env in assembled form (import Init + pinned import EthLib.Cryptography.Proofs.OneCallPermutation + source, zero import lines in source, namespace Contribution explicitly closed), axioms propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide. Source 13255 bytes, 5 conjuncts, statement head has no match/if let/self definitions (pnp reachableDefinitions []). pnp estimateBundleRisks (pnp-tools-da044c0, policy v7, noSelfDefs): rawSpecBytes 523, estimatedStatementBytes 3715, bundleBytes 13643, estimatedEvidenceBytes 19858, no warnings. Canonical proxy measured in Lean (theorem type expr nodes / pp.all length): 1419 / 12356, below the credited two-target piece (1988 / 15764) and the verified equality-test piece (1722 / 13832), far below the canonical-overflow selective-abort piece (5337 / 48714). Triviality strong probe: aesop/simp/omega/tauto close 0 of 5 parts standalone. Three duplicate checks 2026-12-28 CST: (1) credited ledger state/credited-keccak-slugs.txt: davies/matyas/invariance 0 hits, feedforward only keccak-eight-affine-feedforward (circuit AND-count); (2) bricks index pnp-tools-da044c0 public/open/bricks.json: feedforward/Davies/Matyas/oneCallHash/collisionRun/subLeft/query-invariance 0 hits; (3) GitHub PR search MuncleUscles/keccak-proving (open+closed): slug 0, matyas-meyer 0, subLeft 0, feedforward+collision only #2271 chi lane-feedforward, davies only #4440 closed unmerged Davies-Meyer fiber frontier, feedforward 7 hits all circuit/chi AND-count, query+invariance and collision+invariance hits are charge/related-digest/other mechanisms disclosed in prior art. Reserve lane only: no PR opened, no claim, no wake."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-feedforward-collision-query-invariance-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-feedforward-collision-query-invariance-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact feedforward-collision defect frontier: plain identity-output collision barrier, exact fixed-pair feedforward collision probability 1/(N-1), exact query-invariance over all deterministic one-forward-query strategies outputting a message distinct from the target, exact uniformity of the feedforward digest, and an explicit reflection permutation witnessing the collision."
+  },
+  "limitations": "The invariance is over deterministic strategies making exactly one forward query and outputting a message distinct from the prescribed target p, in the one-call permutation abstraction with an injective encoding into a finite additive group A of size N>=3; randomized strategies are mixtures of these but are not formalised, inverse queries and multi-query strategies are not covered, and the feedforward digest pi(h m)+h m is the Davies-Meyer/Matyas-Meyer-Oseas style variant of the pinned one-call hash, not the Keccak sponge itself, which has no such feedforward term."
+}
