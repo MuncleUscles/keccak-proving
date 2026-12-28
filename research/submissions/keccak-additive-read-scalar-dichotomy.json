@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and compile check, with AI assistance."
+  },
+  "title": "Additive Keccak table read cannot carry a scalar-weighted terminal: subfield dichotomy, at most 2^64 of 2^128 scalars commute",
+  "claim": "One Lean theorem, Contribution.additive_read_scalar_dichotomy. For an additive read f over a finite field K with f 1 = 1, the scalars c commuting with the read (f (c*x) = c * f x for all x) form a subfield: closed under addition, multiplication, negation and inverse. If every scalar commutes then f = id. If f is not the identity some scalar and table value break the scaled opening, the commuting scalars number at most the square root of |K|, and at |K| = 2^(4*ROUNDS+32) = 2^128 (pinned EthLib ROUNDS) at most 2^64 of the 2^128 challenge scalars commute. In characteristic two the Frobenius read x^2 is additive and commutes with exactly the scalars 0 and 1.",
+  "novelty": "Credited mixed-radix sumcheck (#4527) proves 29 prover scalars per pass with an additive table read versus 30 with a field-linear read, and its limitations state the gap closed here: an additive read preserves sums but need not preserve multiplication by field constants. This proves the necessity direction it does not state: composing the additive saving with a scalar-weighted (GKR-style) terminal opening forces the read to be the identity, and any non-identity additive read deterministically breaks the honest scaled opening for all but a subfield of scalars, at most 2^64 of 2^128 at the credited field size, with Frobenius as the extremal witness commuting only with 0 and 1. The one-scalar saving and the scalar terminal are mutually exclusive with a quantified cliff.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4527",
+      "relationship": "Credited closest precedent: mixed-radix sumcheck with additive versus field-linear table read; limitations state additive reads need not preserve scalar multiplication, which this formalizes as a subfield dichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4523",
+      "relationship": "Credited online folding of Keccak-f traces with one affine opening per pass; assumes an exact final answer and does not price additive-read scalar commutation."
+    }
+  ],
+  "research_direction": "Circuit cost / GKR terminal: additive table-read scalar-commutation subfield dichotomy and square-root cliff at 2^128",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4527",
+        "title": "Full Keccak-f[1600] mixed-radix sumcheck: 30 versus 29 prover scalars in twelve messages, and 28 in thirteen",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Limitations-stated gap: additive read need not preserve multiplication by field constants; this proves the quantified necessity dichotomy.",
+        "priority_evidence": "https://github.com/MuncleUscles/keccak-proving/pull/4527"
+      }
+    ],
+    "discovery_basis": "Limitations-first from credited #4527 additive-read scalar gap, distilled to the commuting-scalar subfield dichotomy with Frobenius extremal witness; double search additive read / scalar terminal opening / subfield additive found no neighbour stating necessity. No submission proof reused."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-additive-read-scalar-dichotomy.json",
+    "reproduce": "Local Lean compile against pinned EthLib via serial throttle (refill priority); claim-gate --track keccak-proving --triviality-percent 25 on bundle.json."
+  },
+  "limitations": "The dichotomy prices scalar commutation of an additive read with f 1 = 1 over a finite field; it does not reprove the credited sumcheck communication bounds, does not construct a deployed verifier, and does not cover reads that are neither additive nor field-linear or terminals whose weights avoid scalar multiplication of the read value."
+}
