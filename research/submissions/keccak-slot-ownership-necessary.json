@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and compile check, with AI assistance."
+  },
+  "title": "Exclusive slot ownership is necessary for GKR opening accumulation: partition iff totals preserved",
+  "claim": "One Lean theorem, Contribution.exclusive_slot_ownership_necessary_and_sufficient. (1) For W workers accumulating assigned slot sets S w over Fin n, worker totals sum to the direct total for every slot-value assignment iff every slot has exactly one owner. Overlap double-counts and gaps drop, witnessed by indicator values. (2) On the pinned EthLib Keccak lane positions Fin 5 x Fin 5 x Fin 64, worker totals of State lane bits equal the total set-bit count for every state iff the assigned sets partition the 1600 positions, and under that partition round-state bit totals are preserved for every round index and input state.",
+  "novelty": "Credited #4841 proves slot-owned GKR opening accumulation preserves coefficients under exclusive ownership (sufficiency) and cuts accumulator storage; its limitations state the model proves coefficient equivalence, not a scheduler implementation. This proves the necessity side: exclusive ownership is exactly the condition, with explicit double-count/drop indicator witnesses, so any overlap or gap in a dispatcher assignment corrupts the opening coefficient for some checkpoint/spare values and cannot be repaired by worker-local accumulation over the same sets. Downstream leanVM slot_slices dispatchers get the exact partition invariant to enforce.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4841",
+      "relationship": "Credited closest precedent: slot-owned checkpoint/spare accumulation sufficiency under exclusive ownership, arbitrary worker assignment. Necessity and failure witnesses are not stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3006",
+      "relationship": "Credited retained-state bound for a single-pass opening interface; not ownership necessity."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+      "relationship": "Pinned KeccakBits State/round definitions used in the lane-position instantiation."
+    }
+  ],
+  "research_direction": "Keccak GKR opening: exact slot-partition invariant for worker accumulation over checkpoint/spare slices",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4841",
+        "title": "Keccak GKR input opening: exact slot-owned checkpoint and spare-slice accumulation",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Sufficiency precedent; limitations leave scheduler/necessity side open.",
+        "priority_evidence": "https://github.com/MuncleUscles/keccak-proving/pull/4841"
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib KeccakBits model",
+        "authors": [
+          "upstream"
+        ],
+        "relationship": "Upstream pinned State/round definitions anchoring the lane-position instantiation.",
+        "priority_evidence": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean"
+      }
+    ],
+    "discovery_basis": "Necessity dichotomy for credited #4841 slot-owned accumulation; indicator witnesses for overlap/gap. Double-search found only #4841 for slot ownership/coefficient. No submission proof reused."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-slot-ownership-necessary.json",
+    "reproduce": "Local Lean compile against pinned EthLib via serial throttle (lake env lean KeccakSlotOwnership.lean, PASS, zero sorry, satisfiable partition example checked during development); claim-gate --track keccak-proving --priority writer --triviality-percent 25."
+  },
+  "limitations": "Totals are natural-number sums of slot values / lane bits; weighted coefficients with field weights follow by the same indicator argument but are stated here at the bit/total level. No concurrent scheduler implementation or memory accounting is claimed; that is #4841's contribution."
+}
