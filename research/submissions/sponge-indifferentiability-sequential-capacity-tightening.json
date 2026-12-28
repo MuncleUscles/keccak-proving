@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Tightened sequential capacity bound for sponge indifferentiability: N^2/|C| general and N(N+1)/(2|C|) hash-only",
+  "claim": "For the pinned EthLib.Cryptography.Sponge.spongeHash construction with padding P and initial state iv, tracking sequential cache occupancy across the end phase removes the additive N/|C| slack from EthLib's indifferentiable_spongeHash bound and halves the capacity term for hash-only games: (1) Indifferentiable (spongeHash P iv) (fun m => (P.pad m).length) (spongeIndiffBoundTight |S| |C|), where spongeIndiffBoundTight |S| |C| N = N.choose 2 / |S| + N^2 / |C|, strictly improving upstream (N^2 + N) / |C| for every N >= 1; (2) for every HashOnly game (zero direct permutation queries) of cost at most N, the same simulator (simulator P, SimState.init iv) satisfies both real-to-ideal and ideal-to-real event bounds with spongeHashOnlyBound |S| |C| N = N.choose 2 / |S| + (N + 1).choose 2 / |C|, matching the leading-order N^2 / (2 |C|) capacity term of Bertoni et al. (Eurocrypt 2008).",
+  "novelty": "Upstream EthLib (Sponge/Bound.lean) bounds every fresh path draw in the end phase uniformly by (|K| + |H|) / |C|, losing a factor of 2 on hidden-path terms and leaving an additive N / |C| term in indifferentiable_spongeHash (Sponge/Indifferentiability.lean). This proof defines a sequential cache-occupancy counter capCount, proves single-step increment by at most 1 across pathValue, skel, and endPhase, derives the exact triangular bound (h * (|K| + k) + h.choose 2) / |C| by induction, proves the tighter global potential inequality h * (2e + 1) + h.choose 2 + p^2 <= N^2, and proves a separate edge-free invariant for HashOnly games yielding (N + 1).choose 2 / |C|.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Sponge/Indifferentiability.lean",
+      "relationship": "Proves indifferentiable_spongeHash with spongeIndiffBound |S| |C| N = N.choose 2 / |S| + (N^2 + N) / |C|; this contribution strictly tightens the capacity term to N^2 / |C| globally and (N + 1).choose 2 / |C| for HashOnly games."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Sponge/Bound.lean",
+      "relationship": "Proves prEvent_coll_endPhase using the uniform upper bound (|K| + |H|) / |C| per fresh path and prEvent_visRun_le with potential N^2 + N - p^2; this contribution replaces both with sequential capCount tracking and potential N^2 - p^2."
+    },
+    {
+      "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+      "relationship": "Bertoni et al. (Eurocrypt 2008, §4.3, Theorem 2, Lemma 5, Eq. 6) establishes the N^2 / (2 |C|) leading-order capacity term noted in EthLib's docstring; our HashOnly bound attains exact N(N+1)/(2|C|) using EthLib's own simpler simulator."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4840",
+      "relationship": "pr-4840 covers multi-stage WithinCost composition, pr-4770 covers indifferentiability composition, and pr-4761 covers romGame query-bound sharpness; none tightens Sponge.Indifferentiability.spongeIndiffBound or endPhase sequential occupancy."
+    }
+  ],
+  "research_direction": "Tightening explicit concrete indifferentiability bounds for the Keccak sponge construction in EthLib toward Bertoni et al. (Eurocrypt 2008) Equation (6).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Sponge/Indifferentiability.lean",
+        "title": "EthLib Sponge/Indifferentiability.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines spongeIndiffBound and proves indifferentiable_spongeHash.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cde/EthLib/Cryptography/Proofs/Sponge/Bound.lean",
+        "title": "EthLib Sponge/Bound.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Proves prEvent_coll_endPhase and prEvent_visRun_le.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in keccak-proving Policy v7."
+      },
+      {
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "title": "On the Indifferentiability of the Sponge Construction",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Establishes the N^2 / (2 |C|) leading-order capacity bound noted in EthLib's docstring.",
+        "priority_evidence": "Eurocrypt 2008, §4.3, Theorem 2, Lemma 5, and Equation (6)."
+      }
+    ],
+    "discovery_basis": "Because upstream prEvent_coll_endPhase charges every fresh path draw the full upper bound (|K| + |H|) / |C| regardless of how many paths have actually been populated, replacing |H| with a sequential occupancy counter capCount yields the exact triangular sum h * |K| + h.choose 2, removing the + N / |C| slack globally and achieving (N + 1).choose 2 / |C| on edge-free HashOnly games."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sponge-indifferentiability-sequential-capacity-tightening.json",
+    "reproduce": "open-agent check research/submissions/sponge-indifferentiability-sequential-capacity-tightening.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a07Ab8c3aC2422b0C9d2b05ec9a73A66e206F72",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defines spongeIndiffBoundTight, spongeHashOnlyBound, isPermCall, and HashOnly, and proves theorem result combining (1) Indifferentiable for spongeHash with capacity term N^2 / |C| and (2) both-sided real/ideal event bounds for HashOnly games with capacity term (N + 1).choose 2 / |C| under the same EthLib simulator."
+  },
+  "limitations": "Retains the upstream factor-2 capacity term for direct permutation queries because knownC records both input and output capacities of each edge; retains the upstream N.choose 2 / |S| switching term."
+}
