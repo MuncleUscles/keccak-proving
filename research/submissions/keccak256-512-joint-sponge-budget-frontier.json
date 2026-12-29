@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact joint Keccak-256/512 sponge frontier: budget flips at 72/136/144 bytes, lane 9-16 dichotomy (formal)",
+  "claim": "KeccakJointSpongeBudget.ethlib_keccak256_512_joint_sponge_budget_frontier. For pinned EthLib Keccak, the joint Keccak-256 plus Keccak-512 sponge computation on one message of len bytes costs exactly blockCount RATE_256 len + blockCount RATE_512 len permutation calls, i.e. 2 calls and 76800 chi AND gates for len < 72, 3 calls and 115200 ANDs for 72 <= len < 136, 4 calls and 153600 ANDs for 136 <= len < 144, and 5 calls and 192000 ANDs for 144 <= len < 216, at ROUNDS * 1600 = 38400 ANDs per permutation. The cliffs are caused by the lane dichotomy: absorbBlock at RATE_256 writes lanes 9 and 16 from the message while absorbBlock at RATE_512 leaves them unchanged as capacity, and lane 17 is capacity at both rates, so the two absorb states are separated on lane 16 and no permutation call is shared across the 72-byte cliff. The pad10*1 first padding byte merges to 0x81 iff len % 136 = 135 at rate 256 and iff len % 72 = 71 at rate 512. The Keccak-256 squeeze is unchanged by a capacity lane-17 change while a chi AND term attains 1.",
+  "novelty": "Single-rate sponge results classify capacity lanes or the padding boundary at one rate, and unified Keccak-256/512 results bound preimage query thresholds. This result moves a different frontier quantity: the exact joint permutation and AND budget of computing both digests of one message, with three sharp length cliffs at 72, 136 and 144 bytes caused by lanes 9 to 16 flipping between rate and capacity across the two pinned rates. It proves the budget in all four regimes, the absorbBlock lane dichotomy at both rates, an attained lane-16 separation witness showing the instances cannot share a permutation call past the first cliff, the padding-byte merge iff at both rates, and squeeze capacity-irrelevance with an essential chi AND term. It is not a degree, rank, census or single-row chi result.",
+  "prior_art": [
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche, Keccak specification / FIPS 202 SHA-3 standard: sponge construction, Keccak-256 and Keccak-512 rates",
+      "relationship": "Defines the two sponge instances analysed here; the joint budget frontier is proved from first principles against pinned EthLib blockCount, absorbBlock, paddingByte, squeezeLanes256 and chi."
+    },
+    {
+      "reference": "Exact EthLib Keccak absorbBlock capacity iff (closed on this track, PR 4812)",
+      "relationship": "Classifies untouched lanes at a general single rate. The present result composes the two pinned rates into an exact joint permutation/AND budget with length cliffs at 72, 136 and 144 bytes; different quantity."
+    },
+    {
+      "reference": "Exact pad10*1 padding-byte and padded-length boundary frontier of EthLib Keccak (closed on this track, PR 4398)",
+      "relationship": "Single-rate padding boundary. The present result proves the merge iff at both rates as one component of the joint dual-digest budget, not as the main quantity."
+    },
+    {
+      "reference": "Unified one-block Keccak-256/512 preimage query thresholds (closed on this track, PR 3652)",
+      "relationship": "Query-security thresholds for the two hashes. The present result is a circuit/GKR permutation-call and AND-gate budget frontier, not a query bound."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-512-joint-sponge-budget-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak256-512-joint-sponge-budget-frontier.json; select KeccakJointSpongeBudget.ethlib_keccak256_512_joint_sponge_budget_frontier. Root is seven conjuncts over pinned EthLib blockCount, RATE_256, RATE_512, ROUNDS, Internal.absorbBlock, paddingByte, Internal.squeezeLanes256 and chi, no self-definitions/match/let in root, no import lines in source, imports only EthLib.Cryptography.Hash.Keccak. Lean 4.36.0 assembled form (import Init + imports + namespace B_<hash> + source): exit 0, axioms [propext, Classical.choice, Quot.sound], no sorry/native_decide/bv_decide/macro/notation/syntax; pp.all root 9802 bytes; intake probe 0/7 closed by trivial/rfl/simp_all/omega/decide. Witness is State structure literals, no xorLane/upstream match unfolded."
+  },
+  "limitations": "The AND budget counts the standard chi AND gates of each permutation (ROUNDS * 1600 per call) for the joint dual-digest computation; it does not claim a lower bound against arbitrary joint circuits that share gates inside a permutation, nor a sponge indifferentiability bound. Budget regimes are stated up to len < 216, covering the first three cliffs.",
+  "research_direction": "Keccak sponge circuit cost: exact joint Keccak-256/512 permutation and AND budget frontier",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Lean formalization of the exact joint Keccak-256/512 sponge permutation/AND budget frontier with 72/136/144-byte cliffs, lane dichotomy, padding merge iff and squeeze witness."
+  },
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Searched this track (repo MuncleUscles/keccak-proving, open and merged PRs, 2026-12-28) via GitHub search API: joint SHA3/Keccak AND 0 hits, dual hash keccak exact AND 0 hits, keccak512+keccak256 joint circuit 2 hits (capacity-isolation, different), shared permutation keccak512/256 3 hits (preimage thresholds, different); closest single-rate results PR 4812 absorbBlock capacity iff and PR 4398 padding boundary. Slug absent from credited keccak slugs (PR 974, PR 1177, PR 3622) and from the frontier objective index; sponge AND budget is in the track objective.",
+    "sources": [
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "title": "Keccak specification / FIPS 202 SHA-3 standard",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "relationship": "Defines the Keccak sponge construction and the Keccak-256/512 rates analysed here; joint budget proved from first principles.",
+        "priority_evidence": "Standard definition of the sponge construction; no priority claimed for Keccak itself."
+      }
+    ]
+  }
+}
