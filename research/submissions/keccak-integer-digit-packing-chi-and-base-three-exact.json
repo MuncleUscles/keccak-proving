@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Integer digit packing of Keccak chi AND channels: five channels, base three exact",
+  "claim": "Exact base frontier for packing all five AND channels of a Keccak chi row into one ordinary integer multiplication, read out by a digit decoder. The encoder places channel i at digit position e_i in base B, with exponents 0, 1, 3, 7, 8: enc(B,a) = a0 + a1 B + a2 B^3 + a3 B^7 + a4 B^8 for bits a_i, and the decoder extracts the base-B digit (P / B^t) mod B of the single product P = enc(B,a) enc(B,b). For every base B >= 3 and every pair of channel vectors a, b, the digits at positions 0, 2, 6, 14, 16 are exactly a0 b0, a1 b1, a2 b2, a3 b3, a4 b4: one integer multiplication plus five digit extractions recover all five AND channels. Base three is exact: at B = 2 and at B = 1 the digit at position 2 already fails to equal a1 b1 for some inputs (all-ones channels), so no smaller base works. Applied to the pinned EthLib KeccakBits chi step, encoding the left operands !A(x+1,y,z) and the right operands A(x+2,y,z) of any chi row at exponents 0, 1, 3, 7, 8 and multiplying once, the base-B digits at 0, 2, 6, 14, 16 for any B >= 3 are exactly the five AND terms (!A(x+1,y,z)) AND A(x+2,y,z), x = 0..4, hence the chi output row xored with its input row. Consumer: arithmetic-circuit and GF(2)/RMFE-style channel packing of the chi layer, where one integer multiplication in base three replaces the five AND gates of a row and the priced resource is the digit base needed to keep carries out of the diagonal digit positions.",
+  "novelty": "Crowding check 2026-12-29: PR title searches in keccak-proving for integer digit packing (0 hits), digit decoder chi (0 hits), base three exact chi (0 hits), integer packing chi and carry channel. The priced object is one ordinary integer multiplication with a digit-extraction decoder, and the exact frontier is the base: B >= 3 works for all five chi AND channels at exponents 0, 1, 3, 7, 8, while B = 2 and B = 1 fail. This is not polynomial or cyclic-convolution monomial packing, where the algebra is GF(2)[x] or F2[x]/(x^m+1), there are no integer carries, and the priced resource is the width; here carries between digit positions are the obstruction and the base is the frontier. It is also not integer-ring packing with an additive or linear decoder, whose capacity is one channel: the decoder here is nonlinear digit extraction, which is exactly what lets all five channels through at base three.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1686",
+      "relationship": "Merged monomial-encoder binary polynomial RMFE packing is exactly AP-free exponent classification for ordinary polynomial multiplication over GF(2). Here the multiplication is over the integers, digit carries are the obstruction, the decoder extracts base-B digits, and the exact frontier is the base three for the full five-channel chi row."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2873",
+      "relationship": "Closed, not merged: integer-ring packing of Keccak chi AND channels with an additive decoder has exact capacity one. Here the decoder is nonlinear digit extraction (division and remainder in base B), which recovers all five channels at every base B >= 3 and fails at B = 2 and B = 1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1255",
+      "relationship": "Closed, not merged: integer-carry channel RMFE classification for affine encoders and an affine decoder, width k for k <= 2 and impossible for k >= 3. Here the encoder is the fixed monomial digit encoder at exponents 0, 1, 3, 7, 8, the decoder is digit extraction, and the frontier is the exact base for the five chi channels."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4928",
+      "relationship": "Open: cyclic-convolution monomial packing of chi AND channels, four channels at exact width nine, where sums wrap modulo the width. Here there is no wrap; the product is an ordinary integer, carries propagate between digit positions, all five channels pack, and the exact frontier is the base three rather than a width."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2521",
+      "relationship": "Closed, not merged: width twelve for cyclic-code RMFE packing of the five Keccak chi AND channels with minimum distance three. Here the algebra is integer multiplication with digit extraction and no minimum-distance requirement; the frontier is the exact base."
+    }
+  ],
+  "research_direction": "Integer digit packing of Keccak chi AND channels, five channels at exact base three",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: chi step mapping and state coordinates",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi: the five AND terms (!A(x+1,y,z)) AND A(x+2,y,z) of a chi row are the base-B digits at positions 0, 2, 6, 14, 16 of one integer product of the monomial digit encodings of the left and right operands, for every base B >= 3.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Expanding the integer product of the two digit encodings gives, at digit position t, the coefficient sum of a_i b_j over exponent pairs e_i + e_j = t, before carries. For exponents 0, 1, 3, 7, 8 the diagonal positions 0, 2, 6, 14, 16 have the single pair (i,i), so their coefficients are exactly a_i b_i, and every coefficient is at most four, with the coefficient four only at position 8. For base B >= 3 the total contribution below each diagonal position is strictly less than B^t, so no carry reaches a diagonal digit and digit extraction reads a_i b_i exactly. At B = 2 the all-ones input gives enc = 395 and product 156025, whose base-2 digit at position 2 is 0 rather than a1 b1 = 1; at B = 1 every digit is 0. Hence base three is the exact frontier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-integer-digit-packing-chi-and-base-three-exact.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stderr and stdout empty, axioms propext/Quot.sound, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact base-three frontier for integer digit packing of the five Keccak chi AND channels: digit extraction at positions 0, 2, 6, 14, 16 of one integer product recovers all five AND terms for every base at least three, and bases two and one fail."
+  },
+  "limitations": "The encoder is the fixed monomial digit encoder at exponents 0, 1, 3, 7, 8 and the decoder is digit extraction at the five diagonal positions; other exponent sets, general linear or affine encoders, and additive or linear decoders are outside the statement and have different frontiers. Exactness is in the base for this encoder: every B >= 3 works and B = 2 and B = 1 fail; no claim is made about packing several chi rows or rounds into one multiplication, about gate counts in other cost models, or about the security of any construction."
+}
