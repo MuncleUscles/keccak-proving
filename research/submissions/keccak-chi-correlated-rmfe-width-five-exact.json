@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Chi-correlated RMFE packing: exact width five for the chi AND term",
+  "claim": "GF(2) binary-polynomial RMFE channel packing with the constraint object changed from independent operand pairs to the operand correlation inside one Keccak chi row. For a five-bit vector a (the negated shifted row, a_i = not row_{i+1}), the two operands of the chi AND term are a itself and its shifted complement sh(a)_i = not a_{i+1}, and the target is wt(a)_i = a_i AND (not a_{i+1}). One linear encoder (each coefficient an arbitrary GF(2)-linear form in the five channels, same encoder on both operands), one ordinary carryless product of width-W encodings, and an arbitrary decoder of the 2W product coefficients must recover wt(a) for every a. Exact frontier: width five is attainable, in fact with the identity encoder (no mixing at all) and an explicit quadratic decoder reading product coefficients 0 to 8, verified coordinatewise over all 32 rows; and width four is impossible for every linear encoder and every decoder. The impossibility is a kernel collision: a width-four linear encoder on five channels is not injective, so some nonzero d has enc(d) = 0. If d is not the all-ones vector, the operand pair at a = d and at a = 0 both give product zero, but wt(d) is nonzero (wt(d) = 0 only for constant d) while wt(0) = 0, contradiction. If d is all-ones, complementing a leaves both encodings unchanged (the second operand also shifts by all-ones), so a = e_0 and its complement give the same product, but their targets differ at coordinate 4. Hence operand correlation inside the chi row, not encoder mixing, is what drops the exact packed width for the chi AND term from the independent-operand regime to five, and five is best possible. The root theorem also anchors the packing to the pinned EthLib chi: every chi output bit is the lane bit XOR the decoded packed product at that coordinate.",
+  "novelty": "Crowding check 2026-12-30: PR title searches in keccak-proving for correlated RMFE (VOLE/carry-digit/signed-sponge results only), chi-correlated (correlation-immunity, correlated-mask opening and secret-sharing frontiers, none a packed-product width), operand correlation (width-4 convolution depth-one frontier, coefficient-read budget, Toeplitz lag-band packing), RMFE width five (dual-number, three-layer and linear-part width-five packings for other targets, plus the credited independent-operand width-seven results) and shifted complement packing (no results). The constraint object is the exact encoder width when the two packed operands are correlated as a and its shifted complement, the pair that actually occurs in one chi row, with an arbitrary decoder. This is not an independent-operand RMFE width (five-tap, XOR-free, systematic), not a decoder read-support or single-coefficient readout price, not a diagonal self-product or two-layer fusion impossibility (those use a linear or affine decoder and target chi-squared or inverse chi; here the decoder is arbitrary, the target is the chi AND term itself, and the width is exact), and not a correlation-immunity or mask-opening frontier: no masks, shares or openings appear, only one encoder, one product and one decoder.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5008",
+      "relationship": "Merged and credited: five-tap binary-polynomial RMFE width seven exact for independent chi AND channel pairs. Here the operand pair is correlated (a and its shifted complement), the encoder is unrestricted linear, and the exact width drops to five."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5034",
+      "relationship": "Merged and credited: XOR-free encoder width seven exact for independent pairs. Here encoder mixing is unrestricted and correlation, not mixing, is priced; identity encoding attains width five and width four is impossible for any linear encoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5050",
+      "relationship": "Merged and credited: systematic RMFE with two parity coefficients at width seven for independent pairs. Here there are no parity coefficients and no independent second operand; the second operand is determined by the first."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5014",
+      "relationship": "Merged and credited: decoder read-support five at width eight for independent pairs. Here decoder reads are unpriced and encoder width is priced under chi operand correlation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4979",
+      "relationship": "Open: diagonal RMFE self-product with affine encoder and decoder cannot decode chi at any width. Here the two operands are genuinely different (a and its shifted complement), the decoder is arbitrary rather than affine, and the exact width is five."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4980",
+      "relationship": "Open: one product with linear decoder cannot fuse two chi layers or decode inverse chi. Here the target is the single chi AND term, the decoder is arbitrary (quadratic in the product coefficients), and the result is an exact width, not a fusion impossibility."
+    }
+  ],
+  "research_direction": "Chi-correlated RMFE packing: exact encoder width five for the chi AND term",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi, chi, iota and round function",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi: with a_i the negated shifted row bit, the chi output at each coordinate is the lane bit XOR the decoder output on the packed product of enc(a) and enc(sh(a)), matching the pinned chi definition.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "A width-at-most-four linear encoder on five channels has a nonzero kernel vector d. If d is not all-ones, a = d and a = 0 give the same zero product but different targets, since wt vanishes only on constant vectors. If d is all-ones, complementing a changes neither encoding, because the shifted-complement operand also shifts by all-ones, yet the target changes. So width four is impossible for any linear encoder and decoder, while at width five the identity encoder already works: the product of a and its shifted complement determines wt(a), with an explicit quadratic decoder in the product coefficients."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-correlated-rmfe-width-five-exact.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact chi-correlated RMFE width: identity width-five packing with explicit quadratic decoder verified over all 32 rows, kernel-collision impossibility at every width at most four for arbitrary linear encoders and decoders (nonconstant kernel vector versus zero row, all-ones kernel vector versus complemented row), and the anchor identifying the decoded product with the pinned EthLib chi AND term at every coordinate."
+  },
+  "limitations": "Only the operand correlation of a single chi row is priced: the first operand ranges over all five-bit vectors and the second is its shifted complement. Independent operand pairs, distinct encoders on the two sides, affine encoders with constant terms, decoder read counts and multi-row packing are not covered. The decoder at width five is quadratic in the product coefficients; no linear decoder is claimed. Exactly the chi AND term of one row is decoded, not a full round."
+}
