@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three consecutive Keccak rounds: layered circuit width exactly 1600 at every layer",
+  "claim": "Exact layer width for a layered circuit computing three consecutive Keccak rounds. Model: the computation factors through three successive wire layers of widths w1, w2, w3 with no skip connections: a first layer map G1 from the 1600-bit input state to w1 wires, then layer maps g2, g3 to w2 and w3 wires, then an output map, and the composition equals round (ir+2) after round (ir+1) after round ir of the pinned EthLib KeccakBits model for every input state. Every layer width is at least 1600: each Keccak round is injective, proved step by step (theta by a kernel argument: a theta-kernel state is constant along columns, its column parities obey a five-cycle shift recurrence whose 64th iterate forces the recurrence a(t) = a(t+1) xor a(t+2), which has only the zero solution; rho and pi by explicit inverse coordinates; chi by the explicit inverse row formula; iota by xor cancellation), so three rounds are injective, each layer map is therefore injective, and counting states against wire vectors (Nat.card chain) gives 1600 <= w1, w2, w3 simultaneously. Width 1600 at every layer is attainable: encode the state after each round as its 1600 coordinate bits in a fixed order, decode before the next round; each round contributes its chi layer of 1600 AND gates, 4800 AND gates over the three rounds at AND-depth three, and no layer carries fewer than the full 1600 state wires. Consumer: layered Keccak circuit and GKR layer design, where the priced resource is the width carried between AND layers: there is no compression of the intermediate state below 1600 wires at any of the three layers, so checkpoint, witness, and layer-width budgets for three rounds are exactly the full state width per layer.",
+  "novelty": "Crowding check 2026-12-29: PR title searches in keccak-proving for the slug (no exact hit), layered circuit width 1600 three rounds (2 hits, neither this statement), and every layer width Keccak rounds exact (no exact hit). The constraint object is per-layer wire width in a three-layer factorization, simultaneously at all three layers, with attainability. This is not AND-depth exact three, which prices depth and says nothing about width; here depth three is the construction and width 1600 per layer is the exact frontier. It is not a single compressed-checkpoint summary bound: the factorization has three successive layers with no skip connections and every one of them is forced to full width, and the round injectivity used is proved for the pinned EthLib steps including the theta kernel. It is not a stage-width statement for a depth-five circuit with an exposed checkpoint; here there are exactly the three round layers and the bound is the full 1600 at each.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4893",
+      "relationship": "Closed: three consecutive Keccak rounds need AND-depth exactly three for the complete output vector. Here the priced resource is layer width, not depth: every layer of a three-layer factorization has width at least 1600, and width 1600 per layer is attainable with 1600 chi AND gates per round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2721",
+      "relationship": "Closed: an m-bit summary checkpoint leaves exactly 2^(1600-m) indistinguishable states. Here there is no single summary: three successive layers with no skip connections are each forced to width at least 1600 simultaneously, with an explicit width-1600 layered construction and round injectivity proved for the pinned EthLib steps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3852",
+      "relationship": "Closed: exposing the four-round checkpoint in a depth-five circuit forces stage widths 800/256. Here the circuit has exactly three round layers, no exposed checkpoint, and the exact width at every layer is the full 1600."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5012",
+      "relationship": "Open: three-round chi weighted AND sumcheck acceptance exact two. Here there is no sumcheck or challenge: the statement is a circuit layer-width frontier for the same three rounds, proved by round injectivity and counting."
+    }
+  ],
+  "research_direction": "Three consecutive Keccak rounds: layered circuit width exactly 1600 at every layer",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi, chi, iota steps and round",
+        "relationship": "The root theorem anchors on EthLib KeccakBits round: three consecutive rounds factor through three wire layers only at width at least 1600 each, because each pinned round step is injective.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Each Keccak round is a permutation of the 1600-bit state. Theta is the only step whose injectivity is not a coordinate permutation or xor: if theta D = 0 then D is constant along each column, the column parities a(t,z) satisfy a(t,z) = a(t-1,z) xor a(t+1,z-1), hence a(·,z) = M a(·,z+1) for the five-cycle shift operator M v (t) = v(t-1) xor v(t-2); iterating 64 times around the lane and using M^64 v (t) = v(t+1) xor v(t+2) gives a(t,z) = a(t+1,z) xor a(t+2,z) for all t, whose only five-cycle solution is zero. Chi is inverted row-wise by a(x) = b(x) xor (!b(x+1) and (b(x+2) xor (!b(x+3) and b(x+4)))). With round injectivity, any layer map in a factorization of three rounds is injective, so its wire count w satisfies 2^1600 <= 2^w. Encoding each intermediate state as its 1600 coordinate bits attains width 1600 at every layer."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-round-layer-width-exact-1600.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions and stub Fintype.card_le_of_injective / Nat.card_fun chain: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of exact layer width 1600 for three consecutive Keccak rounds: round injectivity for the pinned EthLib steps (theta kernel via the five-cycle shift operator iterated 64 times, explicit chi inverse row formula, rho/pi inverse coordinates, iota xor cancellation), counting lower bound 1600 at each of three successive layers, and a width-1600 layered construction encoding each intermediate state."
+  },
+  "limitations": "Exactness is for layered factorizations with no skip connections: the computation passes through three successive wire layers of widths w1, w2, w3 and the composition is exactly three consecutive pinned EthLib rounds. The lower bound applies to arbitrary layer maps, not only AND/affine gates; the construction uses the chi AND layer of each round (1600 AND gates per round, 4800 total, AND-depth three) with affine theta/rho/pi/iota wiring. No claim is made about circuits with skip connections or shared subcircuits across layers, about AND-gate count below 4800 in unrestricted circuits, about other round counts, or about the security of any construction."
+}
