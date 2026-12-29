@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Streaming absorb chunk-partition invariance and domain-byte frontier for Keccak-256 Merkle hashing, exact",
+  "claim": "Exact streaming-absorb schedule for Keccak-256 (rate 136 bytes) as used by Merkle leaf/node hashing with chunked update calls. Feeding chunk lengths cs into a rate buffer holding b < 136 bytes, spending one Keccak-f[1600] permutation per filled block, always ends at exactly ((b + sum cs) / 136, (b + sum cs) % 136): the permutation count and the final-block buffer occupancy depend only on the total length, never on how the message is partitioned into chunks, with invariant 136 * spent + buffered = b + sum cs. The per-chunk trigger frontier is exact and unique at every buffer occupancy b: 135 - b is the unique largest chunk length spending no permutation. A one-byte Merkle domain prefix shifts the one-permutation frontier by exactly one byte: with the prefix a message fits one permutation iff its length is at most 134 (unique threshold), without it iff at most 135; a 64-byte Merkle node with prefix (65 bytes total) therefore costs exactly one permutation under every chunk partition, while a 135-byte leaf with prefix costs two. The final rate block absorbs into the pinned EthLib KeccakBits state with the 17 rate lanes carrying the 1088 block bits in lane order, the 8 capacity lanes zero, and the chi step acting on that absorbed state by its defining formula. Consumer: streaming Merkle leaf/node hash implementations and pad10*1 final-block scheduling, where the priced resource is the permutation count as a function of chunk partition and domain-prefix length.",
+  "novelty": "Crowding check 2026-12-29: PR title searches in keccak-proving for streaming absorb keccak (0 hits), incremental absorb keccak (0), chunk partition keccak (0), absorb schedule keccak (0), buffer occupancy keccak sponge (0), domain byte frontier keccak merkle (0), merkle proof keccak permutation count (0), tree hashing keccak blocks (0), sakura tree hashing keccak (0), and the slug (0). Neighbours found and distinguished in prior_art: merged delimited-suffix domain separation (#915), closed pad10*1 final-block and 0x81 merged-byte frontiers (#2988, #1806), closed duplex-overwrite pad threshold (#2267). The constraint object here is the chunk-partition schedule: partition invariance of the permutation count and buffer occupancy for every list of chunk lengths, unique per-occupancy trigger thresholds, and the exact one-byte frontier shift from a Merkle domain prefix. No pad-byte pattern, suffix code, or final-block weight is classified.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/915",
+      "relationship": "Merged: delimited-suffix domain separation, injective at every rate iff the suffix set is suffix-free. Here no suffix code or injectivity of padded encodings is studied; the domain object is a one-byte Merkle prefix and the exact frontier is the one-permutation length threshold it shifts, plus chunk-partition invariance of the absorb schedule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2988",
+      "relationship": "Closed, not merged: pad10*1 final-block frontier, byte-exact padding, weight and capacity flip. Here no final-block byte pattern or weight is classified; the schedule over arbitrary chunk partitions, its invariant, and unique trigger thresholds at every buffer occupancy are the content."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1806",
+      "relationship": "Closed, not merged: blockCount bracket, padding length 1..rate, single-byte 0x81 iff length mod 136 = 135. Here padding length and the merged byte do not appear; permutation count is proved partition-invariant for streaming updates and the domain-prefix threshold shift 135 to 134 is exact and unique."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2267",
+      "relationship": "Closed, not merged: duplex-overwrite pad threshold, 16 lanes cannot absorb a final pad10*1 block while 17 lanes simulate the one-block hash. Here the lane count is fixed at the Keccak-256 rate; the variable is the chunk partition and buffer occupancy, with exact trigger threshold 135 - b."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4923",
+      "relationship": "Closed, not merged: Merkle-node first-round chi AND exact-1600 count. Here no chi AND gate count is taken; the Merkle consumer is the streaming hash schedule, one permutation for a prefixed 64-byte node under every partition, with the chi formula only anchoring the absorbed final-block state."
+    }
+  ],
+  "research_direction": "Streaming absorb chunk-partition invariance and domain-byte frontier for Keccak-256 Merkle hashing, exact",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: state coordinates and chi step",
+        "relationship": "The root theorem anchors on EthLib KeccakBits: the final 1088-bit rate block absorbs into lanes x + 5y < 17 of the pinned State with capacity lanes zero, and chi acts on the absorbed state by its defining formula.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "The streaming schedule is a recursion on the chunk list with buffer occupancy reduced modulo the 136-byte rate at each chunk. Induction on the chunk list gives the invariant 136 * spent + buffered = initial occupancy + total chunk length with buffered < 136, which forces spent and buffered to be the quotient and remainder of the total, hence partition invariance. Trigger thresholds and the domain-prefix frontier are the unique integers where the quotient (b + c) / 136 crosses 0 and 2, respectively where (1 + L) / 136 crosses 0, each pinned by witnesses on both sides."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-streaming-absorb-chunk-partition-domain-frontier-exact.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, axioms propext/Classical.choice/Quot.sound, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of exact chunk-partition invariance of the Keccak-256 streaming absorb schedule, unique per-occupancy permutation trigger thresholds, and the exact one-byte one-permutation frontier shift from a Merkle domain prefix, anchored on the pinned EthLib KeccakBits absorbed state and chi step."
+  },
+  "limitations": "The schedule model counts one permutation per filled 136-byte rate block plus the final padded block, for byte-aligned chunk lengths and a one-byte domain prefix; exactness is in the permutation count, buffer occupancy, trigger thresholds and the one-permutation length frontier for this model. No claim is made about pad-byte patterns, suffix codes, bit-level (non-byte-aligned) streaming, other rates, implementation timing, or the security of any Merkle construction."
+}
