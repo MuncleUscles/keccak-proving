@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact empty-pad necessity frontier for Keccak sponge indifferentiability",
+  "claim": "For the pinned EthLib sponge (absorbAll/spongeHash/Padding/Indifferentiable) with initial state iv and an arbitrary padding function f into rate blocks, jointly: (1) the sponge digest of a message m is independent of the permutation (same output for every pair of permutation maps) iff f m is empty; (2) sponge indifferentiability dichotomy: for every bound epsilon, if the f-padded sponge is Indifferentiable at cost (f m).length with bound epsilon, then either every message pads nonempty or 1 <= 1/|Dg| + epsilon 0, so an empty pad forces advantage at least 1-1/|Dg| already at cost 0 (for pad10*1 keccak256 parameters Dg=BitVec 256 this is 1-2^-256 at cost 0, where the EthLib spongeIndiffBound is 0); (3) every nonempty pad is separated by two permutation maps with different digests; (4) absorbing a nonempty block list under a constant map returns that constant state; (5) for every genuine EthLib Padding P (in particular keccakPadding for pad10*1 keccak256), spongeHash P iv is never permutation-independent at any message. Hence Padding.pad_ne_nil is exactly the necessary and sharp condition excluding a known-output, zero-cost distinguisher against sponge indifferentiability.",
+  "novelty": "New necessity mechanism for sponge indifferentiability, distinct from the credited padding-collision result: deleting the closest credited formula (merged PR #4086, non-injective padding forces advantage 1-2^-256 via an equality distinguisher at cost cost m+cost m') leaves an independent obstacle, a known-output distinguisher at cost exactly 0 against an empty pad, together with the exact permutation-independence iff (constant digest iff empty pad) and the separation converse for nonempty pads. The dichotomy form pins the zero-cost endpoint of any indifferentiability bound epsilon, which no credited sponge bound formula, duplex bound, or padding-collision statement gives; the Padding/spongeHash part shows every genuine padding, including keccakPadding, avoids the defect exactly by pad_ne_nil.",
+  "prior_art": [
+    {
+      "reference": "Merged PR #4086 non-injective sponge padding cannot be indifferentiable (padding collision forces advantage 1-2^-256)",
+      "relationship": "Closest prior result: two distinct messages with equal pads, equality distinguisher at cost cost m+cost m'. Here the defect is a single message with empty pad, a known-output distinguisher at cost 0, plus the constant-digest iff and nonempty separation classification; no collision hypothesis is used."
+    },
+    {
+      "reference": "Closed PR #4268 two squeezes expose a zero final sponge block (unmerged)",
+      "relationship": "Zero trailing block under two squeezes. Here one squeeze, empty pad, permutation-independence classification and zero-cost indifferentiability dichotomy; no second squeeze or zero block."
+    },
+    {
+      "reference": "EthLib upstream indifferentiable_spongeHash and spongeIndiffBound (Proofs.Sponge.Indifferentiability), keccak256_indifferentiable",
+      "relationship": "Sufficiency upper bound for a genuine Padding. This bundle proves the complementary necessity of pad_ne_nil: without it every bound epsilon has epsilon 0 >= 1-1/|Dg|, while spongeIndiffBound at cost 0 is 0."
+    },
+    {
+      "reference": "Merged PR #4449 Keccak-256 indifferentiability at the exact Bertoni product",
+      "relationship": "Exact upper-bound term for keccak256. Different direction: a lower-bound/necessity frontier for arbitrary padding functions, not a bound formula evaluation."
+    }
+  ],
+  "research_direction": "Keccak sponge indifferentiability empty-pad necessity zero-cost frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; absorbAll, spongeHash, Padding, Indifferentiable, spongeIndiffBound are present at the keccak pin da044c0 in Proofs.Sponge.Indifferentiability/Basic and Proofs.Indifferentiability.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the sponge construction and indifferentiability definition whose empty-pad necessity frontier this bundle classifies.",
+        "title": "EthLib Cryptography Proofs Sponge Indifferentiability (pinned stack)"
+      },
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "priority_evidence": "Sponge indifferentiability framework and padding conditions predate this contribution (Eurocrypt 2008).",
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "relationship": "Source of the sponge indifferentiability notion and padding requirements whose nonempty condition is proved necessary here.",
+        "title": "On the Indifferentiability of the Sponge Construction"
+      }
+    ],
+    "discovery_basis": "lean --trust=0 verified 2026-12-29 CST in ethlib lake env in assembled form (bundle imports + B_hash wrapper + source, zero import lines in source, namespace/end balanced), axioms propext/Classical.choice/Quot.sound only, no sorry/native_decide/bv_decide. Source 7039 bytes, 5 conjuncts (constant-digest iff empty pad, indifferentiability dichotomy at cost 0, nonempty separation, constant-map absorption, Padding spongeHash nonconstancy), triviality/automation probe refine 5 parts then intros with rfl/trivial/decide/omega/aesop/simp_all/simp/tauto closes 0/5. Duplicate checks 2026-12-29: (1) credited ledger state/credited-keccak-slugs.txt (423 lines): necessity/padding-indiff/indiff-lower all 0, constant only constant-unit-32-channel-chi (RMFE, unrelated); (2) bricks ethpq.org/bricks.json (6958 bricks): empty pad 0, constant output sponge 0, sponge necessity 0, absorbAll 0, pad_ne_nil 0; near neighbours merged #4086 padding-collision necessity and closed #4268 two-squeeze zero block disclosed in prior_art; (3) GitHub repo:MuncleUscles/keccak-proving is:pr: sponge constant output empty padding 0, spongeIndiffBound zero cost 3 (budget/Bertoni-term/budget-merging, distinct), absorbAll constant 1 (unrelated arithmetization), exact slug 0. Canonical pp.all statement rendering 7876 bytes, under 32768. Reserve lane only: no PR opened, no claim made; claim lane must rescan cap/streak/open PRs before signing. pnp estimateBundleRisks (da044c0, policyVersion 7, noSelfDefs+ethlibLint): estimatedStatementBytes 3765, rawSpecBytes 731, sourceBytes 7039, bundleBytes 7343, estimatedEvidenceBytes 13608/65536, reachableDefinitions [], warnings []."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-empty-pad-indifferentiability-necessity-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-sponge-empty-pad-indifferentiability-necessity-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact empty-pad necessity frontier for sponge indifferentiability: constant-digest iff empty pad, zero-cost advantage dichotomy 1 <= 1/|Dg| + epsilon 0, nonempty separation by two permutation maps, constant-map absorption, and nonconstancy of spongeHash for every genuine Padding including keccakPadding."
+  },
+  "limitations": "The necessity is for the one-squeeze EthLib sponge with cost (f m).length and arbitrary padding function f; it classifies the empty-pad/known-output defect and the zero-cost endpoint of the bound, and does not reprove the padding-injectivity necessity (merged #4086), multi-squeeze zero-block behaviour, or any upper bound."
+}
