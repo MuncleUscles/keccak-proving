@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "The sponge padding's no-reabsorption hypothesis is antitone, lattice-closed, and reduces to one clause per message",
+  "claim": "For any sponge padding `P : Padding Msg Blk`, `P.LastBlockNotIn blocks := ∀ m β B, P.pad m = β ++ [B] → ¬ blocks B` is antitone in `blocks` (a smaller block set is cleared whenever a bigger one is), closed under the union and the intersection of two block predicates, and holds vacuously of the empty predicate. It is also equivalent to the one-clause-per-message statement `∀ m, ¬ blocks ((P.pad m).getLast (P.pad_ne_nil m))`, trading the universal over every append-decomposition `β ++ [B]` of `P.pad m` for the single canonical one every nonempty list has, via each list's own `dropLast`/`getLast` split.",
+  "novelty": "`LastBlockNotIn` is defined once, in `EthLib/Cryptography/Proofs/Sponge/Basic.lean`, and is a hypothesis in seven places across the duplex collision, disagreement, and indifferentiability proofs (`Sponge/Duplex/Collision.lean`, `Disagree.lean`, `Indifferentiability.lean`), making it load-bearing for the whole duplex-indifferentiability chain. It is discharged exactly once, for Keccak-256's own padding, at `Hash/Keccak/Overwrite.lean:62`, but nothing in the pinned library proves it is monotone in any direction, closed under any set operation on `blocks`, trivial on a degenerate predicate, or restatable without its universal over decompositions. This submission supplies exactly those composition laws and states and proves the getLast-image reformulation that removes the universal, all independent of any particular padding scheme. The 894-record research corpus has zero mentions of the identifier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Basic.lean",
+      "relationship": "Defines `Padding.LastBlockNotIn` (line 165) as the no-reabsorption condition on a block predicate; this submission's theorems are stated in this namespace and about this exact definition."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Overwrite.lean",
+      "relationship": "`keccakPadding_lastBlockNotIn` (line 62) is the library's sole existing instance of the hypothesis, proved directly from Keccak's own pad10*1 padding; it motivates why the hypothesis needs general structural laws, though this submission's theorems are stated for an arbitrary padding, not specifically for Keccak's."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Duplex/Collision.lean",
+      "relationship": "Takes `P.LastBlockNotIn blocks` as a hypothesis in four theorems (`not_blocks_of_unpad`, `SStruct.rootedFinal`, `capCollision_of_disagree`, and a further site), showing the predicate is load-bearing rather than incidental."
+    }
+  ],
+  "research_direction": "Formal verification of EthLib sponge/duplex hypotheses the library assumes but never develops.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Basic.lean",
+        "title": "EthLib sponge padding definitions",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pins the `Padding` structure, `pad_ne_nil`, and the `LastBlockNotIn` definition this submission's theorems are proved about.",
+        "priority_evidence": "Pinned library commit 212d502f4cdecf59985e427a7c31e5a623be5416 predates this submission."
+      }
+    ],
+    "discovery_basis": "Grepped the pinned EthLib library for Prop-valued predicates used as a proof hypothesis but with no lemma developing their structure, cross-checked each candidate's identifier against the 894-record keccak-proving research corpus by exact name. `LastBlockNotIn` had seven hypothesis sites, one discharge site, and zero corpus mentions; `rateLastBit`, the Keccak-specific predicate the discharge is phrased over, had one mention."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lastblocknotin-composition-laws.json",
+    "reproduce": "pnp check research/submissions/lastblocknotin-composition-laws.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "PowerVANO, with AI assistance, stated and proved the composition laws in Lean.",
+    "agent": {
+      "harness": "claude-code"
+    }
+  },
+  "limitations": "The composition laws and the getLast reformulation are purely propositional/combinatorial over any `Padding`; they say nothing new about any specific padding scheme, and no claim is made about Keccak-256's own instance of the hypothesis beyond noting that it motivates the need for these laws. No claim is made about the seven hypothesis sites themselves beyond that the hypothesis they share now has these laws available to them."
+}
