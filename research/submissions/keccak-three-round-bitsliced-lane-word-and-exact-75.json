@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three Keccak rounds: exact 75 bitsliced lane-word AND operations",
+  "claim": "Multi-round Keccak circuit cost with the priced resource changed to bitsliced lane-word AND operations: the 64-bit word ANDs of a bitsliced implementation, where one operation ANDs two whole lanes at once. A word segment for one EthLib round (theta-rho-pi-chi-iota) has G word-AND gates; each gate input is a 64-bit word whose every bit is an arbitrary affine form of the 1600 input state bits, which is stronger than the lane rotations and lane XORs a real bitsliced implementation allows, and each output bit is an affine form XOR the XOR of selected gate output bits, with selection allowed per output bit, again stronger than XORing a whole gate word into a lane. Exact frontier: every word segment computing one round, at any round index, has G at least 25, and 25 is attained, one gate per lane, namely the chi AND term of that lane after theta-rho-pi. For three consecutive checkpointed rounds the total is therefore at least 75 word-AND operations, and 75 is attained. The lower bound is a second-finite-difference argument: for each output coordinate, directions whose theta-rho-pi images are unit states at the two chi operand positions make the second difference of that output bit a Kronecker delta, while the second difference of a segment output bit is the selected XOR of gate second differences; this recovers every input state bit from the G gate words, so the map from states to gate-indexed 64-bit words is injective and 1600 is at most 64G. Theta injectivity is proved through its column-parity kernel, and rho and pi by explicit coordinate inverses. So bitslicing cannot share one word-AND across lanes or across rounds below one per lane per round, even with arbitrary affine preprocessing of gate inputs and per-bit masking of gate outputs.",
+  "novelty": "Crowding check 2026-12-30: PR title searches in keccak-proving for bitsliced keccak (0), bitslice chi (0), SIMD keccak AND (0), word-level keccak circuit (0), fan-out keccak circuit (0). The constraint object is the number of 64-bit lane-word AND operations in checkpointed round segments, exact 25 per round and 75 over three rounds, in a model stronger than bitslicing on both sides of each gate. This is not a bit-level AND gate count (1600 per round in the same segment shape), not a layer width, not a depth or fan-in bound, and not a formula input-read count: the priced unit is one word operation that computes 64 chi AND terms in parallel, and the content is that no sharing of such operations across the 25 lanes is possible even when gate inputs may be arbitrary affine bit forms and gate outputs may be masked per bit.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5046",
+      "relationship": "Checkpointed bit-level AND gate count exact 4800 over three rounds. Here the priced unit is a 64-bit lane-word AND operation, exact 25 per round and 75 total, with per-bit output masking allowed; the counting target is states into gate-indexed words, not bit gates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4893",
+      "relationship": "Merged and credited: three consecutive rounds have AND depth exactly three. Here depth is fixed by the checkpointed segment shape and the exact quantity is word-AND operations per round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5039",
+      "relationship": "Three-round layered circuit width exact 1600 wires per layer. Here wires are unpriced; the exact quantity is bitsliced word-AND operations, 25 per round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5071",
+      "relationship": "Open, parallel slot: exact input-bit reads for sharing-free formulas over three rounds. Here formulas and reads are unrestricted; the consumer is bitsliced word-parallel evaluation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5081",
+      "relationship": "Open, parallel slot: three-round chi output sumcheck exact three. Here there is no sumcheck or challenge; the exact quantity is word-AND operations in a bitsliced circuit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1857",
+      "relationship": "Closed: affine-support cost frontier of the chi layer, two wires per output bit. Here the object is three full rounds in checkpointed word segments and the priced unit is a lane-word AND operation."
+    }
+  ],
+  "research_direction": "Three-round Keccak bitsliced circuits: exact lane-word AND operations, 25 per round",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi, chi, iota and round function",
+        "relationship": "The root theorem anchors on EthLib KeccakBits round: a word segment computes round ir at every coordinate, the attaining gates are the chi AND terms of the 25 lanes after theta-rho-pi, and the lower bound uses second differences along directions mapped by theta-rho-pi to unit states at the chi operand positions.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "For each output coordinate, take input directions whose theta-rho-pi images are the unit states at the two chi operand positions of that coordinate; the second finite difference of the round output bit along those directions is the Kronecker delta at that coordinate, because the chi AND term contributes exactly the product of the two direction bits and every affine part contributes nothing. In a word segment the same second difference is the per-bit selected XOR of the gate second differences, so XORing over all coordinates weighted by an arbitrary state recovers that state from the G gate-indexed 64-bit words of second differences. Hence states inject into gate-indexed words, 2^1600 is at most 2^(64G), and G is at least 25. One gate per lane, the chi AND term after theta-rho-pi, attains 25 per round and 75 over three checkpointed rounds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-round-bitsliced-lane-word-and-exact-75.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact bitsliced lane-word AND price for Keccak rounds: a word-segment model with arbitrary affine gate-input bit forms and per-bit output selection, theta injectivity via its column-parity kernel, explicit rho and pi inverses, a second-finite-difference recovery of every input state from gate-indexed 64-bit words giving 25 word-AND operations per round, the one-gate-per-lane construction attaining it, and the three-round total of exactly 75."
+  },
+  "limitations": "Rounds are checkpointed: each segment starts from the full 1600-bit state and produces the full next state, so word-AND operations shared across a round boundary without a checkpoint are not priced here. Gate inputs may be arbitrary affine bit forms and gate outputs may be masked per output bit, both stronger than a real bitsliced implementation, so the lower bound applies a fortiori there, but XOR operations, rotations, register count and latency are unpriced. Exactly three consecutive rounds are totaled; no claim is made about deployed hardware, other word sizes, or security."
+}
