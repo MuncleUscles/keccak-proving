@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three Keccak rounds under a rate/capacity split: exact one-way communication 512 and 1088 bits",
+  "claim": "Exact one-way communication frontier for three consecutive Keccak rounds with the state split at the Keccak-256 sponge boundary. The rate part is lanes 0 to 16 (1088 bits), the capacity part is lanes 17 to 24 (512 bits), and the priced object is the complete 1600-bit output vector of three consecutive EthLib KeccakBits rounds starting at any round index. In the capacity-to-rate direction, a sender holding only the capacity part sends a k-bit message and a decoder holding the rate part and the message must output the complete three-round vector for every rate and capacity part: this is possible only if 512 <= k, and 512 bits suffice by sending the capacity part itself. In the rate-to-capacity direction, a sender holding only the rate part sends a k-bit message and a decoder holding the capacity part and the message must output the complete three-round vector for every rate and capacity part: this is possible only if 1088 <= k, and 1088 bits suffice by sending the rate part itself. The lower bounds are exact for every starting round index, with no compression in either direction: any one-way protocol that reconstructs the complete three-round output across the sponge boundary must transmit the sender's whole part. Consumer: distributed or two-party evaluation of a three-round Keccak segment whose state is sharded at the rate/capacity boundary, where the communication budget for reconstructing the full intermediate state is the priced resource.",
+  "novelty": "Crowding check 2026-12-29: PR title searches in keccak-proving for one-way communication, communication complexity, rate/capacity communication and three-round communication. The priced object here is the complete 1600-bit output vector of three consecutive rounds under the rate/capacity split, in both one-way directions, with exact frontiers 512 and 1088 bits. This is not a single output bit or a slice parity readout, where a few message bits can suffice; it is not a chi-layer or theta-layer partition communication count for one step; and it is not an AND-depth or AND-gate budget for the same three rounds. The proof establishes injectivity of the EthLib round itself, including theta, whose column-parity recurrence is resolved by an operator determinant 1 + S^3 + S^4 in the lane-rotation shift S, and then counts messages against the sender's part.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3520",
+      "relationship": "Merged: exact rate/capacity communication frontier for one Keccak round computing a single output bit, three message bits suffice and two cannot. Here the object is the complete 1600-bit output vector of three consecutive rounds, in both directions, with exact frontiers 512 and 1088 bits; no compression of the sender's part is possible."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4893",
+      "relationship": "Open: three consecutive Keccak rounds need AND-depth exactly three for the complete output vector. Here the same three-round complete vector is priced in a different resource, one-way communication across the rate/capacity split, with exact 512/1088-bit frontiers rather than a depth frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3015",
+      "relationship": "Closed, not merged: exact one-way communication frontier of Keccak chi slice parity under every input partition. Here the output is the complete three-round state vector under the sponge rate/capacity split, not a slice parity readout of one chi layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1984",
+      "relationship": "Closed, not merged: theta row-partition communication is exactly 638 bits. Here communication is priced for three full rounds across the rate/capacity boundary with the complete output vector, giving 512 and 1088 bits in the two directions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/747",
+      "relationship": "Closed, not merged: exact deterministic communication complexity 508 bits for a Keccak chi layer across a column partition. Here the partition is the sponge rate/capacity split and the function is three consecutive rounds with complete output, not one chi layer across columns."
+    }
+  ],
+  "research_direction": "Exact one-way communication for three Keccak rounds across the rate/capacity split, complete output vector",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi, chi, iota and round definitions",
+        "relationship": "The root theorem anchors on the pinned EthLib KeccakBits round: the priced function is round (ir+2) after round (ir+1) after round ir, applied to the state assembled from the 1088-bit rate part (lanes 0 to 16) and the 512-bit capacity part (lanes 17 to 24), and the decoder must reproduce the complete output state.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Each EthLib round is injective: iota, chi, pi and rho have explicit inverses, and theta is injective because its column parities satisfy c_{x+1}(z) = c_x(z+1) xor c_{x-1}(z+1); eliminating c_2, c_3, c_4 gives two equations in c_0 and c_1 whose determinant in the lane-rotation shift S is 1 + S^3 + S^4 = 1 + S^3(1 + S), and (1 + S)^64 = 0 on 64-bit lanes forces c_0 = c_1 = 0, hence every column parity and the whole theta difference vanish. Three rounds are therefore injective, so with the decoder's part fixed, distinct sender parts give distinct complete outputs and the message map is injective; counting 2^512 capacity parts and 2^1088 rate parts against 2^k messages gives the two lower bounds, and sending the sender's part attains them."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-round-rate-capacity-one-way-communication-exact.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact one-way communication frontier for three consecutive Keccak rounds across the rate/capacity split: round injectivity including theta via the shift-operator determinant, message counting in both directions, and matching encodings at 512 and 1088 bits."
+  },
+  "limitations": "The model is one-way communication with a fixed-length k-bit message and exact reconstruction of the complete 1600-bit three-round output vector for every rate and capacity part. Interactive protocols, variable-length or randomized messages, approximate reconstruction, and reconstruction of only part of the output (for example a digest readout or a single bit) are outside the frontier and can use far fewer bits. The split is the Keccak-256 rate/capacity boundary (lanes 0 to 16 against lanes 17 to 24); other partitions are not priced here. No claim is made about AND-gate count, AND-depth, or the security of any construction."
+}
