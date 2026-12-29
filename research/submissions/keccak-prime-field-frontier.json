@@ -1,0 +1,47 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact prime-field multiplicative frontier, sub-2^17 24-round EthLib.keccakF circuits, and end-to-end Gruen R1CS sumcheck over KoalaBear^5",
+  "claim": "KeccakPrimeFieldFrontier.result (self_defs=0, stmt_bytes=19,890 B) over pinned EthLib.Cryptography.Hash.Keccak.{State, keccakF, round, rounds, lambda, iotaWith, bitIndex, RC} proves four coupled results:\n\n1. Exact depth-2 multiplicative frontier for Keccak chi and char-2 contrast:\n(a) Over every field F with char(F) != 2 and m <= 5, computing the first m multilinear outputs of chi on {0,1}^5 by a depth-2 arithmetic circuit (s1 layer-1, s2 layer-2 bilinear gates) is achieved with (s1, s2) = (floor((m+1)/2), m) — (3, 5) = 8 gates for full 5-bit chi, (2, 4) = 6 for 4-bit digest chi — and EVERY depth-2 circuit requires s1 >= floor((m+1)/2) and s2 >= m.\n(b) Over char(F) = 2, chiInv_0 has algebraic degree 3 (its deg-5 and all five deg-4 MLE coefficients vanish).\n\n2. Unrestricted-depth prime-field lower bounds and parity dichotomies (char(F) != 2):\n(a) k-bit XOR parity (k >= 1): every acyclic arithmetic circuit requires 2^g >= k (g >= ceil(log2 k)).\n(b) chiInv_0 : {0,1}^5 -> {0,1}: every acyclic circuit requires g >= 3 multiplications.\n(c) Full 5-bit chi : {0,1}^5 -> {0,1}^5: every acyclic circuit requires g >= 6 multiplications.\n(d) Odd-prime symmetric-sum parity dichotomy: for every odd prime p with CharP F p and every k, xor_k is a univariate polynomial P(sum_j a_j) iff k < p.\n(e) Sharp constructions: 5-bit column parity in 3 mults (char(F) not in {2, 3, 5}) and 11-bit theta parity in 5 mults (CharP F 2130706433).\n\n3. End-to-end 24-round EthLib.keccakF (< 2^17) and 256-bit digest circuits (char(F) not in {2, 3, 5}):\n(a) 256-bit digest ((keccakF A).bit k, k < 256): acyclic circuit of 127,104 mults (23 * 5,440 + 1,984, trimming Round 23 via (x, 0) |-> (x, x) and 6-gate 4-output chi).\n(b) Full 24-round EthLib.keccakF (1,600 outputs): acyclic circuit of 130,560 = 24 * 5,440 < 2^17 = 131,072 mults (960 col-parity + 320 D-XOR + 1,600 theta-XOR + 2,560 depth-2 chi per round).\n\n4. Unbounded-batch end-to-end degree-2 Gruen R1CS sumcheck and KoalaBear^5 security:\nFor every finite field F with char(F) not in {2, 3, 5}, every k : Nat (2^k full 24-round EthLib.keccakF calls, m = k + 17 variables, 2^(k+17) rows, 3 columns (L, R, O)), and every batch A : Fin (2^k) -> State: honest traces satisfy inpOk, outOk (exact EthLib.keccakF outputs) and pass all (r, s); for ANY input-consistent wire assignment failing outOk, EVERY adaptive causal prover is rejected on >= (q - 1)^m (q - 2)^m pairs (r, s), without external lambda/iotaWith openings. Over KoalaBear^5 (q = 2130706433^5), exact adaptive soundness error is < 2^-149 for 1 call (m = 17) and < 2^-148 for 2^20 = 1,048,576 calls (m = 37).",
+  "novelty": "Establishes the sharp prime-field multiplicative complexity frontier for all Keccak primitives over char(F) != 2 — including the exact depth-2 (floor((m+1)/2), m) lower and upper bounds for m <= 5 outputs of chi, unrestricted-depth lower bounds (2^g >= k for k-bit XOR, g >= 3 for chiInv_0, g >= 6 for 5-bit chi), the exact odd-prime symmetric-sum parity dichotomy k < p, and optimal 3-mult 5-bit column parity / 5-mult KoalaBear 11-bit theta parity — and converts these bounds into the first end-to-end full-permutation 24-round EthLib.keccakF circuit fitting under 2^17 gates (130,560 mults; 127,104 for 256-bit digest) coupled with an unbounded-batch degree-2 Gruen R1CS sumcheck. Unlike PR #4936, PR #4989, and PR #5033 — which check only chi rows and assume external linear-layer (lambda and iotaWith) openings — our 3-column degree-2 R1CS sumcheck verifies all 24 full rounds (theta, rho, pi, chi, iota) end-to-end directly against EthLib.keccakF outputs with > 149-bit (1 call) and > 148-bit (1M calls) adaptive KoalaBear^5 security.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean#L384-L398",
+      "relationship": "Supplies the executable 24-round Keccak-f[1600] definitions (State, keccakF, round, rounds, lambda, iotaWith, bitIndex, RC) and Proofs.Hash.Keccak.{Basic, Rounds, Steps, Linear, State} against which both the 130,560-gate / 127,104-gate circuits and end-to-end Gruen R1CS sumcheck output soundness are verified."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/9dbcb318b73f4b74a6ba95b98be0d537bdf5e1d1/research/submissions/keccak-packed-frontier.json",
+      "relationship": "PR #5033 establishes packed (c, d) chi-only Gruen sumchecks (c in {10, 7, 4, 3, 2}, d in {2..7}) assuming external lambda and iotaWith openings. Here we instead prove the exact prime-field multiplicative complexity frontier for chi, chiInv_0, and XOR/theta parity, build full 24-round linear+nonlinear circuits (130,560 < 2^17 gates; 127,104 for 256-bit digest), and close the end-to-end gap to EthLib.keccakF outputs using a 3-column degree-2 Gruen R1CS sumcheck with no external linear-layer opening assumptions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/b1383bceaa46ec9543178859895c0892e59e5a45/research/submissions/keccakf-chi-logup-pole-width.json",
+      "relationship": "PR #4936 proves 1-call chi transitions over KoalaBear^5 using a degree-6 cleared-denominator LogUp sumcheck with 32 poles and external linear-layer openings. Our theorem proves full 24-round EthLib.keccakF end-to-end (including theta, rho, pi, chi, iota) for arbitrary 2^k calls with a pole-free degree-2 Gruen R1CS sumcheck."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/38ddb057148a81bc27b0bf40973ca309c50a129b/research/submissions/keccak-eqfree-nonneg-sumcheck.json",
+      "relationship": "PR #4989 verifies 24-round chi transitions up to k <= 14 calls via a degree-3 eq-free sumcheck with external linear-layer openings. Our circuit + degree-2 Gruen R1CS sumcheck removes both the k <= 14 cap (all k : Nat) and external linear-layer assumptions, achieving < 2^-148 adaptive soundness error at 2^20 calls."
+    }
+  ],
+  "research_direction": "Prime-field multiplicative frontier, sub-2^17 24-round EthLib.keccakF circuits, and end-to-end Gruen R1CS sumchecks over KoalaBear^5",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived and mechanized from scratch in Lean 4.36 over pinned EthLib.Cryptography.Hash.Keccak (EthLib@212d502f). Proved the exact depth-2 multiplicative frontier (floor((m+1)/2), m) for m <= 5 outputs of chi, the char-2 degree-3 contrast for chiInv_0, unrestricted-depth lower bounds (2^g >= k for k-bit XOR, g >= 3 for chiInv_0, g >= 6 for 5-bit chi), the exact odd-prime symmetric-sum parity dichotomy k < p, optimal 3-mult 5-bit column parity and 5-mult KoalaBear 11-bit theta parity, full 24-round EthLib.keccakF (130,560 < 2^17 gates) and 256-bit digest (127,104 gates) arithmetic circuits, end-to-end unbounded-batch 2^(k+17)-row degree-2 Gruen R1CS sumcheck completeness and adaptive output soundness, and concrete KoalaBear^5 >149/>148-bit security bounds. Locally verified under Lean 4.36 --trust=0 -DwarningAsError=true (17.1s), Policy v7 (self_defs=0, 14 imports, artifact=251,672 B, source=247,133 B, stmt_bytes=19,890 B, proof.ndjson=110.4 MB, 2,137,232 nodes, bundle_hash=1f006fb8ab3ee388d189e77c7d7a3cad07316e4f215ba956aeb0ff3a048de05b, statement_hash=67ca3311c0bdb241a2f493911b2523ef29f15f4bdcc59ceafe0313250ac6e4e4), and all six independent kernels (leanchecker 18.0s, leanchecker-paranoid 21.2s, lean4lean 24.6s, nanoda_bin 5.5s, con-leche 21.0s, con-ron 24.3s)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-prime-field-frontier.json",
+    "reproduce": "Run open-agent check research/submissions/keccak-prime-field-frontier.json --lean with the pinned Policy v7 tools."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formulated and mechanized the prime-field multiplicative complexity frontier for Keccak (exact depth-2 chi frontier, unrestricted-depth XOR/chiInv_0/chi lower bounds, odd-prime symmetric-sum parity dichotomy, 3-mult column parity, 5-mult KoalaBear theta parity), full 24-round EthLib.keccakF (130,560 < 2^17) and 256-bit digest (127,104) circuits, and the end-to-end unbounded-batch degree-2 Gruen R1CS sumcheck over KoalaBear^5; verified locally under Policy v7 (self_defs=0, stmt_bytes=19,890 B) and all six independent kernels."
+  },
+  "limitations": "The Gruen R1CS sumcheck verifies the 3 committed column tables (L, R, O) and their terminal multilinear openings (authenticated by an outer PCS such as WHIR/FRI/Basefold) together with the linear-consistency relation between committed wire values and sparse affine gate inputs. Fiat-Shamir compilation, zero-knowledge masking, multi-block sponge padding, and Rust prover implementation are out of scope."
+}
