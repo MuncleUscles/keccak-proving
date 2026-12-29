@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Absorb-squeeze session frontier for Keccak-256 sponge: capacity retention at every call, exact session-split resumption",
+  "claim": "Exact session laws for interleaved absorb-squeeze use of the Keccak-256 sponge, where one call xors a 1088-bit input block into the rate lanes 0..16, applies the EthLib Keccak-f[1600] permutation, and squeezes the complete 1088-bit rate vector, retaining the state between calls. First, absorb vectors are complete: xoring an absorb block xors exactly the complete rate vector by the block and retains the complete 512-bit capacity vector bit for bit. Second, retention holds at every call after any history: whatever absorb-squeeze calls ran before, the next call enters the permutation with exactly the capacity vector the session retained, and squeezes the complete rate vector of the permuted state, so caller-chosen absorb blocks never write the capacity at any point of the session. Third, session-split resumption is exact: splitting a session at any call boundary into two consecutive parts gives exactly the final state of running the second part from the state the first part retained, exactly the concatenated squeezed blocks, and exactly one squeezed block per call, so a consumer may checkpoint and resume at any call boundary with no change to state or output. The first squeezed bit of a call is the first rate bit of the full 24-round permutation of the absorbed state. Consumer: duplexing-style sponge interfaces that interleave absorb and squeeze calls and checkpoint session state.",
+  "novelty": "Crowding check 2026-12-29: PR title searches in keccak-proving for duplex retention keccak (0 hits), duplex session keccak (0), absorb squeeze interleaving (0), capacity retention sponge (0), duplex resumption keccak (0), absorb width capacity sponge (0), state retention sponge keccak (0), duplex interface keccak (0), session split sponge (0), capacity contamination absorb (0), extractor capacity sponge (0), reconstruction capacity rate sponge (0), resume sponge capacity (0), and the slug (0). The constraint object is the absorb-squeeze session itself: a sequence of interleaved calls with retained state. The laws are sequence-level, not single-step: capacity retention at the next call after an arbitrary call history, and exact resumption from a checkpoint at any call boundary with identical final state and concatenated output. This is not a gate-depth count, not a fork construction, not a readout width or chunk schedule within one phase, and not a classification of admissible single calls.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4283",
+      "relationship": "Merged: AND-depth exactly two for absorb-squeeze feedback retained capacity. Here there is no gate-depth count and no feedback cancellation; the object is the whole interleaved session, with capacity retention after arbitrary history and exact call-boundary resumption."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2264",
+      "relationship": "Merged: exact classification of the EthLib Keccak-256 duplex call set, admissible next calls after a history as subcubes indexed by kept suffixes. Here no call set is classified or counted; a concrete session of full-rate absorb-squeeze calls is run, and its retained capacity and split-resumption behaviour are classified exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1149",
+      "relationship": "Closed, not merged: single-absorb rate/capacity counting, absorb bijection, capacity invariance and squeeze fibers for one absorb step. Here the single-step vector law is only the base case; the new content is retention at every call of an interleaved session after arbitrary history and exact session-split resumption of state and output."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/905",
+      "relationship": "Closed, not merged: duplex absorb entropy-erasure fiber law for XOR versus overwriting absorb in one step. Here absorb is fixed XOR into the rate and no fiber is counted; the classification concerns the retained capacity and resumability of the multi-call session."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4068",
+      "relationship": "Merged: exact depth-one AND frontier of the capacity chi layer under known rate. Here capacity is the retained session state that absorb blocks never write, at every call and after any history; no chi layer gate count is involved."
+    }
+  ],
+  "research_direction": "Absorb-squeeze session frontier: capacity retention at every call, exact session-split resumption",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: state coordinates, round and permutation",
+        "relationship": "The root theorem anchors on EthLib KeccakBits State, xy, zcoord, chi and permutation: each session call squeezes the complete rate vector of the 24-round permutation of the absorbed state.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Lane-major offsets split the 1600 coordinates into the 1088 rate bits (lanes 0..16) and 512 capacity bits (lanes 17..24). An absorb block is injected on rate lanes only, so xoring it shifts the complete rate vector by exactly the block and leaves the complete capacity vector unchanged; applying that vector law at the state retained after any call history gives retention at every call, and induction on the first part of a split session gives identical final state, concatenated squeezed blocks and one block per call."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-absorb-squeeze-session-capacity-retention-exact.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, axioms propext/Classical.choice/Quot.sound, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact absorb-squeeze session frontier for Keccak-256: complete absorb rate/capacity vectors, capacity retention at every call after arbitrary history, and exact session-split resumption."
+  },
+  "limitations": "Each call absorbs one full 1088-bit rate block by XOR, applies the full EthLib Keccak-f[1600] permutation and squeezes the complete rate vector; partial-width absorb, padding and framing of a surrounding protocol are outside the statement. Exactness is in the retained capacity vector, the split-session state/output identity and the one-block-per-call count. No claim is made about gate counts in any circuit model, about other rate/capacity splits, or about the security of any construction."
+}
