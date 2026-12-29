@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three-round Keccak chi output sumcheck: exact three accepting challenges",
+  "claim": "Soundness-backed GKR sumcheck for the weighted chi output sum of three consecutive Keccak rounds, with the exact verifier challenge acceptance count. Fix a context c bundling integer gate weights w(m), a starting state A, round index ir, and row coordinates (y,z). The fifteen priced positions are the five chi output bits at row (y,z) in each of the pre-chi states B of rounds ir, ir+1, ir+2 (B = pi after rho after theta on the EthLib KeccakBits state, then the EthLib round function); the honest output value at gate m=5k+x is Y(m), the integer value of chi B x y z, so the priced claim is the weighted output sum S = sum over the fifteen gates of w(m)*Y(m), the chi layer output total a GKR prover must hand to the next layer. The arithmetisation pads the gate table to a four-variable Boolean cube and writes each output bit through its three operand tables: with Bb the centre bit, Lb the negated left neighbour and Rb the right neighbour, Y = Bb + Lb*Rb - 2*Bb*Lb*Rb over the integers, so the honest first-round polynomial g(t), the sum over the remaining three Boolean variables of the corresponding multilinear-extension expression, is cubic, not quadratic, and satisfies the verifier identity g(0)+g(1)=S. Soundness is exact per round: for any challenge space Fin q (Nat.card (Fin q)=q), any cubic prover polynomial p passing p(0)+p(1)=C with a false output-sum claim C different from S can agree with the honest g at at most three challenges, in the form that among any four accepting challenges in Fin q two must coincide. The bound three is attained whenever q>3: p(t)=g(t)+t(t-2)(t-3) passes with the false claim C=S+2 and accepts exactly at challenge values 0, 2 and 3. Consumer: the chi output-layer sum inside a GKR prover for three-round Keccak execution, where the priced object is the layer output total itself and the per-round soundness price is exactly 3/q in counting terms, one more than the AND-gate sum because the output XOR correction raises the round polynomial degree from two to three.",
+  "novelty": "Crowding check 2026-12-30: PR title searches in keccak-proving for chi output sumcheck in:title (1 hit, #3766 pairwise output products, a different priced object), cubic in:title (96 hits, none a chi output-sum sumcheck), output-sum in:title (7 hits, none sumcheck), exact-three sumcheck in:title (7 hits: AND-sum exact two, wiring-equality exact two, fused triple exact seven, batched claims, fused GKR exact eight, quadratic pinning, antipodal frontier). The constraint object is the weighted chi output sum itself across three consecutive layers, whose arithmetisation is forced cubic by the output XOR correction term -2*Bb*Lb*Rb, priced by the exact accepting-challenge count three out of q for a false output-sum claim, attained by an explicit cheating cubic. This changes the consumer layer from the credited AND-gate sum and the wiring-equality distance to the layer output total handed between GKR layers; it is not a batching, fusion, message-order, or sequential-transcript variant, and the degree rise from two to three is a property of the chi output function, not a contributor-selected parameter.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5012",
+      "relationship": "Merged and credited: three-round chi weighted AND sumcheck, exact two accepting challenges for a false AND-sum claim, quadratic round polynomial. Here the priced claim is the weighted chi output sum, whose XOR correction term makes the honest round polynomial cubic and the exact acceptance count three."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5070",
+      "relationship": "Merged and credited: three-round chi wiring-equality sumcheck, exact two accepting challenges for a false squared-distance claim. Here there is no witness table or distance; the claim is the true output total of the three chi layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5045",
+      "relationship": "Merged and credited: fused three-layer chi AND-triple sumcheck, exact seven accepting challenges. Here the three layers enter through their output bits in a single output-sum claim, not a fused AND triple."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5058",
+      "relationship": "Merged and credited: challenge-first chi AND sumcheck affine line, message-order consumer. Here the order is the standard one and the priced object and degree both differ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3766",
+      "relationship": "Pairwise chi output products sumcheck dichotomy. Here the priced object is the weighted sum of the output bits themselves across three layers, with the exact cubic acceptance count three."
+    }
+  ],
+  "research_direction": "Three-round Keccak chi output sumcheck, exact three accepting challenges",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: chi step, theta/rho/pi steps, round function and state coordinates",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi and round: Y(m) is the integer value of the chi output bit at row (y,z) in the pre-chi states of three consecutive EthLib rounds, and the operand tables are the centre, negated-left and right bits of the same EthLib chi step.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Write the chi output bit over the integers as Bb + Lb*Rb - 2*Bb*Lb*Rb, where Bb is the centre bit, Lb the negated left neighbour and Rb the right neighbour of the EthLib chi step. The correction term is a product of three operand tables, so after padding fifteen gates from three consecutive rounds to a sixteen-slot Boolean cube and extending the weighted centre table, weighted left table, left table and right table multilinearly, the honest first sumcheck round polynomial is cubic and its values at 0 and 1 sum to the weighted output total. A false output-sum claim forces any cubic prover polynomial passing the verifier check to differ from the honest polynomial by a nonzero cubic, with at most three accepting challenges in Fin q; g(t)+t(t-2)(t-3) attains three, accepting exactly at 0, 2 and 3 with false claim S+2."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-round-chi-output-sumcheck-exact-three.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions and stub mirrors of Nat.card_eq_fintype_card and Fintype.card_fin: lean --trust=0 exit 0 in about 4s, stdout and stderr empty, no sorry/native_decide and no import lines in source; fallen probe 0/18 basic-tactic successes on the three root parts; pp.all root statement about 5.6KB."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of exact chi output-sum sumcheck soundness for three consecutive Keccak rounds: cubic honest round polynomial from the output XOR correction term, verifier identity forcing the weighted output total, at most three accepting challenges in Fin q for any false claim, and tightness by an explicit cheating cubic."
+  },
+  "limitations": "The arithmetisation is the integer lift: weights and polynomial coefficients are integers and challenges are the integers 0..q-1, so no finite-field wraparound or extension-field integration is claimed. The exact count three is per sumcheck round for a false incoming claim; no adaptive multi-round acceptance count over challenge tuples is stated. The gate table is one row (y,z) in each of three consecutive chi layers, fifteen positions padded to sixteen, not all 1600 positions of a layer. No claim is made about proof size, prover time, or the security of any deployed construction."
+}
