@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak sponge ratchet forward-secrecy frontier: full state reversible, capacity erasure exactly 2^512-to-one",
+  "claim": "Exact forward-secrecy frontier for sponge ratchets over the pinned EthLib SpongeState/absorb model (digest part D, rate-rest E, capacity C, permutation pi, fixed known block B), advancing the Keccak sponge state-compromise boundary. The full-state ratchet step s -> pi(absorb s B) is a permutation, so at every distance t every reached state has exactly one predecessor: state compromise recovers the whole past. Erasing the capacity before absorbing makes one step exactly |C|-to-one on its image and zero off it; after t>=1 erasing steps the predecessor count is exactly k*|C| with k=0 iff off-image; the erasing step is injective iff the erased capacity is trivial. For Keccak-256 (SpongeState256, capacity 512 bits) the one-step ambiguity is exactly 2^512 while the full-state ratchet ambiguity is 1 at every distance.",
+  "novelty": "New mechanism: state-compromise reversibility of a permutation ratchet versus exact predecessor ambiguity created by erasing capacity before absorb. Deleting the closest credited results (duplex absorb entropy-erasure fibers, absorb bijection/capacity-invariance counting, absorb-squeeze feedback circuit depth) leaves the iterated state-evolution predecessor-count question under compromise untouched; the obstacle is pi o absorb reversibility, removable only by erasure, with exact image/off-image and multi-step dichotomies.",
+  "prior_art": [
+    {
+      "reference": "PR #905 exact duplex absorb entropy-erasure frontier: fiber law, XOR fiber one, overwriting fiber 2^1088 (closed, not merged)",
+      "relationship": "Counts fibers of duplex absorb/overwrite steps. Here the steps are ratchet state evolutions under compromise: full-state iterate predecessor count exactly 1 at every distance, capacity/digest erasure predecessor dichotomy, multi-step multiple-of-|C| law and injectivity iff erased part trivial are not specialisations of duplex overwrite fibers."
+    },
+    {
+      "reference": "PR #1149 Keccak sponge rate/capacity exact counting: absorb bijection, capacity invariance, squeeze fibers (closed, not merged)",
+      "relationship": "Single absorb bijection and squeeze fiber counting. This bundle composes absorb with a permutation as a ratchet, iterates it, and classifies past-state recovery from a compromised state with and without erasure; the forward-secrecy conclusion and erasure injectivity iff are new."
+    },
+    {
+      "reference": "PR #4283 AND-depth exactly two for Keccak-256 absorb-squeeze feedback retained capacity (merged 2026-12-25)",
+      "relationship": "Circuit depth of absorb-squeeze feedback. No circuit claim here; the boundary is information-theoretic predecessor ambiguity under state compromise."
+    },
+    {
+      "reference": "Pinned EthLib SpongeState/absorb/SpongeState.out/SpongeState256 via EthLib.Cryptography.Proofs.Hash.Keccak.Sponge (keccak pin da044c0)",
+      "relationship": "Upstream anchor only: it defines the sponge state, absorb and Keccak-256 split. It contains no ratchet, compromise or forward-secrecy statement."
+    }
+  ],
+  "research_direction": "Forward secrecy and state-compromise boundaries for Keccak sponge ratchets",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; SpongeState, absorb, SpongeState.out and SpongeState256 are present at keccak pin da044c0.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the sponge model anchored in the statement.",
+        "title": "EthLib Cryptography Proofs Hash Keccak Sponge (pinned stack)"
+      },
+      {
+        "authors": [
+          "Bertoni",
+          "Daemen",
+          "Peeters",
+          "Van Assche"
+        ],
+        "priority_evidence": "Public sponge specification predates this contribution.",
+        "reference": "https://keccak.team/files/SpongeIndifferentiability.pdf",
+        "relationship": "Source of the sponge construction whose absorb step and capacity are the ratchet mechanism.",
+        "title": "Sponge functions (Bertoni, Daemen, Peeters, Van Assche)"
+      }
+    ],
+    "discovery_basis": "Built 2026-12-30 CST. Assembled verifier form (import Init + bundle imports + namespace wrapper + source) verified with lean --trust=0, axioms only propext/Classical.choice/Quot.sound. Source zero import lines, namespace Contribution with explicit end, 6 conjuncts, statement no self-defs/match/if-let. pnp estimateBundleRisks (da044c0): estimatedStatementBytes 7680, estimatedEvidenceBytes 18321/65536, sourceBytes 7752, bundleBytes 8141, no warnings. Triviality/automation probe: fixed tactics close 0 parts. Duplicate checks: credited ledger ratchet/forward-secrecy/compromise 0; bricks index 2026-12-29T15:55Z (1041 keccak) forward-secrecy/compromise 0, ratchet only #4283 AND-depth disclosed; GitHub forward secrecy/post-compromise/capacity-erasing 0, near neighbours disclosed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-sponge-ratchet-forward-secrecy-erasure-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-sponge-ratchet-forward-secrecy-erasure-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact forward-secrecy frontier for sponge ratchets anchored to pinned SpongeState/absorb/SpongeState256: full-state ratchet predecessor count exactly 1 at every distance, capacity-erasure exactly |C|-to-one on image and 0 off it, multi-step count k*|C| with k=0 iff off-image, injectivity iff erased capacity trivial, Keccak-256 ambiguity exactly 2^512."
+  },
+  "limitations": "Abstract sponge model over a permutation pi and a fixed known ratchet block B; the erasing steps are design variants formalised over pinned absorb, not an EthLib entry point, and no claim is made that EthLib ships a ratchet. Predecessor counts are information-theoretic state ambiguity, not computational hardness: recovering a past state in the full-state ratchet is exact by inverting pi and absorb, while erasure ambiguity counts candidates without bounding the cost of testing them. Session keys are identified with state parts; no protocol, nonce, AEAD or post-compromise healing claim is formalised."
+}
