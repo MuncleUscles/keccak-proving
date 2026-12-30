@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact affine-permutation frontier of the EthLib pad10*1 Keccak-256 sponge: identity digest is block-lane XOR, shift adds C iff block count odd",
+  "claim": "For the pinned EthLib@212d502f declarations Internal.spongeAbsorb, Internal.stateBeforeLastPermutation, Internal.absorbBlocks, Internal.absorbBlock, Internal.blockLane, Internal.xorBlockByte, Internal.laneAt, Internal.squeeze256, keccak256With, blockCount and RATE_256 = 136, and for every message msg and state C, replacing Keccak-f[1600] by an affine map collapses the pad10*1 sponge to an exact closed form: (1) with the identity permutation, every lane i of the final sponge state is exactly the XOR over all blockCount RATE_256 msg.size padded blocks of blockLane RATE_256 (Internal.laneAt msg) (RATE_256*j) i, plus the first pad10*1 byte 0x01 at byte msg.size % RATE_256 and the closing byte 0x80 at lane 16 bit 56, so the digest lanes are a GF(2)-linear function of the padded block lanes; (2) with a constant permutation returning C, keccak256With is exactly Internal.squeeze256 C for every message; (3) with the XOR-shift permutation S ^^^ C, every final-state lane is the identity closed form plus C.get i exactly when blockCount RATE_256 msg.size is odd, and plus 0 when it is even. The parity threshold is sharp: the shift survives iff the padded message has an odd number of blocks.",
+  "novelty": "First exact closed-form frontier for the pinned EthLib Keccak-256 sponge under affine permutation replacements: identity gives the full block-lane XOR formula with both pad10*1 bytes placed exactly, constant gives a message-independent digest, and XOR-shift gives the identity formula with a sharp blockCount-parity threshold. This isolates exactly what the nonlinear Keccak-f permutation contributes to the sponge: without it the digest is GF(2)-linear in the padded blocks and an affine shift is visible precisely on odd block counts.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited ethlib-keccak-absorbblocks-split-exact-frontier: absorbBlocks split, read fiber and permutation count",
+      "relationship": "That splits the whole-block absorb loop for an arbitrary permutation step and counts calls. Here the permutation itself is replaced by affine maps and the final state is given in closed form lane by lane, including both pad bytes and the shift parity law, which the split frontier does not state."
+    },
+    {
+      "reference": "keccak-proving credited keccak256-absorb-read-dependency-exact-frontier: absorbBlocks at rate 136 depends exactly on 17 lane offsets per block",
+      "relationship": "Read dependency only: which reader offsets can matter. This result computes the exact final-state value under identity, constant and XOR-shift permutations for every message, not only the dependency set."
+    },
+    {
+      "reference": "keccak-proving credited ethlib-keccak-padding-fiber-support-exact-frontier: pad10*1 fiber, support and pad size",
+      "relationship": "That characterizes the padding bytes alone. Here the padding is absorbed through the full sponge and appears as exact lane terms in the final-state closed form, together with the block-lane XOR and shift parity."
+    },
+    {
+      "reference": "keccak-proving credited keccak-lastblock-multilane-xor-edit-folding (PR4369): last-block XOR-edit difference under the real permutation",
+      "relationship": "That is a two-message difference law for the last block with an arbitrary permutation step. This is an absolute closed form for every message when the permutation is affine, with no reader agreement hypothesis and no difference mechanism; the constant and parity conjuncts have no analogue there."
+    },
+    {
+      "reference": "keccak-proving PR2633 degenerate-permutation sponge frontier (identity and constant), closed proof/bundle-invalid, never merit-judged",
+      "relationship": "Nearest prior attempt: identity block-lane XOR plus constant squeeze, but it stopped at proof/bundle verification with no merit judgment and no XOR-shift parity conjunct. This candidate adds the sharp blockCount-parity shift law and is gate-verified locally (assembled and bundle-extracted compile, axioms propext/Quot.sound)."
+    },
+    {
+      "reference": "keccak-proving credited query-budget frontier (PR4439): one permutation query per padded block is tight",
+      "relationship": "That counts permutation calls. This computes what those calls produce when the permutation is affine, showing the digest collapses to a linear block-lane XOR regardless of the call count, with shift visibility decided by block-count parity."
+    }
+  ],
+  "research_direction": "Pad10*1 Keccak-256 sponge: exact closed form under affine permutation replacements",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak module at pinned commit 212d502f",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream source defining Internal.stateBeforeLastPermutation, Internal.absorbBlocks, Internal.absorbBlock, Internal.blockLane, Internal.xorBlockByte, keccak256With, Internal.squeeze256, Internal.laneAt and RATE_256; State.get and the state XOR come from EthLib/Cryptography/Hash/Keccak/State.lean at the same pin, which public-imports the Keccak module.",
+        "priority_evidence": "Pinned at commit 212d502f4cdecf59985e427a7c31e5a623be5416 in the keccak-proving Policy v7 library list; declarations read verbatim from the pinned modules via the GitHub contents API on 2026-12-30."
+      }
+    ],
+    "discovery_basis": "Dup sweep 2026-12-30: research-branch ledger 1119 credited submission slugs (stateBeforeLastPermutation, last-block-state zero hits; nearest credited absorbBlocks-split, absorb-read-dependency, padding-fiber distinguished in prior_art); GitHub PR search stateBeforeLastPermutation 11 hits, nearest PR1523 checkpoint bundle and PR4141 single-edit transport both closed unmerged and distinguished; open PR titles scanned (216 open) with no last-block state difference frontier. Root statement references pinned EthLib Internal.stateBeforeLastPermutation and keccak256With verbatim checked at 212d502f."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-affine-permutation-sponge-exact-frontier.json",
+    "reproduce": "Compile the bundle source with Lean 4.36.0 --trust=0 against pinned EthLib@212d502f (import EthLib.Cryptography.Hash.Keccak.State); theorem Contribution.result, axioms propext and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF89E30D5A51254d3074a76079Ebf89E951527696",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the affine-permutation sponge target inside the keccak-proving objective after dup sweeps against the credited ledger and GitHub PR search with tracker verdicts checked; proved the identity, constant and XOR-shift closed forms over the pinned EthLib sponge declarations."
+  },
+  "limitations": "The permutation replacements are the identity, constant and XOR-shift maps in the identity monad; the real Keccak-f[1600] permutation, the counting-monad query budget and the tight sponge indifferentiability bound are not reproved. The identity closed form is stated lane by lane for the final sponge state, from which the digest lanes 0 to 3 follow by squeeze256."
+}
