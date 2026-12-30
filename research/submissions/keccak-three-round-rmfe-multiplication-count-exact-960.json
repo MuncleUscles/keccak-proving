@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three Keccak rounds need exactly 960 width-five RMFE multiplications for all chi AND terms",
+  "claim": "Multi-round circuit cost in the binary-polynomial RMFE multiplication model. The 960 chi rows of three consecutive Keccak rounds (320 rows per round, indexed by lane row and bit position) are blocks; for a block operand a (the negated shifted chi-input row, a_i = not row_{i+1}) the second operand is its shifted complement sh(a)_i = not a_{i+1} and the target is the chi AND term wt(a)_i = a_i AND (not a_{i+1}). A schedule of T multiplication uses at width W gives each use a GF(2)-linear encoder over all 960 blocks (each of the W coefficients an arbitrary linear form in all 4800 channels), one ordinary carryless product of the two encodings, an arbitrary decoder, and a covered set of blocks; a use must decode wt on every covered block for every operand assignment, and the covered sets must cover all 960 blocks. Exact frontier: width at least five is necessary at any reuse count T, and at width five at least 960 uses are necessary; width five with exactly 960 uses is attainable, one identity-encoded row per use with an explicit quadratic decoder. The key step is simultaneous: one use covering two distinct chi rows forces width at least ten, for any linear encoder and any decoder, by a kernel collision on the two-row restriction (a nonzero kernel pair either has a nonconstant row, giving the same zero product as the zero assignment with a different target, or is constant on both rows, so complementing the all-ones rows leaves both encodings unchanged while the target changes). Hence a width-five multiplication unit cannot be shared across rows or rounds: serializing the three rounds through one width-five RMFE unit costs exactly 960 multiplications, and no narrower unit works at any count. The root theorem also anchors the schedule to the pinned EthLib round function: for every state and round index r, every chi output bit of rounds r, r+1 and r+2 is the chi-input lane bit XOR the decoded packed product for that row block.",
+  "novelty": "Crowding check 2026-12-30: PR title searches in keccak-proving for three-round RMFE, width-five multiplications, 960 multiplications, two rows width ten, RMFE multiplication count and product uses returned no matching result. The constraint object is the exact multiplication count of a serialized width-five binary-polynomial RMFE unit over the complete chi AND vector of three rounds, with arbitrary covered sets per use. This is not the single-row chi-correlated width five itself (one row, no schedule, no cover counting), not AND-depth of three rounds, not a checkpointed AND gate count (no intermediate state is materialized and no gate circuit is priced; each use is one packed product), not an area-time frontier for quadratic gates (the unit here is a width-W packed product with a linear encoder over all blocks, and the width floor five at any count plus the two-row width-ten obstruction are the content), and not a Hadamard or upper-triangular algebra capacity (the algebra is ordinary carryless binary-polynomial multiplication and the operands are chi-correlated row pairs across three rounds).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5096",
+      "relationship": "Merged and credited: chi-correlated RMFE width five exact for one chi row. Here that row packing is the attainability unit inside a 960-block three-round schedule; the new content is the cover-counting lower bound, the two-row simultaneous width-ten obstruction, and the width floor at any reuse count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4893",
+      "relationship": "Three consecutive rounds need AND-depth exactly three for the complete output vector. Here depth is unpriced and the priced resource is the number of width-five packed multiplications in a serialized schedule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5046",
+      "relationship": "Closed: three rounds in checkpointed segments with AND gate count exactly 4800. Here there are no checkpoints or AND gates; one use is one carryless product of linear encodings and the exact count at width five is 960."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1741",
+      "relationship": "Closed: area-time frontier for time-multiplexed quadratic gates emitting chi outputs. Here the multiplexed unit is a binary-polynomial RMFE multiplication whose encoder may mix all 960 blocks, and sharing one width-five use across two rows is impossible by the width-ten obstruction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1541",
+      "relationship": "Closed: lane-transpose Hadamard RMFE capacity 960 for one state multiplication. Here the algebra is ordinary carryless multiplication, the operands are chi-correlated, and 960 is a multiplication count at fixed width five over three rounds, not a channel capacity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2665",
+      "relationship": "Open: upper-triangular UT5 algebra RMFE capacity nine. Here the algebra is binary-polynomial, the decoder is arbitrary, and two chi-correlated rows in one use force width at least ten."
+    }
+  ],
+  "research_direction": "Three-round RMFE multiplication count: exactly 960 at width five",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi, chi, iota and round function",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi and round: the 960 blocks are the chi rows of rounds r, r+1, r+2 applied to an arbitrary state, and each chi output bit is the chi-input lane bit XOR the decoder output on the packed product for that block.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Restricting a schedule use to operand assignments supported on two covered rows gives a two-row packing whose encoder is a linear map on ten channels. Below width ten it has a nonzero kernel pair; a nonconstant kernel row collides with the zero assignment at product zero, and a constant kernel pair lets complementation of the all-ones rows preserve both encodings while changing the target. So one width-five use covers at most one of the 960 rows, and covering all rows of three rounds needs 960 uses; one row per use attains it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-three-round-rmfe-multiplication-count-exact-960.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact three-round RMFE multiplication count: two-row simultaneous width-ten obstruction by kernel collision, cover counting to 960 uses at width five, width floor five at any count, identity schedule attaining 960, and anchoring of all 960 blocks to the chi rows of three consecutive EthLib rounds."
+  },
+  "limitations": "Only the chi AND terms of three consecutive rounds are priced, in the serialized packed-product model where each use has one linear encoder over all blocks, one carryless product and an arbitrary decoder, and must be correct on its covered blocks for every operand assignment. Wider units, parallel units, AND-gate circuits and other algebras are outside the model; the width-ten two-row obstruction is stated for two distinct covered rows in a single use."
+}
