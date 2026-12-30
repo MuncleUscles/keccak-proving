@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Multi-layer GKR claim consistency: exactly two bad challenges at a false chi layer",
+  "claim": "Soundness-backed GKR layer reduction for Keccak chi layers, with the verifier acceptance condition as the consumer. A reduction has L layers (any L). At each layer the prover sends affine operand claims U_i(r) = u0_i + u1_i r and V_i(r) = v0_i + v1_i r (the two multilinear-extension operand restrictions of the chi AND gate, evaluated on the verifier line) and a layer claim C_i; the verifier samples one challenge r_i per layer and accepts the layer exactly when U_i(r_i) V_i(r_i) = C_i, and accepts the reduction exactly when every layer accepts. A layer is false when its difference polynomial D_i(r) = U_i(r) V_i(r) - C_i is not identically zero, i.e. at least one of its three coefficients (u1_i v1_i, u0_i v1_i + u1_i v0_i, u0_i v0_i - C_i) is nonzero. Exact frontier: a false layer has at most two bad challenges, in the strong multi-layer form that among any three challenge tuples whose entries at a false layer are pairwise distinct, at least one tuple is rejected by the verifier, no matter what the other layers and coordinates do. And two is best possible at every layer count and every layer position: for any prescribed distinct challenges u and v there are operand claims, false at the chosen layer and honest (zero) at every other layer, that the verifier accepts on the tuple with u at that layer and on the tuple with v at that layer, and rejects on every tuple whose entry at that layer is a third value w. So the per-layer soundness error of the multi-layer reduction is exactly two bad challenges out of the challenge space, attained, and no layer can hide a false claim behind the other layers. The root theorem also anchors the layer equation to the pinned EthLib chi: the chi output bit is the lane bit plus the AND term (1 - a_{x+1}) a_{x+2} minus twice their product,.",
+  "novelty": "Crowding check 2026-12-30: PR title searches in keccak-proving for GKR soundness (24-round union bounds, KoalaBear^5 schedules, adaptive soundness, Fiat-Shamir grinding), GKR verifier (accepting-pair counts for the add/mul equation, verifier slot openings, claim-chain check counts), claim consistency (no results), multilayer GKR (no results), multi-layer GKR (one merged pad10*1 soundness result), false layer GKR (no results), operand claims GKR (no results), two bad challenges (one closed quadratic sumcheck result in odd characteristic) and bad challenges per layer (the merged claim-merge line frontier, eleven per layer). The constraint object here is different: exact claim consistency of the multi-layer reduction itself, for arbitrary layer count L and arbitrary false-layer position, where the verifier acceptance predicate over challenge tuples is the consumer and the frontier is two bad challenges at a false layer, attained for every prescribed pair. This is not a sumcheck round count, not an accepting-pair count for a single verifier equation, not a claim-merge line degree, not a fused-layer accepting-challenge total, and not a field-size or repetition threshold: no field is fixed, the operand claims and layer claims are arbitrary integers, and sharpness is an explicit cheating prover at any chosen layer with all other layers honest.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4474",
+      "relationship": "Merged: GKR claim-merge line frontier, eleven bad challenges per layer over 24 layers. Here there is no claim-merge line; the object is the layer claim equation itself over an arbitrary number of layers, with exact frontier two bad challenges at a false layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2415",
+      "relationship": "Closed: quadratic chi sumcheck in odd characteristic, two bad challenges iff an involution-free pair. Here the consumer is the multi-layer GKR verifier acceptance over challenge tuples, for any layer count and false-layer position, with an explicit attaining prover."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5045",
+      "relationship": "Merged: fused three-layer chi AND-triple sumcheck, exact seven accepting challenges. Here layers are not fused; each layer keeps its own challenge and claim, and the exact per-layer frontier is two, sharp at every position."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5112",
+      "relationship": "Closed: exact accepting-pair counts for one GKR add/mul verifier equation. Here no pairs are counted; the result is claim consistency across a multi-layer reduction, that a false layer admits at most two accepting challenges and two is attained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/658",
+      "relationship": "Merged: sumcheck/GKR round soundness core, exact polynomial root and bad-challenge bound for one round. Here the bound is lifted to the multi-layer verifier acceptance predicate with arbitrary L, a false layer anywhere in the stack, and sharpness by an explicit cheating prover with honest remaining layers."
+    }
+  ],
+  "research_direction": "Multi-layer GKR claim consistency: exactly two bad challenges at a false chi layer",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi, chi, iota and round function",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi: the chi output bit equals the lane bit plus the AND term (1 - a_{x+1}) a_{x+2} minus twice their product, matching the pinned chi definition.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "At a false layer the difference D_i(r) = U_i(r) V_i(r) - C_i is a nonzero quadratic in the challenge, so it vanishes at at most two challenges: three distinct roots would force all three coefficients to vanish, by subtracting pairs of root equations to get a (x + y) + b = 0 for two pairs and cancelling. Hence among any three challenge tuples distinct at a false layer one is rejected. The bound is attained by U(r) = r - u, V(r) = r - v, C = 0 at the chosen layer and zero claims elsewhere: the verifier accepts exactly the tuples whose entry at that layer is u or v. So two bad challenges per false layer is the exact multi-layer frontier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-multilayer-claim-consistency-two-bad-challenges.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of exact multi-layer GKR claim consistency: a false chi layer admits at most two accepting challenges among any three tuples distinct at that layer, for arbitrary layer count and position, with sharpness by an explicit cheating prover attaining any prescribed pair of bad challenges while every other layer is honest, and the anchor identifying the layer equation with the pinned EthLib chi AND term."
+  },
+  "limitations": "The layer model is the mul-gate (chi AND) layer equation U_i(r_i) V_i(r_i) = C_i with affine operand claims over the integers; add-gate wiring, sumcheck rounds inside a layer, claim merging between layers, Fiat-Shamir grinding and any fixed field or challenge-space size are not covered. Soundness is stated as at most two bad challenges at a false layer, not as a probability, so converting to bits needs a challenge-space size. Exactly the chi AND layer equation is anchored, not a full round."
+}
