@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak absorbBlock capacity iff: lane untouched at every state iff rate below lane end (formal)",
+  "claim": "Contribution.result over pinned EthLib Keccak Internal.absorbBlock/blockLane and State.get: lane i is untouched by absorbing a block at every state, reader and offset iff rate < 8*i+8, i.e. iff the lane does not lie wholly inside the rate. At rate 136 the untouched lanes are exactly 17..24 (capacity), at rate 72 exactly 9..24; a lane inside the rate is genuinely absorbed, since the zero state with a constant-one reader moves it.",
+  "novelty": "Live dedup 2026-12-27 and rechecked 2026-12-29 keccak-proving: nearest closed #510 (absorbBlock fiber, min(25,rate/8) lanes read), #3821 (single-block identity/fiber/rate-collision), #929 (xorBlockByte byte iff), #4863 (joint 256/512 budget/lane dichotomy). Formula delta: none states the universal iff over all rates and lanes, untouched for all states/readers/offsets iff rate < 8i+8, with the constant-one reader witness for the inside direction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/510",
+      "relationship": "Closed absorbBlock fiber census: exactly min(25,rate/8) lanes read; no all-rate untouched-lane iff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3821",
+      "relationship": "Closed single-block identity/fiber/rate-collision frontier; no universal capacity-lane iff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/929",
+      "relationship": "Closed xorBlockByte byte-absorbed iff; byte gate, not absorbBlock lane capacity iff."
+    }
+  ],
+  "research_direction": "Exact capacity-lane frontier of pinned EthLib Keccak block absorption",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202 SHA-3 Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative sponge Algorithm 8 absorption S xor (P_i || 0^c) and rate/capacity split, formalized for pinned absorbBlock.",
+        "priority_evidence": "FIPS 202 published 2015; pinned EthLib Keccak.lean cites Algorithm 8 step 6."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak at pinned commit 212d502f",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Pinned subject declarations Internal.absorbBlock, Internal.blockLane and State.get imported by the bundle; no theorem text reused.",
+        "priority_evidence": "keccak-proving policy pins EthLib@212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Offline keccak reserve scout 2026-12-27, rechecked 2026-12-29: classic chi/theta/lambda and permutation-count faces occupied; absorbBlock capacity-lane untouched iff over all rates/lanes had no exact occupant, proved from the lane equation get_absorbBlock with a constant-one reader witness inside the rate. Provenance corrected 2026-12-29 (previously miscopied rounds/keccakP text); statement unchanged."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-absorbblock-capacity-iff-frontier.json",
+    "reproduce": "Bundle v2, theorem Contribution.result, imports EthLib.Cryptography.Hash.Keccak + Keccak.State + Mathlib fin_cases; Lean 4.36.0 --trust=0 -DwarningAsError=true PASS, axioms propext/Classical.choice/Quot.sound, triviality 0/1."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD026558CEE0e60137D5873868df8f0bdA1D3F2b4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "PR author account: ridhitaakhtee-collab. Own work: Lean formalization of the exact absorbBlock capacity-lane iff over pinned EthLib Keccak absorbBlock/blockLane and State.get. Neighbouring records cited, not imported. Assisted by an AI agent under the account owner's direction."
+  },
+  "limitations": "One-block absorption lane frontier only: no permutation, sponge composition, digest or security claim. Untouched is quantified over all states/readers/offsets; a specific reader may of course read zero inside the rate."
+}
