@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi garbled selective-failure exact frontier: one corrupted AND row leaks both input bits, adjacent gates must agree",
+  "claim": "Exact selective-failure frontier for garbling one Keccak chi row (fixed y,z), anchored to pinned EthLib chi/bitIndex/State.bit via bit_chi: a x is the chi input bit at row position x, v x the chi output bit, and t x u w = (!(u^^a(x+1)))&&(!(w^^a(x+2))) is the authenticity tag of the garbled AND gate at position x (the gate computing (!a(x+1))&&a(x+2)) on evaluator input bits u,w. A malicious garbler corrupts exactly the target row (u0,w0) of gate p, flipping its tag: s = t p alpha beta ^^ ((!(alpha^^u0))&&(!(beta^^w0))) with alpha=a(p+1), beta=a(p+2) is the tag the evaluator checks, f u w = !((!(u^^u0))&&(!(w^^w0))) is the non-abort indicator for a candidate input pair, and g is the same indicator for the adjacent gate p+1. Jointly: (1) tag exactness: t x u w=true iff u=a(x+1) and w=a(x+2), so exactly the evaluator's true input row carries a valid tag; (2) selective-failure leakage: the evaluator aborts (s=false) iff alpha=u0 and beta=w0, so one corrupted row leaks both secret input bits of gate p exactly through the abort event; (3) non-abort sharpness: every non-target pair (u,w) is realised by a candidate row b with f(b(p+1))(b(p+2))=true, so non-abort leaves exactly the three non-target pairs possible and leaks nothing beyond excluding the target; (4) abort sharpness: the target pair itself is realised by a candidate row with f=false, so the abort event is attainable and the leakage in (2) is not vacuous; (5) adjacent-gate consistency obstacle: if gate p aborts on target (u0,w0) and the adjacent gate p+1 aborts on target (u1,w1), then w0=u1, because both targets must name the shared wire a(p+2), so a garbler cannot selectively fail two adjacent chi AND gates on inconsistent shared-wire values; (6) correctness: v x = a x ^^ ((!a(x+1))&&a(x+2)), the garbled AND output reconstructs the chi row exactly. This prices the exact malicious-garbler authenticity boundary inside a garbled Keccak configuration: one corrupted AND row is a perfect two-bit selective-failure oracle for its gate inputs, non-abort excludes exactly one of four pairs, and adjacent-gate aborts are constrained by the shared chi wire.",
+  "novelty": "New credited-track mechanism: selective-failure (malicious garbler) attack on garbled Keccak chi AND gates, with tag exactness, abort-iff-target two-bit leakage, sharpness of both abort and every non-abort candidate pair, the adjacent-gate shared-wire consistency obstacle w0=u1, and chi correctness. Deleting the closest credited/neighbour results (half-gates table size, row-table ciphertext count, Beaver triple reuse, masked/dshare chi) leaves the abort-leakage classification and adjacent consistency untouched: those price ciphertext counts or mask reuse, not what a corrupted row reveals through evaluator abort. No credited slug, brick, or PR mentions garbled selective failure (see discovery_basis).",
+  "prior_art": [
+    {
+      "reference": "keccak PR #1836 open: Half-gates garbled Keccak-f[1600] frontier, two ciphertexts per AND, 76800 for 24 rounds, affine layers free",
+      "relationship": "Closest garbling neighbour, disclosed. #1836 prices garbled table size under half-gates; this piece is orthogonal malicious-security: what one corrupted AND row leaks via selective-failure abort, with adjacent-gate consistency. No table-size claim is made here."
+    },
+    {
+      "reference": "keccak PR #1529 closed unmerged: Garbled Keccak chi row-table frontier, three ciphertexts per AND necessary and sufficient",
+      "relationship": "Disclosed. Ciphertext-count frontier for honest garbling; not abort leakage, not merged/credited."
+    },
+    {
+      "reference": "keccak PR #5095 chi Beaver triple reuse (checklist#116, previously-rejected content, 0 points) and #919 closed VOLE-authenticated Keccak chi",
+      "relationship": "Disclosed and avoided: mask/triple reuse leakage in MPC preprocessing, a different mechanism from garbled-circuit selective failure; no reuse claim here."
+    },
+    {
+      "reference": "keccak PR #4811 open: One-query selective-abort optimum (oracle game)",
+      "relationship": "Disclosed: selective abort in the one-query permutation-oracle game, not garbled-circuit authenticity; different territory and mechanism."
+    }
+  ],
+  "research_direction": "Garbled Keccak malicious security: selective-failure abort leakage of one corrupted chi AND row and adjacent-gate consistency",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; chi, bitIndex, State.bit and bit_chi are present at keccak pin da044c0 in Proofs.Hash.Keccak.Linear.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the chi row anchor declarations.",
+        "title": "EthLib Cryptography Proofs Hash Keccak Linear (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Built 2026-12-30 CST as keccak laneV reserve (not claimed, no PR opened). Assembled verifier form (bundle imports + source, zero import lines, namespace/end balanced, zero own definitions, statement no match/if-let/self-defs) verified with lake env lean --trust=0 in ethlib, axioms propext/Classical.choice/Quot.sound only, no sorry/native_decide/bv_decide, source 2298 bytes, 6 conjuncts. pnp estimateBundleRisks (da044c0, policyVersion 7, noSelfDefs+ethlibLint): estimatedStatementBytes 3325, estimatedEvidenceBytes 8336/65536, bundleBytes 2511, reachableDefinitions none, warnings none. Canonical rendered size measured by replicating verifier export.py semantics() render in Lean MetaM (theorem type s-expression with 'theorem : ' prefix; zero Contribution constants so semantic-definition closure empty): 16899 bytes, far under 32768. Triviality strong probe: per-part intros with rfl/trivial/decide/omega/tauto/simp_all/simp/aesop at maxHeartbeats 50000 closes 0/6 (48 attempts all fail), automation 0/6. Duplicate checks 2026-12-30: (1) credited ledger state/credited-keccak-slugs.txt garbl/selective 0 hits; (2) bricks live index ethpq.org/bricks.json generated 2026-12-30T10:19:31Z, 7272 bricks, 1076 keccak: garbl 0, selective failure 0, half-gate 0, fault neighbours #4234/#4820/#4434 disclosed as different mechanisms; (3) GitHub repo:MuncleUscles/keccak-proving PR search: garbled 5 hits incl #1836 open half-gates and #1529 closed row-table disclosed, selective failure 0, malicious garbler 0, exact slug 0. No credited or merged duplicate; closest neighbours disclosed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-garbled-selective-failure-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-garbled-selective-failure-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact garbled selective-failure frontier for one Keccak chi row anchored to pinned chi/bitIndex/bit_chi: authenticity-tag exactness, abort-iff-target leakage of both AND input bits from one corrupted row, sharpness of abort and of every non-abort candidate pair, adjacent-gate shared-wire consistency w0=u1 for double selective failure, and chi output correctness."
+  },
+  "limitations": "One chi row (fixed y,z) at Bool level: the garbled AND gate is modelled by its authenticity tag t and the evaluator's abort event, not by concrete label encryption, point-and-permute bits, free-XOR offsets, or oblivious transfer. Selective failure corrupts exactly one target row of one gate (two adjacent gates in part (5)); covert/malicious security with abort, cut-and-choose, and full 24-round garbling schedules are not formalised. Candidate rows b in parts (3)-(4) are arbitrary Bool rows realising the input pair, showing sharpness of the leakage classification, not full simulation-based privacy."
+}
