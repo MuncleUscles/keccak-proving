@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One row-parity bit drops chi-correlated RMFE packing width to exactly four",
+  "claim": "GF(2) binary-polynomial RMFE channel packing of the chi AND term with one parity bit given to the decoder. For a five-bit vector a (the negated shifted chi-input row, a_i = not row_{i+1}), the operands are a and its shifted complement sh(a)_i = not a_{i+1}, and the target is wt(a)_i = a_i AND (not a_{i+1}). One linear encoder (each coefficient an arbitrary GF(2)-linear form in the five channels, same encoder on both operands), one carryless product of width-W encodings, and a decoder that receives the product coefficients together with the single row-parity bit X(a) = a_0 xor a_1 xor a_2 xor a_3 xor a_4 must recover wt(a) for every a. Exact frontier: width four is attainable, with encoder rows a_0+a_2, a_0+a_1, a_1+a_2+a_3+a_4, a_2+a_3 and an explicit decoder polynomial in the product coefficients and the parity bit, verified coordinatewise over all 32 rows; and width three is impossible for every linear encoder and every decoder, even with the parity bit. The impossibility is a counting collision on the combined map a |-> (enc(a), X(a)) into four bits: two distinct rows x, y share both the encoding and the parity, so d = x xor y is nonzero, has even parity, and lies in the encoder kernel. Even parity excludes d = all-ones, so wt(d) is nonzero, yet a = d and a = 0 give the same zero product and the same parity bit false, contradiction. Hence exactly one parity bit of side information, of the same linear kind the theta stage computes as column parities, drops the exact packed width for the chi AND term from five (no side bit, credited chi-correlated packing) to four, and no smaller width works even with that bit. The root theorem also anchors the packing to the pinned EthLib chi: every chi output bit is the lane bit XOR the decoder output on the packed product and the row-parity bit at that coordinate.",
+  "novelty": "Crowding check 2026-12-30: PR title searches in keccak-proving for side information RMFE (independent-channel XOR side information and separate-helper frontiers, closed), decoder side information (same closed line), parity bit RMFE width (opposite-parity operands and theta-parity operand results for independent channels), theta parity packing (even-parity independent AND channels), row parity decoder chi packing, parity side bit chi packing (two-encoder theta-chi total width, simultaneous-message packing) and the exact slug (no results). The constraint object is the exact encoder width when the decoder additionally receives the single parity bit of the correlated chi row itself. This is not an independent-operand side-information collapse (the operands here are correlated as a and its shifted complement, the encoder is shared, and the side bit is a fixed linear functional of the row, not a free helper message), not an opposite-parity or even-parity operand promise (a ranges over all 32 rows and the parity bit is given to the decoder, not promised), not a decoder read-support or affine-decoder price (decoder reads and form are unrestricted), and not a two-encoder total-width price (one shared encoder, priced at four, with the parity bit as the only extra input).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5096",
+      "relationship": "Merged and credited: chi-correlated RMFE width five exact with no side information. Here the decoder receives one row-parity bit and the exact width drops to four; width three remains impossible even with the bit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5008",
+      "relationship": "Merged and credited: five-tap binary-polynomial RMFE width seven exact for independent chi AND channel pairs. Here the operand pair is correlated and one parity bit is given to the decoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5014",
+      "relationship": "Merged and credited: decoder read-support five at width eight for independent pairs. Here decoder reads are unpriced, encoder width is priced, and the extra decoder input is a single parity bit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5126",
+      "relationship": "Closed: opposite-parity operand RMFE width six for independent channels, a promise on the operands. Here there is no promise; a ranges over all rows and the parity bit is decoder side information for correlated operands."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5140",
+      "relationship": "Open: two-encoder theta-chi RMFE total width nine with distinct encoders per operand. Here one shared encoder is used and the priced resource is width plus one parity bit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5143",
+      "relationship": "Open: affine-decoder RMFE width six for independent channels. Here the decoder is unrestricted but receives the row-parity bit, and the operands are chi-correlated."
+    }
+  ],
+  "research_direction": "Row-parity side bit in chi-correlated RMFE packing: exact width four",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi, chi, iota and round function",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi: with a_i the negated shifted row bit, the chi output at each coordinate is the lane bit XOR the decoder output on the packed product of enc(a) and enc(sh(a)) together with the row-parity bit X(a), matching the pinned chi definition.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Without side information the chi-correlated packing needs width five because a width-four encoder kernel either contains a nonconstant vector colliding with the zero row at product zero, or is spanned by all-ones and complementing the row is invisible. The row-parity bit separates exactly the complement pair, since five is odd, so a width-four encoder whose kernel is spanned by all-ones can work, and an explicit encoder and decoder polynomial verify that it does over all 32 rows. At width three the combined map into encoding plus parity bit still collides on two rows whose difference is a nonzero even-parity kernel vector, which is not all-ones and collides with the zero row at the same product and parity bit, so width three is impossible even with the side bit."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-row-parity-side-bit-rmfe-width-four-exact.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact row-parity side-bit RMFE width: explicit width-four encoder and decoder polynomial in the product coefficients and parity bit verified over all 32 rows, width-three impossibility for arbitrary linear encoders and decoders via a collision of the combined encoding-plus-parity map giving a nonzero even-parity kernel vector, and the anchor identifying the decoded product with the pinned EthLib chi AND term at every coordinate."
+  },
+  "limitations": "Only the single row-parity bit of the correlated chi row is given to the decoder; other side information, promises on the row, distinct encoders per operand, affine encoders and decoder read counts are not covered. The decoder at width four is an explicit polynomial in the product coefficients and the parity bit; no linear decoder is claimed. Exactly the chi AND term of one row is decoded, not a full round."
+}
