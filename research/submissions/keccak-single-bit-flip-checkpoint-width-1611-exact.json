@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Single-bit-flip fault-tolerant checkpoint between Keccak rounds: width 1611 exact",
+  "claim": "Exact checkpoint width for a fault-tolerant register placed between consecutive EthLib Keccak rounds, where the stored checkpoint may suffer one bit flip at an unknown position and the decoder must restore the complete 1600-bit state so the next round output vector is exact. Three clauses: (1) width 1611 is attainable: the checkpoint stores the 1600 state bits in coordinate order plus eleven parity bits, the parity bit for check j being the XOR of state bits whose assigned column index has bit j set, where the 1600 column indices are the integers from 12 to 1618 skipping the powers of two 16, 32, 64, 128, 256, 512 and 1024; the syndrome of an unflipped checkpoint is zero, of a flipped parity bit is a unit vector, and of a flipped state bit is its column index, so the decoder restores the state exactly and round ir of the restored state equals round ir of the original for every round index ir. (2) Width below 1611 is impossible for every encoder and decoder, linear or not: the no-flip and single-flip checkpoints of distinct states must all be distinct, giving (n+1) times 2^1600 distinct n-bit checkpoints, which forces n at least 1611. (3) Without the flip requirement width 1600 is attainable by storing the state bits directly, so single-bit-flip resilience at a round checkpoint costs exactly eleven extra bits.",
+  "novelty": "Dedup 2026-12-30 title searches on keccak-proving: 1611 zero hits, single-bit-flip checkpoint zero, fault-tolerant checkpoint zero, error-correcting checkpoint zero, Hamming checkpoint zero, slug zero. Closest prior results price different objects: erasure-resilient checkpoint width #566 (merged; the erased position is known to the decoder, here the flipped position is unknown, which is exactly the extra syndrome information priced), layered circuit width 1600 #5039 (no fault model), partial-checkpoint restart #842 and compressed-checkpoint splice #2721 (summaries that restart or splice, no single-flip correction), three-round AND-depth exact three #4893 (depth, not checkpoint width). None determines the exact width of a single-bit-flip correcting round checkpoint. The new content is the eleven-parity-bit construction with explicit column indices skipping powers of two, syndrome decoding restoring the complete state for the next round, and the matching counting impossibility below 1611 for arbitrary encoders and decoders.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/566",
+      "relationship": "Exact erasure-resilient checkpoint width for Keccak rounds: the decoder knows which position was erased. Here one bit is flipped at an unknown position, so the checkpoint must also identify the position, costing eleven parity bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5039",
+      "relationship": "Layered circuit width exactly 1600 at every layer for three rounds, with no fault model. Here the checkpoint width is priced under a single-bit-flip fault and is exactly 1611."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/842",
+      "relationship": "Partial-checkpoint restart frontier: sub-1600-bit summaries never restart. Here the checkpoint must restart the next round after an unknown single-bit flip, a strictly stronger requirement with exact width 1611."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2721",
+      "relationship": "Compressed-checkpoint splice frontier counting indistinguishable states of an m-bit summary. Here indistinguishability is priced under single-flip neighbourhoods, giving the (n+1) factor and the 1611 threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4893",
+      "relationship": "Three consecutive Keccak rounds need AND-depth exactly three for the complete output vector. Here the priced resource is checkpoint width between rounds under a bit-flip fault, not AND depth."
+    }
+  ],
+  "research_direction": "Multi-round Keccak circuit checkpoint width under single-bit-flip faults",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi, chi, iota and round function",
+        "relationship": "The root theorem anchors on EthLib KeccakBits round: the checkpoint decoder restores the complete state between rounds and round ir of the restored state equals round ir of the original state for every round index.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "The construction is a shortened Hamming code adapted to the 1600-bit Keccak state: eleven parity checks suffice because 2^11 = 2048 syndromes cover the no-flip case, eleven parity flips and 1600 state-bit flips, and the column indices 12 to 1618 skipping powers of two make every state-bit syndrome nonzero, non-unit and distinct. The lower bound is the Hamming bound specialised to 1600 message bits: (n+1)2^1600 <= 2^n forces n >= 1611 since 1611 > 1024 = 2^10 and widths below 1600 already fail by injectivity counting."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-single-bit-flip-checkpoint-width-1611-exact.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted, plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact single-bit-flip checkpoint width 1611 between EthLib Keccak rounds: explicit eleven-parity-bit encoder with column indices skipping powers of two, syndrome decoder restoring the complete state, counting impossibility below 1611 for arbitrary encoders and decoders, and the plain width-1600 checkpoint showing the exact eleven-bit fault-tolerance cost."
+  },
+  "limitations": "The fault model is exactly one flipped checkpoint bit at an unknown position, corrected before the next round; two or more flips, erasures with known position, faults inside the round logic itself and permanent faults are not priced. The decoder restores the full state, so the result is a checkpoint-width statement for multi-round Keccak circuits, not a bound on AND gates, depth or RMFE width."
+}
