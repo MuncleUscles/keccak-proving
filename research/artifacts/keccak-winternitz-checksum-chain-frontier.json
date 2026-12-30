@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Keccak",
+    "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+    "Mathlib.Algebra.BigOperators.Fin",
+    "Mathlib.Algebra.Order.BigOperators.Group.Finset",
+    "Mathlib.Tactic.Ring"
+  ],
+  "source": "namespace Wots\nopen EthLib.Cryptography.Hash.Keccak\ntheorem frontier:∀ w l1 l2:Nat,2≤w→(((∀ c:Nat,c≤l1*(w-1)→\n      ∃ d:Fin l2→Nat,(∀ i,d i<w)∧c=∑ i,d i*w^(i:Nat))∧\n     (∃ S:State,(chi S).a20=(S.a20^^^(~~~S.a21&&&S.a22))))↔\n    l1*(w-1)<w^l2):=by\n  intro w l1 l2 hw\n  obtain ⟨v,rfl⟩:∃ v,w=v+2:=⟨w-2,by omega⟩\n  have hgeom:∀ l:Nat,∑ i:Fin l,(v+1)*(v+2)^(i:Nat)=(v+2)^l-1:=by\n    intro l\n    induction l with\n    | zero => simp\n    | succ l ih =>\n      rw [Fin.sum_univ_castSucc]\n      simp only [Fin.val_castSucc,Fin.val_last]\n      rw [ih,pow_succ]\n      have hpos:0<(v+2)^l:=pow_pos (by omega) l\n      have h1:(v+2)^l*(v+2)=(v+2)^l+(v+1)*(v+2)^l:=by ring\n      omega\n  have hdigits:∀ l c:Nat,c<(v+2)^l→∃ d:Fin l→Nat,(∀ i,d i<v+2)∧\n      c=∑ i,d i*(v+2)^(i:Nat):=by\n    intro l\n    induction l with\n    | zero =>\n      intro c hc\n      simp at hc\n      exact ⟨fun i=>0,fun i=>i.elim0,by simp [hc]⟩\n    | succ l ih =>\n      intro c hc\n      have hdiv:c/(v+2)<(v+2)^l:=by\n        rw [pow_succ] at hc\n        exact Nat.div_lt_of_lt_mul (by\n          rw [mul_comm] at hc\n          exact hc)\n      obtain ⟨d',hd',hsum⟩:=ih (c/(v+2)) hdiv\n      refine ⟨Fin.cons (c%(v+2)) d',?_,?_⟩\n      · intro i\n        refine Fin.cases ?_ ?_ i\n        · simp [Nat.mod_lt _ (by omega:0<v+2)]\n        · intro j\n          simp [hd' j]\n      · rw [Fin.sum_univ_succ]\n        simp only [Fin.val_zero,pow_zero,mul_one,Fin.cons_zero,Fin.cons_succ,\n          Fin.val_succ]\n        have hfact:∑ i:Fin l,d' i*(v+2)^((i:Nat)+1)=\n            (v+2)*∑ i:Fin l,d' i*(v+2)^(i:Nat):=by\n          rw [Finset.mul_sum]\n          apply Finset.sum_congr rfl\n          intro i _\n          rw [pow_succ]\n          ring\n        rw [hfact,←hsum]\n        exact (Nat.mod_add_div c (v+2)).symm\n  constructor\n  · intro h\n    obtain ⟨d,hd,hsum⟩:=h.1 (l1*(v+2-1)) le_rfl\n    have hle:∑ i:Fin l2,d i*(v+2)^(i:Nat)≤\n        ∑ i:Fin l2,(v+1)*(v+2)^(i:Nat):=by\n      apply Finset.sum_le_sum\n      intro i _\n      apply Nat.mul_le_mul_right\n      have:=hd i\n      omega\n    rw [hgeom l2] at hle\n    have hpos:0<(v+2)^l2:=pow_pos (by omega) l2\n    omega\n  · intro h\n    refine ⟨fun c hc=>hdigits l2 c (lt_of_le_of_lt hc h),\n      (⟨0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0⟩:State),rfl⟩\nend Wots\n",
+  "theorem": "Wots.frontier",
+  "dependencies": []
+}

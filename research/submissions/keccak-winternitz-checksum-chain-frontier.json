@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Winternitz checksum chain frontier for Keccak hash chains: l2 checksum chains suffice iff w^l2 > l1(w-1)",
+  "claim": "Exact Winternitz checksum-chain frontier for Keccak hash-chain signatures. Fix a Winternitz base w >= 2, l1 message chains and l2 checksum chains. A message digest is split into l1 base-w digits; the WOTS checksum is the sum over the l1 digits of (w-1 minus the digit), so every checksum value lies between 0 and l1*(w-1), and the maximum l1*(w-1) is attained at the all-zero digit vector. The checksum itself is signed with l2 further hash chains, one per base-w digit of the checksum, so the scheme is well-defined exactly when every integer c with 0 <= c <= l1*(w-1) has a base-w expansion with l2 digits. The theorem states that this holds if and only if l1*(w-1) < w^l2, for all w >= 2 and all l1, l2, with the EthLib chi row equation at lane a20 embedded in the representability side. Necessity is the geometric-series bound: l2 digits each below w represent at most (w-1)*(1 + w + ... + w^(l2-1)) = w^l2 - 1, so the attained maximum checksum l1*(w-1) must be below w^l2. Sufficiency is digit extraction: any c <= l1*(w-1) < w^l2 has a base-w expansion with l2 digits by repeated division. Downstream use: sizing WOTS/WOTS+ checksum chains in hash-based signatures built on iterated Keccak hashing (as in SPHINCS+ with SHAKE) has a sharp floor -- l2 is the least integer with w^l2 > l1*(w-1); for example w = 16 and a 256-bit digest (l1 = 64) force l2 = 3 because 16^2 = 256 <= 960 = 64*15 < 4096 = 16^3, so two checksum chains cannot encode the maximum checksum 960 and a third chain is unavoidable, while three always suffice. Each checksum chain is one extra hash-chain signature element, so this frontier prices signature size exactly.",
+  "novelty": "Exact checksum-chain sizing frontier for Winternitz one-time signatures over iterated Keccak hash chains: with base w >= 2 and l1 message chains, every WOTS checksum value c <= l1*(w-1) (maximum attained at the all-zero digit vector) has a base-w expansion with l2 digits if and only if l1*(w-1) < w^l2. Necessity is the geometric-series maximum w^l2 - 1 of l2 digits; sufficiency is base-w digit extraction. Hence the minimal number of checksum chains is the least l2 with w^l2 > l1*(w-1) -- e.g. w=16, l1=64 forces l2=3 since 256 <= 960 < 4096 -- pricing WOTS signature size exactly. Prior track cards treat SPHINCS verification call counts, secret sharing, or RMFE width; none gives the exact checksum-chain frontier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/318",
+      "relationship": "Closed SPHINCS verification call-count research note (129-call floor for tweakable-Keccak verification). The present result is not a verification call count: it is the exact Winternitz checksum-chain sizing frontier, l2 checksum chains suffice iff l1*(w-1) < w^l2, with matching necessity (geometric-series digit maximum) and sufficiency (digit extraction)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4897",
+      "relationship": "Own immediately prior submission, Byzantine quorum threshold frontier, terminal jury-rejection 2026-12-28 and closed unmerged; that family is abandoned. The present result is the Winternitz checksum-chain frontier for Keccak hash-chain signatures, a different family with no quorum or committee claim."
+    }
+  ],
+  "research_direction": "Exact Winternitz checksum-chain frontier w^l2 > l1(w-1) for Keccak hash-chain signatures: minimal checksum chains.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/318",
+        "title": "The 129-call floor: a tweakable-Keccak call-count bound for SPHINCS verification",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Prior track work on hash-based signatures over Keccak; extended here from verification call counts to the exact Winternitz checksum-chain sizing frontier.",
+        "priority_evidence": "Prior track submission predating this submission."
+      }
+    ],
+    "discovery_basis": "Three-gate scan 2026-12-29: pnp bricks Winternitz checksum chain count / WOTS checksum digits representable / hash based signature checksum chains minimal / SPHINCS WOTS parameter checksum all matched 0; GitHub PR search Winternitz checksum, WOTS checksum and hash chain signature checksum all returned 0, SPHINCS WOTS returned only call-count notes #318/#244 distinguished in prior_art; slug contents 404 both. Broader candidate scan also checked chi differential/algebraic-immunity/cube/boomerang/linear-approximation/branch-number (all occupied), masking probing (#1589/#4279 occupied), Kraft, Plotkin, LFSR, masking, extractor, perfect secrecy and other families before selecting this frontier. Cap: credited 6, decided about 39, limit min(50,2+round(36/39))=3; own open before opening 0 by GitHub search, headroom 3."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-winternitz-checksum-chain-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0, imports [EthLib.Cryptography.Hash.Keccak, Mathlib.Algebra.BigOperators.Group.Finset.Basic, Mathlib.Algebra.BigOperators.Fin, Mathlib.Algebra.Order.BigOperators.Group.Finset, Mathlib.Tactic.Ring], lean --trust=0 (also wrapped namespace B_test form); axioms propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A0Bb66E18685edd000d5116A39DcDd7af48D388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact Winternitz checksum-chain frontier for Keccak hash-chain signatures: every checksum value c <= l1*(w-1) has an l2-digit base-w expansion iff l1*(w-1) < w^l2, via the geometric-series digit maximum and base-w digit extraction."
+  },
+  "limitations": "Checksum representability model only: the checksum range is 0..l1*(w-1) with maximum attained at the all-zero digit vector, and l2 checksum chains sign the base-w digits of the checksum. Hash-chain security, WOTS+ tweakable hashing, XMSS tree traversal, and forgery resistance beyond checksum encodability are not claimed; the frontier l1*(w-1) < w^l2 is exact within this model."
+}
