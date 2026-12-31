@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact theta-after-chi lane-(0,0) fault frontier: difference never dies, columns vanish iff gate conditions",
+  "claim": "ThetaAfterChiFault.main, Lean 4.36, imports EthLib.Cryptography.Hash.Keccak, its Steps module and Basic/State/Permutation proof modules (EthLib@212d502f). For every fault word v and state A, theta (chi (iotaWith v A)) = theta (chi A) XOR D, where D is given lane by lane in the statement: with a = A.a1 &&& v and b = (~~~A.a4) &&& v, column 0 of D is v XOR a in row 0 and a in rows 1-4, column 1 is v in every row, column 2 is rotl b 1 in every row, column 3 is b XOR rotl a 1 in row 0 and rotl a 1 in rows 1-4, and column 4 is a XOR b XOR rotl v 1 in row 0 and b XOR rotl v 1 in rows 1-4. No hypotheses. The mechanism is exact: the lane-(0,0) fault reaches exactly lanes (0,0), (3,0), (4,0) of the chi output, by v, b and a respectively (the two AND gates reading lane (0,0) in row 0), and theta, being GF(2)-linear, transports that three-lane difference by column parity. Sharp dichotomies: D is zero iff v = 0, so a nonzero lane-(0,0) fault never dies through chi and the following theta (column 1 of D is constantly v); column 2 of D vanishes iff b = 0, column 3 vanishes iff b = 0 and a = 0, and column 4 vanishes iff a = 0 and b = rotl v 1. This is the exact fault-propagation budget across the chi-to-next-theta seam of Keccak-f[1600] (iota between them cancels in the difference): a round-constant or lane-(0,0) fault injected before chi is confined after chi to three row-0 lanes, but after the next theta it occupies column 1 at full strength v in all five rows, and each other column is present or absent exactly under the stated AND-gate conditions on A.a1 and A.a4, which a fault-injection or differential-trail analysis must respect.",
+  "novelty": "GitHub issue search on MuncleUscles/keccak-proving (2027-01-01, all states): 'theta-after-chi fault lanes' 2 hits, both the closed one-lane-fault-through-lambda result (#4102/#4018, a fault reaching eleven lambda lanes, no chi gate conditions); 'chi-theta fault propagation exact' 1 hit, an inverse-round read bound. Local novelty index: 'theta-after-chi-fault' and 'lambda-after-chi' have no merged slug. Nearest neighbours: open #1248 (chi-after-iota defect reaches columns 0, 3, 4) stops at chi and states no theta transport or column-vanishing iff; closed #567 gives iota defect formulas for theta and chi separately, not the composed chi-then-theta fault; closed #4102 tracks a one-lane fault through lambda alone. The composed exact difference, the never-dies column-1 term and the column 2/3/4 vanishing dichotomies are not in those results.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream: defines State, theta, chi, rotl and the lane layout whose fault propagation is classified here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Steps.lean",
+      "relationship": "Pinned upstream: defines iotaWith, the lane-(0,0) XOR used to inject the fault v (iota of a round is iotaWith of its round constant)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean",
+      "relationship": "Pinned upstream: theta_eq/chi_eq lane formulas and State.lane/column coordinates used in the proof; it states no fault difference."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1248",
+      "relationship": "Open neighbour: chi-after-iota defect reaches exactly columns 0, 3, 4. Present result composes chi with the following theta, gives the full 25-lane difference and column-vanishing iff conditions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4102",
+      "relationship": "Closed neighbour: one-lane fault reaches exactly eleven lambda lanes. Present result is a lane-(0,0) fault through chi then theta, with AND-gate conditions a and b, not a lambda lane count."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 sections 3.2.1, 3.2.4, 3.2.5: theta, chi and iota step mappings whose seam fault propagation is quantified exactly here."
+    }
+  ],
+  "research_direction": "Keccak chi-to-theta seam fault propagation: exact difference and column-vanishing dichotomies",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2027-01-01 before submission: local novelty index theta-after-chi/lane0-fault 0 hits plus GitHub all-state search theta after chi lane0 0 hits; nearest open #1248 is chi-after-iota round-constant defect, distinguished in prior_art. Pinned source: https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-theta-after-chi-lane0-fault-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccak-theta-after-chi-lane0-fault-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Hash.Keccak.Steps', 'EthLib.Cryptography.Proofs.Hash.Keccak.Basic', 'EthLib.Cryptography.Proofs.Hash.Keccak.State', 'EthLib.Cryptography.Proofs.Hash.Keccak.Permutation', 'Mathlib.Data.Fintype.Card']) compiles with lean --trust=0 and #print axioms ThetaAfterChiFault.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS, rerun before submission)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact theta-after-chi difference formula for an arbitrary lane-(0,0) fault v: chi difference confined to lanes (0,0)/(3,0)/(4,0) with values v, (~~~A.a4)&&&v, A.a1&&&v, transported through theta by column parity to the explicit 25-lane difference D, with sharp iff conditions for D = 0 and for columns 2, 3, 4 of D to vanish, and column 1 identically v."
+  },
+  "limitations": "The fault is a single lane-(0,0) XOR difference v before chi (the round-constant position); multi-lane faults and faults at other lanes are not classified. The statement stops after theta, the first step of the next linear layer, and does not track rho/pi or the next chi. Column vanishing conditions are stated for columns 2-4; columns 0 and 1 are given by the explicit formula."
+}
