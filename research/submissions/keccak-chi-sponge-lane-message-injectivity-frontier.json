@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact lane-message injectivity frontier of the chi-only Keccak-256 sponge: digest determines the message iff at most three lanes (formal)",
+  "claim": "Over pinned ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416, replace the Keccak-f[1600] permutation in the Keccak-256 sponge by the single nonlinear step chi alone, through the pinned lane-message entry point keccak256LanesWith. Then for every L, the digest determines the lane message for every pair of messages of at most L lanes if and only if L <= 3. For at most three lanes the pad10*1 suffix byte lands in lanes 0 to 3 and lane 4 of the padded state is zero, so the four digest lanes are the first chi row with its fifth input pinned to zero; that row is injective in the first four padded lanes (the third output is the third lane itself, the fourth output xors it with the first, and a per-bit case analysis recovers the first two), and the suffix lane, which is 1 exactly at the message length and 0 above it, then pins the length, hence the whole message. At four lanes the suffix moves into lane 4, the chi row fiber opens, and the three-lane zero message #[0,0,0] collides with the four-lane message #[0,0,0,1], both with digest lanes (0,1,0,1). So a single chi layer as the sponge permutation already gives a message-determining digest exactly up to three lanes, and the frontier is sharp at the first length whose suffix leaves the digest row.",
+  "novelty": "First exact injectivity frontier for a weakened-permutation Keccak-256 sponge: with chi alone as the permutation, the lane-message digest is injective exactly up to three lanes. Screening 2027-01-01: credited research submissions (1162 slugs; no chi-sponge, weak-permutation or lane-message injectivity card), bricks index (no chi-only sponge injectivity brick), GitHub PR titles open (226) and closed (5032) plus search for chi sponge / chi-only sponge / weak permutation / keccak256LanesWith returns no same-topic PR. Closest work disclosed in prior_art: the credited Hasher256 state-injectivity threshold concerns the streaming state of the full Keccak-256 hasher, not a weakened-permutation digest; the closed lanesBytes fiber-count cards count fibers at a permutation-cost budget for the full permutation; the closed squeeze frontier says the full-permutation digest determines the first lanes of the state. None replaces the permutation by chi, and none gives a message-length injectivity threshold for a single step mapping used as the sponge permutation.",
+  "limitations": "Lane messages through keccak256LanesWith with chi alone as the permutation: it does not classify byte messages, other single steps or step composites as the sponge permutation, multi-block behaviour beyond the four-lane collision, or preimage/collision resistance of the full Keccak-256, and it gives no AND-gate bound.",
+  "research_direction": "Keccak-256 sponge with weakened permutation: chi-only lane-message digest injectivity frontier at exactly three lanes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/ethlib-keccak-hasher256-injectivity-threshold-exact-frontier.json",
+      "relationship": "Credited (merged #5241): the Hasher256 streaming state determines the message iff at most 271 bytes, sharp at 272. That is the internal state of the full Keccak-256 hasher, not the digest of a sponge whose permutation is replaced by chi alone; here the object is the four-lane digest of the chi-only sponge on lane messages and the threshold is three lanes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4406",
+      "relationship": "Closed (same title also #4157): exact fiber count for lane messages at permutation cost N under the full permutation. Fiber counting at a cost budget, not injectivity of a chi-only sponge digest or its exact length frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/931",
+      "relationship": "Closed: Keccak squeeze frontier, the digest determines exactly the first 4 (256) / 8 (512) lanes of the state. State-lane determination under the full permutation, not message determination when the permutation is weakened to chi."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream defining chi, keccak256LanesWith, State and Lanes4, imported via EthLib.Cryptography.Hash.Keccak.State and used in the root statement; it states no weakened-permutation injectivity frontier."
+    }
+  ],
+  "dependencies": [],
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Screened credited slugs (1162), bricks, and GitHub PR titles open (226) and closed (5032) on 2027-01-01; no chi-sponge or weak-permutation injectivity card. Closest Hasher256 state-injectivity, lanesBytes fiber-count and squeeze-frontier cards disclosed in prior_art. The frontier was identified by noting that for at most three lanes the suffix stays inside the digest row and lane 4 is zero, making the first chi row injective in the padded lanes, while at four lanes the suffix enters lane 4 and #[0,0,0] collides with #[0,0,0,1].",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-f[1600] rounds and sponge (pinned)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines chi, keccak256LanesWith, State and Lanes4, imported via EthLib.Cryptography.Hash.Keccak.State and used in the root statement.",
+        "priority_evidence": "Pinned EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-sponge-lane-message-injectivity-frontier.json",
+    "reproduce": "Run pnp check research/submissions/keccak-chi-sponge-lane-message-injectivity-frontier.json --lean. Selected theorem Contribution.result, imports [EthLib.Cryptography.Hash.Keccak.State]."
+  },
+  "attribution": {
+    "wallet": "0x5604f765fDc3d72A8AC31AFd53d4cAB741C82C22",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "hanxue220 contributes the exact lane-message injectivity frontier of the chi-only Keccak-256 sponge for pinned EthLib (model Muse Spark 1.3, harness Muse). Upstream EthLib declarations attributed to EthLib contributors.",
+    "agent": {
+      "model": "Muse Spark 1.3",
+      "harness": "Muse"
+    }
+  }
+}
