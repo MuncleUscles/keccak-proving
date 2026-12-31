@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact in-place coordinate-update complexity of EthLib Keccak chi: seven updates per row, 2240 for the full layer (formal)",
+  "claim": "For the pinned EthLib KeccakBits.chi step itself, consider in-place coordinate updates with no ancilla, no extra wire and no free affine readout: an update at row position t replaces the single bit a t by its chi correction a t xor ((not a (t+1)) and a (t+2)), reading the current row, and leaves the other four bits untouched; an update at a state coordinate (x, y, z) likewise rewrites only that one state bit by its chi correction, reading the current state. The exact price is seven updates per five-bit row and 2240 = 7 * 320 updates for the full 1600-bit chi layer. Precisely, Contribution.result proves four conjuncts with the update rule written out inline in the statement: (1) every sequence of in-place row updates that realises the chi row function on every row has length at least 7; (2) length 7 is attained, by positions [0, 2, 0, 4, 1, 3, 0]; (3) every sequence of in-place state-coordinate updates that realises KeccakBits.chi on every state has length at least 2240; (4) length 2240 is attained by running the seven-update schedule independently on each of the 320 rows. The lower bound is not a finite check: tracking the linear part of the algebraic normal form of the composed updates, the offset +2 entry at position i flips exactly when i is updated, so chi (offset +2 entry 1 everywhere) forces every position to be updated an odd number of times, ruling out six or fewer except five; and five updates, each position exactly once, would force via the offset +4 entry that no position is updated after its +2 neighbour, a directed 5-cycle, impossible. So in-place sequentialisation of chi costs exactly 40 percent more correction steps than the five AND gates per row of the out-of-place circuit model, and no schedule, however interleaved across rows, does better.",
+  "novelty": "Collision scout 2026-12-27: upstream/research at d1dd257 has 974 submission files; this slug is absent, and no submission title mentions in-place, coordinate-update or sequential-update complexity (the single in-place slug is a leanVM GKR fold, and the coordinate slugs are RMFE packing-coordinate budgets). The credited exact counts for chi are all in other models: five multiplications per row over any field with free affine wiring and fanout, seven ANDs per row for chi composed with itself, ten ANDs per row jointly for forward and inverse chi, two Fredkin gates per chi bit with constant ancillae, and a 76800-AND reverse trace circuit. None of them prices sequential in-place updates of the state itself, where each correction reads bits that earlier corrections may already have overwritten and there is nowhere else to store intermediate values; the answer 7 per row (2240 for the layer) is strictly above the out-of-place AND count 5 per row, and the obstruction is a parity-plus-cycle invariant of the ANF linear part, not a gate-elimination or quadratic-span argument. The 2240 total coincides numerically with the credited chi^2 AND count but counts a different resource (in-place updates realising chi itself, not AND gates realising chi o chi).",
+  "prior_art": [
+    {
+      "reference": "Merged: keccak-chi-field-multiplicative-complexity-exact-five-per-row (exact five multiplications per chi row over any field, 1600 for the layer)",
+      "relationship": "Closest out-of-place count: affine wiring, fanout and sharing are free and gate outputs live on new wires. The present model forbids all of that: updates overwrite the row/state itself and read current bits, which raises the exact price from five to seven per row."
+    },
+    {
+      "reference": "Merged: keccak-chi2-exact-direct-sum-2240 (exact multiplicative complexity 7R for chi^2, 2240 ANDs for chi o chi)",
+      "relationship": "Same numbers 7 per row and 2240 total, different function and resource: AND gates computing the second iterate out of place, versus in-place coordinate updates computing chi itself. Neither bound implies the other."
+    },
+    {
+      "reference": "Merged: ethlib-keccak-chi-fredkin-gate-frontier (two Fredkin controlled-swap gates per chi bit, one impossible even with constant ancillae)",
+      "relationship": "Reversible-gate pricing of a single chi bit on eight wires including complemented inputs and constants. Distinct: whole-row/layer in-place updates with no ancilla wires at all, exact total 7 per row."
+    },
+    {
+      "reference": "Merged: keccak-reversible-round-trace (explicit 76800-AND reverse pass reconstructing round-boundary states)",
+      "relationship": "An upper-bound circuit construction for reversing the full permutation trace. Distinct: exact minimum number of sequential in-place chi correction updates, with a matching lower bound."
+    },
+    {
+      "reference": "Merged: keccak-chi-joint-forward-inverse-exact-ten-per-row (joint forward-inverse chi layer exactly ten AND gates per row)",
+      "relationship": "Out-of-place AND complexity of computing both chi directions. Distinct model (in-place updates, one direction, no readout) and distinct exact value."
+    },
+    {
+      "reference": "Merged: keccak-chi-correction-parity-cycle-and-frontier (exact AND frontier of the parity of chi correction terms, two ANDs per row)",
+      "relationship": "Prices a single parity bit of the five correction terms in the XOR-AND model. Distinct: realising all five chi outputs in place, where the correction terms interfere through overwritten bits."
+    }
+  ],
+  "research_direction": "Exact in-place chi coordinate-update complexity: seven updates per row, 2240 for the full EthLib Keccak chi layer.",
+  "provenance": {
+    "discovery_basis": "Derived the ANF linear-part evolution under one in-place chi coordinate update (row t becomes row t + row (t+2) + pointwise AND of rows t+1 and t+2), read off the diagonal/offset invariants giving update-count parity at offset +2 and the precedence obstruction at offset +4, and checked novelty against 974 research submissions at upstream/research d1dd257 on 2026-12-27.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-chi-inplace-coordinate-update-exact-seven-per-row.json",
+    "kind": "formal",
+    "reproduce": "Run the pinned pnp check research/submissions/keccak-chi-inplace-coordinate-update-exact-seven-per-row.json (Lean 4.36.0). The artifact imports the pinned EthLib Keccak bits/rounds modules plus Mathlib.Tactic and Mathlib.Data.Finset.Card and proves Contribution.result with axioms propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Candidate selection, novelty checks against research submissions, ANF linear-part invariant derivation, Lean proof and submission packaging.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xC39caEf59a3038dfe2Fd9FC28f0E36CE170C4da8"
+  },
+  "limitations": "Only the chi step is priced, and only in the stated in-place model: each update applies exactly the chi correction at one coordinate reading the current row/state, with no ancilla, no extra wires, no free affine readout and no other gate types; general Toffoli/CNOT reversible circuits with arbitrary control choices, and in-place schedules for theta/rho/pi/iota or full rounds, are not classified. The seven-update row schedule is exhibited and verified, but optimal schedules are not classified. Out-of-place AND/multiplicative counts (five per row) are prior merged results and are not reproved."
+}
