@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Unknown alignment of the packed product still decodes chi AND at width five exact",
+  "claim": "Exact width frontier for binary-polynomial RMFE packing of one chi row when the packed product reaches the decoder with unknown alignment, as in a streaming or FIFO consumer that zero-pads the opened product into a fixed window without recording where the product starts. For a five-bit row a (the negated shifted chi-input row, a_i = not row_{i+1}), the operands are a and its shifted complement sh(a)_i = not a_{i+1}, a linear encoder of width W packs both operands, one carryless product is formed, and the decoder receives that product placed at an unknown offset k, 0 <= k <= 8, inside a 17-coefficient zero-padded window. One fixed decoder, which is not told k, must recover the AND term wt(a)_i = a_i AND (not a_{i+1}) for every row and every offset. Exact frontier in two parts. Width four cannot do this for any linear encoder and any decoder: alignment robustness does not come for free below the known-alignment width, and in fact already the offset-zero case is impossible at width four. Width five can: the explicit encoder with coefficient masks 18, 14, 20, 22, 11 and one explicit table decoder recovers the AND term from the shifted nine-coefficient product for all 32 rows and all nine offsets, with 240 occurring window patterns. So unknown alignment costs no extra width: five is the exact width in the unknown-alignment model, the same as with known alignment. The root theorem also anchors the row to the pinned EthLib chi: every chi output bit is the lane bit XOR the AND term at that coordinate.",
+  "novelty": "Crowding check 2026-12-31: PR title searches in keccak-proving for shift robust packed product, unknown shift decoding, alignment ambiguity packed product, permutation invariant packed product and coefficient order free decoding returned no unknown-alignment frontier for chi-correlated packing. The constraint object is changed from the product at a known position to the product at an unknown offset in a zero-padded window, the situation of a streaming consumer that loses the framing of the opened product; the exact width stays five, and the width-five encoder is not the identity encoder of the known-alignment result, since shifted identity products collide across rows with different AND terms. The width-four impossibility is the kernel argument: a width-four encoder has a nonzero kernel row, which either collides with the zero row at the zero product or is the all-ones row, in which case complementing the row leaves the product unchanged while the AND term changes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5096",
+      "relationship": "Merged and credited: chi-correlated RMFE width five exact with the product at a known alignment, identity encoder. Here the alignment is unknown, one decoder must work at every offset, and a non-identity encoder is needed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5231",
+      "relationship": "Open: reversal-robust decoding at width five, one decoder for the product and its coefficient reversal. Here the ambiguity is translation of the whole product inside a zero-padded window, not reflection of the coefficient order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5215",
+      "relationship": "Merged and credited: opening the width-five packed product leaks the whole chi row up to the constant pair. Here the product is shifted by an unknown offset and the classification is the exact decoding width under that ambiguity, not leakage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5185",
+      "relationship": "Merged and credited: one row-parity bit given to the decoder drops chi-correlated width to four. Here no side information is given and the decoder additionally does not know the alignment, so width four is impossible and five is exact."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5228",
+      "relationship": "Open: list-decoding the chi AND term at width four with list size two from the product alone. Here decoding is unique but must be alignment-robust, which forces width five."
+    }
+  ],
+  "research_direction": "Binary-polynomial RMFE with unknown product alignment for chi AND channels: exact width",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi, chi, iota and round function",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi: with a_i the negated shifted row bit, the chi output at each coordinate is the lane bit XOR the chi AND term wt(a) at that coordinate, and wt is the AND term whose unknown-alignment width frontier is classified.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Width-four impossibility uses a kernel row of the encoder, already at offset zero. A width-four linear encoder maps 32 rows to 16 encodings, so two rows collide and their difference d is a nonzero kernel row. If d is not the all-ones row, its AND term is nonzero while its packed product is zero, colliding with the zero row. If d is the all-ones row, complementing any row leaves both packed operands unchanged, so the product is unchanged while the AND term changes. Width five is attained by the encoder with masks 18, 14, 20, 22, 11: its 32 products placed at the nine offsets give 240 window patterns, no two rows with different AND terms share a pattern, and a table decoder on those patterns recovers the AND term, verified over all 32 rows and nine offsets."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-shift-robust-chi-and-rmfe-width-five-exact.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact unknown-alignment width frontier for chi-correlated binary-polynomial RMFE packing: width-four impossibility for every linear encoder and decoder via a kernel row, explicit width-five encoder and alignment-robust table decoder verified over all 32 rows and nine offsets, and the EthLib chi anchor identity."
+  },
+  "limitations": "Only unknown alignment by a whole-coefficient offset up to eight inside a 17-coefficient window for one chi row with a linear encoder is classified; fractional or per-coefficient misalignment, several rows, and nonlinear encoders are not. The decoder is a table on the 240 occurring window patterns; patterns that never occur are mapped arbitrarily."
+}
