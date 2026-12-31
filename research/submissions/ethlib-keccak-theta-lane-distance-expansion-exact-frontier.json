@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact lane-distance expansion curve of EthLib Keccak theta: 1 differing lane to at most 11, 2 to at most 20, 3 saturate all 25, sharp at every k",
+  "claim": "ThetaLaneExpansion.main, Lean 4.36, imports EthLib.Cryptography.Hash.Keccak and its Basic/State/Permutation proof modules (EthLib@212d502f). For the pinned EthLib theta layer, the exact maximum number of lanes in which theta A and theta B can differ, as a function of the number k of lanes in which A and B differ, is 0 for k=0, 11 for k=1, 20 for k=2, and 25 for every k from 3 to 25, and this bound is attained at every k. No hypotheses. In particular a single differing lane spreads through theta to at most 11 lanes (its own column keeps the difference in one lane and only the two neighbouring columns can light up), two differing lanes spread to at most 20 and can never light the whole state, while three differing lanes already can make theta differ in every one of the 25 lanes: the exact saturation threshold for total lane diffusion through theta is k=3. The upper bound is column-wise: an output column can differ beyond the input column distance only where the theta correction D[x]=C[x-1] xor rotl(C[x+1],1) differs, D can differ only in columns adjacent to a column containing an input difference, and the two-column geometry of Z/5 (adjacent columns force the correction-difference set to cover both input columns, distance-two columns light at most three correction columns) gives the 20 bound at k=2. Sharpness is by explicit state pairs for every k. This is the exact differential lane-spread budget of the linear diffusion step of Keccak-f[1600]: it identifies how few differing lanes theta needs for total diffusion and proves two lanes can never suffice.",
+  "novelty": "GitHub issue search on MuncleUscles/keccak-proving (2026-12-31, all states): 'theta differing lanes maximum' 0 hits; 'lambda differing lanes' 0; 'theta lane distance' 12 hits, nearest closed #5049 (theta single-bit differential: one flipped input bit flips exactly eleven output bits, a bit-Hamming statement for k=1 bit, neither the lane-distance metric for arbitrary lane values nor the k=2 bound 20 nor the k=3 saturation threshold) and closed #4396 (dependency-digraph distance, not state-pair lane distance). Local novelty index: 'theta-lane-distance' 0, 'diffusion' 0, 'lane-distance' only annex-c-padded-lane-distance (padded-message lane distance, not theta). Nearest credited neighbour is the chi lane-distance expansion curve (merged #5258), the nonlinear row-wise step with saturation at k=10; theta is the linear column-wise step, its curve 11/20/25 with saturation at k=3 is a different function proved by correction-column geometry, and neither curve implies the other.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream: defines State and theta, the linear diffusion layer whose lane-distance expansion curve is classified here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean",
+      "relationship": "Pinned upstream: theta_eq lane formula and State.column parity coordinates used for the correction-column counting; it states no distance bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5049",
+      "relationship": "Closed neighbour: theta single-bit differential flips exactly eleven output bits. Present result is the lane-distance metric for arbitrary differing lane values at every k, with the k=2 maximum 20 and saturation threshold k=3, none of which follows from the single-bit count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5258",
+      "relationship": "Merged neighbour: exact lane-distance expansion curve of chi, saturation at k=10. Chi is row-wise nonlinear; theta here is column-wise linear with curve 11/20/25 and saturation at k=3, a different step and different extremal function."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 section 3.2.1: the theta step mapping, each output lane XORing the parities of the two neighbouring columns, which is the locality the expansion curve quantifies exactly."
+    }
+  ],
+  "research_direction": "Keccak theta differential lane-spread budget: exact maximum output lane distance by input lane distance",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-31 before submission: local novelty index theta-lane-distance/diffusion 0 plus GitHub open/merged/closed search theta differing lanes / theta lane distance expansion 0; nearest neighbours (closed #5049 theta single-bit, merged #5258 chi lane-distance) distinguished in prior_art. Pinned source: https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-theta-lane-distance-expansion-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccak-theta-lane-distance-expansion-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Proofs.Hash.Keccak.Basic', 'EthLib.Cryptography.Proofs.Hash.Keccak.State', 'EthLib.Cryptography.Proofs.Hash.Keccak.Permutation', 'Mathlib.Data.Fintype.Card', 'Mathlib.Data.Fintype.BigOperators', 'Mathlib.Algebra.Order.BigOperators.Group.Finset', 'Mathlib.Algebra.BigOperators.Ring.Finset', 'Mathlib.Tactic.IntervalCases']) compiles with lean --trust=0 and #print axioms ThetaLaneExpansion.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS, rerun before submission)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact lane-distance expansion curve of EthLib theta for every input distance k=0..25: column-wise correction-difference counting with the Z/5 two-column geometry for the upper bounds 11 at k=1 and 20 at k=2, saturation at 25 from k=3 on, and explicit attaining state pairs for every k, including the exact k=3 threshold for full 25-lane spread."
+  },
+  "limitations": "The distance is lane distance (number of differing 64-bit lanes), not bit Hamming distance; the statement is about one theta layer, not a full round, where rho/pi then permute lanes and chi acts row-wise. Sharpness witnesses are explicit small lane values checked by kernel decision; no classification of all extremal pairs is claimed."
+}
