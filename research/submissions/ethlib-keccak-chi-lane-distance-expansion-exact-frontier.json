@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact lane-distance expansion curve of EthLib Keccak chi: k differing lanes spread to at most min(25, 3k, 2k+5), sharp at every k",
+  "claim": "ChiLaneExpansion.main, Lean 4.36, imports EthLib.Cryptography.Hash.Keccak and its Basic/State/Permutation proof modules (EthLib@212d502f). For the pinned EthLib chi layer, the exact maximum number of lanes in which chi A and chi B can differ, as a function of the number k of lanes in which A and B differ, is min(25, 3k) for k at most 5 and min(25, 2k+5) for k at least 5, and this bound is attained for every k from 0 to 25. No hypotheses. In particular one differing lane spreads to at most 3 lanes, the expansion slope drops from 3 to 2 once k passes 5 because each of the five rows caps at 5 output lanes, and full 25-lane spread first becomes possible at exactly k=10 differing lanes: 9 or fewer differing lanes can never make chi differ in every lane, while 10 can. The upper bound is row-wise: an output lane in a row can differ only if one of the three input lanes it reads differs, so a row with r differing lanes contributes at most min(5, 3r) and at most 2r+1 differing output lanes; summing over the five rows gives both regimes. Sharpness is by explicit row templates attaining 3, 5, 5, 5, 5 output lanes from 1, 2, 3, 4, 5 differing lanes in a row, allocated across rows for each k. This is the exact differential lane-spread budget of the only nonlinear Keccak step: it bounds how far a lane-level difference or fault can spread through one chi layer and identifies the exact input distance at which total lane diffusion through chi becomes possible.",
+  "novelty": "GitHub issue search on MuncleUscles/keccak-proving (2026-12-31, all states): 'chi lane distance expansion' 4 hits, all RMFE packing widths; 'maximum differing lanes chi' 0; 'differential expansion chi lane weight' 2 unrelated; 'Lipschitz chi lanes' 1 hit, closed #2076, a bit-Hamming bi-Lipschitz distortion claim with forward constant 3 and inverse constant 5, which gives only the slope-3 regime and neither the lane-distance metric, the slope change at k=5, the exact curve at every k, nor the k=10 saturation threshold proved here. Local novelty index: 'expansion' and 'Lipschitz' have no keccak-proving merged slug. Nearest credited neighbours are the chi differential branch number (minimum output weight, the opposite extremum) and chi differential fiber classification; neither states the maximum lane spread as a function of input lane distance.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream: defines State, chi and the lane structure whose lane-distance expansion curve is classified here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean",
+      "relationship": "Pinned upstream: chi_eq lane formula and State.lane/ofLanes coordinates used for the row-wise covering argument; it states no distance bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2076",
+      "relationship": "Closed neighbour: bit-Hamming bi-Lipschitz distortion of chi with forward constant 3. Present result is the lane-distance metric with the exact expansion value at every input distance, the slope change at 5 and saturation at 10, none of which follows from a Lipschitz constant."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 section 3.2.4: the chi step mapping, each output lane reading three lanes of its row, which is the locality the expansion curve quantifies exactly."
+    }
+  ],
+  "research_direction": "Keccak chi differential lane-spread budget: exact maximum output lane distance by input lane distance",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-31 before submission: local novelty index plus GitHub open/merged/closed search for chi lane-distance expansion; no open same-family PR; nearest neighbours distinguished in prior_art. Pinned source: https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-chi-lane-distance-expansion-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccak-chi-lane-distance-expansion-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Proofs.Hash.Keccak.Basic', 'EthLib.Cryptography.Proofs.Hash.Keccak.State', 'EthLib.Cryptography.Proofs.Hash.Keccak.Permutation', 'Mathlib.Data.Fintype.Card', 'Mathlib.Data.Fintype.BigOperators', 'Mathlib.Algebra.Order.BigOperators.Group.Finset', 'Mathlib.Algebra.BigOperators.Ring.Finset', 'Mathlib.Tactic.IntervalCases']) compiles with lean --trust=0 and #print axioms ChiLaneExpansion.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS, rerun before submission)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact lane-distance expansion curve of EthLib chi for every input distance k=0..25: row-wise covering bound min(5,3r) and 2r+1 per row summed over five rows for the upper bound in both slope regimes, and explicit attaining state pairs for every k from row templates with 1..5 differing lanes spreading to 3,5,5,5,5 lanes, including the saturation threshold k=10 for full 25-lane spread."
+  },
+  "limitations": "The distance is lane distance (number of differing 64-bit lanes), not bit Hamming distance; the statement is about one chi layer, not a full round, where lambda first spreads differences across rows. Sharpness witnesses are explicit small lane values checked by kernel decision; no classification of all extremal pairs is claimed."
+}
