@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi ROT oblivious-transfer exact frontier: one masked bit necessary and sufficient, privacy sharp at choice",
+  "claim": "Exact random-OT (ROT) oblivious-transfer frontier for one Keccak chi AND channel, anchored to pinned EthLib chi/bitIndex/State.bit via bit_chi: a x is the chi input bit at row position x, v x the chi output bit, the sender input is s=!a(p+1), the receiver choice is a(p+2), u:Bool->Bool is the ROT correlation (sender holds u, receiver holds u at its choice), the single message is m=(s != u true) (Bool xor written !=), and the receiver output is o=(a(p+2) && (m != u true)). Jointly: (1) correctness and chi reconstruction: (o,v p)=((!a(p+1))&&a(p+2), a p != o), so the receiver recovers exactly the chi AND term and hence the chi output bit at p; (2) sender privacy at choice false: for every candidate sender input s there is a correlation w with w false=u false and m=(s != w true), so the receiver view (m,u false) is consistent with both sender inputs; (3) sender-privacy sharpness at choice true: any s,w with w true=u true and m=(s != w true) force s=!a(p+1), so the view determines the sender input exactly when the choice is true, which is exactly when the AND output itself reveals it; (4) receiver privacy: for either choice value b there is a candidate chi row c with c(p+2)=b, c(p+1)=a(p+1) and the same message m=((!c(p+1)) != u true), so the sender view is consistent with both choices; (5) zero-communication impossibility: every decoder delta:Bool->Bool->Bool of choice and correlation alone fails on some sender input at choice true, delta true t != (s&&true) for some s,t, so at least one communicated bit is necessary even with ROT correlation; (6) one-bit message classification: every correct one-bit ROT protocol, message mu w s and decoder delta with delta (mu w s) b (w b)=(s&&b) for all correlation w, sender input s and choice b, satisfies mu w s=(s != mu w false) for all w,s, so the message must distinguish the sender inputs for each correlation and is exactly the sender input masked by a correlation-dependent bit. This prices the exact communication frontier for obliviously evaluating one chi AND channel: ROT correlation plus exactly one masked bit is necessary and sufficient, with sender privacy holding exactly at choice false and receiver privacy for both choices.",
+  "novelty": "New mechanism for this track: random-OT-correlated oblivious transfer of a single chi AND channel, with correctness/chi reconstruction, sender privacy at choice false, sharpness at choice true, receiver privacy via candidate chi rows, zero-communication impossibility, and classification of every correct one-bit message function as sender-input xor correlation mask. Deleting the closest neighbours leaves this untouched: oblivious evaluation without correlation (#3488, closed unmerged) prices impossibility at any message size in a different model with no ROT correlation and no one-bit classification; secret-sharing/additive-sharing chi pieces (#3334/#1813, closed unmerged) price share-local computation, not OT privacy; garbled selective failure, Beaver triple reuse and SPDZ MAC forgery (own rejected/invalid families, checklist #116/#117/#119) price abort leakage, triple reuse and MAC forgery, not ROT communication optimality. The chi anchor is substantive: the sender input and receiver choice are the two AND operands !a(p+1) and a(p+2) from bit_chi, part (1) reconstructs the pinned chi output bit v p, and part (4) quantifies over candidate chi rows; replacing chi by a linear step would make the AND term, and hence the whole OT frontier, collapse. No credited slug, brick, or PR mentions oblivious transfer, random OT, or correlated randomness for keccak (see discovery_basis).",
+  "prior_art": [
+    {
+      "reference": "keccak PR #3488 closed unmerged: Exact oblivious-evaluation classification of EthLib Keccak chi AND channel: affine iff, chi channel impossible at any message size",
+      "relationship": "Closest neighbour, disclosed. #3488 is oblivious evaluation without ROT correlation and proves impossibility; this piece is the complementary correlated model: with ROT correlation exactly one masked bit is necessary and sufficient, with privacy sharpness and message classification. No uncorrelated impossibility claim is repeated beyond the zero-communication part inside the ROT model."
+    },
+    {
+      "reference": "keccak PR #3334 closed unmerged: Exact secret-sharing frontier of EthLib Keccak chi AND channel; #1813 closed unmerged: Additive secret sharing of EthLib Keccak chi",
+      "relationship": "Disclosed. Share-local/secret-sharing computation of chi, a different model from two-party OT with ROT correlation; no sharing claim here."
+    },
+    {
+      "reference": "Own rejected/invalid families: garbled selective failure (checklist #119), Beaver triple reuse #5095 (checklist #116), SPDZ MAC forgery #5157 (checklist #117)",
+      "relationship": "Disclosed and avoided: abort leakage, preprocessing triple reuse and MAC forgery are different mechanisms from ROT oblivious transfer; no garbling, triple-reuse or MAC claim here."
+    },
+    {
+      "reference": "keccak credited #5263 rotation-translation centralizer and #5235 abelian group-algebra RMFE, both importing EthLib.Cryptography.Proofs.Hash.Keccak.Linear",
+      "relationship": "Import/built-closure precedent only: this piece uses the same single credited import module; mechanism is disjoint from symmetry centralizers and RMFE packing."
+    }
+  ],
+  "research_direction": "Oblivious transfer of one Keccak chi AND channel with random-OT correlation: exact one-bit frontier and privacy",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; chi, bitIndex, State.bit and bit_chi are present at keccak pin 569772d in Proofs.Hash.Keccak.Linear, the module imported by credited #5263/#5235.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the chi row anchor declarations.",
+        "title": "EthLib Cryptography Proofs Hash Keccak Linear (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Built 2027-01-01 after #5276 invalid on missing Shake olean (checklist #123); imports only EthLib.Cryptography.Proofs.Hash.Keccak.Linear, imported by credited #5263/#5235, built-closure confirmed, no Shake. Mechanism disjoint from banned families and occupied fault/DFA, Shamir, algebraic immunity, in-place chi, decision-tree, DP, pebbling, masked-chi. Assembled verifier form lean --trust=0 rc0, axioms propext/Classical.choice/Quot.sound, source 2098B zero import lines, statement no match/if-let/self-defs, 6 parts. pnp estimate 3230B <=3800, evidence 8015/65536, bundle 2285B, warnings none. Canonical verifier-form render 10540B <<32768; serialized distinct 2863, total no-sharing 79130. Triviality manual 0/6: reconstruction via bit_chi, correlation witness, xor cancellation, candidate chi row, decoder case analysis, protocol injectivity; strong probe rfl/trivial/decide/omega/tauto/simp_all/simp 0/6, automation 0/6. Dedup 2027-01-01: credited ledger oblivious/correlated 0; bricks 7681 (1132 keccak) oblivious/correlated randomness/random OT/IKNP/VOLE 0; GitHub open+closed in:title oblivious 1 (#3488 closed unmerged, disclosed), oblivious transfer chi 0, random OT 0, slug 0; secret-sharing #3334/#1813 closed disclosed. Rescanned slug 0 before claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-rot-oblivious-transfer-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-chi-rot-oblivious-transfer-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact ROT oblivious-transfer frontier of one pinned EthLib Keccak chi AND channel: one masked bit necessary and sufficient, sender privacy exactly at choice false with sharpness at choice true, receiver privacy via candidate chi rows, zero-communication impossibility, and classification of every correct one-bit message function, anchored to bit_chi with reconstruction of the chi output bit."
+  },
+  "limitations": "Only one chi AND channel at one row position p with ROT correlation u:Bool->Bool is classified; full chi layer/round OT, OT extension from base OTs, malicious-security OT, and computational OT from public-key assumptions are not claimed. Privacy is formalised as view consistency (existence of candidate inputs/correlations/rows with the same view), not as a simulation-based UC proof or a distributional indistinguishability statement over random u. Closest neighbour #3488 (closed unmerged) already prices uncorrelated oblivious evaluation impossibility, so novelty rests on the ROT-correlated one-bit necessity/sufficiency frontier with privacy sharpness and message classification, not on oblivious evaluation in isolation. Bool xor is written != in the source to keep the pnp statement estimate under the 3800-byte gate. Credited slug ledger is stale (2026-12-14) and was supplemented by bricks and GitHub open+closed search; rescan all three gates before signing."
+}
