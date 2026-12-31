@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Jointly packing the pre-theta row and both theta parity vectors for the chi AND term: exact RMFE width five",
+  "claim": "GF(2) binary-polynomial RMFE channel packing across the theta-to-chi seam of one Keccak row. The encoder sees three five-bit inputs: a, the negated shifted pre-theta row (a_i = not row_{i+1}); C, the theta column-parity vector at slice z; and C', the column-parity vector at slice z-1, which theta also uses. The theta-adjusted negated shifted row is adj(a,C,C')_i = a_i XOR C_i XOR C'_{i+2}, and the target is its chi AND term wt(adj)_i = adj_i AND (not adj_{i+1}). One joint linear encoder (three coefficient matrices, one per input, same encoder on both operands) produces width-W encodings of (a,C,C') and of the shifted complements (sh(a),sh(C),sh(C')) with sh(v)_i = not v_{i+1}; the decoder sees only their carryless product, with 2W-1 coefficients, and must recover wt(adj(a,C,C')) for all a, C, C'. Exact frontier: width five attains the recovery, since the joint encoder that outputs adj(a,C,C') itself (identity on a and C, shift-by-two identity on C') also outputs sh(adj(a,C,C')) on the shifted inputs, so the nine product coefficients carry an explicit decoder polynomial for the AND term, verified over all 32 adjusted rows; and width four is impossible for every joint linear encoder and every decoder, even though the encoder knows both parity vectors: restricting to C = C' = 0 reduces the channel to a width-four packing of a alone up to a constant offset in the second operand, where a kernel collision (a nonzero kernel vector that is not all-ones collides with the zero row at the zero product while its AND term is nonzero, and an all-ones kernel makes complementing the row invisible to both operands while the AND term changes) defeats every decoder. So encoder-side knowledge of both theta parity vectors does not drop the chi AND term packing width below the clean width five. The root theorem also anchors the decoded term to the pinned EthLib theta and chi: every output bit of chi(theta A) is the theta-output lane bit XOR the decoder output at that coordinate.",
+  "novelty": "Crowding check 2026-12-31: PR title searches in keccak-proving for theta parity encoder RMFE width, pre-theta chi AND RMFE and column parity packed product chi returned no joint pre-theta packing frontier; the nearest results pack the theta-output row alone or give a parity bit to the decoder. The constraint object is the exact joint encoder width when one packed product must serve the chi AND term after theta and the encoder inputs are the pre-theta row together with both theta column-parity vectors (slices z and z-1). This is not the credited two-encoder theta-chi total width nine (there the encoder input is the already theta-adjusted row and the two operands use distinct encoders; here a single joint encoder packs the pre-theta row and both parity vectors, the same encoder serves both operands, and width five is exact), not the credited clean chi-correlated width five (there no parity vector is an encoder input; here width four stays impossible even with both parity vectors known to the encoder), and not the credited row-parity side-bit width four (there a parity bit given to the decoder drops the width; here parity knowledge sits at the encoder and does not).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5187",
+      "relationship": "Merged and credited: two distinct linear encoders pack the theta-output chi AND term at exact total width nine. Here one joint encoder packs the pre-theta row with both theta parity vectors, the same encoder serves both operands, and width five is exact."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5096",
+      "relationship": "Merged and credited: chi-correlated RMFE width five exact recovering the chi AND term from the clean product, with no parity input. Here both theta parity vectors are joint encoder inputs and width four remains impossible despite that encoder-side parity knowledge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5185",
+      "relationship": "Merged and credited: one row-parity bit given to the decoder drops clean chi-correlated width to four. Here parity knowledge is at the encoder, in full vector form for both theta slices, and the exact width stays five."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2828",
+      "relationship": "Closed: exact theta-parity operand RMFE frontier for even-parity AND channels. Here the operands are the joint encodings of the pre-theta row and both parity vectors and of their shifted complements, with the theta-adjusted chi AND term as target."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5186",
+      "relationship": "Merged and credited: soundness-backed GKR multilayer claim consistency for Keccak chi layers. Here the object is joint RMFE encoder width across the theta-to-chi seam, with an exact width and a kernel impossibility, not a GKR claim reduction."
+    }
+  ],
+  "research_direction": "Pre-theta row and both theta parity vectors in one packed product: exact RMFE width five for the chi AND term",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi, chi, iota and round function",
+        "relationship": "The root theorem anchors on EthLib KeccakBits theta and chi: chi applied to theta A has output bits equal to the theta-output lane bit XOR the decoded packed product at each coordinate, matching the pinned theta column-parity and chi definitions.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Theta adjusts the negated shifted row to adj(a,C,C')_i = a_i XOR C_i XOR C'_{i+2}, using the column parities at slices z and z-1. The width-five joint encoder outputting adj itself also outputs sh(adj) on the shifted-complement inputs, because sh(adj(a,C,C')) equals adj(sh(a),sh(C),sh(C')) coordinatewise, so the clean nine-coefficient decoder polynomial recovers wt(adj) over all 32 adjusted rows. At width four, restricting to zero parity vectors leaves a width-four packing of a up to a constant second-operand offset; its kernel collision, split into the nonconstant and all-ones cases, defeats every decoder. Hence encoder-side parity knowledge does not reduce the exact width below five."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-theta-parity-joint-encoder-chi-and-rmfe-width-five-exact.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact joint RMFE width for recovering the theta-adjusted chi AND term from one packed product of the pre-theta row and both theta parity vectors: explicit width-five joint encoder and decoder polynomial verified over all 32 adjusted rows, width-four impossibility for arbitrary joint linear encoders and decoders via the zero-parity restriction and kernel collision split, and the anchor identifying the decoded term with the AND term of the pinned EthLib chi applied to theta A."
+  },
+  "limitations": "Exactly one row and its two theta parity vectors are packed; rho, pi and iota are not served, and the full theta-output row is not recovered, only its chi AND term. The parity vectors are encoder inputs, not decoder side information."
+}
