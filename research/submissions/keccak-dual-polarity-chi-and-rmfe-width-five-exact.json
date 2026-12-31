@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One width-five RMFE product recovers both polarities of the chi AND term, and width four cannot",
+  "claim": "GF(2) binary-polynomial RMFE channel packing of the chi AND term in both polarities at once. For a five-bit vector a (the negated shifted chi-input row, a_i = not row_{i+1}), the operands are a and its shifted complement sh(a)_i = not a_{i+1}. One linear encoder (each coefficient an arbitrary GF(2)-linear form in the five channels, same encoder on both operands), one carryless product of width-W encodings, and two decoders reading only the product coefficients must simultaneously recover wt(a)_i = a_i AND (not a_{i+1}) and wt(comp a)_i = (not a_i) AND a_{i+1}, the chi AND terms of the row and of its complement, for every a. Exact frontier: width five is attainable, with the identity encoder and explicit quadratic decoder polynomials in the product coefficients for each polarity, verified coordinatewise over all 32 rows; and width four is impossible for every linear encoder and every pair of decoders. The impossibility is a kernel collision: a width-four encoder identifies two distinct rows, so some nonzero d lies in its kernel. If d is not all-ones then wt(d) is nonzero, yet a = d and a = 0 give the same zero product. If the kernel vector is all-ones then complementing the row is invisible to both encodings (sh(comp a) = comp(sh a)), so a and comp a give the same product, but for a = 10000 the two polarities differ at coordinate 0, contradiction. Hence recovering both polarities costs no extra width over the single-polarity chi-correlated packing, and no smaller width works. The root theorem also anchors the packing to the pinned EthLib chi: every chi output bit is the lane bit XOR the first decoder output on the packed product at that coordinate.",
+  "novelty": "Crowding check 2026-12-31: PR title searches in keccak-proving for dual polarity chi packing (no results), both polarities chi AND (no results), AND OR chi row width five (no results), simultaneous recovery chi AND term (no results), complemented chi AND term packing (one unrelated product-bank result), complement row RMFE width (the chi-correlated width-five, row-parity side-bit, two-encoder and three-round multiplication-count results), erasure RMFE and truncated product RMFE (independent-channel frontiers, not used here), and the exact slug (no results). The constraint object is the exact encoder width when one product must serve two decoder targets, the chi AND terms of a row and its complement simultaneously. This is not the credited single-polarity chi-correlated width five (one target only; here both polarities are recovered from the same product and width four is ruled out against the pair), not a side-information or promise variant (no extra decoder input and a ranges over all 32 rows), not a two-encoder or affine-decoder price (one shared encoder, unrestricted decoders), and not a multiplication-count schedule (a single product for a single row, priced by width).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5096",
+      "relationship": "Merged and credited: chi-correlated RMFE width five exact recovering the single chi AND term wt(a). Here the same single product must also recover the complemented-row term wt(comp a), with explicit quadratic decoders for both polarities, and width four is impossible against the pair."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5008",
+      "relationship": "Merged and credited: five-tap binary-polynomial RMFE width seven exact for independent chi AND channel pairs. Here the operand pair is chi-correlated and the priced resource is width for simultaneous dual-polarity recovery."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5014",
+      "relationship": "Merged and credited: decoder read-support five at width eight for independent pairs. Here decoder reads are unpriced, encoder width is priced, and two targets are decoded from one product."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5185",
+      "relationship": "Open: one row-parity bit given to the decoder drops chi-correlated width to four for the single polarity. Here no side bit is given; instead a second polarity target is added at width five."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5187",
+      "relationship": "Open: two-encoder theta-chi RMFE total width nine with distinct encoders per operand. Here one shared encoder is used and the extra requirement is the second decoder target."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5144",
+      "relationship": "Three-round RMFE multiplication count for all chi AND terms. Here a single row and a single product are priced by encoder width under a dual-polarity decoder requirement."
+    }
+  ],
+  "research_direction": "Dual-polarity recovery in chi-correlated RMFE packing: exact width five",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi, chi, iota and round function",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi: with a_i the negated shifted row bit, the chi output at each coordinate is the lane bit XOR the first decoder output on the packed product of enc(a) and enc(sh(a)), matching the pinned chi definition; the second decoder recovers the complemented-row AND term from the same product.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "The identity-encoder product of a and sh(a) determines the row up to the single collision between the zero row and the all-ones row, and both of those rows have zero AND term in each polarity, so explicit quadratic decoder polynomials in the product coefficients recover wt(a) and wt(comp a) simultaneously at width five. At width four every linear encoder has a nonzero kernel vector d: if d is not all-ones it collides with the zero row at product zero while wt(d) is nonzero, and if d is all-ones then complementing the row leaves both encodings unchanged because sh(comp a) = comp(sh a), while the two polarities differ for a = 10000. Either way width four cannot serve both polarities."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-dual-polarity-chi-and-rmfe-width-five-exact.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact dual-polarity RMFE width: explicit quadratic decoder polynomials recovering both wt(a) and wt(comp a) from the width-five identity-encoder product verified over all 32 rows, width-four impossibility for arbitrary linear encoders and decoder pairs via the kernel collision split into the nonconstant and all-ones cases, and the anchor identifying the first decoded polarity with the pinned EthLib chi AND term at every coordinate."
+  },
+  "limitations": "Only the two polarities of the chi AND term of one correlated row are recovered from one product; other simultaneous targets, side information, promises on the row, distinct encoders per operand and decoder read counts are not covered. The decoders at width five are explicit quadratic polynomials in the product coefficients; no linear decoder is claimed. Exactly one row is decoded, not a full round."
+}
