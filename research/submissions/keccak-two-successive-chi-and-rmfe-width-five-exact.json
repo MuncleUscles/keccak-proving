@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One width-five chi-correlated RMFE product recovers the AND terms of two successive chi layers, width four cannot",
+  "claim": "GF(2) binary-polynomial RMFE channel packing serving two successive chi layers from one packed product. For a five-bit vector a (the negated shifted chi-input row, a_i = not row_{i+1}), the operands are a and its shifted complement sh(a)_i = not a_{i+1}, and the first AND term is wt(a)_i = a_i AND (not a_{i+1}). Applying chi to the row and feeding the output row back into a second chi layer gives a second AND term wt2(a): the negated shifted input of the second layer is nx(a)_i = a_i XOR wt(a)_{i+1}, and wt2(a) = wt(nx(a)). One linear encoder (each coefficient an arbitrary GF(2)-linear form in the five channels, same encoder on both operands) produces width-W encodings whose carryless product has 2W-1 coefficients; two decoders see only that one product and must recover both wt(a) and wt2(a) for every a. Exact frontier: width five attains both recoveries with the identity encoder and explicit decoder polynomials in the nine product coefficients (quadratic for the first AND term, with three-factor monomials for the second), verified over all 32 rows; and width four is impossible for every linear encoder and every pair of decoders, by a kernel collision: a nonzero kernel vector d that is not all-ones collides with the zero row at the zero product while wt(d) is nonzero, and if the kernel contains the all-ones row then complementing the row leaves both encodings unchanged because sh(comp a) = comp(sh a), while the AND terms of a row and its complement differ. So one packed multiplication at the clean width five already carries the AND terms of two successive chi layers on a row, and no narrower encoder can serve even the first layer. The root theorem also anchors both terms to the pinned EthLib chi: every chi output bit is the lane bit XOR the first decoder output at that coordinate, and chi applied to the state with that row replaced by its chi output has output bits equal to the first chi output XOR the second decoder output at each coordinate.",
+  "novelty": "Crowding check 2026-12-31: PR title searches in keccak-proving for successive chi AND term (no results), two chi layers RMFE, second-layer chi AND width five and the exact slug (no results) returned no two-layer AND-term frontier; the nearest results are the clean single-layer packing and an open linear-decoder fusion impossibility. The constraint object is the exact encoder width when one packed product must serve the AND terms of two successive chi layers on the same row. This is not the credited clean chi-correlated width five (there only the first AND term is recovered; here the same product also recovers the second layer AND term wt2(a), whose decoder needs three-factor monomials in the product coefficients), not the open result that no one-product decoding with a linear decoder equals chi composed with chi or inverse chi at any width (there the full output row is the target and the decoder is restricted to be linear; here the targets are the two AND terms, which forget the row itself, and the decoders are explicit polynomials, so width five is exact rather than impossible), and not a dual-polarity or side-bit variant (no second polarity of the same layer and no extra input bit; the second target is the AND term of the next chi layer fed with the first output row).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5096",
+      "relationship": "Merged and credited: chi-correlated RMFE width five exact recovering the first chi AND term from the clean product. Here the same width-five product also recovers the AND term of a second successive chi layer on the row, and width four is impossible for the pair."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4980",
+      "relationship": "Open: one RMFE product with a linear decoder cannot decode chi composed with chi or inverse chi at any width. Here the targets are the AND terms of two successive chi layers rather than the full output row, the decoders are explicit polynomials, and width five is exact."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5191",
+      "relationship": "Open: one width-five product recovers both polarities of the chi AND term of a single layer. Here the second recovered term belongs to the next chi layer applied to the first output row, not to the opposite polarity of the same layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5186",
+      "relationship": "Merged and credited: soundness-backed GKR multilayer claim consistency for Keccak chi layers. Here the object is RMFE encoder width for one packed product serving two successive chi layers, with an exact width and a kernel impossibility, not a GKR claim reduction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5185",
+      "relationship": "Merged and credited: one row-parity bit given to the decoder drops clean chi-correlated width to four. Here no side bit is given; width five is exact and the product additionally carries the second layer AND term."
+    }
+  ],
+  "research_direction": "Two successive chi layer AND terms from one packed product: exact RMFE width five",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi, chi, iota and round function",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi: with a_i the negated shifted row bit, the chi output at each coordinate is the lane bit XOR the chi AND term wt(a) at that coordinate, matching the pinned chi definition.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "The second layer negated shifted input is nx(a)_i = a_i XOR wt(a)_{i+1}, since the first chi output bit at coordinate i+1 is row_{i+1} XOR wt(a)_{i+1} and a_i is the negation of row_{i+1}. With the identity encoder, the nine product coefficients determine both wt(a) and wt2(a) = wt(nx(a)) over all 32 rows through explicit decoder polynomials, the second using three-factor monomials. At width four every linear encoder has a nonzero kernel vector d: if d is not all-ones, wt(d) is nonzero yet a = d and a = 0 give the same zero product; if d is all-ones, complementing any row changes neither encoding because sh(comp a) = comp(sh a), so a = 10000 and its complement give the same product with different AND terms. Hence width five is exact for serving two successive chi layers from one product."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-two-successive-chi-and-rmfe-width-five-exact.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact RMFE width for recovering the AND terms of two successive chi layers from one packed product: explicit identity-encoder decoder polynomials for both AND terms verified over all 32 rows, width-four impossibility for arbitrary linear encoders and decoder pairs via the kernel collision split into the nonconstant and all-ones cases, and the anchor identifying both decoded terms with the AND terms of the pinned EthLib chi applied first to a row and then to the state with that row replaced by its chi output."
+  },
+  "limitations": "Exactly two successive chi layers on one row are served, with the second layer fed by the first output row and no theta, rho, pi or iota step in between; the full output rows themselves are not recovered, only their AND terms. Exactly one row is packed in one product, not a full round."
+}
