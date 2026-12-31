@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Arbitrary-start Hasher256 injectivity frontier: capacity map decides the two-block regime, exact threshold 271-p at pending at most 71",
+  "claim": "Exact fixed-length injectivity classification for the pinned EthLib Keccak-256 streaming hasher from an arbitrary starting value, closing the limitation clause of merged #5241 verbatim: 'arbitrary starting hasher values with invalid pending are not classified.' Normalize h' = h.absorb ByteArray.empty with pending size p' < 136 (absorb associativity gives h.absorb m = h'.absorb m, so invalid pending is included). Contribution.result proves, for every h and every fixed length L < 408 - p': the map m -> h.absorb m on messages of exactly L bytes is injective iff L + p' <= 271 or the capacity map of h' is injective, where the capacity map sends a first-block completion x of 136 - p' bytes to the eight capacity lanes 17..24 of (h'.absorb x).state. In the one-block regime L + p' <= 271 injectivity always holds through keccakF injectivity and lane-wise byte readout. In the two-block regime 272 - p' <= L < 408 - p' the only information about the first block recoverable from the final hasher value is exactly those capacity lanes, since the second block is XORed into rate lanes only, so injectivity is equivalent to capacity-map injectivity and genuinely depends on the starting state and pending. When p' <= 71 the capacity map is never injective: 136 - p' >= 65 free completion bytes (2^520 values) pigeonhole into 512 capacity bits and the second block compensates the rate difference, so 271 - p' is the exact threshold there, recovering merged #5241 sharpness at p' = 0. A checkpointed or compromised Hasher256 state is therefore message-binding at fixed length exactly as classified, and past one block the binding is decided by a 512-bit capacity map rather than by length alone. Canonical statement size measured 4430/32768.",
+  "novelty": "Dedup live 2026-12-31 keccak-proving: 'Hasher256 capacity injective' 0, 'hasher capacity map' 0, 'streaming state arbitrary hasher' 0, 'checkpoint hasher injectivity' 0, open hasher 0; 'pending threshold 271' only #4760 closed predecessor of merged #5241. Merged #5241 classified the empty start only and explicitly left arbitrary starting values with invalid pending unclassified. This is not a shifted threshold: for normalized pending p' >= 72 the two-block regime injectivity depends on the starting state through the capacity map (computationally, zero state with 135 zero pending bytes has 256 distinct capacity values on one-byte completions), while p' <= 71 is forced non-injective by the domain-versus-capacity count 136 - p' > 64. The exact boundary p' = 72 and the capacity-map equivalence are the new content.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5241",
+      "relationship": "Merged: Hasher256 state injectivity threshold 271 from empty, sharp at 272; limitation explicitly excludes arbitrary starting hasher values with invalid pending, classified here at fixed length below three blocks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream: defines Hasher256, Hasher256.absorb, RATE_256 and keccakF, the streaming sponge classified here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Hasher.lean",
+      "relationship": "Pinned upstream: absorb associativity and pending-size lemmas used for normalization; no injectivity threshold stated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2563",
+      "relationship": "Closed neighbour: sponge byte-sensitivity and read fiber for absorbBlocks; different object, no arbitrary-start fixed-length threshold or capacity-map criterion."
+    }
+  ],
+  "research_direction": "Keccak-256 sponge streaming-state security boundary from arbitrary checkpoints: capacity map decides two-block message binding",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5241",
+        "title": "Hasher256 injectivity threshold and its arbitrary-start limitation",
+        "relationship": "Limitation clause closed here; one-block readout and capacity compensation patterns extended to arbitrary normalized pending and state.",
+        "priority_evidence": "Merged record limitation verbatim in submission json fetched 2026-12-31.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Permutation.lean",
+        "title": "Pinned EthLib keccakF injectivity",
+        "relationship": "Root theorem anchors to EthLib Hasher256.absorb and keccakF injectivity/bijectivity.",
+        "priority_evidence": "Policy libraries pin EthLib in keccak-proving open-policy.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Two-block recovery analysis: f inverse of final state equals S1 xor second block, second block capacity zero, so exactly capacity(S1) is recoverable; capacity-map injectivity is therefore necessary and sufficient. Domain completion bytes 136-p' versus 64 capacity bytes gives forced failure iff p'<=71."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-hasher256-arbitrary-start-capacity-map-frontier.json",
+    "reproduce": "Lean 4.36.0 compile GitHub Actions inescz-cyber/ethpq-compile-check run 52989446133 candidate keccak-arbstart, lean --trust=0 exit 0, axioms [propext, Classical.choice, Quot.sound], zero sorry, canonical 4430/32768. pnp check pin 569772d0 syntax-pass."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8D008a725A3201F19CE5Cd45cFD9B30DB6e3A71f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "AI-assisted: limitation census of merged keccak records, live dedup searches, capacity-map two-block analysis, p'=72 boundary count, Lean formalization and this record. Empty-start patterns follow merged #5241 named in prior art."
+  },
+  "limitations": "Fixed message length and L < 408 - p' (below three blocks) only; the three-block regime and cross-length injectivity are not classified here. Capacity-map injectivity for p' >= 72 is characterized, not decided for a given starting hasher; the p'=135 zero-state distinctness is computational evidence, not a formal claim in the bundle. Sharpness at p' <= 71 is existential via pigeonhole, no explicit colliding pair exhibited. Hosted six-checker preflight still has to pass after PR opens."
+}
