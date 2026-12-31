@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak squeeze offset frontier: rate-only below 136, capacity leak 136-199, zero from 200",
+  "claim": "Exact safe-offset frontier for the pinned EthLib sponge squeeze Internal.squeezeBytes at the Keccak-256/SHAKE256 rate 136, anchored substantively on squeezeBytes, State.byte and State.getD (deleting any of them deletes the statement; the rate-agreement hypothesis is used in every part). Jointly: (1) rate-only dependence inside the block: for every permutation candidate f, length n, states S S' agreeing on the 17 rate lanes (getD i equal for i<17), offset p and output buffer out with p+n<=136, squeezeBytes f 136 n S p out = squeezeBytes f 136 n S' p out, so no capacity lane influences any squeezed byte that stays inside the rate block; (2) capacity leak at every offset past the rate: for every p with 136<=p<200 there are states S S' agreeing on all 17 rate lanes whose one-byte squeezes at offset p differ, the differing byte being capacity byte p-136, so resuming a squeeze at a block-boundary offset of 136 or more exposes capacity before any further permutation; (3) zero tail: for every f, S, out and p>=200, the one-byte squeeze at offset p is out.push 0, since State.byte reads lane p/8>=25 as zero; (4) exact trichotomy: one-byte squeeze at offset p is independent of the capacity lanes (equal for all rate-agreeing S S') if and only if p<136 or p>=200. The safe resume offsets are exactly the rate offsets; the 64 capacity offsets 136..199 are exactly the leaking ones.",
+  "novelty": "New mechanism: dependence/independence of the pinned squeezeBytes output on the capacity lanes as a function of the squeeze offset p, with an exact trichotomy p<136 rate-only, 136<=p<200 capacity leak with explicit rate-agreeing witnesses, p>=200 forced zero byte. Deleting the closest neighbours (squeezeBytes streaming composition/resume state for p<rate, squeeze byte-source formula byte k from f^[(p+k)/rate], SHAKE prefix law, squeeze injectivity threshold 200) leaves this untouched: those assume or classify offsets inside the rate block or whole-output injectivity, while no credited, brick or GitHub result classifies capacity dependence at offsets at or past the rate, where the pinned implementation reads capacity bytes directly through State.byte before permuting. The anchor is not decorative: every conjunct quantifies over squeezeBytes outputs and rate-lane agreement via State.getD, and the leak witnesses differ only in a capacity lane.",
+  "prior_art": [
+    {
+      "reference": "keccak PR #5016 closed unmerged: squeezeBytes streaming composition, chunked equals one-shot, exact resume state for p<rate",
+      "relationship": "Closest resume neighbour, disclosed. It assumes p<rate and composes chunks; here offsets p>=136 are classified, where resume leaks capacity bytes 136..199 and reads zero from 200, outside its hypothesis."
+    },
+    {
+      "reference": "keccak PR #3974 closed unmerged: squeeze byte-source frontier, byte k from f^[(p+k)/rate]; PR #996 closed unmerged SHAKE XOF squeeze prefix law",
+      "relationship": "Disclosed. Byte-source/prefix formulas describe where squeezed bytes come from inside the sponge schedule; they do not state capacity-lane dependence or independence, rate-agreeing leak witnesses, or the p<136 / 136..199 / >=200 trichotomy."
+    },
+    {
+      "reference": "keccak PR #4497 closed unmerged: squeezeBytes n injective iff 200<=n (KeccakBits model); credited keccak-absorb-squeeze-feedback-capacity-depth and keccak256-ethlib-squeeze256-adaptive-collision",
+      "relationship": "Disclosed. Whole-output injectivity at 200 bytes and squeeze256 digest collisions are different quantities; here a single byte at a fixed offset is classified by whether capacity lanes can influence it."
+    },
+    {
+      "reference": "keccak PR #510/#516: absorbBlock fiber min(25,rate/8) lanes read; pad10*1 dropped-bytes defect",
+      "relationship": "Disclosed absorb-side neighbours. Those classify which lanes absorb reads; this is the squeeze side at rate 136, classifying which lanes a squeezed byte at offset p can depend on."
+    },
+    {
+      "reference": "Pinned EthLib Internal.squeezeBytes (Hash.Keccak.Shake), State.byte and State.getD (Hash.Keccak.State), State.ofFn (Hash.Keccak.State)",
+      "relationship": "Upstream anchor only. Upstream documents squeezeBytes assuming 0<rate<=200 and p<rate and proves size/prefix laws; it contains no capacity-dependence classification at offsets past the rate."
+    }
+  ],
+  "research_direction": "Keccak sponge XOF squeeze offset security boundary: capacity leakage at resume offsets 136 to 199",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; Internal.squeezeBytes, State.byte and State.getD are present at keccak pin 569772d in Hash.Keccak.Shake and Hash.Keccak.State.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the squeezeBytes/State.byte/State.getD anchor declarations.",
+        "title": "EthLib Cryptography Hash Keccak Shake (pinned stack)"
+      }
+    ],
+    "discovery_basis": "Built 2026-12-31 as keccak laneB reserve, claimed 2027-01-01 after #5263 credited. Non-oracle sponge squeeze security boundary: squeezeBytes/State.byte/State.getD substantive in every conjunct, rate-agreement used, deleting anchor deletes statement (checklist #121 deletion test). Assembled verifier form lean --trust=0 clean, axioms propext/Classical.choice/Quot.sound, source 5196B zero imports, 5 parts. Estimate 3340B, evidence 11310/65536, canonical verifier-render 4594B. Manual per-part triviality 0/5 (#119): induction for rate-only, explicit witnesses for leak, getD_of_le for zero tail, trichotomy uses both; strong probe 0/5. Dedup 2026-12-31 + rescan 2027-01-01: credited squeeze neighbours disclosed, offset/capacity-leak 0; bricks squeeze offset/capacity leak 0; GitHub slug 0, closest #5016/#3974/#996/#4497 closed disclosed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-squeeze-offset-capacity-leak-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-squeeze-offset-capacity-leak-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact squeeze-offset capacity-dependence trichotomy for pinned EthLib Internal.squeezeBytes at rate 136: multi-byte rate-only dependence for p+n<=136 under 17-lane rate agreement, explicit rate-agreeing capacity-leak witnesses at every offset 136<=p<200, forced zero byte at every offset p>=200, and the iff classification that one-byte squeeze is capacity-independent exactly for p<136 or p>=200."
+  },
+  "limitations": "The classification is for the pinned Internal.squeezeBytes at rate 136 (Keccak-256/SHAKE256 rate), one-byte squeezes for the leak/zero/trichotomy parts and multi-byte squeezes staying inside the rate block (p+n<=136) for rate-only dependence. shake256 itself always squeezes from offset 0 at rate 136, so offsets >=136 arise only for a caller resuming or reusing squeezeBytes at a wrong offset; the result prices exactly that boundary and does not claim shake256 leaks capacity. Other rates, multi-byte squeezes crossing into capacity offsets, and duplex squeezing are not formalised."
+}
