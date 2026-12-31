@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact slice-distance expansion curve of EthLib Keccak rho: 1 slice spreads to 25, 2 to 50, 3 to 57, saturation at 4",
+  "claim": "RhoSliceExpansion.main, Lean 4.36, imports EthLib.Cryptography.Hash.Keccak and its Basic/State/Permutation proof modules (EthLib@212d502f). Slice distance between two states is the number of the 64 bit-slices (fixed z planes) in which they differ somewhere. For the pinned EthLib rho step, the exact maximum output slice distance as a function of input slice distance k is 25 for k=1, 50 for k=2, 57 for k=3, and 64 (every slice) first becomes possible at exactly k=4: three or fewer differing slices can never make rho differ in all 64 slices, while four can. No hypotheses. The mechanism is the rho offset set O of 25 distinct rotation offsets: output differing slices are contained in the union of the translates of O by the input differing slices, so the curve is the exact translate-union profile of O. The jump 25 to 50 is exact doubling because O is antipode-free, O and O+32 are disjoint; the third translate adds only 7 new slices at best (attained by input slices {0,8,32}), and four input slices {0,8,16,40} cover all 64. Sharpness at every point is by constant-lane states whose lane value has bits exactly at the attaining input slices. This is the exact slice-diffusion budget of rho, the step that breaks slice locality in a Keccak round: theta and chi read only slices z and z-1 or z alone, so rho is what forces a slice-wise or bitsliced implementation, integral distinguisher, or fault model to widen from 1 slice to 25, and it identifies the exact input slice count at which total slice diffusion through rho becomes possible.",
+  "novelty": "GitHub issue search on MuncleUscles/keccak-proving (2027-01-01, all states): 'slice-distance' 19 hits, none a slice-distance expansion curve (nearest is a theta dependency-digraph distance); 'differing slices' 2 hits, both GKR query claims; 'rho expansion' 9 hits, none on slice spread; 'slice spread keccak' 11 hits, nearest a slice-constant defect frontier (#3944, sector preservation, not distance expansion) and slice integral bounds. Local novelty index: 'slice-distance', 'rho-slice' and 'differing-slices' have no merged slug. Nearest credited neighbour is the chi lane-distance expansion curve (#5258, this account): a different partition of the state (25 lanes versus 64 slices), a different step (chi versus rho) and a different mechanism (row covering versus offset-set translates); neither curve implies the other. Closed #1118 (rho needs six masked common-rotation stages) uses distinctness of the 25 offsets for circuit staging and states no distance bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream: defines State, rho, the RHO offset table and State.bit/bitIndex slice coordinates whose slice-distance expansion curve is classified here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean",
+      "relationship": "Pinned upstream: rho_eq lane formula and State.lane/ofLanes coordinates used to read rho slice by slice; it states no distance bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5258",
+      "relationship": "Credited neighbour (this account): exact lane-distance expansion curve of chi. Present result is the slice partition for rho, with offset-set translate geometry and saturation at 4 slices; the lane curve neither implies nor is implied by it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1118",
+      "relationship": "Closed neighbour: rho needs exactly six masked common-rotation stages, using the 25 distinct offsets for circuit staging. No slice-distance or spread bound is stated there."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 section 3.2.2: the rho step mapping and its rotation offsets, the locality-breaking step whose slice spread is quantified exactly here."
+    }
+  ],
+  "research_direction": "Keccak rho slice-diffusion budget: exact maximum output slice distance by input slice distance",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2027-01-01 before submission: local novelty index (rho/slice/expansion, no same curve) plus GitHub all-state search 'rho slice distance expansion' 0 in keccak-proving; nearest neighbours distinguished in prior_art. Pinned source: https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-rho-slice-distance-expansion-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccak-rho-slice-distance-expansion-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Proofs.Hash.Keccak.Basic', 'EthLib.Cryptography.Proofs.Hash.Keccak.State', 'EthLib.Cryptography.Proofs.Hash.Keccak.Permutation', 'Mathlib.Data.Fintype.Card', 'Mathlib.Data.Fintype.Prod', 'Mathlib.Algebra.Group.Fin.Basic', 'Mathlib.Algebra.BigOperators.Fin', 'Mathlib.Algebra.Order.BigOperators.Group.Finset', 'Mathlib.Algebra.BigOperators.Ring.Finset', 'Mathlib.Data.Nat.Bitwise']) compiles with lean --trust=0 and #print axioms RhoSliceExpansion.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS, rerun before submission)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact slice-distance expansion curve of EthLib rho at input distances 1, 2, 3 with saturation threshold 4: output slices contained in the union of translates of the 25-element rho offset set (upper bounds 25/50 by translate counting, 57 by translation invariance plus a kernel-checked translate-union bound over all offset pairs), and constant-lane sharpness witnesses attaining 25, 50, 57 and full 64-slice spread from 4 input slices, including the antipode-free doubling O disjoint from O+32."
+  },
+  "limitations": "The distance is slice distance (number of differing z-planes), not lane distance or bit Hamming distance; the statement is about the rho step alone, not a full round, where theta first mixes adjacent slices and pi permutes lanes. The 57 bound for three translates is verified by kernel decision over the 64x64 translate pairs rather than a closed-form autocorrelation argument; no classification of all extremal pairs is claimed."
+}
