@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact commutation centralizer of EthLib Keccak-p: counts commute iff zero or equal, no round commutes with Keccak-f",
+  "claim": "KeccakPCentralizer.main, Lean 4.36, imports EthLib.Cryptography.Hash.Keccak, its Hash.Keccak.Rounds module and Mathlib.Tactic.FinCases and Mathlib.Data.Fintype.Basic (EthLib@212d502f). Two clauses, no hypotheses. (1) For every pair of round counts nr mr : Fin 25, keccakP nr and keccakP mr commute on every state A (keccakP nr (keccakP mr A) = keccakP mr (keccakP nr A) for all A) if and only if nr = 0 or mr = 0 or nr = mr. So among the 25 reduced-round Keccak-p[1600, nr] permutations, the only commuting pairs are the identity count 0 against anything and each count against itself: in particular Keccak-f[1600] itself (nr = 24) commutes with keccakP mr only for mr = 0 and mr = 24, and no two distinct positive round counts commute. (2) No single round commutes with the full permutation: for every ir : Fin ROUNDS it is false that round ir (keccakF A) = keccakF (round ir A) for all A. The forward direction is separated already at the zero state: for each fixed count 1..24, commutation at State.zero forces the other count to be 0 or equal, checked by kernel decision per count, and likewise every round fails to commute with keccakF at the zero state. This is the exact slide/self-similarity frontier at round-count granularity: despite the duplicate iota constants making two pairs of individual rounds identical as functions, no nontrivial shift of the round schedule commutes with another, so a slide pair cannot be obtained by aligning two different Keccak-p round counts or by sliding one round against the full 24-round permutation.",
+  "novelty": "GitHub issue search on MuncleUscles/keccak-proving (2027-01-01, all states): 'slide attack' 0 hits; 'centralizer keccakF' 0 hits; 'keccakP commute' 2 hits, nearest closed #4413 (sequential composition and saturation of rounds/keccakP, no commutation classification); 'commuting rounds' 12 hits, nearest closed #2690 (individual rounds commute iff their constants agree, duplicate constants (5,22) and (6,20)) which is round granularity, not keccakP count granularity; 'identical round functions' 7 hits, nearest closed #4678 (identical round functions, distinct keccakP permutations) which separates counts as functions but does not classify commutation. Local novelty index: 'slide' 0, 'round commute' 0, 'keccakP' 3 merged slugs in other tracks. The exact iff for keccakP count commutation plus no round commuting with keccakF is not in those results.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean",
+      "relationship": "Pinned upstream: defines rounds, keccakP and lambda whose commutation is classified here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned upstream: defines State, round, keccakF and the RC table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2690",
+      "relationship": "Closed neighbour: individual rounds commute iff their iota constants agree. Present result is at keccakP round-count granularity plus rounds against keccakF."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4678",
+      "relationship": "Closed neighbour: identical round functions from duplicate constants, distinct keccakP permutations. Present result classifies when keccakP counts commute, a different relation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4413",
+      "relationship": "Closed neighbour: sequential composition and saturation frontier of rounds and keccakP. No commutation iff there."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+      "relationship": "FIPS 202 section 3.3: Keccak-p[1600, nr] round schedule and the round function classified here."
+    }
+  ],
+  "research_direction": "Keccak-p round-count commutation centralizer and slide-attack self-similarity frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2027-01-01 before submission: local novelty index (centralizer only merged theta-bit-permutation-centralizer, different) plus GitHub all-state issue search 'keccakP commute' 2 hits nearest closed #4413, 'slide attack' 0, 'commuting rounds' nearest closed #2690 round granularity; nearest neighbours distinguished in prior_art. Pinned source: https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/Rounds.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-keccakp-commutation-centralizer-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-keccak-keccakp-commutation-centralizer-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Keccak', 'EthLib.Cryptography.Hash.Keccak.Rounds', 'Mathlib.Tactic.FinCases', 'Mathlib.Data.Fintype.Basic']) compiles with lean --trust=0 and #print axioms KeccakPCentralizer.main shows only propext, Classical.choice, Quot.sound (local proof_gate PASS, rerun before submission)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact commutation classification of all 25 EthLib keccakP round counts (commute on all states iff a count is 0 or the counts agree) and that no single round commutes with keccakF, with the zero state as a sharp separator for every count."
+  },
+  "limitations": "Commutation is classified for keccakP round counts and for single rounds against keccakF only; it does not classify the full centralizer of keccakF in the permutation group of the state, nor commutation of arbitrary round runs rounds start n with different starts. The separator check is by kernel decision at the zero state per fixed count, as stated."
+}
