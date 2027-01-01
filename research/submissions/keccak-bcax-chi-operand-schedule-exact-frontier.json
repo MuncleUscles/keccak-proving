@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact ARM BCAX operand frontier for EthLib Keccak chi: one instruction per lane forces the canonical schedule and unit read counts",
+  "claim": "The ARMv8 SHA3 extension instruction BCAX computes, lane-wise, bcax p q r = p xor ((not q) and r), which is the shape of one Keccak chi output lane. This proves the exact operand frontier for computing the pinned EthLib KeccakBits chi step mapping with BCAX: for every output column x and operand columns i, j, k, a single BCAX reading lanes i, j, k of a row equals chi at column x on every state, row and bit position if and only if (i, j, k) is exactly (x, x+1, x+2) modulo 5. Consequently any BCAX schedule with one instruction per output lane of a row that computes chi on all states is forced to be the canonical schedule x |-> (x, x+1, x+2), and in that schedule every input lane is read exactly once in each of the three operand positions per row (so 25 BCAX, one per lane, with each lane read three times per layer, is the unique one-instruction-per-lane realization of the chi layer; no operand rewiring, sharing or permutation of a single BCAX per lane can compute chi). Necessity is extracted from indicator and co-indicator states: the indicator of column x+1 together with the indicator of x excludes i = x+1, the co-indicator of x+1 then forces j = x+1, the co-indicator of x forces i = x, and the indicator of x+2 forces k = x+2.",
+  "novelty": "Crowding check 2027-01-01: bricks.json (generatedAt 2027-01-01T10:13Z, 7824 bricks) has zero hits for BCAX, EOR3, RAX1 and XAR; the keccak-proving research tree (2354 entries, untruncated) has no bcax/eor3/rax1/xar/arm/instruction path; GitHub PR search in MuncleUscles/keccak-proving returns 0 for BCAX, EOR3 and RAX1. Prior chi work classifies lane-value sectors, AND/OR frontiers, degrees, ranks and wiring verifiers, but no prior card treats the ARM SHA3 instruction set as the realizing structure for chi or classifies which BCAX operand triples and schedules compute it. The frontier here is instruction-level: exact operand classification plus forced schedule plus exact per-position read counts, anchored on the pinned EthLib chi definition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5211",
+      "relationship": "Merged: chi lane-value sector preserved iff AND/OR/ternary-XOR closed. Here the structure is the ARM BCAX instruction realizing chi; the classification is over operand columns and schedules, not lane-value sets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5238",
+      "relationship": "Merged: lambda-after-chi lane-value sector frontier with rotation closure. Here no sector or rotation appears; a single BCAX per lane is shown to force the canonical operand schedule with unit read counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5304",
+      "relationship": "Closed: AND frontier for chi pairwise output products. Here the gate is the ternary BCAX instruction itself and the exact frontier is which operand triples compute a chi output, not a product count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5313",
+      "relationship": "Open: chi operator Schmidt rank frontier. Here the measure is instruction operand choice in the ARM SHA3 extension, with a forced-schedule classification rather than a tensor rank."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5325",
+      "relationship": "Open: degree frontier for a witness-free vanishing chi row gate. Here the gate is fixed to BCAX semantics and the frontier is exact operand/schedule classification on all states."
+    }
+  ],
+  "research_direction": "Exact ARM SHA3 BCAX operand and schedule frontier for the pinned EthLib Keccak chi layer",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: chi step mapping on bit states",
+        "relationship": "The root theorem anchors on the pinned chi and xy definitions: bcax applied to row lanes i, j, k is compared against chi at column x on every pinned State, and the canonical triple is (x, xy (x+1), xy (x+2)).",
+        "priority_evidence": "Policy libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving (main), re-read 2027-01-01.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS 202: SHA-3 Standard, chi step mapping (Algorithm 4)",
+        "relationship": "FIPS 202 defines the chi row update a[x] xor ((not a[x+1]) and a[x+2]) that the ARM BCAX instruction implements lane-wise; the pinned EthLib model follows this definition.",
+        "priority_evidence": "KeccakBits.lean header cites FIPS 202 sections 3.1 to 3.4 for the state and permutation.",
+        "authors": [
+          "NIST"
+        ]
+      }
+    ],
+    "discovery_basis": "BCAX p q r = p xor ((not q) and r) is exactly the chi lane shape, so the canonical triple (x, x+1, x+2) works by definition. For necessity, evaluate a putative realizing triple on indicator and co-indicator states at one row and bit: the indicator of x+1 and the indicator of x together exclude i = x+1 (that case would force j not x+1 and k = x+1, contradicting the x-indicator value); the co-indicator of x+1 then reads off j = x+1; the co-indicator of x reads off i = x; the indicator of x+2 reads off k = x+2. Applying the classification column by column forces any one-BCAX-per-lane row schedule to be canonical, and counting its operand columns gives exactly one read of each lane in each operand position."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-bcax-chi-operand-schedule-exact-frontier.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted, plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical State/xy/chi definitions: assembled form lean --trust=0 exit 0, axioms exactly propext, Classical.choice, Quot.sound, no sorry/native_decide, no import lines in source, and both root components resist rfl/decide/omega/simp."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfa5845b7027c1121bf26a36b130afcf78a7ee540",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact BCAX operand classification for pinned EthLib chi via indicator and co-indicator state extraction, the forced canonical one-instruction-per-lane schedule, and the exact per-position operand read counts."
+  },
+  "limitations": "The classification covers schedules with exactly one BCAX per output lane whose operands are input row lanes, evaluated lane-wise on the pinned bit-state model; it does not bound multi-instruction BCAX programs that feed intermediate results back as operands, mixed instruction sequences (EOR3/RAX1/XAR), or schedules computing chi jointly with theta/rho/pi. Read counts are per row and operand position within this one-per-lane model."
+}
