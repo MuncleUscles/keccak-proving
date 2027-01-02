@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak-256 indifferentiability by one-block domain size: denominator 2^1088 for Merkle nodes and 2^1087 with leaves",
+  "claim": "Fix a finite domain M with decidable equality and an injection into byte strings of lengths 0 through 135. If |M| <= 2^(256+k) for a natural k <= 832, put c = 1344-k. For Keccak-256 on those bytes over one uniform 1600-bit permutation, the error is at most choose(N,2)/2^1600 + (N^2+N)/2^c.\n\nEvery adaptive single-stage Boolean game may also query that permutation forward and backward. On each run N bounds the total of both directions and padded hash blocks. Each hash costs one and coins are free. In the ideal game a random oracle returns 32 bytes per message. One simulator with one start state answers the direct calls for every game and budget on the chosen domain. From every state it asks that oracle at most once per direct call. Each probability of returning true is at most the other plus the error.\n\nThree cases need no assumptions: c = 1088 for two ordered 32-byte children concatenated, 1087 for a single 32-byte leaf or such a pair in one game, and 519 for all short strings. Length separates leaves from nodes without a tag byte.",
+  "novelty": "A single digest-preserving change of state coordinates need not fit the domain. For example, fix the left child and vary the right one. All padded inputs share the first 256 bits, yet a 256-bit rate with fixed capacity has only one state per digest.\n\nI use separate bijections for permutation inputs and outputs. The first matches singleton codes to actual pad10*1 inputs and extends across their complements. The second preserves the squeeze. This works because the hash never absorbs a second block. The proof transports both direct query directions, the uniform law, the shared simulator and every run cost. Relative to the pinned 512-bit capacity term, the three quadratic terms shrink by factors 2^576, 2^575 and 128. The switching term is unchanged.",
+  "limitations": "The hash domain is fixed in advance. Direct permutation calls remain unrestricted in their inputs. No claim of optimality, efficient simulation, fixed keccakF security or multiblock security. The tree application is not formalized here. It uses position-independent queries, not NodeInput or the 43-byte and 75-byte VRF encodings.",
+  "research_direction": "Keccak-256 sponge indifferentiability for one-block pad10*1 inputs",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/910f55b279f67373006320572509ca0534633f83/research/submissions/keccak256-visible-calls-hidden-prefix-indifferentiability.json#L5-L6",
+      "relationship": "playfaculty separates P direct calls from distinct padded prefixes. With 2^255 direct calls and 2^255 one-block hashes, choose(P+1,2)/2^512 alone exceeds 1/8. Here the mixed error at N = 2^256 is below 2^-574 on the pair and leaf-plus-pair domains. Prefix accounting can be sharper for hash-only games."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/07cf0d6ccf7302b518b9c6513d8de7d29baf314c/research/submissions/keccak256-sponge-exact-product-indifferentiability.json#L5-L6",
+      "relationship": "playfaculty proves the exact Bertoni product for unrestricted messages with 512 capacity bits. Neither that bound nor the tight bound of Matthieu Vlad uses the size of a restricted domain. See https://github.com/ethereum/EthLib/blob/1e8afdb6ef57611ebc3a04662b4c99ae715bb752/EthLib/Cryptography/Proofs/Hash/Keccak/SpongeTight.lean#L123-L125"
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/d12d605fd2a3f7b091af6d67a458ae74fb42784b/research/submissions/kp-keccak-rpm-sponge-transfer.json#L5-L6",
+      "relationship": "playfaculty bounds simulator storage and oracle traffic by limiting depth. Their real-run distinct-edge cutoff retains 2^512, unlike the domain-dependent denominator here: https://github.com/MuncleUscles/keccak-proving/blob/219fe1f9ba47b4cff8a44641d08db0410c212880/research/submissions/keccak256-indiff-distinct-edges-real-tail.json#L5-L6"
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/c7d34d9e47e03d9a6e510c91ba17008417d0e7e5/research/submissions/keccak256-merkle-root-binding-exact-frontier.json#L5-L6",
+      "relationship": "lingjiu556-ui proves depth-two root binding for the same pairs. For a tree of height h, count 2^h - 1 calls with supplied digests or 2^(h+1) - 1 with hashed leaves. Ignore position in Merkle.node at https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Merkle/Tree.lean#L115-L116 and apply simulateQ_node_of_pure (Wilson Tran, 69) and isChargeBound_node (Thomas Coratger, 153) at https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Merkle/QueryBound.lean#L69-L156"
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/f96b3fedf737ec87d77fe3ef6462f4040f8ada69/research/submissions/keccak256-merkle-path-position-binding-exact-frontier.json#L5-L6",
+      "relationship": "lingjiu556-ui bounds depth-two authentication path binding, not general games. To use the tree charges with prEvent_le_add, convert IsChargeBound to IsRollBound and then IsQueryBound using two lemmas by Devon Tuma at https://github.com/Verified-zkEVM/PolyFun/blob/7f64d8b21a0e52d5f84b1a9477e9e65e44edf429/PolyFun/PFunctor/Free/Cost.lean#L393-L395 and https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/QueryBound/Basic.lean#L60-L64"
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/20f0e64a3a6506ce2c6363ddff91d0ffad6b3b65/research/submissions/ethlib-oneblock-state-image-exact-classification.json#L5-L6",
+      "relationship": "shimuze77 classifies and counts the reachable states. Here indexing strings by length gives at most twice 256^135 possibilities. The new step is to exploit that count while answering arbitrary primitive calls."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/Constructions/SampleableType/Measure.lean#L310-L317",
+      "relationship": "Devon Tuma proves uniform sampling is invariant under a bijection. I apply this to permutations with different input and output labels. The sampling commit also credits Claude Fable 5.1."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/MapLens.lean#L151-L154",
+      "relationship": "Bas Spitters supplies simulateQ_mapLens. I use opposite label orders for the two directions and identity lenses for coins and hash calls. Thomas Coratger supplies isQueryBound_mapLens_of_cost at https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/RandomOracleRelabel.lean#L136-L141"
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Sponge.lean#L177-L539",
+        "title": "Keccak-256 state and digest equivalences and the unrestricted baseline",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "I use natCard_spongeState256 at 177, spongeEquiv at 185, digestEquiv at 443, squeeze256_eq_digestEquiv_out at 447 and keccak256Over at 511. The baseline at 537 has denominator 2^512.",
+        "priority_evidence": "Thomas Coratger proves the byte transfer. EthLib trailers also credit Tom Wambsgans, scaraven and Claude Opus 5.5. The master-to-pq synchronization merges do not give a separate domain bound. The shared sponge refactor implements SHAKE256, a different hash: https://github.com/ethereum/EthLib/blob/b4c391dd1ae932e3ad3aab2e3e001e0b0bd4f518/EthLib/Cryptography/Hash/Keccak/Shake.lean#L44-L45"
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Indifferentiability.lean#L94-L674",
+        "title": "Indifferentiability and composition",
+        "authors": [
+          "Thomas Coratger",
+          "Wilson Tran"
+        ],
+        "relationship": "WithinCost at 94, AsksOnce at 120 and Indifferentiable at 135 specify the game. The lens at 487 and relabel_state at 657 use one state label. I retain relabel_digest at 670 but prove two-label state transport.",
+        "priority_evidence": "Thomas Coratger supplies realProb_le_of_romProb_le at 379 for games with primitive access. Wilson Tran supplies Indifferentiable.prEvent_le_add at 434 for hash-only events."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/OneBlock.lean#L34-L193",
+        "title": "Keccak-256 on short byte arrays",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "oneBlockState at 34, spongeAbsorb_of_size_lt at 40 and oneBlockState_injective at 101 identify the real permutation inputs. ShortMessage at 186 and oneCallHash_eq at 189 give the one-call setting.",
+        "priority_evidence": "Thomas Coratger also gives keccak256With_eq_squeeze256 at https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean#L687-L690 and keccak256Cost at https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Indifferentiability.lean#L26-L34"
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Indifferentiability.lean#L33-L103",
+        "title": "The generic sponge simulator and error bound",
+        "authors": [
+          "Thomas Coratger"
+        ],
+        "relationship": "I apply indifferentiable_spongeHash at 99 with a singleton code and zero initial state, keeping spongeIndiffBound at 33 but varying the rate and capacity split.",
+        "priority_evidence": "Thomas Coratger defines Padding at 134 and spongeHash at 180. The sponge commits also credit Tom Wambsgans, scaraven and Claude Opus 5.5. See https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sponge/Basic.lean#L134-L182"
+      }
+    ],
+    "discovery_basis": "I separated the constraint on padded inputs from the constraint on squeezed outputs. Extending the input correspondence to every state lets the proof handle direct calls outside the two images. The equality with the byte computation holds pointwise before sampling. Search covered pinned EthLib, VCVio and PolyFun, cited post-pin EthLib commits and merged keccak-proving indifferentiability entries. Non-overlapping or unindexed concurrent work is outside this search scope."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-one-block-domain-indifferentiability.json",
+    "reproduce": "Check result with Lean 4.36.0 and the listed EthLib import."
+  },
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty developed the two-label transfer, proved the domain bounds and formalized the Keccak-256 instances with AI assistance."
+  }
+}
