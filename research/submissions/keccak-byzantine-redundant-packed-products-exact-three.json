@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Three redundant packed products decode the chi AND term despite one Byzantine product, two never suffice",
+  "claim": "Exact redundancy frontier for fault-tolerant packed-product decoding of one chi row. For a five-bit row a (the negated shifted chi-input row, a_i = not row_{i+1}), the operands are a and its shifted complement sh(a)_i = not a_{i+1}, a linear encoder packs both operands, and one carryless product is formed; the AND term is wt(a)_i = a_i AND (not a_{i+1}). In a redundant proving or worker setting several independently submitted packed products for the same row reach one decoder, and at most one of them may be Byzantine: an arbitrary coefficient pattern submitted by a faulty or malicious worker, with no flag saying which one. The decoder must recover wt(a) in every case. Exact frontier in two parts. Two products never suffice, at any encoder widths and with any two encoders: if a decoder recovered wt(a) from an honest first product with an arbitrary second pattern, and also from an arbitrary first pattern with an honest second product, then feeding it the honest first product of one row and the honest second product of another row forces the two AND terms to be equal, which fails for the zero row against a single-one row. So the ambiguity between which product is faulty is information-theoretic, not a width shortage. Three products do suffice at width five: an explicit encoder with rows a1, a2, a0+a2, a1+a3, a2+a4, one explicit table decoder per product (31 occurring honest patterns), and coordinatewise majority of the three decoded AND terms recovers wt(a) whichever one product is replaced by an arbitrary pattern, for all 32 rows. The root theorem also anchors the row to the pinned EthLib chi: every chi output bit is the lane bit XOR the AND term at that coordinate.",
+  "novelty": "Crowding check 2026-12-31: PR title searches in keccak-proving for Byzantine packed product redundant decoder and one faulty product chi RMFE majority returned no hits. The constraint object is the number of redundant packed products under one Byzantine submission, not encoder width, erasure, or coefficient errors: this is not the credited chi-correlated width five result (one honest product, no fault), not encoder-coefficient erasure width six (a missing coefficient inside one product, flagged by its absence; here a whole product is replaced by an arbitrary pattern with no flag), not single-flip correction of product coefficients (one flipped coefficient, not a wholly arbitrary product), and not list decoding (the decoder outputs one AND term, not candidates). The lower bound holds for arbitrary widths and encoders, so no wider two-product scheme escapes it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5096",
+      "relationship": "Merged and credited: chi-correlated RMFE width five exact, unique decoding of the chi AND term from one honest packed product. Here one of several submitted products may be Byzantine and the exact number of redundant products is classified."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5201",
+      "relationship": "Merged and credited: encoder-coefficient erasure chi AND RMFE width six exact, one coefficient missing from the single product. Here a whole product is replaced by an arbitrary unflagged pattern and redundancy count, not width, is the resource."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5215",
+      "relationship": "Merged and credited: opening the width-five packed product leaks the whole chi row up to the constant pair. Here products are used only through majority decoding under one Byzantine submission; no leakage classification is claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5231",
+      "relationship": "Merged and credited: reversal-robust decoding of the chi AND term at width five. Here every honest product has known coefficient order; the unknown is which submitted product is faulty."
+    }
+  ],
+  "research_direction": "Fault-tolerant redundant packed-product decoding for chi AND channels: exact redundancy frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "Pinned EthLib KeccakBits model: theta, rho, pi, chi, iota and round function",
+        "relationship": "The root theorem anchors on EthLib KeccakBits chi: with a_i the negated shifted row bit, the chi output at each coordinate is the lane bit XOR the chi AND term wt(a) at that coordinate, and wt is the AND term whose Byzantine-redundant packed-product decoding frontier is classified.",
+        "priority_evidence": "Policy v7 libraries pin EthLib at 212d502f in .open-math/open-policy.json of MuncleUscles/keccak-proving.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Two-product impossibility is the symmetry argument: a decoder correct with either product faulty must output wt(a) on the pair (honest first product of a, honest second product of a') and also wt(a') on the same pair, so all AND terms would coincide. Three-product attainability is the explicit width-five encoder, table decoder on the 31 occurring honest patterns, and coordinatewise majority, verified over all 32 rows with the faulty product left universally quantified."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-byzantine-redundant-packed-products-exact-three.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers), plus Open-Mathematics-Check static preflight. Locally verified Lean 4.36.0 core with a stub KeccakBits of identical definitions: lean --trust=0 exit 0, stdout and stderr empty, no sorry/native_decide and no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the exact redundancy frontier for Byzantine packed-product decoding of the chi AND term: two products impossible at any widths by the symmetry argument, three width-five products sufficient by explicit encoder, table decoder and majority, plus the anchor identifying the AND term with the pinned EthLib chi AND term at every coordinate."
+  },
+  "limitations": "Only one Byzantine product among three for one chi row is classified; two or more faulty products, several rows, and faults inside the decoder are not. Honest products use the same width-five encoder; patterns that never occur honestly are decoded by the table default and outvoted."
+}
