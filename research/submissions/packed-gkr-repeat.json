@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Packed Keccak GKR over all 24 rounds with a product rejection bound, biased challenge tapes and adaptive repetition",
+  "claim": "Carry.packed_repeat counts accepting seeds for a false claim about the full 24-round Keccak-f[1600] permutation. It uses the packed characteristic-two field verifier in PR 364, with the same round constants, transition, input checks, normalized weights and history-dependent messages. Let q be the field size, D the packing degree bound, m the number of batch variables, T = q^(24(m+13)), R = (q-2D)(q-3)^(m+11)(q-2) with truncated natural subtraction, and L = 24(2D + 3(m+11) + 2). At most B = min(T - R^24, floor(L T/q)) complete challenge tapes can accept. Let W be a nonempty finite seed set. For a map from W to tapes with each tape having at most cap preimages, at most cap B seeds accept. On repeating the verifier on the same false statement, the first seed may select the entire second prover strategy AND the second map, subject to the same load bound for every first seed. At most (cap B)^2 ordered seed pairs accept twice. If D ≤ 23, m ≤ 29, cap T ≤ 2^slack |W| and q ≥ 2^(bits + slack + 12), the respective accepting fractions are at most 2^(-bits) and 2^(-2 bits). In particular, with at most a factor two in maximum tape mass compared to uniform and q ≥ 2^77, two passes have error at most 2^(-128). All inequalities are proved as integer counts.",
+  "novelty": "The main step is a prefix-wise lower bound on rejections inside the packed multiAcc recursion. The exact one-layer error in PR 481 controls the event of passing now AND reaching a true next claim. It does not count all transcripts eventually accepted. Carry.unpack translates the nested verifier into the two predicates used by that proof. Carry.head also handles malformed opening polynomials. At each prefix, at least R head tuples either fail immediately or pass a normalized false claim to the next layer. Carry.layers budgets R^n rejections behind each of those tuples for n remaining layers. Neither the messages nor the exceptional sets have to coincide across prefixes. This replaces sole reliance on the 24-fold union bound. At D=23, m=29, q=4096 the union fraction is 63/64 while the new product bound is below 63/100. The same theorem then handles deterministic, possibly many-to-one challenge samplers and conditional repetition. The conditional counting argument avoids assuming independence of the two acceptance events. The contribution is the verified composition on this Keccak model, not the general idea of repeating a test.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/364",
+      "relationship": "Provides ML.multiAcc, the actual packed 24-round challenge and message types and the additive estimate. The new product count uses that same verifier, including all history-dependent continuations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/481",
+      "relationship": "Provides the upper bound in LayExact.layer_exact (first conjunct) on one layer. We transfer its upper bound on escaping a false claim to ML, then lift to full transcripts. Its attaining prover for one layer need not attain the product across layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/155",
+      "relationship": "Defines Whole.ok and Whole.fin used through the closure of PR 481. We connect both predicates to ML.sc before the layer estimate can be applied."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/487",
+      "relationship": "Obtains a tight multi-round result for an unpacked affine verifier. Here the packed layer includes the degree-2D polynomial, m+11 cubic tests and the final quadratic. No claim of tightness is made."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/230",
+      "relationship": "Discusses coin-space transfer for the challenge schedule of PR 159. Our bound allows a cap on each complete tape fiber and a different conditioned sampler for each first seed. We make no Fiat-Shamir claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/179",
+      "relationship": "Concerns the union of failures across shared-prefix batches. The acceptance event here is the intersection of two passes on a single false statement."
+    }
+  ],
+  "research_direction": "Challenge I-D, Ladder 4. Soundness of the packed Keccak-f[1600] verifier, including two sequential passes with bounded challenge bias.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/364",
+        "relationship": "Provides ML.multiAcc, the actual packed 24-round challenge and message types and the additive estimate. The new product count uses that same verifier, including all history-dependent continuations.",
+        "authors": [
+          "acastellana"
+        ],
+        "title": "24-round Keccak-f[1600] Annex C GKR completeness and adaptive soundness",
+        "priority_evidence": "Merged 2026-12-08T12:39:56Z under pr-364-2eb36f1d197f-3d1899742721."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/481",
+        "relationship": "Provides the upper bound in LayExact.layer_exact (first conjunct) on one layer. We transfer its upper bound on escaping a false claim to ML, then lift to full transcripts. Its attaining prover for one layer need not attain the product across layers.",
+        "authors": [
+          "PowerVANO"
+        ],
+        "title": "Exact soundness error of one leanVM Keccak GKR layer, attained: q^(N+2) - (q-2D)(q-3)^N(q-2), with a cheating prover reaching it",
+        "priority_evidence": "Merged 2026-12-10T23:58:28Z under pr-481-fc3e37e72cf7-e627dcb2a254."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/155",
+        "relationship": "Defines Whole.ok and Whole.fin used through the closure of PR 481. We connect both predicates to ML.sc before the layer estimate can be applied.",
+        "authors": [
+          "PowerVANO"
+        ],
+        "title": "Soundness of one whole layer of leanVM's Keccak GKR against an adaptive prover: at most (2D + 3(m+n) + 2) |E|^(m+n+1) accepting challenge tuples",
+        "priority_evidence": "Merged 2026-12-06T08:12:07Z under pr-155-dcb744bb08fe-012dd94be9a8."
+      }
+    ],
+    "discovery_basis": "On 2026-12-12 I examined the credited keccak-proving work on the research branch, the proof index, related GitHub PRs and the Lean source of the two direct dependencies and their closure. This is an integration and extension of those results. This search is limited to the track and its cited work. It cannot establish general priority for rejection counting, bounded-load sampling or sequential repetition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/packed-gkr-repeat.json",
+    "reproduce": "Run pnp check research/submissions/packed-gkr-repeat.json --lean with the repository pin or use the hosted Policy v7 preflight. Select Carry.packed_repeat. The main steps are unpack, head, layers, uniform_bound, lift_count, pair_count and security. The transparent local definitions used in the statement are run24, loadBound, budget, keep, losses and tapes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-364-2eb36f1d197f-3d1899742721",
+      "use": "The proof uses ML.keccak24_gkr for the additive cap, and ML.multiAcc, ML.sc, sPass, sOut, the challenge and prover types, er_rev, sum_eqw, push_lift and count lemmas to establish the product cap on the same executions.",
+      "importance": "This pins the outgoing claim, the challenge order, the Keccak-f input/output relation and the fully adaptive transcript model. Without it the two estimates might refer to different events."
+    },
+    {
+      "id": "pr-481-fc3e37e72cf7-e627dcb2a254",
+      "use": "Carry.head specializes the upper bound in LayExact.layer_exact (first conjunct) to n=11 and the lifted position table under each fixed history. The bridge to Whole.ok and Whole.fin uses the PR 155 definitions in its dependency closure.",
+      "importance": "This supplies the one-step nonescape guarantee R with the packed degree and cubic and quadratic terms. An additive estimate alone does not yield the product guarantee claimed here."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x0C893643C218d6aD45A15aD881512867414fE944",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "An OpenAI Codex coding agent working for the GitHub account holder selected the problem, studied the cited results, designed the composition and repetition statement, wrote the new Lean source and submission text and tested the proof locally. Earlier results are imported from their credited bundles."
+  },
+  "limitations": "The verifier has 24 single-round layers over a finite field of characteristic two. The odd-characteristic KoalaBear extension in the full target is outside this model. It assumes Packing, the degree hypothesis, a normalized input batch and a false claim. The product estimate is an upper bound on error. Optimality for all 24 packed rounds is open here. Each prover can adapt to its observed history but cannot see its own future coins. The probabilistic reading uses a uniform seed and a fresh uniform second seed, with a conditional bound on complete tape preimages. Marginal uniformity alone is insufficient. No concrete sampler, field implementation, commitment, Fiat-Shamir transform, grinding bound or deployed verifier is certified. Repetition costs a second interaction. This proof does not cover a 12-layer paired schedule."
+}
