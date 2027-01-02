@@ -1,0 +1,91 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Formalize a soundness-backed 24-round Keccak-f[1600] to KoalaBear^5 GKR and sumcheck reduction",
+  "claim": "Addresses Challenge I-D (Wave 2/3 Target 4) by formalizing an end-to-end algebraic GKR/sumcheck reduction for batches of 2^m parallel instances of full 24-round Keccak-f[1600] over any finite field K and instantiating it over the KoalaBear quintic extension KoalaBear^5 (p = 2130706433 = 2^31 - 2^24 + 1, |K| = p^5). We construct a 72-layer fused arithmetic circuit keccakC (3 layers per round: 5-input column-parity XORs, 3-input theta+rho+pi, and 3-input chi+iota; 122,880 total intermediate wires) and prove bit-for-bit algebraic equivalence to the pinned 24-round FIPS 202 specification keccakF from pr-10 over every commutative ring K. For every finite field K and every batch size 2^m, we prove exact multilinear-extension interpolation, random linear combination collision bound (<= 1599 / |K|), honest GKR+sumcheck completeness, and exact interactive soundness error <= (336*m + 122808) / |K| over 72*m sumcheck rounds and 72*(m+1)+1 verifier checks. We further prove Nat.Prime 2130706433 via Lucas primality, prove directly that for every finite field K of order 2130706433^5 (KoalaBear^5) and every m <= 24 the interactive false-acceptance probability of gkrV is strictly below 2^(-128) (|{c : gkrV(c) = true}| * 2^128 < |GkrChal|), and prove that even with outer output-MLE and batching terms (336*m + 122808 + m + 1599) / p^5 < 2^(-128) (137.93 bits at m = 24, 16.77M parallel permutations).\n\nSelected theorem KeccakGkrSumcheck.result packages: (1) universal CommRing equivalence keccakC.eval (embS s) = embS (keccakF s), (2) exact circuit/protocol counts (depth 72, wires 122880, scRounds 72*m, vChecks 72*(m+1)+1, gkrErr 336*m+122808), (3) finite-field MLE interpolation, 1600-wire RLC collision bound, honest prover completeness, and sound counting inequality for gkrV, (4) KoalaBear primality, direct < 2^(-128) false-acceptance bound for gkrV over every KoalaBear^5 field (|K| = 2130706433^5) for all m <= 24, and >128-bit total soundness including output batching, and (5) formal links to pr-10's 38,400-AND full-permutation baseline (permutation = keccakF and Bound permutation 38400) and pr-7's 32-to-53 CRT binary RMFE packing (Goal3_Rmfe32).",
+  "novelty": "Existing keccak-proving artifacts formalize binary XOR-AND multiplicative complexity (pr-10 and lower-bound certificates) and GF(2) RMFE packing (pr-7 and rate bounds), but no prior credited theorem in this track formalizes a full 24-round prime-field GKR/sumcheck protocol for Keccak-f[1600] or proves concrete >128-bit soundness over KoalaBear^5. This submission fuses each Keccak round into 3 low-degree arithmetic layers (degrees 5, 3, 3) using degree-2 algebraic XOR (u + v - 2*u*v) over arbitrary commutative rings, derives a constructive per-variable degree-bounded sumcheck prover and exact finite-field counting soundness proof without rational arithmetic or large decidable tables, and links the resulting prime-field GKR/sumcheck reduction directly to the pinned 24-round specification and binary baselines from pr-10 and pr-7.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "Supplies the pinned 24-round FIPS 202 Keccak-f[1600] specification (keccakF, RC, rhoOff, theta, rhoPi, chi, iota, round, rounds, bit, wire, idx, src, near) and the 38,400-AND Cost Model A baseline linked in the selected theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/7",
+      "relationship": "Supplies the credited 32-to-53 polynomial CRT RMFE packing theorem Goal3_Rmfe32 representing the binary packing comparison point for Challenge I-D."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM",
+      "relationship": "Motivates Challenge I-D's target of proving batched 24-round Keccak-f[1600] over the KoalaBear quintic extension field KoalaBear^5 (p = 2^31 - 2^24 + 1) using GKR and multilinear sumcheck."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2013/351",
+      "relationship": "Thaler (CRYPTO 2013) introduced practical data-parallel GKR/sumcheck for repeated circuit instances; our theorem formalizes the layer-by-layer sumcheck and random linear combination soundness for 2^m parallel Keccak-f[1600] circuits."
+    }
+  ],
+  "research_direction": "Challenge I-D (Wave 2/3 Target 4): Soundness-backed 24-round Keccak-f[1600] to KoalaBear^5 GKR / sumcheck reduction",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+        "title": "Full pinned 24-round FIPS 202 Keccak-f[1600] circuit and 38,400-AND baseline",
+        "authors": [
+          "Edgars Nemše, assisted by Codex"
+        ],
+        "relationship": "Provides the exact 24-round FIPS 202 Lean specification keccakF, lane/bit indexing helpers, and the 38,400-AND baseline linked in result.",
+        "priority_evidence": "Credited dependency pr-10-aa398be78c2d-f6c115ff234a on MuncleUscles/keccak-proving."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/7",
+        "title": "CRT-based 32-to-53 binary polynomial RMFE packing",
+        "authors": [
+          "MuncleUscles/keccak-proving contributors"
+        ],
+        "relationship": "Provides the credited Goal3_Rmfe32 binary packing theorem linked as a comparison baseline.",
+        "priority_evidence": "Credited dependency pr-7-425532b3fd81-add4e98828bd on MuncleUscles/keccak-proving."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2013/351",
+        "title": "Time-Optimal Interactive Proofs for Circuit Evaluation",
+        "authors": [
+          "Justin Thaler"
+        ],
+        "relationship": "Establishes the data-parallel GKR/sumcheck reduction framework formalized here for 2^m parallel Keccak-f[1600] instances.",
+        "priority_evidence": "CRYPTO 2013 paper (IACR ePrint 2013/351)."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM",
+        "title": "leanVM KoalaBear^5 Keccak GKR/sumcheck target",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the KoalaBear prime p = 2^31 - 2^24 + 1 and quintic extension target for Ethereum post-quantum Keccak proving.",
+        "priority_evidence": "Public leanVM specification referenced in the keccak-proving Challenge I-D brief."
+      }
+    ],
+    "discovery_basis": "Designed a 3-layer-per-round (72-layer) fused arithmetic circuit for 24-round Keccak-f[1600] using degree-2 algebraic XOR over any commutative ring, formalized data-parallel GKR/sumcheck completeness and exact finite-field counting soundness via per-variable polynomial degree bounds, and proved concrete >128-bit soundness over KoalaBear^5 using a 31-step Lucas primality witness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-koalabear5-gkr-sumcheck.json",
+    "reproduce": "Run pnp check research/submissions/keccak-koalabear5-gkr-sumcheck.json --lean (or pnp preflight PR_NUMBER --wait against MuncleUscles/keccak-proving)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-10-aa398be78c2d-f6c115ff234a",
+      "use": "Imports the pinned 24-round FIPS 202 Keccak-f[1600] definition (keccakF, round, rounds, theta, rhoPi, chi, iota, RC, rhoOff, bit, wire, idx, src, near) to prove bit-exact algebraic equivalence of our 72-layer circuit, and links Bound24.result.2 (Bound permutation 38400) via permutation = keccakF.",
+      "importance": "Pins the exact 24-round Keccak-f[1600] semantics and anchors the prime-field GKR/sumcheck reduction to the credited Cost Model A full-permutation baseline."
+    },
+    {
+      "id": "pr-7-425532b3fd81-add4e98828bd",
+      "use": "Imports Packing32.result (Goal3_Rmfe32) as the credited binary RMFE packing baseline referenced alongside the prime-field KoalaBear^5 reduction.",
+      "importance": "Establishes the formal binary-packing reference point for comparing binary RMFE proving against prime-field KoalaBear^5 GKR/sumcheck."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xff7aB829dC83904b73461087ca18F4C0f0290ac7",
+    "contributions": "Designed the 72-layer fused Keccak-f[1600] arithmetic circuit, formalized the arbitrary-ring Keccak equivalence, multilinear extension, data-parallel GKR/sumcheck completeness and exact finite-field soundness proofs, Lucas primality witness for KoalaBear, and concrete >128-bit soundness bound over KoalaBear^5 in Lean 4.36.0."
+  },
+  "limitations": "This theorem characterizes the formal algebraic interactive GKR/sumcheck protocol over arbitrary finite fields and KoalaBear^5, assuming uniform random verifier challenges and exact field arithmetic. It does not formally verify compiled Rust/SIMD prover implementations, hardware wall-clock speed, PCS/WHIR opening proofs, or the Fiat-Shamir transformation in the ROM/QROM. The binary baselines from pr-10 (38,400 binary ANDs) and pr-7 (32-to-53 binary RMFE) are formally linked as comparison anchors rather than fused into a single prime-field verifier."
+}
