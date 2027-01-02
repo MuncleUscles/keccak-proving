@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "research-note",
+  "title": "Algebraic degree saturates at round 11: the degree-doubling freshness argument covers only 10 of 24 Keccak rounds",
+  "claim": "In Cost Model A (straight-line XOR-AND programs over ZMod 2 on the 1600-bit state, affine combinations free), let deg_r be the maximum ANF degree over the 1600 signals after r complete Keccak-f[1600] rounds. Then, for every r >= 0, deg_r <= min(2^r, 1600); and because keccakF, every round rc, and every r-round truncation are bijections of F_2^1600, every one of their 1600 coordinate functions has degree at most 1599 (the top Mobius coefficient of a bijection's coordinate is a sum of exactly 2^1599 ones, hence zero). Since 2^10 = 1024 <= 1599 < 2048 = 2^11, the doubling bound and the permutation ceiling coincide only up to round 10: from round 11 onward the ceiling is frozen at 1599. Therefore the standard argument that each round's chi ANDs are fresh because their degree 2^(r+1) exceeds every earlier degree is valid for rounds 1-10 only, and silent for rounds 11-24, that is 14 of the 24 rounds. Any lower bound covering those rounds must use a rank or finite-difference certificate, not degree bookkeeping. No credited gate count changes, and no new bound is proved.",
+  "novelty": "The corpus states the freshness premise deg = 2^(r+1) for every round (pr-71, pr-98, pr-99) and separately proves per-round and full-permutation bounds by rank (pr-13, pr-44, pr-109/pr-110). No record computes where the degree argument stops. This note supplies the exact stopping index: 2^10 <= 1599 < 2^11, so 10 rounds are covered and 14 are not. It also pins the ceiling at 1599 rather than 1600 by an elementary Mobius/XOR-sum argument on any bijection, a fact the corpus uses only implicitly. The contribution is a scope limit on an existing proof technique, not a new lower bound: it explains why the degree route cannot be extended past round 10 and localises what a high-round argument must instead provide.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/71",
+      "relationship": "States the degree-doubling premise for all 24 rounds to argue Goal10 has no sub-38,400 construction. This note keeps its conclusion for rounds 1-10 and shows the premise is unavailable from round 11 because 2^(r+1) exceeds the permutation ceiling 1599; the 38,400 conclusion is neither used nor contradicted."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/99",
+      "relationship": "Audits exact common-subexpression reuse symbolically and finds zero savings in the baseline circuit. Complementary: it rules out syntactic interning of the given circuit, while this note shows the degree invariant cannot rule out semantic reuse at rounds 11-24."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/109",
+      "relationship": "Proves 38,400 ANDs for the full-trace interface by a 40,000 x 40,000 rank certificate over explicit states. This note explains why that rank method, not degree counting, is the only available route there: all outputs of keccakF have degree <= 1599."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/13",
+      "relationship": "Proves each single round needs at least 1600 ANDs from a rank/dimension count inside one round. This note leaves that statement untouched and only observes that the cross-round degree separation used elsewhere does not survive to rounds 11-24."
+    }
+  ],
+  "research_direction": "Scope limits of the algebraic-degree invariant in Cost Model A for high-round Keccak-f[1600] lower bounds.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/71",
+        "title": "Research note: Goal10 has no sub-38,400 construction in sight (degree doubling, pr-57 digest restriction)",
+        "authors": [
+          "batako-hash"
+        ],
+        "relationship": "States, for all 24 rounds, the degree-doubling freshness premise this note bounds; the saturation index is new here.",
+        "priority_evidence": "Public PR body explicitly asserts 'algebraic degree doubles every round' and infers cross-round gate freshness; quoted and checked against the 1599 ceiling."
+      },
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "title": "FIPS PUB 202: SHA-3 Standard, Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines Keccak-f[1600] and its round as iota . chi . pi . rho . theta, the structure used in the induction and in the bijectivity argument.",
+        "priority_evidence": "Section 3.2 fixes the round composition and the chi row formula used in the proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/artifacts/keccak-f1600-and-circuit.json",
+        "title": "38,400-AND straight-line circuit for the full Keccak-f[1600] permutation (pr-10 bundle)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Supplies the cost model definitions (MCLe, MCGe, XOR-AND programs) in which the degree and ceiling statements are phrased.",
+        "priority_evidence": "Credited bundle defining Cost Model A; the note cites no new cost-model convention."
+      }
+    ],
+    "discovery_basis": "Searched the merged ledger (60 PRs) and the 37 open PRs for degree, degree-doubling, ANF and cross-round sharing terms; read the note bodies of pr-71, pr-99 and pr-109 and the per-round rank arguments of pr-13 and pr-44. Limits: only public repository text was inspected, no formal kernel check was run, and the deg_r values for r >= 11 remain uncomputed."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/degree-saturation-round-eleven.md",
+    "reproduce": "Read the note; its single pure-Python block (standard library only) recomputes 2^10 <= 1599 < 2^11, prints that round 11 is the first saturated round, and prints the 14 rounds outside the degree argument. The two proofs are hand arguments on FIPS 202's round structure and on the Mobius coefficient of a bijection."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1c6f9a3ea5f5c6358ce0f7de2aaab282577f4475",
+    "contributions": "Derived the saturation-index arithmetic, the 1599 ceiling argument for arbitrary bijections, and the scope audit against pr-13, pr-44, pr-71, pr-99 and pr-109; wrote the note and record."
+  },
+  "limitations": "No gate count is improved, refuted or certified: this is a scope result about one proof technique, so it earns nothing on the quantitative ladders by itself. It does not prove that cross-round sharing exists at rounds 11-24, only that the degree invariant cannot exclude it there. It does not establish whether deg_r reaches 1599, and it computes no ANF for the real Keccak round. The 1599 ceiling is for coordinate functions of a bijection on 1600 variables; it says nothing about auxiliary gates, about interfaces that expose intermediate states, or about other cost models such as R1CS or lookup arithmetizations. The written argument has not been formalised in Lean."
+}
