@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR: reuse the native RMFE unit polynomial for the affine constant row",
+  "claim": "In pinned leanVM Round::new, every affine constant is to_poly(kappa * (weights[j] + weights[along(j,2)])), where kappa is the sum of the 16 evaluation weights. Their actual RMFE_EMBED unit masks XOR to 0xb1b9b1, so in the power basis kappa has just 24 coefficients. The same row follows from the already-converted position weights by three carry-less limb products, whose overlaps have at most 23 overflow bits (bit 22 is attained). The native reduce4 high correction is XOR-linear, so an 8+8+7-bit split with three remainder tables yields exactly the same reduced constants for every modulus and Barrett coefficient. The proof establishes the product, reduction, and pointwise EthLib State.bit weighted contribution equality on all 1600 positions, hence equality of their XOR sum. This removes all 1600 additional standard-to-power conversions from the constant-row stage. The optional 640-entry correction bank holds 15,360 bytes and requires 23 native reduce4 basis corrections once per layer. Positive native replay compared 115,200 constant limbs and 340,992 reducer limbs on 24 public profiles, with every state weighting coordinate unchanged. Stage-only medians 3.49x and 3.98x in two isolated runs with initialization included; timings vary and no end-to-end claim.",
+  "novelty": "Native Keccak-specific reuse of the pre-existing polys array and exact 16-channel RMFE unit mask in Round::new, not a generic field multiplication speed claim. The small mask enables a sharp 23-bit high word, and native reduce4 linearity gives a concrete 8+8+7 correction bank. The product, reduction and constant-row equality remain true for all prepared inputs and all 1600 chi coordinates; no change to the transcript, proof format or verifier. Unlike earlier quad accumulators or slot weight reduction this targets the per-layer affine constant setup.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/276",
+      "relationship": "General PowerField Barrett and split multiplication arithmetic; here the exact Keccak RMFE unit multiplier and restricted high-correction bank specialize the affine row setup."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3636",
+      "relationship": "Seven carry-less products for the packed chi loop and all-ones mask, not the affine constant row in the post-skip power basis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5402",
+      "relationship": "Row-map compilation in a different table-building stage; no change to those row maps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5395",
+      "relationship": "Deferred quad limb reconstruction across positions; the present result is earlier Round::new constant preparation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/prover.rs#L529-L546",
+      "relationship": "Native exact affine constants; the existing polys, kappa and along(j,2) are the inputs."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/power.rs#L115-L129",
+      "relationship": "Native reduce4 formula, with the exact Barrett high-word quotient and correction products."
+    }
+  ],
+  "research_direction": "Keccak GKR affine constant-row refinement using the exact packed unit and bounded high correction.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "XOR the native embedding masks, express multiplication by the resulting low-degree polynomial in the existing power basis, and use the linear high correction to restrict the table to 23 bits. Prove exact bitvector algebra and replay against the pinned scalar implementation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-kappa-power-basis-reuse.json",
+    "reproduce": "pnp check research/submissions/keccak-gkr-kappa-power-basis-reuse.json --lean; extract the three positive Rust replay files from the artifact source, copy pinned basis.rs, gf2_64.rs, gf2_64x3.rs and verifier field.rs, then compile Rust 1.101.0 with -D warnings -C opt-level=3 -C target-cpu=native -C target-feature=-avx512f,-vpclmulqdq and run. Source reference: leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Exact bitvector proof of the native unit polynomial, carry-less overlaps and linear bounded reduction, anchored to EthLib state geometry; positive native F192 replay and stage benchmark."
+  },
+  "limitations": "This is a positive local arithmetic refinement of the fixed affine constant row and the bit-weighted contraction, not a full native machine-refinement or a new soundness theorem. Native replay checks equivalence to the original standard-basis multiplication plus conversion for generated power-basis points; the Lean theorem proves the polynomial arithmetic of the equivalent prepared basis. The high-bit result is a sharp width bound, not a lower bound on arbitrary remainder representations. Table storage excludes existing basis tables and other row buffers. Timings include the correction bank setup but exclude common power-basis creation, split weights, polynomial evaluation tables and full proving; some isolated runs are slower due to noise."
+}
