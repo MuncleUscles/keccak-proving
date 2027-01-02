@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Pair adjacent segments in leanVM Keccak GKR and prove the full adaptive tail uses fewer quad scores",
+  "claim": "At two logical rows per segment, replace the repeated pair scores by one four-row packet per adjacent pair of segments. For z ≥ 2 supplied segments with one or two live rows each, Seam.handoff proves the same logical reads and final state and row over any characteristic-two field. The state transition may record the whole transcript. The model saves at least floor(z/2) quad calls. One pass is saved precisely when the initial nonzero run of segment coordinates has odd length. Published row count falls exactly when the next segment coordinate is nonzero. All bounds include the remaining dense tail and zero-coordinate rereads.",
+  "novelty": "The packet straddles two physical segments. This saves work even when the fallback prevents a double bind. When the bind succeeds, it skips a whole segment-root table and can change the grouping of later passes until the first zero segment coordinate. The proof compares the two schedules with arbitrary later coordinates, segment-specific pad values, a possible missing partner and the actual 1,600-position weighted chi score.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/prover.rs#L495-L690",
+      "relationship": "Supplies the native score, compact data layout, same-segment packets and adaptive tail. I form a new packet at the transition from blocks to segments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2899",
+      "relationship": "Pairs full four-row packets, explicitly separating the lone pair path. I combine two different segments when only one pair per segment remains and leave the zero-coordinate rules intact."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/707",
+      "relationship": "Keeps repeated padding implicit in stable block rounds. I stage each segment with its own padding, and distinguish a missing segment from a padded live segment."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5395",
+      "relationship": "My work on the raw reconstruction inside a packet. I leave the scorer intact and change which rows enter it, the message scheduling and subsequent table traffic."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5378",
+      "relationship": "Specializes a repeated packet. I do not use that shortcut. I join distinct segments and prove the resulting field-level scheduler through the full dense suffix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/166",
+      "relationship": "Establishes normalized rounds and fold formulas. My comparison accepts arbitrary adaptive emitters and keeps both zero-coordinate branches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5389",
+      "relationship": "My earlier proof shares checkpoint storage across segments elsewhere in the prover. The present mechanism skips materializing a full table at the segment boundary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3756",
+      "relationship": "Analyzes storage in natural-order folds. I count pass, quad and row reductions under a change in how consecutive bindings are grouped."
+    }
+  ],
+  "research_direction": "Reduce leanVM Keccak GKR prover passes, scores and table writes at the transition from block to segment variables.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/prover.rs#L495-L690",
+        "title": "leanVM Keccak GKR prover, Round::pass, Quad and Rows",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Supplies the native score, compact data layout, same-segment packets and adaptive tail. I form a new packet at the transition from blocks to segments.",
+        "priority_evidence": "Pinned public leanVM revision 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2899",
+        "title": "feat(keccak): fuse paired GKR rounds at zero claim coordinates",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Pairs full four-row packets, explicitly separating the lone pair path. I combine two different segments when only one pair per segment remains and leave the zero-coordinate rules intact.",
+        "priority_evidence": "Keccak proving #2899, opened 2026-12-20T20:57:37Z, public revision 8278788b6bf4a99dfd5bc933872ec2a8a3e97f0e."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/707",
+        "title": "Keep repeated padding compressed through all stable Keccak GKR block rounds",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Keeps repeated padding implicit in stable block rounds. I stage each segment with its own padding, and distinguish a missing segment from a padded live segment.",
+        "priority_evidence": "Keccak proving #707, opened 2026-12-12T16:48:31Z, public revision a2c8b893a794171f7d9f6461d83a435b5dedd57b."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5395",
+        "title": "Delay Keccak GKR quad reconstruction across 1,600 positions with a sharp 48-coordinate bound",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "My work on the raw reconstruction inside a packet. I leave the scorer intact and change which rows enter it, the message scheduling and subsequent table traffic.",
+        "priority_evidence": "Keccak proving #5395, opened 2027-01-02T10:35:10Z, public revision 438aa32da081d176c829eca5fca0d8e920bb4e7d."
+      }
+    ],
+    "discovery_basis": "Checked the public Keccak evidence and open PR titles, research submissions and pinned prover for segment crossings, quad scheduling, repeated pairs and packet storage. Compared #2899, #707, #5395, #5378, #166, #5389, #3756, #3484, #4803 and #4618. No matching adjacent-segment handoff found in this review."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-segment-handoff.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-segment-handoff.json --lean with the pinned keccak-proving Policy v7 environment on Lean 4.36.0. Check Seam.handoff."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. I designed the handoff, proved the EthLib laneIndex correspondence, derived the tail inequalities, formalized the adaptive comparison and implemented and tested a private Rust variant. The native scorer and verifier were reused for the experiments. No research artifact imported."
+  },
+  "limitations": "Models field-level passes, quad calls including extra value-at-one scans and live rows published from the boundary onwards. The emitter gets the same inputs on both sides. No soundness, memory safety, wall-clock speedup or exhaustive Rust verification claimed. The temporary row buffer doubles from two rows to four per active worker. The native replay supplements the theorem."
+}
