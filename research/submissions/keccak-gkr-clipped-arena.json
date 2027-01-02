@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Run leanVM Keccak GKR folds in one clipped table with independent parallel jobs",
+  "claim": "For S padded segments of M logical rows with a live prefix L each, Resident.inPlace uses S times max(1,L) row slots for the layer fold table. At span q the address of row i is the clipped rank of leaf i*q. For every positive fanout a with a*q dividing M or divisible by M, every live child read is inside its parent interval and every live destination lies in bounds. Any permutation of the live jobs can overwrite the same table. The final frame is unchanged outside the destinations, and the resulting logical table agrees at every output with the dense field fold. An omitted output needs only pad inputs. The theorem also identifies the full weighted flattened chi score with the dense score indexed by EthLib Keccak.laneIndex. This includes entirely padded segments whose first materialized output is their root. With M=2*n_blocks, the pinned Scratch::new reserves 3*S*M/2 rows for the fold table. The new capacity is at most S*M, with further savings at short live prefixes.",
+  "novelty": "A compact destination can overwrite a different worker’s unread source. Instead each reduction retains its own first leaf position in a projection that clips the padding suffix separately in every segment. A single clipped rank at both tile boundaries yields disjoint borrowed slices, even when the last tile is short, no leaves exist or a two-bit fold spans segment roots. The proof covers arbitrary job order, the untouched frame, omission of inactive jobs and full logical scores. The native prototype changes storage and indexing in the layer prover while leaving the original challenge schedule and field kernels in place.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/prover.rs#L565-L750",
+      "relationship": "Source of the fold, score, padding and allocation conventions. I replace alternating dense buffers with one clipped allocation and disjoint slices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3756",
+      "relationship": "The sharp wave bound assumes both compact input and compact output translated in natural order. I abandon contiguous output after the first pass. Every parent keeps its first clipped leaf address, so arbitrary job order works without reader waves."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5267",
+      "relationship": "Compacts four committed slots into two in the opening argument. My layout is for the layer prover. The compressed segments have implicit pads and their roots remain live even when every leaf is omitted."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/707",
+      "relationship": "Uses implicit repeated pad rows in stable block rounds. Here a single clipping function handles those live prefixes as well as fully padded segments, root materialization and cross-segment folds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/2899",
+      "relationship": "Pairs two rounds within quads. I keep the existing one-bit or two-bit choice and prove a common single-buffer layout for either."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5424",
+      "relationship": "My previous result changes which segments are scored together to reduce passes. This one keeps the pinned pass and task schedule and removes the second table buffer. Either memory strategy can be studied independently of that change."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5389",
+      "relationship": "My earlier result shares checkpoint state across segments for the opening. Here the resources are the 1600-element rows used to reduce each layer after the initial group bits."
+    }
+  ],
+  "research_direction": "Reduce scratch storage in the leanVM Keccak GKR layer prover while keeping its parallel fold jobs independent.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/prover.rs#L565-L750",
+        "title": "leanVM Keccak GKR prover, Round::pass, Round::fold, Rows::next and Scratch::new",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Source of the fold, score, padding and allocation conventions. I replace alternating dense buffers with one clipped allocation and disjoint slices.",
+        "priority_evidence": "Pinned public leanVM revision 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3756",
+        "title": "feat(keccak): prove the optimal parallel schedule for natural-order folds",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "The sharp wave bound assumes both compact input and compact output translated in natural order. I abandon contiguous output after the first pass. Every parent keeps its first clipped leaf address, so arbitrary job order works without reader waves.",
+        "priority_evidence": "Keccak proving #3756, opened 2026-12-23T08:49:47Z, public revision 6f3bc4c379077b9397455a23059025908dc8903e."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5267",
+        "title": "Keccak GKR: in-place SIMD slot quad folding with exact transcript preservation",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "Compacts four committed slots into two in the opening argument. My layout is for the layer prover. The compressed segments have implicit pads and their roots remain live even when every leaf is omitted.",
+        "priority_evidence": "Keccak proving #5267, opened 2026-12-31T15:45:25Z, public revision eb0488432b58cdf558e814a32b14374bd1458738."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/707",
+        "title": "Keep repeated padding compressed through all stable Keccak GKR block rounds",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Uses implicit repeated pad rows in stable block rounds. Here a single clipping function handles those live prefixes as well as fully padded segments, root materialization and cross-segment folds.",
+        "priority_evidence": "Keccak proving #707, opened 2026-12-12T16:48:31Z, public revision a2c8b893a794171f7d9f6461d83a435b5dedd57b."
+      }
+    ],
+    "discovery_basis": "Compared public Keccak credited and open work on in-place folding, storage, arenas, scratch rows, padding and quad scores, including #3756, #5267, #707 and #2899. Checked the pinned layer code and leanVM PRs including #771. Compared my pending #5424 and checkpoint work #5389."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-clipped-arena.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-clipped-arena.json --lean with the pinned keccak-proving Policy v7 environment on Lean 4.36.0. Check Resident.inPlace."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. I designed the clipped rank layout, formalized interval separation, arbitrary-order mutation, pad omission and the EthLib score comparison, and tested a native single-table implementation against the pinned prover."
+  },
+  "limitations": "The Lean result concerns one arbitrary aligned pass over field rows, with explicit weights and per-index padding, in a mathematical memory model. It does not certify Rust, parallel runtime behavior, the transcript or the full prover. The slot count excludes unchanged pad and worker rows, and excludes an added list of one mutable slice descriptor per active tile. No claim of globally minimal space or faster wall time. The native prototype and differentially checked proof bytes are separate engineering evidence."
+}
