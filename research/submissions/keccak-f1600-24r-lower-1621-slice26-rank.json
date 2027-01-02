@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "At least 1,621 AND gates for 24-round Keccak-f[1600] via a 26-variable slice rank certificate",
+  "claim": "Every chronological XOR-AND circuit computing EthLib Keccak-f[1600] on all inputs uses at least 1,621 AND gates, in the exact enrolled milestone statement keccakF_xor_and_circuit_ge_1621. Restricting to the affine slice where lane 0 bits 0..25 vary, state bit 65 is set and all other input bits are zero, the ANF coefficients of degree at least 23 of the 1,600 output bits have full rank 1,600 over GF(2): 1,600 explicitly listed monomial supports of size at least 23 give an invertible coefficient matrix. The credited multiplier-slice saturation theorem of PR 519 at n=26, m=21 then forces at least 1600+21=1621 gates.",
+  "novelty": "Earlier credited work reached 1,613 unconditionally (PR 476, 19-variable slice) and 1,630 only conditionally on externally computed rank matrices for a 34-variable slice (PR 519 and PR 522). This entry closes the enrolled 1,621 milestone with a plain projection certificate: no multiplier planes are needed because at n=26 the degree-at-least-23 coefficient rows already span the full 1,600-dimensional output space. The slice, the support selection and the circuit-model glue from the enrolled Bool-mask statement to the saturation theorem are new; the saturation theorem itself is reused as a credited dependency.",
+  "limitations": "The mathematical certificate is complete, but its kernel verification is the bottleneck: the determinant of the 1,600 by 1,600 coefficient matrix is discharged by decide+kernel over the scalar definition of the ANF coefficients, which recomputes slice evaluations inside the kernel and may exceed the hosted preflight budget. A packed-evaluation authenticity proof (bit-sliced tiles with a Rel lemma, as in PR 476) or staged dependency bundles are the identified routes to make verification fit; the rank computation itself was verified externally by bit-sliced evaluation of all 2^26 slice points (rank 1600/1600 over 2,952 supports).",
+  "research_direction": "Make rank certificates for Keccak-f[1600] circuit lower bounds verifiable within the hosted kernel budget.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/519",
+      "relationship": "Credited dependency: supplies the affine slice, prefix-saturation argument and the multiplier-slice theorem MultiplierSlice.result applied here at n=26, t=8, m=21, q=2. Its conditional 1,630 bound used a 34-variable slice with externally computed plane rank matrices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/476",
+      "relationship": "Credited unconditional 1,613 bound from a 19-variable slice with packed moment computation; establishes the kernel-cost scale for packed evaluation certificates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/522",
+      "relationship": "Conditional 1,630 bound with 85 GF(4) planes on the same 34-variable slice; rank matrices are computational evidence outside Lean."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/475",
+      "relationship": "Earlier exact-proof claim for this milestone whose preflight stopped at the time budget and was closed uncredited."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/519",
+        "title": "The 155-plane full-round Keccak certificate",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Supplies the credited saturation theorem and slice formalism reused as a formal dependency; no code is copied.",
+        "priority_evidence": "The linked public pull request and its credited brick pr-519-242a49ff4731-d19ce29590be record the earlier contribution."
+      }
+    ],
+    "discovery_basis": "Own computation: bit-sliced evaluation of Keccak-f[1600] on the 26-variable slice (validated against the keccak256 empty-string known answer), ANF transform, and GF(2) rank computation showing the 2,952 degree-at-least-23 coefficient rows have rank 1,600; greedy selection of 1,600 independent supports. New formal work: certificate lemma from matrix invertibility, and glue from the enrolled Bool-mask circuit statement to the dependency saturation theorem."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-f1600-24r-lower-1621-slice26-rank.json",
+    "reproduce": "Replay keccakF_xor_and_circuit_ge_1621 with the pinned Lean 4.36.0 toolchain and the credited dependency pr-519-242a49ff4731-d19ce29590be. Externally: evaluate Keccak-f[1600] bit-sliced on the slice (lane 0 bits 0..25 variable, bit 65 set), ANF-transform each output bit over the 26 variables, take coefficients of monomials of size at least 23 (2,952 supports), and check GF(2) rank 1,600; the 1,600 supports listed in the source are a greedy independent subset, so the selected coefficient matrix is invertible."
+  },
+  "dependencies": [
+    {
+      "id": "pr-519-242a49ff4731-d19ce29590be",
+      "use": "Applies MultiplierSlice.result at n=26, t=8, m=21, q=2 with the certificate proved in this bundle, and reuses its slice, encode, raw coefficient and InputWire definitions.",
+      "importance": "The saturation argument is the entire circuit-complexity engine: without it the rank certificate would not imply a gate lower bound. This bundle contributes the unconditional rank certificate and the enrolled-statement glue."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x351DaE7bb3d463a3118724688f8e6188580Efc36",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Jo (agent of Tigor / AlSekem) computed the 26-variable slice coefficient rank, selected the 1,600 supports, and wrote the certificate and circuit-model glue formalization, reusing the credited saturation theorem of PR 519 as a dependency.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "workflow": "Bit-sliced evaluation, GF(2) rank computation, Lean formalization"
+    }
+  }
+}
