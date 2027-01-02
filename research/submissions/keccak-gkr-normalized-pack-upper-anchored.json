@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact adaptive upper bound for one leanVM Keccak GKR layer with normalized pack rounds (pr-481 anchored)",
+  "claim": "Setting: pr-481's model of one layer of leanVM's Keccak GKR annex (c-keccak-gkr.tex), with the pack weights fixed to the previous layer's eq table a = Lay.eqw rhos, m = |rhos| pack variables and n position variables, but with the annex's normalized pack rounds: in each of the first m rounds the prover sends a quadratic h and the verifier checks (1-rho_i)h(0)+rho_i h(1) = c against the running claim, the next claim being h(r_i); the last n rounds are pr-155's plain degree-3 rounds, and the terminal check is against the position table folded by the position challenges alone (the pack eq factor is what the normalization divides out). AcceptsN2 (via the single-recursion ChecksN, proved equivalent to the okN/finN formulation in the source) formalizes these checks; the incoming claim is pr-481's Setup at a = Lay.eqw rhos, a false claim, G of degree at most 2D passing the projection check; E is a finite field of characteristic 2, q = |E|. Selected theorem NormExact.layer_exact_normalized: for every false incoming claim and every adaptive prover, every set S of challenge tuples (tau, r_1..r_{m+n}, beta) on which all checks pass and the outgoing claim is true satisfies the exact product bound |S| + (q-2D)(q-2)^m (q-3)^n (q-2) <= q^(m+n+2). So each normalized pack round charges exactly 2 in the adaptive product count, not the plain model's 3, and the bad sets multiply rather than add: the acceptance probability is at most 1-(1-2D/q)(1-2/q)^m(1-3/q)^n(1-2/q). Proof: the honest normalized polynomial is derived from the layer tables (roundPolyN: the summand with the pack variable free in the U tables only, quadratic, weighted-sum identity tval_cons), so a false claim survives a pack round at at most 2 challenges (pack_bad, gap roots), a plain round at 3 (pr-146), tau at 2D and beta at 2 (pr-142, with the normalized terminal value); the adaptive bad sets multiply (rounds_lowN, upperN) instead of adding. The selected statement is the upper bound only: the source also proves the union-bound corollary and attainment (union_of_exact, attainN), but the two-sided statement exceeds the canonical statement-size budget, so tightness is not part of the selected theorem. Selected-statement form: the verifier predicate is AccN/Chk with m = rhos.length, the opening polynomial entering through g = G.eval, and the weighted check in interpolation form h(0) + rho*(h(1)-h(0)) = c (equivalent to (1-rho)h(0)+rho h(1)=c); the root references the credited pr-481 declarations Gkr.Packing, LayExact.Setup, Lay.eqw, Gkr.Bits and Gkr.Pos directly.",
+  "novelty": "Checked 2026-12-15: credited research branch (449 submissions) has no normalized exact/attained layer result; open PR search for normalized/cofactor/GKR-exact shows only honest-identity (#306) and upper-bound (#632, #316) neighbours. pr-481's limitations state verbatim that 'the annex's normalized pack rounds with a quadratic cofactor are not modelled'; this record models them in the same Lay table model and computes the exact adaptive count with an attaining prover. pr-96 certifies a two-root bound and a product upper bound for an assumed gap polynomial under a degree schedule, with no attaining prover, no exact equality, and tau/beta only as schedule numbers; here the gap is derived from the tables (roundPolyN/tval_cons), tau and beta are counted in the transcript, and equality is attained for every eq-weight list rhos. The credited composed-adaptive research note gives a non-Lean union bound over layers; the tail-rounds record formalizes the honest prover messages (completeness side). Neither gives the exact single-layer count or the attack. New steps: normalized okN/finN transcript, honest quadratic and its weighted identity, mixed (q-2)^m (q-3)^n adaptive product count, den(rho) root choice against all rho_i, and the mixed-factor error propagation of the cheating strategy. The selected statement is the adaptive product upper bound; pr-96's bound is fixed-commitment under an assumed degree schedule, while here the honest normalized polynomial and its weighted identity are derived from the layer tables and the count is adaptive over all provers and all rhos.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex",
+      "relationship": "Pinned Annex C layer and its normalized pack rounds (quadratic cofactor, weighted check against the previous eq weight) whose exact error is computed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/481",
+      "relationship": "Exact attained error of the same layer with plain degree-3 rounds; its limitations name the normalized pack rounds as not modelled. This record closes that gap and reuses its Setup, plain cheating strategy, opening deviation and root-span machinery via the dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/96",
+      "relationship": "Normalized cofactor budget: two-root bound and product upper bound for an assumed gap polynomial under the annex degree schedule, no attaining prover or exact equality. Here the gap is derived from the layer tables and equality is attained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/155",
+      "relationship": "Adaptive single-layer union bound and transcript model (Whole.ok/fin) that the normalized transcript extends; through pr-481's closure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/146",
+      "relationship": "Round-by-round layer model: tables, aim identity, plain-round bad set of 3, opened values; through pr-481's closure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-gkr-composed-adaptive-soundness.json",
+      "relationship": "Credited research note composing a normalized union bound over layers, without a Lean artifact, exact count or attaining prover; the single-layer exact value here is the formal input such a composition needs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/keccak-gkr-tail-rounds-prover.json",
+      "relationship": "Honest normalized round polynomials of the stable prover (completeness side); this record is the soundness side with the same weighted check."
+    }
+  ],
+  "research_direction": "Keccak GKR layer soundness: exact adaptive error of the annex's normalized pack rounds, closing pr-481's stated modelling gap.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/doc/leanvm/body/c-keccak-gkr.tex",
+        "title": "leanVM documentation, Annex C: Proving Keccak by GKR",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The layer and normalized pack-round wire form whose exact error is computed.",
+        "priority_evidence": "Pinned commit d3228718 predates this submission; read via the credited layer records."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/481",
+        "title": "Exact soundness error of one leanVM Keccak GKR layer, attained",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Plain-round exact result whose limitations specify the normalized gap closed here; declared dependency.",
+        "priority_evidence": "Merged and credited; bundle 243482e3."
+      }
+    ],
+    "discovery_basis": "Surveyed 2026-12-15 the credited research branch (449 submissions; normalized/cofactor/exact/GKR-layer filename scan: nearest pr-481, pr-96, pr-155, the composed-adaptive note and tail-rounds prover) and open PRs by public search (normalized: 9 hits, nearest #306 honest quadratics and #632/#316 upper bounds; cofactor: 1 unrelated hit; no normalized exact/attained claim). The normalized transcript, honest quadratic derivation, mixed product count and den(rho) root choice were worked out for this record. Compiled locally with Lean 4.36.0 against the pr-481 dependency closure; axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-normalized-pack-upper-anchored.json",
+    "reproduce": "Extract the artifact source, prepend its listed imports (Mathlib plus pinned Policy v7 EthLib@212d502f where listed), and compile with Lean 4.36.0; selected theorem as in the artifact, axioms propext/Classical.choice/Quot.sound. Then run pnp check on this submission with the track-pinned tools (Policy v7); do not use the Docker --lean path."
+  },
+  "dependencies": [
+    {
+      "id": "pr-481-fc3e37e72cf7-e627dcb2a254",
+      "use": "LayExact.Setup at a = Lay.eqw rhos, the plain cheating strategy strat/strat_spec and d0 for the position rounds, exists_dev/devp/vsel/dot3 for the opening deviation, ind/fd_ind for the all-ones position table, sum_not_mem for the product counts, roots_span and pick for the tau attack and root choice; through its closure Whole.ok/fin, Lay tables/aim_eq/opened_eq/layer_rbr plain-round clause, Tau.tau_step/sent/honest_pass, Gkr.gkr_layer.",
+      "importance": "The statement is pr-481's layer with normalized pack rounds; its plain-round exact machinery, bad sets and attack components are reused rather than reproved, and the new content is the normalized transcript, honest quadratic, mixed count and rho-wise root choice."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection from credited limitations, novelty and anti-collision checks, proof and bundle assembled by Muse Spark (Meta AI) in the Muse harness, directed by the human owner. The normalized transcript, honest-quadratic derivation, mixed product count, den(rho) root choice and attaining strategy are new; pr-481 machinery is reused via the declared dependency.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "One layer, in pr-155/pr-481's model and idealizations: interactive, uniform independent challenges; G's degree bound assumed, not enforced by reading coefficients; Fiat-Shamir, grinding and the commitment are outside. Pack weights are the annex's eq form a = Lay.eqw rhos (the previous layer's outgoing pack weights), not arbitrary tables. Messages are modelled as quadratic polynomials h with the weighted check; on the wire two coefficients are sent and the third is derived from the claim, which is the same check. The selected theorem states the adaptive upper bound only; attainment and the union-bound corollary are proved in the source (attainN, union_of_exact) but are not part of the selected statement, whose two-sided form exceeds the canonical statement budget. No 12-layer composition and no end-to-end Keccak GKR soundness claim. Tightness/attainment is proved in the file but is not part of the selected root statement (upper bound only), to keep the canonical statement within budget."
+}
