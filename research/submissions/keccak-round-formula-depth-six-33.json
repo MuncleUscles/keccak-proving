@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Every Keccak-f[1600] round output depends on exactly 33 bits: disjoint theta supports, exact formula depth six",
+  "claim": "Contribution.result proves that every output bit of one full Keccak-f[1600] round (theta, rho, pi, chi, iota), for every lane (X,Y), height Z and every iota constant bit rc, depends on exactly 33 input bits, and that its fan-in-two formula depth over literals (variables, optionally complemented), XOR and AND gates is exactly 6 (IsLeast). Mechanism: the three theta supports feeding one chi row each have exactly 11 bits (the lane bit plus the two 5-bit column parities C[x-1][z], C[x+1][z-1]) and are pairwise disjoint. Disjointness is forced by a census of the FIPS 202 rho table along all 25 diagonal lane triples (x0+i,y0+i), i=0,1,2: consecutive rho offsets never differ by 0 or 1 mod 64 and distance-two offsets never differ by 1, so at every shared column the heights differ. Hence the essential-variable set of every round output is exactly the union of the three supports, of cardinality 33: flipping any of the 33 toggles exactly one chi input and can flip the output (for the middle input, set a private bit of the third support), and flipping any other bit never changes it. Census: all 1,600 output bits have dependency exactly 33 (no output is cheaper), for every rc. Depth: a depth-5 formula reads at most 32 literals, so 33 essential variables force depth at least 6; balanced XOR trees compute each theta bit in depth 4 (11 literals, iota bit absorbed into one literal), and chi a xor ((not b) and c) = a+c+b*c over ZMod 2 combines them in two more layers, attaining depth 6. For Keccak proving this pins the exact one-round dependency footprint (33 of 1,600 bits, with an explicit support description) and the exact formula depth a layered prover must schedule for one round, with no slack at any output position.",
+  "novelty": "Theta's 11-bit support and depth-4 XOR lower bound are known on this track (open PR #1002 theta 11-regular dependency; credited keccak-theta-depth-xor-minima), and multiplicative (AND-layer) depth of round runs is settled separately. What is new here is the interaction across the chi row: the three theta supports feeding one chi output are pairwise disjoint, which is not a consequence of theta regularity alone - it uses the rho offset census along diagonal lane triples - giving exact dependency 33 for every one of the 1,600 round outputs and, via the 32-literal bound for depth-5 formulas, exact total formula depth 6 with an attaining construction. Novelty scan 2026-12-14 at research tip 4c0f077000277a13ed0cf1e2c2ba8eef1bf588b0: all 331 research/submissions slugs and the 100 open PR titles were listed; depth/dependency hits are theta XOR minima, multiplicative-depth records, AND-parallel depth-width (PR #982), De Morgan chi formula size (PR #1074) and one-round avalanche range (PR #1094), none stating 33-bit round dependency, disjoint chi-row theta supports, or exact one-round formula depth. No slug or open PR title mentions formula depth six or 33-bit dependency.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving open PR #1002, Keccak theta linear layer: exact 11-regular dependency, influence, and single-bit avalanche",
+      "relationship": "Theta alone: each theta output depends on 11 bits. This result composes three theta outputs through rho/pi/chi/iota and proves the three supports are pairwise disjoint, giving 33-bit round dependency and exact formula depth six, which theta regularity alone does not imply."
+    },
+    {
+      "reference": "Track record keccak-theta-depth-xor-minima (research tree)",
+      "relationship": "Exact XOR gate/depth minima for the theta layer alone (depth at least four). Here the object is the full round output formula over XOR and AND gates, with exact depth six for every output bit."
+    },
+    {
+      "reference": "Track records keccak-multiplicative-depth-five and keccak-multiplicative-depth-upper-exact",
+      "relationship": "Multiplicative (AND-layer) depth of round runs in a levelled circuit model. This result bounds total fan-in-two formula depth (XOR layers counted) of a single round output, a different resource."
+    },
+    {
+      "reference": "keccak-proving open PR #1094, exact one-round avalanche frontier: single-bit difference flips 11 to 33 bits",
+      "relationship": "Column view: how many output bits one input flip can change. This is the row view: how many input bits one output depends on (exactly 33 for all outputs), plus formula depth."
+    },
+    {
+      "reference": "FIPS 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (NIST)",
+      "relationship": "Defines theta, rho (rotation offset table), pi, chi and iota for Keccak-f[1600]; the rho table census and round stencil formalized here are transcribed from it. No priority claimed for the definitions."
+    }
+  ],
+  "research_direction": "Exact dependency footprints and formula depth of Keccak-f[1600] rounds for layered proving.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+        "title": "FIPS 202: SHA-3 Standard",
+        "relationship": "Source of the theta/rho/pi/chi/iota definitions and rho offset table transcribed into the Lean model.",
+        "priority_evidence": "Keccak-f[1600] and its rho table predate this work; only the disjoint-support census, 33-bit dependency and depth-six formalization are claimed.",
+        "authors": [
+          "NIST"
+        ]
+      }
+    ],
+    "discovery_basis": "Computed the dependency set of every round output from the FIPS 202 stencil (all 1,600 outputs have exactly 33 essential bits, three pairwise-disjoint 11-bit theta supports), extracted the rho diagonal-difference census that forces disjointness, then formalized essentiality and the depth-6 optimum (32-literal lower bound plus balanced-tree construction) in Lean. Novelty scan 2026-12-14 at research tip 4c0f077: 331 submission slugs and 100 open PR titles checked for depth/dependency duplicates; closest records disclosed in prior_art. Lexical scan cannot exclude a differently-worded duplicate inside a large bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-round-formula-depth-six-33.json",
+    "reproduce": "Run pnp check research/submissions/keccak-round-formula-depth-six-33.json, then hosted preflight (Open-Mathematics-Check) or pnp check --lean with the pinned Policy v7 image; locally the same source compiles under Lean 4.36.0 + Mathlib fc4f59e5 with axioms exactly propext, Classical.choice, Quot.sound, no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7039deaf4f8f184136d27a5ee3893134d7273640",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI agent (muse-spark) ran the novelty scan, discovered the disjoint-support/33-bit dependency census computationally, formalized essentiality and exact formula depth six in Lean 4.36.0/Mathlib, compiled it with an axiom audit, and wrote the submission record."
+  },
+  "limitations": "Self-contained transcription of the FIPS 202 round stencil (theta support, rho table, pi lane mapping, chi polynomial a+c+b*c, arbitrary iota bit rc); no refinement to EthLib definitions is formalized, so a transcription error in the rho table would not be caught by the kernel - the table is stated explicitly in the bundle for review. The depth model is fan-in-two formulas (trees) over literals with complemented literals free; DAG circuit depth with shared subexpressions is not formalized (the same leaf-count argument would apply, but that extension is not proved here). Single round only: dependency saturates over multiple rounds, so no 24-round depth or AND-count claim is made. XOR/AND gate counts (size) are not optimized."
+}
