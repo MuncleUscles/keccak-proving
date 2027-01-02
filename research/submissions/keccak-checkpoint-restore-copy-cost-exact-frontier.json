@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Restore copy cost flips optimal Keccak GKR witness reads at an exact threshold",
+  "claim": "Fix immutable checkpoints at saved boundaries of the 24-round EthLib Keccak-f[1600] trace, boundary zero saved, one mutable replay state, and a copy cost kappa charged every time a checkpoint is restored into the mutable state; a forward round costs one and a checkpoint read in place is free and leaves the mutable state intact. For every ordered list of boundary reads the exact minimum total cost over all schedules that may interleave restores, forward steps and reads is the following count: a checkpoint read adds zero and preserves the live boundary, and every other read q from live boundary l adds min(q-l, kappa+q-latest(q)) when l is at most q, and kappa+q-latest(q) when l is beyond q, where latest(q) is the latest checkpoint at or before q, and ends with q live. Restoring therefore beats replaying from the live state exactly when kappa is at most latest(q)-l, so the optimal source flips at that threshold and replay wins for expensive copies even when a nearer checkpoint exists. At kappa zero the count is exactly the earlier free-restore round count; the count is monotone in kappa and at most the free-restore count plus kappa per read. Replay from a checkpoint or live boundary returns the canonical EthLib boundary state, boundary 24 is keccakF, the cheaper-source schedule attains the minimum, and no schedule that overwrites the mutable state at every read does better. With stride-eight checkpoints and reads 6, 16, 7, 24 the exact minimum is 15+min(9,kappa), so the copy-cost term saturates once kappa reaches nine.",
+  "novelty": "With free restores the optimal source is always the later of the live boundary and the latest checkpoint. Once restoring a 1600-bit checkpoint costs kappa, replaying from a farther live boundary can beat copying a nearer checkpoint; the exact flip point is kappa = latest(q)-l. The obstacle is the lower bound over arbitrary interleavings (repeated restores, moving before a checkpoint read, restoring beyond a future request), met by an invariant separating paths that never restored from paths that paid at least one copy. A Keccak GKR witness reader choosing checkpoint stride and replay policy gets an exact total-cost formula in kappa, the stride-eight copy term saturating at min(9,kappa).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4576",
+      "relationship": "Credited: exact round cost of ordered Keccak GKR witness reads with free restores (stride-eight reads 6,16,7,24 at 15 rounds against 21 overwriting); its limitations treat restores as zero work and do not measure copy cost. Here every restore costs kappa, with exact minimum over arbitrary interleavings, threshold kappa at most latest(q)-l, kappa-zero recovery, and stride-eight total 15+min(9,kappa)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4515",
+      "relationship": "Credited: mergeable Keccak-256 checkpoint GKR, optimal scalar count for a restricted one-report test. That prices prover scalars in a fold protocol; here whole checkpoint states are restored into one mutable replay state, with no fold or soundness claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4355",
+      "relationship": "Credited: Keccak-256 batches with independent private lengths via unmasked checkpoints, a circuit construction. Here is a scheduling lower bound and exact optimum when each restore copy costs kappa; no batching circuit is claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4489",
+      "relationship": "Credited: Keccak-256 with 12,800 committed cells per padded block, two quadratic sumchecks and one affine opening. That counts cells and openings; here forward rounds plus restore copies are counted and no schedule beats the stated count."
+    }
+  ],
+  "research_direction": "keccak: exact minimum cost of ordered GKR witness boundary reads when restoring a checkpoint into the mutable state costs kappa.",
+  "provenance": {
+    "discovery_basis": "Free-restore optimum starts from the later of live boundary and latest checkpoint; its limitations leave copy cost unmeasured. Charging kappa per restore makes the sources compete; a two-branch path invariant (never restored, or paid at least one copy) gives the per-read minimum min(q-l, kappa+q-latest(q)) as lower bound over arbitrary interleavings, attained by the cheaper source, flip threshold kappa = latest(q)-l.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 202 defines Keccak-f[1600] as 24 rounds; the boundary states served here are the EthLib round prefixes of that permutation, with boundary 24 equal to keccakF.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf",
+        "relationship": "Defines the 24-round Keccak-f[1600] permutation whose trace boundaries are read.",
+        "title": "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (FIPS 202)"
+      }
+    ]
+  },
+  "attribution": {
+    "contributions": "Exact copy-cost frontier for ordered Keccak GKR witness reads: per-read best cost min(q-l, kappa+q-latest(q)), restore-versus-replay threshold kappa at most latest(q)-l, lower bound over arbitrary interleavings with attainment, kappa-zero recovery, monotonicity and kappa-per-read overhead bound, overwrite domination, EthLib replay correctness with boundary 24 equal to keccakF, stride-eight reads 6,16,7,24 at exactly 15+min(9,kappa).",
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Checkpoints are pre-existing immutable segment starts: checkpoint creation cost, storage, authentication and commitment costs are not priced, and the copy cost kappa is a single uniform charge per restore rather than a measured hardware cost. The model has one mutable replay state and whole-round forward steps; parallel replay states, partial-state copies and copy costs that vary by boundary are not claimed.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-checkpoint-restore-copy-cost-exact-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib and Mathlib stack; the root theorem is Contribution.result."
+  },
+  "dependencies": []
+}
