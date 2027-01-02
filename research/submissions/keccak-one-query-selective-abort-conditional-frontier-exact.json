@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One-query selective-abort optimum: exact conditional-success frontier",
+  "claim": "Exact one-query selective-abort conditional-success frontier for the pinned EthLib one-call hash (EthLib.Cryptography.LazyPermutation.oneCallHash and forward, the one-permutation-call abstraction behind one-block Keccak-256). For an encoding h into a finite type A of size N>=2, output o : A -> D, a target digest d with fibre size f, 1<=f<N, and two messages with distinct encodings, consider every deterministic strategy that makes one forward query at an arbitrary point a and then either aborts or outputs a message depending on the answer. Writing alpha for the non-abort probability and sigma for the joint probability of not aborting and outputting a message hashing to d, every such strategy satisfies sigma <= (f/(N-1))*alpha + (1-f/(N-1))*(f/N), a piecewise frontier with kink at alpha = f/N. The kink is attained by querying h p and aborting unless the answer hashes to d, which has alpha = sigma = f/N, i.e. conditional success probability 1 at coverage f/N. Full coverage is attained by querying h p, outputting p on a fibre answer and a fresh q otherwise, which has alpha = 1 and sigma = f/N + ((N-f)/N)*(f/(N-1)). When f+1<N, conditional certainty sigma = alpha forces alpha <= f/N: no strategy can be certain conditional on not aborting while covering more than the fibre fraction.",
+  "novelty": "Upstream EthLib bounds preimageAdvantage for q queries by union bounds but has no abort-or-output game and no coverage-versus-conditional-success frontier. Deleting the closest credited formulas (one-query preimage optimum, which fixes full coverage alpha=1 and computes only sigma; one-query two-target role-switch simultaneous inversion, which outputs an ordered pair for two prescribed targets; one-query list-preimage, a union event over two slots), independent content remains: an upper bound coupling the non-abort probability alpha and the joint success sigma over every deterministic query point and answer-dependent abort choice, whose proof caps each answer by 1 on the target fibre and f/(N-1) off it, giving a frontier with slope f/(N-1) and kink at alpha=f/N where conditional success reaches 1, plus the converse that conditional certainty sigma=alpha forces coverage alpha<=f/N when f+1<N. The abort decision itself is the obstacle: certainty is bought only by discarding every non-fibre answer, and the frontier prices exactly how much coverage each unit of conditional success costs. Different mechanism from programmed-permutation overlay abort (a simulator programming conflict) and from commit-reveal abort veto (a protocol default forced by aborting), neither of which optimises conditional success over abort choices.",
+  "prior_art": [
+    {
+      "reference": "Our credited one-query two-target role-switch simultaneous-inversion optimum (PR #4804) and one-query preimage optimum",
+      "relationship": "Role-switch outputs an ordered pair hitting two prescribed targets simultaneously; the preimage optimum always outputs a message (full coverage) and computes only the success probability. Here the strategy may abort, and the result is the exact frontier coupling coverage alpha to joint success sigma, with a kink at alpha=f/N and a conditional-certainty coverage cap, which has no analogue in either full-coverage game."
+    },
+    {
+      "reference": "Programmed-permutation overlay abort (PR #4147) and Keccak-256 commit-reveal abort veto (PR #3573), both closed",
+      "relationship": "Overlay abort is a simulator programming-conflict probability and the commit-reveal result is a protocol default forced by an aborting party. Neither optimises conditional success over answer-dependent abort-or-output choices against a target fibre; here aborting is the adversary's selective filter and the frontier prices coverage against conditional certainty."
+    },
+    {
+      "reference": "Upstream EthLib preimageAdvantage_le and collisionAdvantage_le",
+      "relationship": "Union bounds for full-coverage preimage and collision games. No abort-or-output game, conditional-success frontier or coverage cap upstream."
+    }
+  ],
+  "research_direction": "EthLib one-call permutation one-query selective-abort conditional-success frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; oneCallHash, forward, lazyPermImpl and PermComp are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call permutation hash whose one-query selective-abort conditional-success frontier this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "lean --trust=0 verified in ethlib lake env in assembled form (pinned import EthLib.Cryptography.Proofs.OneCallPermutation + source, no import lines in source, namespace Contribution explicitly closed), axioms propext/Classical.choice/Quot.sound. Source 16617 bytes, statement 6 conjuncts (frontier upper bound over all query points and abort-or-output choices, kink alpha, kink sigma, full-coverage alpha, full-coverage sigma, conditional-certainty coverage cap). Triviality probe: aesop/simp_all/omega/decide/trivial/tauto/simp/rfl each fail on the whole statement (0/8). Three duplicate checks 2026-12-28 CST: (1) credited ledger state/credited-keccak-slugs.txt (423 lines): abort/selective/conditional 0 hits; (2) bricks index pnp-tools-da044c0 public/open/bricks.json, keccak-proving track: abort 0, selective 0, conditional 1 unrelated (PR 397); (3) GitHub search in MuncleUscles/keccak-proving via custom.github gh.py: selective-abort 0, conditional-success 0, one-query abort 3 unrelated (programmed-permutation overlay and simulator query optimality), selective 2 unrelated, non-abort 3 unrelated (commit-reveal abort veto). Nearest mechanisms (one-query preimage optimum, two-target role-switch, list-preimage, programmed-overlay abort, commit-reveal abort veto) disclosed in prior art and distinguished by mechanism. Reserve lane only: no PR opened, no claim, no submit. pnp check (pnp-tools-da044c0, assembled bundle in /tmp/check-sa) syntax-pass: estimatedStatementBytes 810, rawSpecBytes 162, sourceBytes 16617 zero import lines, bundleBytes 17031, estimatedEvidenceBytes 20341, reachableDefinitions [], one verifier-timeout-risk warning for the long result tactic block, namespace Contribution explicitly closed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-one-query-selective-abort-conditional-frontier-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-one-query-selective-abort-conditional-frontier-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact one-query selective-abort frontier: upper bound over all deterministic query points and abort-or-output choices, kink attainment with conditional success 1 at coverage f/N, full-coverage attainment, and the conditional-certainty coverage cap alpha <= f/N when f+1<N."
+  },
+  "limitations": "The frontier is over deterministic one-forward-query abort-or-output strategies in the one-call permutation abstraction with N>=2 and 1<=f<N; randomized strategies are mixtures of these but are not formalised, and inverse queries, multi-query adaptivity, restart-until-success composition and multi-block Keccak-256 beyond the one-call abstraction are not treated. The conditional-certainty cap is stated under f+1<N, since at f=N-1 a fresh output succeeds with conditional probability 1 at full coverage."
+}
