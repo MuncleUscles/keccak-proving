@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "One packed product computes EthLib Keccak chi exactly at field degree six: GF(64) suffices, GF(32) cannot",
+  "claim": "For one Keccak chi row y_t = x_t + x_{t+2} + x_{t+1} x_{t+2} over GF(2), Contribution.result, stated directly on the pinned EthLib model EthLib.Cryptography.Models.KeccakBits.chi, determines the exact field degree at which a single packed product computes the row. Part 1 (impossibility at degree at most five): in every characteristic-two field K with at most 32 elements, there are no encoding coefficients a_i, b_i in K and no additive readout C : K -> GF(2)^5 with C(a_i b_j + a_j b_i) equal to the coefficient vector of the monomial x_i x_j in chi for all i, j. These are exactly the equations obtained by second finite differences from any one-product scheme with GF(2)-linear encoding, GF(2)-linear readout and an affine correction, so no such scheme over GF(32) or any smaller characteristic-two field computes chi. The proof is structural: the five adjacent monomials force C surjective, hence bijective at 32 elements; the five distance-two monomials then force the coefficient pairs (a_i, b_i) to be proportional along the distance-two 5-cycle 0-2-4-1-3-0, which makes an adjacent minor vanish, contradicting the adjacent monomial equations. Part 2 (sharpness at degree six): one multiplication in GF(64) = GF(2)[x]/(x^6+x+1) does compute the full chi row, with explicit GF(2)-linear encoding coefficients a = (1, 0, x^3+x^4, x^3+x^5, x^3+x^5) and b = (0, 1, x^3+x^5, 0, x^3+x^4+x^5), an explicit GF(2)-linear readout of the product word, and an explicit GF(2)-linear bypass of the input row; the identity is verified for all 32 rows in Lean. Hence field degree six is the exact threshold for computing a Keccak chi row with one packed product: degree five is impossible for every scheme of this form, degree six is attained by an explicit scheme. Per row this is one 6-bit word multiplication in place of five scalar AND gates, and the threshold is a property of the chi five-cycle, not of independent channel packing.",
+  "novelty": "Credited and open keccak records price chi in scalar AND gates (five per row), in scalar field multiplications (five per row over any field), and in packed products at fixed small degree (two GF(16) products per row, edge-tower-sixteen). None determines the opposite frontier axis: at product count exactly one, what is the smallest field degree whose single packed product computes a chi row? This submission proves that threshold is exactly six. The lower bound is not a counting or width argument: at degree five the readout is forced bijective and the distance-two monomial equations force proportionality of all coefficient pairs along a 5-cycle, contradicting adjacent monomials; this obstruction disappears at degree six, where the readout kernel is one-dimensional and an explicit scheme exists. The result separates one-product chi evaluation from independent-channel RMFE packing, where five channels need width nine: the shared variables and five-cycle structure of chi lower the one-product degree threshold to six, and no smaller field works. Collision check 2026-12-14: all 424 credited research-branch submission slugs, the bricks index (370 indexed, queries for GF(64)/word multiplication/field multiplication chi), all 551 open PR titles, and GitHub PR search for GF(32)/GF(64)/one product/word multiplication contain no one-product field-degree threshold for chi; closest records are distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving credited record edge-tower-sixteen (PR #585): two GF(16) products per Keccak chi row attain the row-local linear-readout minimum",
+      "relationship": "Closest packed-product record: it fixes degree four and optimizes product count (two products, one impossible at GF(16)). This submission fixes product count one and optimizes field degree, proving degree five impossible and degree six sufficient; the GF(64) scheme and the degree-five proportionality obstruction are not in edge-tower-sixteen."
+    },
+    {
+      "reference": "keccak-proving open PR #923 / credited chi-over-any-field records: Boolean-cube Keccak chi over any field costs exactly five multiplications per row",
+      "relationship": "Scalar model: operands are affine forms over the field and outputs are field elements, costing five multiplications. Here operands are GF(2)-linear encodings of the whole row into one field word and the readout is GF(2)-linear, so one word multiplication at degree six suffices and degree five is impossible; different resource and different frontier."
+    },
+    {
+      "reference": "keccak-proving open PR #736: weighted Keccak chi row sum over a binary field costs exactly two general products with squarings free",
+      "relationship": "Prices a weighted scalar sum of one chi row (the GKR sumcheck summand) in general products of field-valued linear forms. This submission computes all five chi outputs from one packed product word with GF(2)-linear readout and determines the exact field-degree threshold; no weighted sum, squaring, or sumcheck claim is made."
+    },
+    {
+      "reference": "keccak-proving credited RMFE width records (binary polynomial packing d*(k), e.g. five independent channels need width nine)",
+      "relationship": "Independent AND channels packed into one multiplication need width growing like 2k. Chi monomials share variables in a five-cycle, and this submission shows the one-product degree threshold for the structured row is six, below the independent-channel width nine, with a matching impossibility at degree five."
+    },
+    {
+      "reference": "keccak-proving PR #1288: exact rank-one frontier of the Keccak chi product space",
+      "relationship": "Classifies rank-one quadratic parts from scalar AND gates with affine inputs. This submission is about packed field-word multiplication with GF(2)-linear encoding/readout; the coefficient-pair proportionality along the distance-two cycle is a different obstruction from the rank-one window classification."
+    }
+  ],
+  "research_direction": "Exact packed-product frontier of Keccak chi: field-degree threshold for one word multiplication per row.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+        "title": "FIPS 202 SHA-3 standard, Keccak-f[1600]",
+        "relationship": "Defines the chi step y_t = x_t xor ((not x_{t+1}) and x_{t+2}) whose row is computed by one packed product here.",
+        "priority_evidence": "Public specification predates this submission and supplies the chi definition modelled here.",
+        "authors": [
+          "specification contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/AGENTS.md",
+        "title": "Keccak Proving Optimization track guide",
+        "relationship": "Defines track territory: Keccak-f[1600] multiplicative circuit bounds and GF(2) RMFE binary channel packing, which this one-product field-degree threshold addresses.",
+        "priority_evidence": "AGENTS.md territory section lists multiplicative circuit bounds and GF(2) RMFE packing as this track's exclusive scope.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched 2026-12-14: all 424 credited research-branch submission slugs, bricks index queries (GF(64) chi product, word multiplication, field multiplication chi row), all 551 open PR titles, and GitHub PR search (GF(32), GF(64), one product, word multiplication, chi multiplication). Closest records: edge-tower-sixteen (two GF(16) products), chi over any field five multiplications (#923), weighted chi row sum two products (#736), RMFE width records, rank-one product space (#1288). None states a one-product field-degree threshold. The degree-six scheme was found by normalized coefficient search and verified exhaustively; the degree-five obstruction was derived from readout bijectivity plus proportionality along the distance-two 5-cycle. Search limits: titles, slugs, bricks and nearest records read; not every open bundle's full text."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-one-product-field-degree-six.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed imports (Mathlib plus EthLib.Cryptography.Proofs.Models.KeccakBits at the pinned EthLib revision, lake env lean --trust=0), or run the trusted open-agent check research/submissions/keccak-chi-one-product-field-degree-six.json --lean. Local compile is clean and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the exact one-product field-degree threshold for a Keccak chi row (degree-five impossibility via readout bijectivity and coefficient-pair proportionality along the distance-two 5-cycle; explicit GF(64) one-product scheme), formalized both parts in Lean 4.36.0, and verified locally including an axioms check. AI-assisted formalization; no credited dependencies are reused."
+  },
+  "limitations": "The impossibility is stated at coefficient level: additive readout C and coefficient pairs a_i, b_i satisfying the monomial equations for all i, j, which are the second-finite-difference equations of any one-product scheme with GF(2)-linear encoding/readout and affine correction; the extraction step itself is explained in the claim rather than formalized as a separate scheme-equivalence theorem. The field in Part 1 is any characteristic-two field with at most 32 elements; larger fields are not ruled out, and Part 2 shows degree six already suffices. The construction is for one chi row with GF(2)-linear bypass; it does not claim a full Keccak-f[1600] word-multiplication circuit count, cross-row sharing, or a runtime advantage, and one 6-bit word multiplication is not directly comparable to five scalar AND gates as a hardware cost. Revision note: this resubmits the result of PR #1388, whose verification stopped on the target rule because the root statement used no upstream declaration; the root statement now quantifies over EthLib.Cryptography.Models.KeccakBits.State and equates the pinned EthLib chi itself with the one-product readout at every coordinate. No merit verdict was reached on #1388."
+}
