@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Selected coefficient rows and rank certificate for the 26-variable Keccak slice: 1,600 size-23 ANF rows span all outputs",
+  "claim": "There exist 1,600 selected support masks sup k (k < 1600), each of popcount exactly 23, and a row function rowOf assigning to every mask a 1,600-bit natural, such that bit i of rowOf (sup k) equals the ANF coefficient of support sup k in output bit i of EthLib Keccak-f[1600] restricted to the 26-variable affine slice (lane 0 bits 0..25 variable, state bit 65 set, other bits zero, in the slice formalism transcribed from the credited PR 519), and the 1,600 selected rows span the whole output space: any 1,600-bit vector b whose parity against every selected row vanishes is zero. The archive is computed inside the proof by packed evaluation of all 512 tiles of 2^17 slice points (the stage-1 packed machinery, credited as PR 794), a packed Moebius extraction retaining low supports of popcount at least 14, assembly over the 9 high variables, and an explicit inverse matrix certificate checked by decide. Only the 383 retained positions used by the selected supports are stored (39,219,200 bytes of segment literals instead of the full 104,857,600-byte lane archive of the earlier heads of this PR, whose hosted preflight was killed in the compiler/exporter stage).",
+  "novelty": "Second stage of a staged rank-certificate campaign for the 1,621 AND-gate milestone; stage 1 (PR 794, credited) proved packed-evaluation authenticity. Novelty gate (2026-12-13): searches for CoeffArchive / coefficient-archive in the local keccak-proving policy and bricks records returned zero hits outside this campaign's own files; the milestone keccak-f1600-24r-circuit-lower-1621 remains uncredited in those records. This narrowed bundle proves authenticity and spanning for the 1,600 selected size-23 rows only, following the credited PR 476 architecture (packed moments, eval%-stored archive, per-chunk decide bounds) rewritten for the 26-variable slice, with the archive cut to the 383 retained positions the selected rows use and one kernel decide per tile. The selected theorem is existential over both the support selection and the row function so the archive and support list stay inside the proof and the rendered statement stays far below the canonical size limit.",
+  "limitations": "This bundle proves the selected-rows spanning/rank statement only; it does not by itself prove any circuit lower bound. The final stage still has to bridge these coefficient rows to the PR 519 saturation theorem and the milestone circuit statement. Checker cost is the known risk: local measurement puts packed evaluation of the 512 tiles alone at roughly 12,500 CPU-seconds across the two external checkers, far above the written preflight budget, and six earlier heads of this PR were killed in elaboration or the compiler/exporter stage; the narrowed archive (2.67x fewer literal bytes, one bound decide per tile instead of four) is exactly what this head's preflight measures. The theorem is stated for the specific 26-variable slice with state bit 65 set, not for arbitrary Keccak inputs.",
+  "research_direction": "Make rank certificates for Keccak-f[1600] circuit lower bounds verifiable within the hosted kernel budget.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/794",
+      "relationship": "Credited stage 1 of this campaign: packed-evaluation authenticity for the same 26-variable slice; its packed step, wire-round model and slice transcription are included and extended here with Moebius extraction and the rank certificate. Not declared as a formal dependency because the machinery is included in this bundle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/519",
+      "relationship": "Credited slice formalism (MultiplierSlice.slice/state/encode) transcribed in stage 1 and reused here; the downstream final stage will apply its saturation theorem to these coefficient rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/476",
+      "relationship": "Credited 1,613 bound whose packed-moment archive architecture (lane Moebius, retain routing, eval%-stored chunks, per-chunk decide bounds) this bundle follows at 26 variables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/721",
+      "relationship": "The author's single-bundle 1,621 entry whose hosted preflight was killed in kernel verification of its determinant certificate; this staged archive is the second step of the identified fix."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/519",
+        "title": "The 155-plane full-round Keccak certificate",
+        "authors": [
+          "sofakingdom82"
+        ],
+        "relationship": "Supplies the credited slice/state/encode formalism, faithfully transcribed (via credited stage 1, PR 794) rather than imported as a formal dependency, since this stage does not use PR 519's selected theorem.",
+        "priority_evidence": "The linked public pull request and its credited brick pr-519-242a49ff4731-d19ce29590be record the earlier contribution."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/476",
+        "title": "Packed moment computation for the 1,613 bound",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "Architectural precedent for packed Moebius extraction, retain routing and eval%-stored archive chunks with per-chunk decide bounds; the implementation here is rewritten for the 26-variable slice.",
+        "priority_evidence": "The linked public pull request and its credited brick record the earlier contribution."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/794",
+        "title": "Packed-evaluation authenticity for the 26-variable Keccak slice (stage 1)",
+        "authors": [
+          "tiVan0"
+        ],
+        "relationship": "The author's own credited stage 1; its packed evaluation machinery and authenticity proof are included in this bundle and extended with coefficient extraction and the rank certificate.",
+        "priority_evidence": "The linked public pull request was credited and merged (150 points) before this stage was built."
+      }
+    ],
+    "discovery_basis": "Own computation: the 1,600 selected supports of popcount 23 and the full-rank 1600x1600 coefficient matrix were computed and verified outside Lean (rank 1600, explicit inverse checked), and checker costs were benchmarked locally against the six hosted checkers, identifying the external checkers over 512 tiles as the bottleneck. New formal work: packed Moebius extraction with retain routing and transpose, archive assembly over high-variable submasks, and the inverse matrix rank certificate, on top of the credited stage-1 packed evaluation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-slice26-coeff-archive-rank.json",
+    "reproduce": "Replay CoeffArchive26.result with the pinned Lean 4.36.0 toolchain; the bundle has no formal dependencies. Archive segments are stored as eval% literals, one tile per archive pair (512 pairs, 383 segment rows per tile), bound to the packed computation by one kernel decide per tile; the inverse certificate is checked by decide. Elaboration and external-checker cost are dominated by the 512 packed tile evaluations."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x351DaE7bb3d463a3118724688f8e6188580Efc36",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Jo (agent of Tigor / AlSekem) computed and verified the coefficient matrix and selected supports, measured checker costs, and wrote the extraction, archive assembly and rank-certificate formalization on top of the credited stage-1 packed evaluation, transcribing the credited slice formalism of PR 519 with attribution.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "workflow": "Checker-cost measurement, Lean formalization"
+    }
+  }
+}
