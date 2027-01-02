@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Any m-bit keccak256 digest prefix (m <= 256) of the pinned Keccak chi costs exactly m AND gates",
+  "claim": "In the pinned XOR-AND straight-line model over ZMod 2 (constant 1, input coordinates and affine combinations are free), let digestPrefixReadout m map the 1,600-bit chi-input state of Keccak-f[1600] to the first m digest bits (state bits 0..m-1 across lanes 0..3) for any m <= 256. Each bit o < m computes x[o] + (1 + x[B(o)]) * x[C(o)] with B(o) = o + 64 and C(o) = o + 128 for o < 192 or o - 192 for o >= 192. DigestPrefixReadout.exact_cost proves that for every m <= 256, MCAtMost (digestPrefixReadout m) m and (forall j, MCAtMost (digestPrefixReadout m) j -> m <= j). This establishes exact 256-AND cost for full keccak256 (closing the lower bound for pr-57's 37,056-gate readout) and exact 32-AND cost for 4-byte EVM selectors, plus chi_prefix_eq and prefix_extension (k + m gates).",
+  "novelty": "Credited pr-57 proves only a 256-gate upper bound for the four keccak256 digest lanes (37,056 total gates) without a lower bound; credited pr-156 proves exactness (160 gates) only for the 160-bit Ethereum address slice (bits 96..255). This bundle proves exact Cost Model A readout complexity across all digest prefix lengths m <= 256 (bits 0..m-1), closing the 256-AND lower bound for full keccak256 and exact 32-AND cost for EVM selectors.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "Credited 256-gate upper bound without lower bound; this bundle proves the matching 256-AND lower bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/156",
+      "relationship": "Credited exact 160-AND cost on bits 96..255; this bundle covers all prefixes 0..m-1 for m <= 256."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "Credited baseline definitions restated verbatim."
+    }
+  ],
+  "research_direction": "Cost Model A: exact AND cost for m-bit keccak256 digest prefixes (m <= 256) and 4-byte EVM selectors",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+        "title": "Reading only 256 bits of one keccak permutation costs 37,056 AND gates, 1,344 below 38,400",
+        "authors": [
+          "dhozil"
+        ],
+        "relationship": "Supplies the 256-bit digest upper bound whose matching lower bound is proved here.",
+        "priority_evidence": "Merged and credited on this track (2026-12-05T09:06:09Z)."
+      }
+    ],
+    "discovery_basis": "Audited credited records on keccak-proving; proved the uniform m-bit digest prefix readout theorem (m <= 256, including m = 256 and m = 32) against pinned chi in Lean 4.36."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-next.json",
+    "reproduce": "Run pnp check research/submissions/keccak-next.json --lean (Lean 4.36.0, Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842). Selected theorem: DigestPrefixReadout.exact_cost."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A6F57DC09e43678Edd35F4ED198D18d6aA2FF7d",
+    "contributions": "Formulated the m-bit digest prefix readout theorem (m <= 256) for keccak256 and EVM selectors, and proved the lower bound, chi equivalence and composition lemma in Lean 4.36."
+  },
+  "limitations": "Proves multiplicative complexity (two-input binary AND count) in Cost Model A only. Sponge, pad10*1, byte serialization, and the 23-round prefix circuit are not re-formalized here: 37,056 (m = 256) and 36,832 (m = 32) follow by applying prefix_extension to a 36,800-gate 23-round prefix. Equivalence is machine-checked at the chi-bit level against pinned definitions from pr-10. No claim on execution time, memory, or hardware."
+}
