@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Compile Keccak GKR row maps in 704 XORs with a sharp two-stage lookup bound",
+  "claim": "RowCompiler.result folds the selected bit of 256 EthLib Keccak states across 16 packs with 16 embedded bits apiece. It proves a direct compiler for the 64 nibble tables of the AVX2 leanVM post-skip RowMaps path. At each nibble, prepare two pair sums of the four unit responses, then all nine cross sums of the three nonzero choices on each side. At most 704 full-response additions suffice, in two levels. In the binary power basis each addition is a 192-bit XOR.\n\nIf the 16-bit embedding is injective and the family of folded weights includes each pack projection, at least 64 lookups with 16 entries each are necessary. At 64 lookups, any implementation requires at least 704 additional response signals beyond zero and the 256 unit images. Each selector may be an arbitrary challenge-independent function of the entire position. Each extra signal may be any function of the fold point. The table entries can share signals and use arbitrary offsets. Both the minimum read count and the conditional minimum signal count are attained.",
+  "novelty": "The pinned non-GFNI x86 constructor gathers 49,152 bits of affine matrices and computes 196,608 parity outputs to form the nibble tables. The compiler works directly on the already reduced words, retaining the exact 24 KiB layout. The lower bound does not assume contiguous nibbles, linear selectors or tables normalized at zero. At equality in the address count, all tuples of table entries must give different sums. When adding a table, its entries must come from sixteen distinct connected components of the old values. Otherwise an old difference cancels a difference in the new row. A supported-difference invariant lets me join two such paths without reusing a row. This forces at least 961 distinct signals globally, even if different tables share entries.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/782",
+      "relationship": "TomWambsgans introduced the AVX2 byte-map implementation, including the two-nibble fallback. I keep its consumer and change the constructor."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/775",
+      "relationship": "kevaundray describes the earlier AVX2/GFNI table kernel. The pinned source credits hashmancer-keccak. Nibble lookup itself is established."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/841",
+      "relationship": "jsign adds a NEON nibble path. The table patch computes the parity of a matrix and index. My implementation starts with full reduced unit images."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/279",
+      "relationship": "JspIIV proves portable, NEON and GFNI ByteMap and Linear16 correctness. This result concerns compilation of the whole 256-input group into 192-bit responses with a joint optimality proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/193",
+      "relationship": "JspIIV proves PackFold fills the table after the skip. I optimize and bound the setup of its newer byte-map path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3645",
+      "relationship": "kimpers reuses two-byte stored embeddings across passes. My construction keeps witness storage unchanged and works after weighting and reduction."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/primitives/src/bit_fold.rs#L228-L252",
+      "relationship": "The leanEthereum BitFold primitive builds nibble images with byte-wise subset folds. I compile full words in two levels for a different consumer and prove a lower bound across arbitrary table layouts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5395",
+      "relationship": "My quad reconstruction changes the subsequent weighted sums over positions. The new compiler handles the preceding group fold at each position."
+    }
+  ],
+  "research_direction": "I-D. Compile post-skip prover row tables directly from reduced images and establish an exact lookup and setup budget.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/table_maps.rs#L26-L68",
+        "title": "RowMaps::new",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Source of the 256 reduced images, the byte layout and comparison constructor.",
+        "priority_evidence": "Pinned leanEthereum/leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/prover.rs#L412-L469",
+        "title": "Keccak GKR table pass",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The fold uses the four skip challenges, with 16 Boolean evaluations selecting individual packs.",
+        "priority_evidence": "Pinned leanEthereum/leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/279",
+        "title": "leanVM's GF(2)-linear byte and field maps: the portable, NEON and GFNI tables of ByteMap and Linear16 compute the map for every input",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Establishes the earlier byte-map specifications and two-nibble evaluation.",
+        "priority_evidence": "Keccak proving PR #279 at aa26094264af058c7d1d2fcd527fbda012f1b961, opened 2026-12-07T13:37:12Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/193",
+        "title": "leanVM's Keccak GKR prover, the table after the skip: fill's PackFold rows are the skip-folded packs and its values open step 3",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Reference semantics for weighting embedded packs after the skip.",
+        "priority_evidence": "Keccak proving PR #193 at 5e21f1b09ff7d0617140fadcdb7e0d305e92c7bd, opened 2026-12-06T15:32:10Z."
+      }
+    ],
+    "discovery_basis": "Checked current Keccak guide, open PRs and the credited ledger for byte maps, nibble compilation, pack folds, GFNI and lookup bounds. Read #193, #246, #279, #281, #3645 and upstream leanVM patches #775, #782 and #841. I found no matching proof of the 64-read, 704-signal frontier for the whole table family."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-row-map-compiler.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-row-map-compiler.json --lean with the pinned keccak-proving Policy v7 environment on Lean 4.36.0. Check RowCompiler.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. I designed the direct two-stage constructor over the native reduced images, proved its fold identity and the global component-count lower bound, and built an independent native replay. The proof imports EthLib and Mathlib without prior research dependencies."
+  },
+  "limitations": "This is a fixed-plan, nonadaptive lookup model. One table read returns a complete response and the results are added. Selection cannot depend on the fold point. Counts exclude generating and reducing the 256 unit images, storage writes, byte layout and online evaluation. The lower bound counts distinct full-response functions across the family, not native instructions, a single fixed challenge, bit-level arbitrary circuits or table memory. Lean parameterizes the embedding and additive weight maps. Injectivity and pack probes are explicit assumptions for necessity only. Rust comparison against the concrete RMFE, power-basis reductions and actual proofs is supplemental. No verifier or protocol change is proposed."
+}
