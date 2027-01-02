@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak GKR mixed skip accumulator: optimal eight-product 4-by-3 binary polynomial contraction",
+  "claim": "The pinned leanVM Keccak GKR skip_sums multiplies every mixed-slot 4-word unreduced cofactor subtotal by a 3-word group weight. The exact binary coefficient convolution has bilinear rank eight over GF(2) in the linear XOR-wired bilinear product model, instead of the twelve schoolbook products. The selected theorem proves the exact eight-product optimum, equality of all unreduced word coefficients for arbitrary 64-bit inputs, and a specialization to the quadratic cofactor of EthLib FIPS-202 chi. The source additionally proves mixed-pack extension and seven-word carry/accumulation equality for arbitrary slot terms. For seven calls, each of seven nonzero right arguments needs at least four active gates by injectivity, so every nonzero right form occurs exactly once. The gate with the high-coefficient form would have its output vector in the intersection of the images of multiplication by x^2, x^2+1 and x^2+x+1, which contains only zero, a contradiction. Native replay verifies the actual mixed-slot accumulation and downstream PolyEval outputs.",
+  "novelty": "Exact rank 8 (not merely a Karatsuba upper bound) in the binary whole-word XOR-wire bilinear schedule model. Eight-product schedule splits the 4-word and 3-word operands into two-word halves and exploits the absent fourth weight word. The three weight XORs are prepared once per group rather than per slot. Exact products fall 12 to 8 per mixed slot (33.3% fewer, 520 fewer per 130-slot block, unchanged downstream evaluation). The 65 mixed points in each of two halves are the actual pinned skip_sums boundary. Local native portable PCLMUL test compiles the exact pinned verifier, Keccak, RMFE, field, basis and kernels modules and compares the original add_mul with the new schedule: 49,152 unit-word-pair checks, 24,960 mixed-slot comparisons from 192 generated public 1,600-position blocks (24x8), and 520 native PolyEval outputs, total 74,632. The isolated contraction benchmark includes preparing the three right XORs and is approximately 1.17x here; this is not an end-to-end speed claim. The rank proof is new and unconditional for the stated mathematical model.",
+  "research_direction": "Keccak-specific GKR skip cofactor contraction, exact rank and positive native output preservation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/246",
+      "relationship": "Prior PowerBasis and carry-less accumulation correctness, including add_mul. Distinct new specialized 4x3 eight-product implementation and lower bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/572",
+      "relationship": "Nine ordinary multiplications for one 64x64 carry-less software product. This proof counts whole carry-less product calls at the 4x3 skip contraction boundary, irrespective of implementation of each call."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4884",
+      "relationship": "Different five-product schedule for a wider Keccak skip weighting operation. This result specifically treats the 4-word subtotal by the 3-word group multiplier, with exact rank 8 and actual native mixed-slot tests."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1454",
+      "relationship": "Exact bilinear rank of the square width-three convolution. This establishes the rectangular 4-by-3 case, using the high-right-form image intersection obstruction."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/prover.rs",
+      "relationship": "skip_sums accumulates skip.get(slot(half,i)) times groups[2*row+half] via add_mul into seven words."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/basis.rs",
+      "relationship": "Pinned carry-less polynomial add_mul reference and native PolyEval."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/kernels.rs",
+      "relationship": "Native MIXED=65; actual portable SkipBlock produces the 4-word cofactor subtotal for each of two half groups."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Inspected the pinned native skip_sums and generic basis::add_mul, screened earlier carry-less and skip claims. Derived the rectangular schedule and exact rank obstruction independently. The positive replay uses public generated block data, not attack inputs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-optimal-skip-4x3-contraction.json",
+    "reproduce": "pnp check research/submissions/keccak-gkr-optimal-skip-4x3-contraction.json --lean. Extract code between BEGIN POSITIVE RUST TEST and END POSITIVE RUST TEST from artifact.source. The test imports unmodified pinned leanVM 10faa2fc source modules, including actual SkipBlock and add_mul; Rust 1.101.0, x86-64 PCLMULQDQ portable SkipBlock, no GFNI. Compile verifier and keccak256 rlibs and test as documented in CI. EXACT 74632 includes native evaluation comparisons."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Rank lower proof and exact eight-product upper schedule, universal 64-bit carry-less lift with EthLib FIPS-202 chi specialization, helper proofs of mixed extension and skip accumulation; exact native public block replay. Existing field and Keccak kernels are unchanged and attributed."
+  },
+  "limitations": "Rank is in the bilinear coefficient model with linear whole-word XOR wiring, not a bound on all possible arbitrary nonlinear bit circuits. Only the contraction stage is changed; the transcript, fixed challenges, RMFE, upstream skip kernel and subsequent evaluator are unchanged. The 192 generated bit-sliced block profiles are synthetic positive data, not complete execution proofs. Timing is isolated contraction with precomputation and no claimed overall speedup. Native replay uses the portable with hardware PCLMUL configuration on this CPU. The selected root verifies the rank, unreduced coefficient identity and raw chi cofactor specialization; the additional mixed-slot and carry-lifting theorems are compiled in the same source. The existing RMFE decoding theorem is not claimed as novel or reproved."
+}
