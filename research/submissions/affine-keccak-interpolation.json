@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "research-note",
+  "title": "Interpolating internal Keccak products saves 417,514 ANDs across all byte suffixes of a shared block",
+  "claim": "For every variable 136-byte prefix, one XOR-AND circuit computes all 256 Ethereum Keccak-256 digests obtained by appending a byte using at most 8,699,222 bit ANDs. This improves the 9,116,736 shared-prefix bound in PR 133. More generally, for a list of affine translates of any common variable state, each required chi coordinate in round r (one-based) costs at most the evaluation rank of squarefree label monomials through degree 2^r minus 2. A local second-round refinement uses the product span of the two first-round shift spaces. The construction preserves both absorptions, padding and all 24 rounds of the PR 4 permutation under Cost Model A.",
+  "novelty": "Normalize each pre-chi operand against a public zero-witness trace. This removes pure-label terms from both factors, lowering the label degree bound by two for their product. Interpolate inside the circuit before proceeding to the next round. The local refinement derives a smaller interpolation space from each pair of neighbor shifts. In a dense 256-branch example all 256 shift signatures differ at every second-round coordinate, yet 37 products per coordinate suffice. This goes beyond first-round sharing and reuse of identical products.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/133",
+      "relationship": "Shares the first post-prefix chi layer. The new compiler also shares products in subsequent layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/101",
+      "relationship": "Shares repeated normalized factors in fixed-slot mapping digests. Here interpolation also handles distinct factors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/57",
+      "relationship": "Justifies projecting the final output to 256 bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/31",
+      "relationship": "Establishes Ethereum sponge padding and absorption conventions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/10",
+      "relationship": "Gives the complete 38,400-AND permutation circuit used for shared prefix absorption."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4",
+      "relationship": "Supplies the pinned Keccak permutation and XOR-AND model."
+    },
+    {
+      "reference": "https://www.iacr.org/archive/fse2011/67330258/67330258.pdf",
+      "relationship": "Earlier work connects algebraic degree with linear relations among Keccak evaluations. The contribution here is the internal product circuit and its trace-specific rank calculation."
+    }
+  ],
+  "research_direction": "Complete Keccak-f[1600] and Ethereum Keccak-256 batch circuit upper bounds in Cost Model A.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/133",
+        "title": "Share Keccak gates across two-block digests with a common prefix",
+        "authors": [
+          "halihalibt and PR contributors"
+        ],
+        "relationship": "Shares the first post-prefix chi layer. The new compiler also shares products in subsequent layers.",
+        "priority_evidence": "Public repository pull request predating this note."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/101",
+        "title": "Share Keccak gates across fixed Solidity mapping slots",
+        "authors": [
+          "Hex-Capital and PR contributors"
+        ],
+        "relationship": "Shares repeated normalized factors in fixed-slot mapping digests. Here interpolation also handles distinct factors.",
+        "priority_evidence": "Public repository pull request predating this note."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4",
+        "title": "Season 1 anchor (D2): in-kernel FIPS 202 vector and 10 goals across bit-slicing, PolyRMFE, and Keccak-f[1600] AND bounds",
+        "authors": [
+          "MuncleUscles and PR contributors"
+        ],
+        "relationship": "Supplies the pinned Keccak permutation and XOR-AND model.",
+        "priority_evidence": "Public repository pull request predating this note."
+      },
+      {
+        "reference": "https://www.iacr.org/archive/fse2011/67330258/67330258.pdf",
+        "title": "Higher-order differential properties of Keccak and Luffa",
+        "authors": [
+          "Christina Boura",
+          "Anne Canteaut",
+          "Christophe De Cannière"
+        ],
+        "relationship": "Earlier work connects algebraic degree with linear relations among Keccak evaluations. The contribution here is the internal product circuit and its trace-specific rank calculation.",
+        "priority_evidence": "Published at FSE 2011."
+      }
+    ],
+    "discovery_basis": "Reviewed the shared-prefix and mapping circuits and the pinned specification. Derived the normalization and rank compiler, implemented it and compared complete outputs to GNU Nettle."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/affine-keccak-interpolation.md",
+    "reproduce": "Save the single Python block as replay.py. Run python3 replay.py with Python 3.10 or newer, GNU Nettle and assertions enabled. Check both published counts and the final 2528 verified digests."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfc01f43e29a881c04e89c6b2f2275fc5f45e0a02",
+    "contributions": "Codex derived the interpolation construction and its proof, wrote the checker and performed the comparisons for the submitting account."
+  },
+  "limitations": "The shared state is variable and the affine family and labels are fixed circuit parameters. Counts are constructive upper bounds for joint outputs. The model leaves affine wiring and public preprocessing free. The note makes no claim of single-permutation improvement, Lean certification, proof-system runtime savings or a lower bound."
+}
