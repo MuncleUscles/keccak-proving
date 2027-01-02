@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Accepted discv4 packet binds its wire bytes: size, type byte, sender recovery and hash collision (formal)",
+  "claim": "Contribution.result machine-checks the acceptance contract of EthLib's discv4 packet reader, whose header is a Keccak-256 hash of the body followed by a 65-byte signature over keccak256(packet-type || packet-data): every accepted packet has between 98 and 1280 bytes; the returned hash is exactly the first 32 wire bytes and equals the Keccak-256 hash of every byte after them; the byte at offset 97 is the decoded packet's type, one of 1 to 6; the returned sender is exactly the key recovered from the signature bytes at offsets 32 to 96 over keccak256(type || data after offset 98); and any second accepted packet with the same hash is either the identical wire packet or its body differs while having the same Keccak-256 hash. A discovery client that echoes this hash in Pong and ENRResponse and deduplicates by it therefore cannot be made to confuse two distinct accepted packets without a Keccak-256 collision, and can read type and sender off the wire layout.",
+  "novelty": "Upstream EthLib defines discv4 encode/decode and proves size and hash facts and the encode round trip in its proof modules, but states no combined acceptance contract: no lower size bound, no type-byte identity, no sender recovery equation for an arbitrary accepted packet, and no same-hash packet identity up to collision. Live searches 2026-12-29 for discv4, discovery v4 and Discv4.decode in the track returned no prior statement.",
+  "limitations": "Acceptance is EthLib's reader only: expiration is not checked, trailing bytes after the RLP list are read as part of the signed data as upstream does, and the collision alternative is not ruled out computationally. No claim about discv5 or ENR record validity beyond the packet hash echo.",
+  "research_direction": "discv4 discovery packet acceptance, hash echo and deduplication",
+  "prior_art": [
+    {
+      "reference": "EthLib pinned Networking.Discv4.Packet encode/decode definitions",
+      "relationship": "Defines hash || signature || type || data layout with Keccak-256 header hash and sender recovery; no combined acceptance contract stated."
+    },
+    {
+      "reference": "Open #4935 RLPx frame stream split",
+      "relationship": "devp2p frame stream composition with Keccak-256 MAC state; discv4 packet acceptance and hash echo are a different protocol and consumer."
+    },
+    {
+      "reference": "Open #4925 DNS discovery resolve budget stability",
+      "relationship": "EIP-1459 resolve parameter stability; discv4 wire acceptance is not stated."
+    },
+    {
+      "reference": "Closed #4909 Engine payload ID binding",
+      "relationship": "Truncated Keccak-256 payload binding, merit-rejected; discv4 acceptance adds type byte, sender recovery and size bounds for a discovery consumer."
+    },
+    {
+      "reference": "Closed #4896 EIP-7928 block access list hash binding",
+      "relationship": "Full-digest RLP hash binding, merit-rejected; discv4 packet layout and sender recovery are not stated."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/keccak-discv4-accepted-packet.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-discv4-accepted-packet.json (no dependencies)."
+  },
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving",
+        "title": "Keccak proving track records",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Prior-art records cited in prior_art.",
+        "priority_evidence": "Live GitHub searches 2026-12-29 for discv4 returned no prior statement."
+      },
+      {
+        "reference": "https://github.com/ethereum/devp2p/blob/master/discv4.md",
+        "title": "Node Discovery Protocol v4",
+        "authors": [
+          "devp2p contributors"
+        ],
+        "relationship": "Packet hash is keccak256 of signature, type and data; Pong and ENRResponse echo the request hash.",
+        "priority_evidence": "discv4 specification precedes this formalisation."
+      }
+    ],
+    "discovery_basis": "Keccak writer 2026-12-29: upstream proves isolated size/hash/round-trip facts, so the full acceptance contract a deduplicating discovery client relies on was formalised from the reader definition; closest neighbours checked live and disclosed."
+  },
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. Neighbouring results are cited in prior art and no dependency is reused.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  }
+}
