@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Delay Keccak GKR quad reconstruction across 1,600 positions with a sharp 48-coordinate bound",
+  "claim": "QuadChannels.result proves that leanVM’s post-skip Keccak GKR quad kernel can reconstruct the five limb diagonals of each of its eight products once after summing over the 25 lanes and 64 slices. The grid uses the EthLib laneIndex and chi offsets +1 and +2. The left bank holds the four preweighted, constant-adjusted rows and the right bank the neighbouring rows. In characteristic two each plus or minus is XOR. The implementation keeps the three singleton and three pair Karatsuba product sums. It omits the triple tap.\n\nFor every finite nontrivial commutative ring, allow all seven nonempty limb subsets, applying the same subset to both operands of each product. A separate encoder for each subset may compress its eight sums jointly by an arbitrary function. A decoder must determine all five unreduced diagonals of all eight terms for all independent prepared banks. Such a scheme fits a budget of n ring coordinates iff n ≥ 48. The theorem proves sufficiency by the six-tap schedule and necessity with nonlinear encoders and variable widths across taps.",
+  "novelty": "The current x86 loop reconstructs the limb diagonals separately at every position. Accumulating raw Karatsuba channels first moves this recombination outside both position loops. The storage bound requires more than counting the 40 outputs. I construct any assignment of the first 48 raw coordinates on nine positions of one Keccak lane. The seventh tap is determined. If two assignments have indistinguishable summaries, swapping two of their taps preserves that relation. Comparing the two decoded packets then forces agreement on all 48 coordinates. This gives a matching bound for the whole quad, even with a seventh tap available and sharing across its eight terms.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/771",
+      "relationship": "nconsigny introduced split constants and two rounds per pass. I retain this schedule and change when the raw three-limb products are reconstructed."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/827",
+      "relationship": "kevaundray applies Karatsuba to an earlier NEON kernel and improves pass scheduling. I start from the current three-limb x86 Karatsuba loop and defer reconstruction until the entire quad has been accumulated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1454",
+      "relationship": "Lachesis44 proves the depth-one AND count of one binary width-three product. I study separate nonlinear summaries for seven tap sums over eight coupled quad supports and prove the attainable packet range."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3484",
+      "relationship": "kimpers determines how many field elements preserve the two downstream messages after the sums are available. My bound applies before carry assembly, within a single quad kernel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5378",
+      "relationship": "DikaCream specializes repeated rows. I target arbitrary rows, including four distinct rows, and keep the full eight outputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/246",
+      "relationship": "reza9133 formalizes earlier power-basis and carry-less operations. This schedule acts on unassembled channels across the entire Keccak grid."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3584",
+      "relationship": "kimpers changes the stable prover’s row basis. I retain the 192-bit post-skip kernel and the original basis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/5391",
+      "relationship": "My earlier work updates 192 position-weight rows during the product pass before the challenge. The present change is entirely in the later power-basis quad loop."
+    }
+  ],
+  "research_direction": "I-D. Reduce XOR work in the post-skip Keccak GKR quad accumulator while preserving all eight unreduced tail sums.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/power.rs#L320-L419",
+        "title": "PowerField x86 partial and quad_sums",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Source of the comparison loop. Its five reconstructed offsets are accumulated separately for each of eight quad supports.",
+        "priority_evidence": "Pinned leanEthereum/leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/10faa2fcad8ff4b03b049d722e8d1549497084e7/crates/prover/keccak_gkr/src/prover.rs#L529-L618",
+        "title": "Keccak GKR Round::add and Round::pass",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Gives the chi offsets, scaled row interpretation, eight quad sums and their consumer.",
+        "priority_evidence": "Pinned leanEthereum/leanVM 10faa2fcad8ff4b03b049d722e8d1549497084e7."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1454",
+        "title": "Exact AND frontier of the unreduced GF(2) polynomial product at width three: six depth-1 products, by the rank-1 Hankel obstruction",
+        "authors": [
+          "Lachesis44"
+        ],
+        "relationship": "Gives the familiar six-product decomposition and a different single-product gate lower bound.",
+        "priority_evidence": "Keccak proving PR #1454 at 38acee91344d891df16022825f91b0b61eacbe45, opened 2026-12-14T16:16:51Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/3484",
+        "title": "feat(keccak): prove tight cache sizes for both GKR quad messages",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Establishes the downstream two-message cache problem for this GKR pass. The new bound concerns the separate pre-reconstruction summaries.",
+        "priority_evidence": "Keccak proving PR #3484 at 1cd276bd4aa7038c0e0a08617d1e7cd210b74aef, opened 2026-12-22T10:41:31Z."
+      }
+    ],
+    "discovery_basis": "Checked the current public Keccak ledger and open titles, the near quad, three-limb and tail score papers, and public leanVM issue and PR history for quad_sums. Reviewed the pinned prover, #771 and #827. I found no matching delayed reconstruction with a tight separated-channel bound. Karatsuba itself and the two-round quad schedule are prior work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-gkr-quad-channels.json",
+    "reproduce": "Run pnp check research/submissions/keccak-gkr-quad-channels.json --lean with the pinned keccak-proving Policy v7 environment on Lean 4.36.0. Check QuadChannels.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Developed with Codex. I designed the deferred reconstruction and storage model, built the nine-position reachability witness, proved the nonlinear lower bound and implemented a separate native comparison. The Lean proof uses EthLib and Mathlib without prior research imports."
+  },
+  "limitations": "The lower bound applies to independent post-scaling banks, with encoders separated by common limb subset. It concerns ring coordinates before diagonal assembly. It gives no bound for arbitrary mixed encoders, actual register allocation, final reduced field outputs or the set of reachable witness tables. For 64-bit carry-less inputs one can interpret the identities in the finite ring GF(2)[X]/(X^128), where their products fit exactly. The 48-coordinate lower bound uses unrestricted ring inputs and is not a bit bound for restricted 64-bit factors. The Rust comparison, instruction accounting and timings are supplemental. The theorem preserves the quad computation and does not formalize the Rust source, transcript or soundness of the entire protocol."
+}
