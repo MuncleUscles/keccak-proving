@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Truncated digest match: exact conditional full-collision ratio frontier",
+  "claim": "Exact conditional collision frontier for truncated digests of the pinned EthLib one-call permutation hash. Fix encoders e:M->A, o:A->D (full digest) and truncation t:D->E, distinct messages m1,m2 with e m1 != e m2, N=|A|>=2, S=sum_d F_d^2 over full-digest fibres F_d and C=sum_e G_e^2 over truncated fibres G_e. A one-forward-query, zero-inverse-query adversary evaluating both messages under lazyPermImpl has full-digest collision probability pf=(S-N)/(N(N-1)) and truncated-digest collision probability pc=(C-N)/(N(N-1)). Hence pf<=pc, with pf=pc iff truncation merges no two attained full digests (t(o x)=t(o y) implies o x=o y). When pc>0 the conditional probability that a truncated match is a full match is exactly pf/pc=(S-N)/(C-N), which is at most 1 and equals 1 iff truncation merges no attained digests. If truncation genuinely merges two attained digests then C>=S+2 and pf/pc<=(S-N)/(S-N+2), a quantitative gap of at least 2/(N(N-1)) between pc and pf. Finally pc=1 iff the truncated digest is constant. A partial (truncated) digest match therefore leaks full-collision probability exactly at the fibre-refinement ratio (S-N)/(C-N), strictly below 1 whenever truncation genuinely merges attained digests.",
+  "novelty": "Upstream EthLib bounds collisionAdvantage for one digest encoder and has no truncation or conditional-collision statement. Deleting the closest credited formulas (related-digest malleability governed by fibre autocorrelation under a permutation of digests, correlation-relation overlap governed by good-set overlap, unique-mode guessing governed by modal fibre size) leaves an independent obstacle: the fibre-refinement inequality S<=C for merging digest fibres under truncation, with equality iff truncation merges no two attained digests. The conditional probability that a truncated match is a full match is the ratio (S-N)/(C-N) of the two shifted fibre sums, not a function of either collision probability alone through any credited formula, its saturation at 1, the quantitative gap C>=S+2 (hence pc-pf>=2/(N(N-1)) and pf/pc<=(S-N)/(S-N+2)) under genuine merging, and the pc=1 constant-truncation characterization are governed by the merging structure of t on attained digests.",
+  "prior_art": [
+    {
+      "reference": "Our credited related-digest malleability (PR #4768) and correlation-relation overlap (PR #4766)",
+      "relationship": "Related-digest computes P(o y2 = g (o y1)) for a permutation g of digests, governed by fibre autocorrelation; correlation computes a relation-overlap probability for one digest encoder. Here a truncation map t merges digest fibres, the governing mechanism is the refinement inequality S<=C with equality iff no attained digests merge, and the headline value is the conditional ratio (S-N)/(C-N) given a truncated match, which neither result states."
+    },
+    {
+      "reference": "Our credited one-query unique-mode digest guessing (PR #4822) and average-target second moment (PR #4744)",
+      "relationship": "Unique-mode guessing is governed by modal fibre size and second moment by average target fibre mass. Here there is no guessing adversary output and no target average; two fixed messages are compared at full and truncated digest level and the exact conditional ratio and its saturation characterizations are proved."
+    },
+    {
+      "reference": "Truncated-digest neighbours on keccak-proving: truncated-digest verifier circuit (PR #3390), CREATE2 truncated collision binding (PR #3672), Hasher256 truncation invariant (PR #4661), 128-bit truncated Keccak-256 birthday bounds (PR #3873), Hasher256 digest defect (PR #514) and streaming exactness (PR #805, open)",
+      "relationship": "Those are concrete circuit, CREATE2 binding, incremental-hasher state, and concrete 128-bit birthday-bound results; #514/#4661/#805 truncate the Hasher256 pending buffer, not a digest, and #3873 bounds a concrete two-lane truncation without a conditional ratio. This bundle is an abstract exact probability frontier for arbitrary truncation of the pinned one-call hash digest, with conditional ratio, refinement equality iff, quantitative merging gap, and constant-truncation characterization; it does not reprove any concrete circuit, hasher invariant, or birthday bound."
+    }
+  ],
+  "research_direction": "EthLib one-call hash truncated digest conditional collision refinement frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution; oneCallHash, forward, lazyPermImpl and PermComp are present at the keccak pin in Proofs.OneCallPermutation.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Pinned upstream library providing the one-call permutation hash whose truncated-digest conditional collision ratio this bundle computes exactly.",
+        "title": "EthLib Cryptography Proofs OneCallPermutation (pinned stack)"
+      }
+    ],
+    "discovery_basis": "lean --trust=0 verified 2026-12-28 CST in ethlib lake env in assembled form (import Init + pinned import EthLib.Cryptography.Proofs.OneCallPermutation + namespace B_hash wrapper + source, zero import lines in source, namespace Contribution explicitly closed), axioms propext/Classical.choice/Quot.sound only. Source 26708 bytes, 13 conjuncts (full/truncated event definitions, query bounds 1 forward 0 inverse, exact pf and pc, pf<=pc, pf=pc iff no merging, conditional ratio exact, ratio<=1, ratio=1 iff no merging, quantitative merging gap C>=S+2 with pf/pc<=(S-N)/(S-N+2) under a true merge, pc=1 iff constant truncation), triviality strong probe intros then rfl/trivial/decide/omega/aesop/simp_all leaves unsolved goals. Estimate 660B, canonical proxy 26512B, evidence 30595/65536. Three-way duplicate check live 2026-12-28: credited ledger/bricks conditional-collision and fibre-refinement 0 hits, GitHub exact slug and conditional-ratio searches 0, near neighbours disclosed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-truncated-digest-conditional-collision-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-truncated-digest-conditional-collision-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the exact truncated-digest conditional collision ratio (S-N)/(C-N) for the pinned EthLib one-call hash, with exact full and truncated collision probabilities, the fibre-refinement inequality S<=C and its equality characterization (no merging of attained digests), conditional ratio at most 1 with equality iff no merging, the quantitative merging gap C>=S+2 with pf/pc<=(S-N)/(S-N+2) whenever two attained digests merge, and truncated collision probability 1 iff the truncated digest is constant, for a one-forward-query zero-inverse-query adversary."
+  },
+  "limitations": "The result is for the abstract one-call permutation hash with arbitrary encoders e,o and truncation t, two fixed messages with distinct encodings, and N>=2; the conditional probability is the ratio pf/pc of the two exact event probabilities (stated when pc>0), not a separate conditional-distribution formalisation. Concrete Keccak-256 truncation lengths, multi-message grinding, and adaptive multi-query adversaries are outside the statement; the fibre sums S and C must be instantiated for a concrete digest/truncation pair to get numeric values."
+}
