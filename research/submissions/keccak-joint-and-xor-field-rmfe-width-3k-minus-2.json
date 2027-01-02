@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Joint AND-XOR binary field RMFE needs width at least 3k-2: one multiplication, arbitrary encoders, linear decoder (formal)",
+  "claim": "KeccakJointAndXorRmfe.joint_and_xor_field_rmfe_width_ge proves a binary RMFE width floor for joint AND-XOR (full-adder) readout from a single field multiplication. Let k >= 3, let K be a field with a GF(2)-algebra structure and GF(2)-dimension d, let E1 and E2 be arbitrary maps (Fin k -> GF(2)) -> K, not assumed linear, additive, or equal, and let D : K -> (Fin k -> GF(2)) x (Fin k -> GF(2)) be GF(2)-linear. If D (E1 x * E2 y) = (x_i * y_i, x + y) for every x and y, i.e. one packed multiplication linearly decodes both the k coordinatewise ANDs (adder carries) and the k coordinatewise XORs (adder sums), then 3k - 2 <= d. In particular joint AND-XOR packing of the 64 parallel chi lane channels needs field dimension at least 190, and 32 channels need dimension at least 94, against the product-only floors 2k + 1 (shared linear encoder) and 2k - 1 (arbitrary encoders): demanding the XOR block from the same product costs essentially a third copy of the channel space. Proof: D is surjective (diagonal products a_i b_i decode to (e_i, 0), pairing with the zero operand decodes to (0, x)), so dim ker D = d - 2k. The k - 2 elements (E1(f_i) + a_2)(b_0 + b_1), with f_0 = 0 and f_i = e_{i+2} for i >= 1, lie in ker D because f_i vanishes at coordinates 0 and 1; they are independent there: cancel the nonzero factor b_0 + b_1, then read against b_{i+2} at coordinate i + 2 to isolate each coefficient, and E1(0) + a_2 is nonzero since it decodes against b_0 to (0, e_2) in the XOR block. Hence k - 2 <= d - 2k. No encoder linearity is used. Proved in Lean 4.36.0 with Mathlib; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked 2026-12-14 against all 379 merged records in research/submissions/ (title+claim+limitations grep) and 466 open PR titles on MuncleUscles/keccak-proving (all pages, via gh.py). Every credited or open RMFE width result decodes a single readout: the k coordinatewise products (binary-field-packing-equality 2k + 1 shared linear encoder; asymmetric field floor 2k - 1 for arbitrary encoders), a scalar dot product (single-coefficient parity widths, open #875/#896), coefficient reads (open #1131/#1143), or product readout under erasure/error/approximate relaxation (open #1090/#1135/#1202). No merged or open record bounds the field dimension when the decoder must return two blocks, the AND block and the XOR block, from the same product; AND-XOR hits in the corpora are chi circuit-complexity results (open #734/#952), not packing widths. The new step is the kernel family (E1(f_i) + a_2)(b_0 + b_1) for f_i supported away from coordinates 0,1,2: the XOR block forces a 2k-dimensional decoder range while k - 2 further independent directions hide in the kernel, giving 3k - 2 <= d at every k >= 3 with arbitrary encoders.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/binary-field-packing-equality.json",
+      "relationship": "Merged record proving field dimension at least 2k + 1 for k >= 6 decoding only the k coordinatewise products with a shared binary-linear encoder; this record decodes products and sums jointly and allows arbitrary encoders, raising the floor to 3k - 2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/blob/research/research/submissions/affine-rmfe-zero-width-gain.json",
+      "relationship": "Merged record showing affine offsets normalize away for product-only RMFE; for joint AND-XOR readout offsets are essential (pairing with the zero operand must still decode x), which is exactly the extra channel block this width floor charges for."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+      "relationship": "FIPS 202 defines the Keccak-f[1600] chi layer (Section 3.2.4), whose update combines XORs with ANDs of neighbouring lane bits; the k = 64 instance bounds joint AND-XOR packing of one lane by field dimension at least 190."
+    }
+  ],
+  "research_direction": "Binary RMFE width for Keccak chi packing: field-dimension floor for joint AND-XOR readout from one multiplication",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the Keccak-f[1600] state and chi step (Section 3.2.4) whose parallel AND/XOR lane operations binary RMFE packings encode.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://keccak.team/files/Keccak-reference-3.0.pdf",
+        "title": "The Keccak reference, version 3.0",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michaël Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Describes the chi nonlinear step (Section 2.3.4); this submission bounds the field dimension needed to pack its parallel binary AND and XOR outputs jointly.",
+        "priority_evidence": "Published by the Keccak team as version 3.0 in January 2011."
+      }
+    ],
+    "discovery_basis": "Diagonal products decode to (e_i, 0) and zero-operand pairing to (0, x), so the joint decoder is surjective and dim ker D = d - 2k. For f supported away from coordinates 0 and 1, (E1(f) + a_2)(b_0 + b_1) decodes to zero in both blocks; taking f = 0 and f = e_{i+2} gives k - 2 kernel elements, independent by cancelling b_0 + b_1 and reading against b_{i+2}. Hence k - 2 <= d - 2k."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-joint-and-xor-field-rmfe-width-3k-minus-2.json",
+    "reproduce": "Use the track-pinned tools: open-agent.mjs check research/submissions/keccak-joint-and-xor-field-rmfe-width-3k-minus-2.json --lean. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89",
+    "contributions": "williamscarried0-netizen with Muse Spark: statement, novelty check and Lean 4.36.0 proof; locally verified exit 0, axioms propext/Classical.choice/Quot.sound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Lower bound only for k >= 3: no construction at dimension 3k - 2 is claimed, and the exact joint AND-XOR field width remains open (a CRT product of k copies of GF(8) attains dimension 3k in a composite algebra, not formalized here, so the field hypothesis is essential). The decoder is assumed GF(2)-linear and the product is a single multiplication in one field; nonlinear decoders, polynomial RMFE width d*(k), multi-multiplication or GKR readout schedules, and any Keccak circuit or prover-cost consequence are not claimed."
+}
